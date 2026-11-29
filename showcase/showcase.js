@@ -8,9 +8,12 @@ document.querySelectorAll('.demo').forEach((demo) => {
   const code = document.createElement('ui-accordion'); code.className = 'demo-code';
   const item = document.createElement('ui-accordion-item'); item.setAttribute('heading', 'View example code');
   const pre = document.createElement('pre'); const text = dedent(tpl.innerHTML.replace(/&amp;/g, '&')); pre.textContent = text;
-  const copy = document.createElement('ui-button'); copy.className = 'copy'; copy.setAttribute('variant', 'subtle'); copy.setAttribute('size', 'sm'); copy.setAttribute('icon', 'copy'); copy.textContent = 'Copy';
+  pre.setAttribute('tabindex', '0'); pre.setAttribute('aria-label', 'Example code');
+  const copy = document.createElement('ui-button'); copy.className = 'copy'; copy.setAttribute('variant', 'subtle'); copy.setAttribute('size', 'sm'); copy.setAttribute('icon', 'copy'); copy.setAttribute('aria-label', 'Copy example code'); copy.textContent = 'Copy';
   copy.addEventListener('click', async () => { try { await navigator.clipboard.writeText(text); Omorphia.toast({ title: 'Copied to clipboard', variant: 'success', duration: 1800 }); } catch { Omorphia.toast({ title: 'Copy failed', description: 'Select the code and copy it manually.', variant: 'danger' }); } });
-  item.append(pre, copy); code.append(item); tpl.replaceWith(preview); demo.append(code);
+  const body = document.createElement('div'); body.className = 'demo-code-body';
+  const toolbar = document.createElement('div'); toolbar.className = 'demo-code-toolbar'; toolbar.append(copy);
+  body.append(toolbar, pre); item.append(body); code.append(item); tpl.replaceWith(preview); demo.append(code);
 });
 
 // Command palette commands (global registry + one <ui-command> declared in HTML)
