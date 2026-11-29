@@ -638,7 +638,7 @@ await t('page bottom fade supports content offsets and keeps pointer input clear
   assert.match(html, /<div class="main">[\s\S]*?<div class="ui-page-fade" aria-hidden="true"><\/div>/);
   assert.doesNotMatch(html, /<\/div>\s*<div class="ui-page-fade" aria-hidden="true"><\/div>\s*<ui-command-palette/);
   const build = readFileSync('scripts/build.mjs', 'utf8');
-  assert.match(build, /'advanced', 'overlays'/);
+  assert.match(build, /'advanced', 'advanced-components', 'overlays'/);
 });
 await t('showcase avoids scroll-time blur and continuously running demo effects', () => {
   const showcase = readFileSync('showcase/showcase.css', 'utf8');
