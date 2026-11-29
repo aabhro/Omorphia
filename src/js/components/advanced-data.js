@@ -762,8 +762,11 @@ export class UITour extends HTMLElement {
   positionPanel() {
     if (!this.target || !this.panel || !this.layer?.isConnected) return;
     const view = this._view || this.ownerDocument.defaultView;
-    const viewportWidth = Math.max(0, view?.innerWidth || this.ownerDocument.documentElement.clientWidth);
-    const viewportHeight = Math.max(0, view?.innerHeight || this.ownerDocument.documentElement.clientHeight);
+    const root = this.ownerDocument.documentElement;
+    // getBoundingClientRect() and fixed-position layers use the layout viewport,
+    // whose width excludes the classic scrollbar in browsers that render one.
+    const viewportWidth = Math.max(0, root.clientWidth || view?.innerWidth || 0);
+    const viewportHeight = Math.max(0, root.clientHeight || view?.innerHeight || 0);
     const rect = this.target.getBoundingClientRect();
     const width = Math.max(0, Math.min(340, viewportWidth - 32));
     this.panel.style.width = width + 'px';
@@ -784,7 +787,6 @@ export class UITour extends HTMLElement {
     const holeTop = clamp(rect.top - padding, 0, viewportHeight);
     const holeRight = clamp(rect.right + padding, 0, viewportWidth);
     const holeBottom = clamp(rect.bottom + padding, 0, viewportHeight);
-    const holeWidth = Math.max(0, holeRight - holeLeft);
     const holeHeight = Math.max(0, holeBottom - holeTop);
     const setRect = (part, x, y, w, h) => {
       part.style.left = x + 'px';
