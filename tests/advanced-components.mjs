@@ -64,7 +64,7 @@ await test('data table filters, sorts, paginates, hides columns and selects rows
 await test('tree view expands, selects, and prevents invalid reparenting',()=>{
  const el=mount('<ui-tree-view selectable multiple drag-drop></ui-tree-view>').querySelector('ui-tree-view');
  el.data=[{id:'root',label:'Root',children:[{id:'child',label:'Child'},{id:'target',label:'Target',children:[]}]}];el.expanded=['root'];
- assert.deepEqual(el.visibleNodes().map(({node})=>node.id),['root','child','target']);el.select('child');assert.deepEqual(Array.from(el.value),['child']);
+ assert.deepEqual(Array.from(el.visibleNodes(),({node})=>node.id),['root','child','target']);el.select('child');assert.deepEqual(Array.from(el.value),['child']);
  assert.equal(el.move('child','target'),true);assert.equal(el.find('child').parent.id,'target');assert.equal(el.move('target','child'),false);
  assert.ok(el.expanded.includes('target'));el.toggle('target');assert.ok(!el.expanded.includes('target'));
 });

@@ -95,14 +95,19 @@ await t('README surfaces the quick AI prompt and keeps its structure valid', () 
   assert.ok(prompt.includes('~~~text') && prompt.includes('~~~'), 'quick prompt has a copyable text block');
   assert.doesNotMatch(readme, /<details\s+open/i);
   let depth = 0;
-  for (const line of readme.split(String.fromCharCode(10))) {
-    if (line.trim() === '<details>') depth++;
+  const lines = readme.split(String.fromCharCode(10));
+  let fenced = false;
+  for (const line of lines) {
     if (line.startsWith('~~~')) {
       const inQuickPrompt = readme.indexOf(line) >= promptStart && readme.indexOf(line) < overviewStart;
       assert.ok(depth > 0 || inQuickPrompt, 'fenced examples are inside a collapsed detail or the quick-copy prompt');
+      fenced = !fenced;
+      continue;
     }
-    if (line.trim() === '</details>') {
-      depth--;
+    if (fenced) continue;
+    for (const match of line.matchAll(/<\/?details\b[^>]*>/gi)) {
+      if (match[0].startsWith('</')) depth--;
+      else depth++;
       assert.ok(depth >= 0, 'details sections close in order');
     }
   }
@@ -126,7 +131,7 @@ await t('AI component catalog matches registered elements and every agent entry 
   const documented = new Set([...inventory.matchAll(/&lt;(ui-[a-z-]+)&gt;/g)].map((match) => match[1]));
   assert.deepEqual([...documented].sort(), [...registered].sort(), 'catalog lists exactly the elements registered by source');
   assert.equal(registered.size, 46, 'expected current Omorphia custom-element count');
-  for (const falseTag of ['ui-card', 'ui-alert', 'ui-badge', 'ui-avatar', 'ui-progress', 'ui-skeleton', 'ui-collapsible']) {
+  for (const falseTag of ['ui-card', 'ui-alert', 'ui-badge', 'ui-avatar', 'ui-progress', 'ui-collapsible']) {
     assert.ok(catalog.includes('<code>&lt;' + falseTag + '&gt;</code>'), falseTag + ' is explicitly identified as a non-element');
   }
   for (const file of [
@@ -633,7 +638,7 @@ await t('page bottom fade supports content offsets and keeps pointer input clear
   assert.match(html, /<div class="main">[\s\S]*?<div class="ui-page-fade" aria-hidden="true"><\/div>/);
   assert.doesNotMatch(html, /<\/div>\s*<div class="ui-page-fade" aria-hidden="true"><\/div>\s*<ui-command-palette/);
   const build = readFileSync('scripts/build.mjs', 'utf8');
-  assert.match(build, /'advanced', 'overlays'/);
+  assert.match(build, /'advanced', 'advanced-components', 'overlays'/);
 });
 await t('showcase avoids scroll-time blur and continuously running demo effects', () => {
   const showcase = readFileSync('showcase/showcase.css', 'utf8');

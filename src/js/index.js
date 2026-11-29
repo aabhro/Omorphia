@@ -17,6 +17,8 @@ import { UIDatePicker, UITimePicker } from './components/date-time-picker.js';
 import { UIDrawer } from './components/drawer.js';
 import { UIAccordion, UIAccordionItem } from './components/accordion.js';
 import { UIMenuItem } from './components/menu-item.js';
+import { UIColorPicker, UIFileUpload, UICombobox, UIMultiSelect, UINumberInput, UIOtpInput, UIRichTextEditor } from './components/advanced-inputs.js';
+import { UIDataTable, UITreeView, UISplitPanel, UIStepper, UIStep, UITimeline, UITimelineItem, UIRating, UISkeleton, UIEmptyState, UITour } from './components/advanced-data.js';
 
 export const version = typeof __VERSION__ !== 'undefined' ? __VERSION__ : 'dev';
 
@@ -26,4 +28,4 @@ export const theme = {
   set(mode, el = document.documentElement) { el.setAttribute('data-ui-theme', mode); el.dispatchEvent(new CustomEvent('ui-theme', { detail: { mode }, bubbles: true })); },
   toggle(el = document.documentElement) { theme.set(theme.get(el) === 'light' ? 'dark' : 'light', el); },
 };
-export { config, toast, confirm, commands, icons, icon, iconConfig, UIButton, UITooltip, UIModal, UIPopover, UIDropdown, UITabs, UITab, UIPagination, UICommandPalette, shortcutLabel, UISearch, UISidebar, UISidebarItem, UIInput, UITextarea, UICheckbox, UIRadio, UISwitch, UIRange, UIOption, UISelect, UIDatePicker, UITimePicker, UIDrawer, UIAccordion, UIAccordionItem, UIMenuItem };
+export { config, toast, confirm, commands, icons, icon, iconConfig, UIButton, UITooltip, UIModal, UIPopover, UIDropdown, UITabs, UITab, UIPagination, UICommandPalette, shortcutLabel, UISearch, UISidebar, UISidebarItem, UIInput, UITextarea, UICheckbox, UIRadio, UISwitch, UIRange, UIOption, UISelect, UIDatePicker, UITimePicker, UIDrawer, UIAccordion, UIAccordionItem, UIMenuItem, UIColorPicker, UIFileUpload, UICombobox, UIMultiSelect, UINumberInput, UIOtpInput, UIRichTextEditor, UIDataTable, UITreeView, UISplitPanel, UIStepper, UIStep, UITimeline, UITimelineItem, UIRating, UISkeleton, UIEmptyState, UITour };
