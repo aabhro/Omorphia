@@ -275,6 +275,7 @@ export class UICombobox extends HTMLElement {
     this._results = [];
     this._value = valueAttr(this, 'value');
     this.formValue = hiddenField(valueAttr(this, 'name'), this._value);
+    this.hiddenValue = this.formValue;
     this.input = h('ui-input', { class: 'ui-combobox-input', label: valueAttr(this, 'label', 'Search options'), placeholder: valueAttr(this, 'placeholder', 'Search options') });
     this.input.value = this._value;
     this.trigger = h('span', { slot: 'trigger', class: 'ui-combobox-anchor' }, this.input);
