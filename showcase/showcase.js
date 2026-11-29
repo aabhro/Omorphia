@@ -178,3 +178,19 @@ document.addEventListener('DOMContentLoaded', () => {
   document.getElementById('nav')?.addEventListener('ui-select', () => {});
   document.querySelectorAll('.fx-validate').forEach((f) => f.addEventListener('submit', (e) => { e.preventDefault(); const field = f.querySelector('.ui-field'), input = f.querySelector('input'); const ok = /^\S+@\S+\.\S+$/.test(input.value); field.dataset.state = ok ? 'success' : 'error'; input.setAttribute('aria-invalid', String(!ok)); }));
 });
+
+
+const mainReference = document.getElementById('main-reference');
+const mainReferenceCopy = document.getElementById('main-reference-copy');
+mainReferenceCopy?.addEventListener('click', async () => {
+  const source = [...mainReference.querySelectorAll('[data-reference-code]')]
+    .map((node) => node.textContent.trim())
+    .join('\n');
+  try {
+    if (!navigator.clipboard?.writeText) throw new Error('Clipboard API unavailable');
+    await navigator.clipboard.writeText(source);
+    Omorphia.toast({ title: 'Main reference copied', description: 'Both CDN tags are ready to paste.', variant: 'success', duration: 1800 });
+  } catch {
+    Omorphia.toast({ title: 'Copy unavailable', description: 'Select the two CDN lines and copy them manually.', variant: 'warning', duration: 2400 });
+  }
+});
