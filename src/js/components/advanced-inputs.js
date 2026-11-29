@@ -70,7 +70,7 @@ function hsvToRgb(hue, saturation, value) {
 export class UIColorPicker extends HTMLElement {
   static observedAttributes = ['value', 'name', 'disabled', 'alpha', 'label'];
   connectedCallback() {
-    if (this.popover) return;
+    if (this.popoverElement) return;
     this._value = normalizeColor(valueAttr(this, 'value', '#8b8b8b')) || '#8b8b8b';
     this.formValue = hiddenField(valueAttr(this, 'name'), this._value);
     this.trigger = h('button', { type: 'button', class: 'ui-color-trigger', 'aria-label': valueAttr(this, 'label', 'Choose color'), 'aria-haspopup': 'dialog' });
@@ -94,9 +94,9 @@ export class UIColorPicker extends HTMLElement {
       this.presetRow.append(swatch);
     });
     this.panel.append(this.saturation, this.hue, this.alphaRow, h('label', { class: 'ui-color-hex-row' }, h('span', { text: 'Hex' }), this.hexInput), this.presetRow);
-    this.popover = h('ui-popover', { placement: 'bottom-start' }, this.trigger, this.panel);
-    this.popoverElement = this.popover;
-    this.replaceChildren(this.popover, this.formValue);
+    this.popoverElement = h('ui-popover', { placement: 'bottom-start' }, this.trigger, this.panel);
+    this.popoverElement = this.popoverElement;
+    this.replaceChildren(this.popoverElement, this.formValue);
     this.trigger.addEventListener('click', () => { if (this.disabled) return; });
     this.hue.addEventListener('input', () => this.updateFromHsl());
     this.alphaInput.addEventListener('input', () => this.updateAlpha());
@@ -106,7 +106,7 @@ export class UIColorPicker extends HTMLElement {
     this.sync();
   }
   attributeChangedCallback(name) {
-    if (!this.popover) return;
+    if (!this.popoverElement) return;
     if (name === 'value') this._value = normalizeColor(this.getAttribute('value')) || this._value;
     this.sync();
   }
@@ -118,8 +118,8 @@ export class UIColorPicker extends HTMLElement {
   }
   get disabled() { return bool(this, 'disabled'); }
   set disabled(value) { this.toggleAttribute('disabled', !!value); }
-  show() { if (!this.disabled) this.popover?.show(); }
-  hide() { this.popover?.hide(); }
+  show() { if (!this.disabled) this.popoverElement?.show(); }
+  hide() { this.popoverElement?.hide(); }
   focus(options) { this.trigger?.focus(options); }
   setColor(value, notify = true) {
     const normalized = normalizeColor(value);
@@ -307,7 +307,7 @@ define('ui-file-upload', UIFileUpload);
 export class UICombobox extends HTMLElement {
   static observedAttributes = ['value', 'name', 'disabled', 'placeholder', 'allow-create', 'min-chars', 'label'];
   connectedCallback() {
-    if (this.popover) return;
+    if (this.popoverElement) return;
     this.data = this.data || [];
     this._results = [];
     this._value = valueAttr(this, 'value');
@@ -318,13 +318,13 @@ export class UICombobox extends HTMLElement {
     this.trigger = h('span', { slot: 'trigger', class: 'ui-combobox-anchor' }, this.input);
     this.list = h('div', { class: 'ui-combobox-list', role: 'listbox', 'aria-label': valueAttr(this, 'label', 'Suggestions') });
     this.panel = h('div', { class: 'ui-combobox-panel' }, this.list);
-    this.popover = h('ui-popover', { placement: 'bottom-start' }, this.trigger, this.panel);
-    this.popoverElement = this.popover;
+    this.popoverElement = h('ui-popover', { placement: 'bottom-start' }, this.trigger, this.panel);
+    this.popoverElement = this.popoverElement;
     this.input.addEventListener('ui-input', () => this.search(this.input.value));
     this.input.addEventListener('click', (event) => event.stopPropagation());
     this.input.addEventListener('keydown', (e) => this.onKey(e));
-    this.popover.addEventListener('ui-close', () => this.input.setAttribute('aria-expanded', 'false'));
-    this.replaceChildren(this.popover, this.formValue);
+    this.popoverElement.addEventListener('ui-close', () => this.input.setAttribute('aria-expanded', 'false'));
+    this.replaceChildren(this.popoverElement, this.formValue);
     this.sync();
   }
   attributeChangedCallback() { if (this.input) this.sync(); }
@@ -341,7 +341,7 @@ export class UICombobox extends HTMLElement {
     if (!this.input) return;
     this.input.disabled = this.disabled;
     this.input.setAttribute('placeholder', valueAttr(this, 'placeholder', 'Search options'));
-    this.input.setAttribute('aria-expanded', String(this.popover.open));
+    this.input.setAttribute('aria-expanded', String(this.popoverElement.open));
     this.formValue.name = this.disabled ? '' : valueAttr(this, 'name');
     this.formValue.value = this.value;
   }
@@ -359,7 +359,7 @@ export class UICombobox extends HTMLElement {
       if (controller.signal.aborted) return;
       this._results = Array.from(results || []);
       this.renderResults();
-      if (this._results.length || bool(this, 'allow-create')) this.popover.show();
+      if (this._results.length || bool(this, 'allow-create')) this.popoverElement.show();
       else this.close();
     } catch (error) {
       if (!controller.signal.aborted) emit(this, 'ui-error', { error });
@@ -383,9 +383,9 @@ export class UICombobox extends HTMLElement {
     }
   }
   onKey(event) {
-    if (event.key === 'ArrowDown' && this.popover.open) { event.preventDefault(); this.list.querySelector('button:not(:disabled)')?.focus(); }
+    if (event.key === 'ArrowDown' && this.popoverElement.open) { event.preventDefault(); this.list.querySelector('button:not(:disabled)')?.focus(); }
     else if (event.key === 'Escape') this.close();
-    else if (event.key === 'Enter' && this.popover.open) { event.preventDefault(); this.list.querySelector('button:not(:disabled)')?.click(); }
+    else if (event.key === 'Enter' && this.popoverElement.open) { event.preventDefault(); this.list.querySelector('button:not(:disabled)')?.click(); }
   }
   choose(item) {
     if (!item || item.disabled || this.disabled) return;
@@ -405,7 +405,7 @@ export class UICombobox extends HTMLElement {
     emit(this, 'ui-change', { value, created: true });
     return true;
   }
-  close() { this.popover?.hide(); }
+  close() { this.popoverElement?.hide(); }
   focus(options) { this.input?.focus(options); }
   disconnectedCallback() { this._controller?.abort(); }
 }
