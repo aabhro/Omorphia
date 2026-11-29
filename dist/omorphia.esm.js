@@ -3272,28 +3272,53 @@ var UIColorPicker = class extends HTMLElement {
   connectedCallback() {
     if (this.popoverElement) return;
     this._value = normalizeColor(valueAttr(this, "value", "#8b8b8b")) || "#8b8b8b";
+    this._hue = 0;
     this.formValue = hiddenField(valueAttr(this, "name"), this._value);
     this.trigger = h("button", { type: "button", class: "ui-color-trigger", "aria-label": valueAttr(this, "label", "Choose color"), "aria-haspopup": "dialog" });
     this.swatch = h("span", { class: "ui-color-swatch", "aria-hidden": "true" });
     this.valueText = h("span", { class: "ui-color-value" });
     this.trigger.append(this.swatch, this.valueText);
     this.panel = h("div", { class: "ui-color-panel" });
-    this.saturation = h("div", { class: "ui-color-saturation", role: "slider", tabindex: "0", "aria-label": "Color saturation and brightness" });
+    this.wheel = h("div", { class: "ui-color-wheel", role: "group", "aria-label": "Color wheel" });
+    this.hueWheel = h("div", {
+      class: "ui-color-hue-wheel",
+      role: "slider",
+      tabindex: "0",
+      "aria-label": "Hue",
+      "aria-valuemin": "0",
+      "aria-valuemax": "359",
+      "aria-valuenow": "0"
+    });
+    this.hueThumb = h("span", { class: "ui-color-hue-thumb", "aria-hidden": "true" });
+    this.hueWheel.append(this.hueThumb);
+    this.saturation = h("div", {
+      class: "ui-color-saturation",
+      role: "slider",
+      tabindex: "0",
+      "aria-label": "Color saturation and brightness",
+      "aria-valuemin": "0",
+      "aria-valuemax": "100"
+    });
     this.saturationThumb = h("span", { class: "ui-color-saturation-thumb", "aria-hidden": "true" });
     this.saturation.append(this.saturationThumb);
-    this.hue = h("input", { id: uid("ui-color-hue"), type: "range", class: "ui-color-hue", min: "0", max: "360", step: "1", value: "0", "aria-label": "Hue" });
+    this.wheel.append(this.hueWheel, this.saturation);
     this.alphaInput = h("input", { id: uid("ui-color-alpha"), type: "range", class: "ui-color-alpha", min: "0", max: "100", step: "1", value: "100", "aria-label": "Opacity" });
     this.hexInput = h("input", { id: uid("ui-color-hex"), type: "text", class: "ui-color-hex", spellcheck: "false", "aria-label": "Hex color", maxlength: "9" });
     this.alphaRow = h("label", { class: "ui-color-alpha-row" }, h("span", { text: "Opacity" }), this.alphaInput);
     this.presetRow = h("div", { class: "ui-color-presets", role: "group", "aria-label": "Color presets" });
     this.renderPresets();
-    this.panel.append(this.saturation, this.hue, this.alphaRow, h("label", { class: "ui-color-hex-row" }, h("span", { text: "Hex" }), this.hexInput), this.presetRow);
+    this.panel.append(
+      this.wheel,
+      this.alphaRow,
+      h("label", { class: "ui-color-hex-row" }, h("span", { text: "Hex" }), this.hexInput),
+      this.presetRow
+    );
     this.popoverElement = h("ui-popover", { placement: valueAttr(this, "placement", "bottom-start") }, this.trigger, this.panel);
     this.replaceChildren(this.popoverElement, this.formValue);
-    this.trigger.addEventListener("click", () => {
-      if (this.disabled) return;
-    });
-    this.hue.addEventListener("input", () => this.updateFromHsl());
+    this.hueWheel.addEventListener("pointerdown", (event) => this.pickHue(event));
+    this.hueWheel.addEventListener("keydown", (event) => this.hueKey(event));
+    this.saturation.addEventListener("pointerdown", (event) => this.pickSaturation(event));
+    this.saturation.addEventListener("keydown", (event) => this.saturationKey(event));
     this.alphaInput.addEventListener("input", () => this.updateAlpha());
     this.hexInput.addEventListener("change", () => {
       if (!this.setColor(this.hexInput.value)) {
@@ -3301,9 +3326,10 @@ var UIColorPicker = class extends HTMLElement {
         this.classList.add("is-invalid");
       } else this.classList.remove("is-invalid");
     });
-    this.saturation.addEventListener("pointerdown", (event) => this.pickSaturation(event));
-    this.saturation.addEventListener("keydown", (event) => this.saturationKey(event));
     this.sync();
+  }
+  disconnectedCallback() {
+    this._dragCleanup?.();
   }
   attributeChangedCallback(name) {
     if (!this.popoverElement) return;
@@ -3321,11 +3347,19 @@ var UIColorPicker = class extends HTMLElement {
   set presets(value) {
     this._presets = Array.from(value || []).map(normalizeColor).filter(Boolean);
     this.renderPresets();
+    this.sync();
   }
   renderPresets() {
     if (!this.presetRow) return;
     this.presetRow.replaceChildren(...this.presets.map((color) => {
-      const swatch = h("button", { type: "button", class: "ui-color-preset", title: color, "aria-label": "Choose " + color });
+      const swatch = h("button", {
+        type: "button",
+        class: "ui-color-preset",
+        title: color,
+        "data-color": color,
+        "aria-label": "Choose " + color,
+        "aria-pressed": String(color === this.value)
+      });
       swatch.style.backgroundColor = color;
       swatch.addEventListener("click", () => this.setColor(color));
       return swatch;
@@ -3368,53 +3402,108 @@ var UIColorPicker = class extends HTMLElement {
     if (notify) dispatchValue(this, this.value);
     return true;
   }
-  updateFromHsl() {
-    const hue = Number(this.hue.value);
-    const saturation = this._satX == null ? 1 : this._satX;
-    const value = 1 - (this._satY == null ? 0 : this._satY);
-    const rgb = hsvToRgb(hue, saturation, value);
+  updateFromHsv() {
+    const rgb = hsvToRgb(this._hue ?? 0, this._satX ?? 1, 1 - (this._satY ?? 0));
     this.setColor(rgbaToHex({ ...rgb, a: hexToRgba(this.value).a }), true);
   }
   updateAlpha() {
     const c = hexToRgba(this.value);
     this.setColor(rgbaToHex({ ...c, a: Number(this.alphaInput.value) / 100 }), true);
   }
+  trackPointer(event, update) {
+    this._dragCleanup?.();
+    const doc = this.ownerDocument;
+    const pointerId = Number.isFinite(event.pointerId) ? event.pointerId : null;
+    const matchesPointer = (next) => pointerId == null || !Number.isFinite(next.pointerId) || next.pointerId === pointerId;
+    const move = (next) => {
+      if (matchesPointer(next)) update(next);
+    };
+    const end = (next) => {
+      if (matchesPointer(next)) cleanup();
+    };
+    const cleanup = () => {
+      doc.removeEventListener("pointermove", move);
+      doc.removeEventListener("pointerup", end);
+      doc.removeEventListener("pointercancel", end);
+      if (this._dragCleanup === cleanup) this._dragCleanup = null;
+    };
+    this._dragCleanup = cleanup;
+    doc.addEventListener("pointermove", move);
+    doc.addEventListener("pointerup", end);
+    doc.addEventListener("pointercancel", end);
+    event.preventDefault?.();
+    update(event);
+  }
+  pickHue(event) {
+    if (this.disabled) return;
+    const update = (next) => {
+      const rect = this.hueWheel.getBoundingClientRect();
+      if (rect.width < 1 || rect.height < 1) return;
+      const dx = next.clientX - (rect.left + rect.width / 2);
+      const dy = next.clientY - (rect.top + rect.height / 2);
+      if (Math.hypot(dx, dy) < Math.min(rect.width, rect.height) * 0.34) return;
+      this._hue = (Math.atan2(dy, dx) * 180 / Math.PI + 90 + 360) % 360;
+      this.updateFromHsv();
+    };
+    this.trackPointer(event, update);
+  }
   pickSaturation(event) {
     if (this.disabled) return;
-    const update = (e) => {
+    const update = (next) => {
       const rect = this.saturation.getBoundingClientRect();
-      this._satX = clamp((e.clientX - rect.left) / Math.max(1, rect.width), 0, 1);
-      this._satY = clamp((e.clientY - rect.top) / Math.max(1, rect.height), 0, 1);
-      this.saturationThumb.style.left = this._satX * 100 + "%";
-      this.saturationThumb.style.top = this._satY * 100 + "%";
-      this.updateFromHsl();
+      if (rect.width < 1 || rect.height < 1) return;
+      this._satX = clamp((next.clientX - rect.left) / rect.width, 0, 1);
+      this._satY = clamp((next.clientY - rect.top) / rect.height, 0, 1);
+      this.updateFromHsv();
     };
-    update(event);
-    const move = (e) => update(e);
-    const end = () => {
-      document.removeEventListener("pointermove", move);
-      document.removeEventListener("pointerup", end);
-    };
-    document.addEventListener("pointermove", move);
-    document.addEventListener("pointerup", end, { once: true });
+    this.trackPointer(event, update);
+  }
+  hueKey(event) {
+    if (this.disabled) return;
+    const step = event.shiftKey ? 15 : 1;
+    let hue = this._hue ?? 0;
+    if (event.key === "ArrowRight" || event.key === "ArrowUp") hue += step;
+    else if (event.key === "ArrowLeft" || event.key === "ArrowDown") hue -= step;
+    else if (event.key === "PageUp") hue += 15;
+    else if (event.key === "PageDown") hue -= 15;
+    else if (event.key === "Home") hue = 0;
+    else if (event.key === "End") hue = 359;
+    else return;
+    event.preventDefault();
+    this._hue = (hue % 360 + 360) % 360;
+    this.updateFromHsv();
   }
   saturationKey(event) {
+    if (this.disabled) return;
     const step = event.shiftKey ? 0.1 : 0.02;
     if (!["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown"].includes(event.key)) return;
     event.preventDefault();
     this._satX = clamp((this._satX ?? 1) + (event.key === "ArrowRight" ? step : event.key === "ArrowLeft" ? -step : 0), 0, 1);
     this._satY = clamp((this._satY ?? 0) + (event.key === "ArrowDown" ? step : event.key === "ArrowUp" ? -step : 0), 0, 1);
-    this.updateFromHsl();
+    this.updateFromHsv();
   }
   sync() {
     if (!this.swatch) return;
     const c = hexToRgba(this.value);
     const hsv = rgbToHsv(c);
-    this.hue.value = String(Math.round(hsv.h));
+    if (hsv.s > 1e-4) this._hue = hsv.h;
     this._satX = hsv.s;
     this._satY = 1 - hsv.v;
+    const hue = Math.round(this._hue ?? 0) % 360;
+    const angle = (this._hue ?? 0) * Math.PI / 180;
     this.trigger.disabled = this.disabled;
     this.trigger.setAttribute("aria-disabled", String(this.disabled));
+    this.wheel.setAttribute("aria-disabled", String(this.disabled));
+    this.hueWheel.setAttribute("aria-disabled", String(this.disabled));
+    this.saturation.setAttribute("aria-disabled", String(this.disabled));
+    this.hueWheel.tabIndex = this.disabled ? -1 : 0;
+    this.saturation.tabIndex = this.disabled ? -1 : 0;
+    this.hueWheel.setAttribute("aria-valuenow", String(hue));
+    this.hueWheel.setAttribute("aria-valuetext", hue + " degrees");
+    this.saturation.setAttribute("aria-valuenow", String(Math.round(this._satX * 100)));
+    this.saturation.setAttribute("aria-valuetext", "Saturation " + Math.round(this._satX * 100) + "%, brightness " + Math.round((1 - this._satY) * 100) + "%");
+    this.hueThumb.style.left = 50 + 46 * Math.sin(angle) + "%";
+    this.hueThumb.style.top = 50 - 46 * Math.cos(angle) + "%";
     this.swatch.style.backgroundColor = this.color;
     this.valueText.textContent = this.value;
     this.hexInput.value = this.value;
@@ -3422,10 +3511,13 @@ var UIColorPicker = class extends HTMLElement {
     this.formValue.value = this.value;
     this.alphaRow.hidden = !this.hasAttribute("alpha");
     this.alphaInput.value = String(Math.round(c.a * 100));
-    this.saturation.style.setProperty("--ui-color-hue", "hsl(" + this.hue.value + " 100% 50%)");
+    this.saturation.style.setProperty("--ui-color-hue", "hsl(" + hue + " 100% 50%)");
     if (this.hasAttribute("alpha")) this.swatch.style.backgroundImage = "linear-gradient(45deg,var(--ui-surface-3) 25%,transparent 25%),linear-gradient(-45deg,var(--ui-surface-3) 25%,transparent 25%)";
-    this.saturationThumb.style.left = (this._satX ?? 1) * 100 + "%";
-    this.saturationThumb.style.top = (this._satY ?? 0) * 100 + "%";
+    this.saturationThumb.style.left = this._satX * 100 + "%";
+    this.saturationThumb.style.top = this._satY * 100 + "%";
+    this.presetRow?.querySelectorAll(".ui-color-preset").forEach((swatch) => {
+      swatch.setAttribute("aria-pressed", String(swatch.dataset.color === this.value));
+    });
   }
 };
 define("ui-color-picker", UIColorPicker);
