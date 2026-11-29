@@ -270,7 +270,9 @@ try {
     const topPart = layer.querySelector('.ui-tour-scrim-part--top');
     return {
       portal: layer.parentElement === document.body,
-      viewport: layerRect.top === 0 && layerRect.left === 0 && Math.round(layerRect.width) === innerWidth && Math.round(layerRect.height) === innerHeight,
+      viewport: layerRect.top === 0 && layerRect.left === 0 &&
+        Math.abs(layerRect.width - document.documentElement.clientWidth) < 1 &&
+        Math.abs(layerRect.height - document.documentElement.clientHeight) < 1,
       targetClickable: hit === target || target.contains(hit),
       cutoutAligned: Math.abs(parseFloat(topPart.style.height) - Math.max(0, targetRect.top - 8)) < 1
     };
