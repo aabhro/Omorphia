@@ -21,7 +21,7 @@ export class UIDataTable extends HTMLElement {
     this.filterInput.addEventListener('ui-input', () => this.setFilter(this.filterInput.value));
     this.toolbar.append(this.filterInput);
     this.columnMenu = h('ui-popover', { class: 'ui-table-columns', placement: 'bottom-end' });
-    const trigger = h('ui-button', { slot: 'trigger', variant: 'secondary', size: 'sm', icon: 'columns-3' }, 'Columns');
+    const trigger = h('ui-button', { slot: 'trigger', variant: 'secondary', size: 'sm', icon: 'panel-left' }, 'Columns');
     this.columnMenu.append(trigger);
     this.columnOptions = h('div', { class: 'ui-table-column-options' });
     this.columnMenu.append(this.columnOptions);
@@ -113,7 +113,7 @@ export class UIDataTable extends HTMLElement {
       const th = h('th', { scope: 'col', 'aria-sort': this._sort?.key === column.key ? (this._sort.direction === 'asc' ? 'ascending' : 'descending') : 'none' });
       const sortable = bool(this, 'sortable') || column.sortable;
       if (sortable) {
-        const button = h('button', { type: 'button', class: 'ui-table-sort' }, h('span', { text: column.label || column.key }), h('ui-icon', { name: this._sort?.key === column.key ? (this._sort.direction === 'asc' ? 'arrow-up' : 'arrow-down') : 'arrow-up-down', size: '13' }));
+        const button = h('button', { type: 'button', class: 'ui-table-sort' }, h('span', { text: column.label || column.key }), h('ui-icon', { name: this._sort?.key === column.key ? (this._sort.direction === 'asc' ? 'arrow-up' : 'arrow-down') : 'arrow-up', size: '13' }));
         button.addEventListener('click', () => {
           const direction = this._sort?.key === column.key && this._sort.direction === 'asc' ? 'desc' : 'asc';
           this._sort = { key: column.key, direction };
