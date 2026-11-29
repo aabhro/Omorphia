@@ -638,8 +638,14 @@ export class UITour extends HTMLElement {
     if (!this.steps.length) { emit(this, 'ui-error', { reason: 'no-steps' }); return false; }
     this._restoreFocus = document.activeElement;
     this._open = true;
-    if (!this.renderStep()) { this._open = false; return false; }
+    this._onTourKey = (event) => this.onTourKey(event);
+    this._onTourViewport = () => this.positionPanel();
+    this.ownerDocument.addEventListener('keydown', this._onTourKey, true);
+    window.addEventListener('resize', this._onTourViewport, { passive: true });
+    window.addEventListener('scroll', this._onTourViewport, { passive: true, capture: true });
+    if (!this.renderStep()) { this.removeTourListeners(); this._open = false; return false; }
     emit(this, 'ui-open', { index: this._index, step: this.steps[this._index] });
+    this.closeButton?.focus({ preventScroll: true });
     return true;
   }
   renderStep() {
@@ -657,12 +663,15 @@ export class UITour extends HTMLElement {
     target.classList.add('ui-tour-target');
     if (getComputedStyle(target).position === 'static') target.style.position = 'relative';
     target.style.zIndex = '1802';
-    target.setAttribute('aria-describedby', 'ui-tour-description');
+    const describedBy = (this._targetStyle.describedBy || '').split(/\s+/).filter(Boolean);
+    if (!describedBy.includes(this.descriptionNode?.id || '')) describedBy.push(this.descriptionNode?.id || 'ui-tour-description');
+    target.setAttribute('aria-describedby', describedBy.join(' '));
     if (!this.scrim) {
       this.scrim = h('div', { class: 'ui-tour-scrim', 'aria-hidden': 'true' });
-      this.panel = h('section', { class: 'ui-tour-panel', role: 'dialog', 'aria-modal': 'true', 'aria-labelledby': 'ui-tour-title', 'aria-describedby': 'ui-tour-description' });
-      this.titleNode = h('h3', { id: 'ui-tour-title', class: 'ui-tour-title' });
-      this.descriptionNode = h('p', { id: 'ui-tour-description', class: 'ui-tour-description' });
+      const titleId = uid('ui-tour-title'), descriptionId = uid('ui-tour-description');
+      this.panel = h('section', { class: 'ui-tour-panel', role: 'dialog', tabindex: '-1', 'aria-modal': 'true', 'aria-labelledby': titleId, 'aria-describedby': descriptionId });
+      this.titleNode = h('h3', { id: titleId, class: 'ui-tour-title' });
+      this.descriptionNode = h('p', { id: descriptionId, class: 'ui-tour-description' });
       this.counter = h('span', { class: 'ui-tour-counter' });
       this.previousButton = h('button', { type: 'button', class: 'ui-tour-step-button' }, 'Back');
       this.nextButton = h('button', { type: 'button', class: 'ui-tour-step-button ui-tour-step-button--primary' }, 'Next');
@@ -686,6 +695,45 @@ export class UITour extends HTMLElement {
     target.scrollIntoView?.({ behavior: window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'nearest', inline: 'nearest' });
     emit(this, 'ui-step', { index: this._index, step, target });
     return true;
+  }
+  onTourKey(event) {
+    if (!this.open || event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey) return;
+    if (event.key === 'Escape') {
+      event.preventDefault();
+      event.stopPropagation();
+      this.end('escape');
+      return;
+    }
+    if (event.key === 'ArrowRight') {
+      event.preventDefault();
+      this.nextStep();
+      return;
+    }
+    if (event.key === 'ArrowLeft') {
+      event.preventDefault();
+      this.previous();
+      return;
+    }
+    if (event.key !== 'Tab' || !this.panel) return;
+    const focusable = [...this.panel.querySelectorAll('button:not(:disabled),a[href],input:not(:disabled),[tabindex]:not([tabindex="-1"])')];
+    if (!focusable.length) { event.preventDefault(); this.panel.focus(); return; }
+    const first = focusable[0], last = focusable[focusable.length - 1], active = this.ownerDocument.activeElement;
+    if (event.shiftKey && (active === first || !this.panel.contains(active))) {
+      event.preventDefault();
+      last.focus();
+    } else if (!event.shiftKey && (active === last || !this.panel.contains(active))) {
+      event.preventDefault();
+      first.focus();
+    }
+  }
+  removeTourListeners() {
+    if (this._onTourKey) this.ownerDocument.removeEventListener('keydown', this._onTourKey, true);
+    if (this._onTourViewport) {
+      window.removeEventListener('resize', this._onTourViewport);
+      window.removeEventListener('scroll', this._onTourViewport, true);
+    }
+    this._onTourKey = null;
+    this._onTourViewport = null;
   }
   positionPanel() {
     if (!this.target || !this.panel) return;
@@ -723,6 +771,7 @@ export class UITour extends HTMLElement {
   }
   end(reason = 'programmatic') {
     if (!this.open) return;
+    this.removeTourListeners();
     this.restoreTarget();
     this.scrim?.remove();
     this.panel?.remove();
