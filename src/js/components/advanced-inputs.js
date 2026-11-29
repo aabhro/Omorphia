@@ -68,7 +68,7 @@ function hsvToRgb(hue, saturation, value) {
 }
 
 export class UIColorPicker extends HTMLElement {
-  static observedAttributes = ['value', 'name', 'disabled', 'alpha', 'label'];
+  static observedAttributes = ['value', 'name', 'disabled', 'alpha', 'label', 'presets', 'placement'];
   connectedCallback() {
     if (this.popoverElement) return;
     this._value = normalizeColor(valueAttr(this, 'value', '#8b8b8b')) || '#8b8b8b';
@@ -86,15 +86,9 @@ export class UIColorPicker extends HTMLElement {
     this.hexInput = h('input', { id: uid('ui-color-hex'), type: 'text', class: 'ui-color-hex', spellcheck: 'false', 'aria-label': 'Hex color', maxlength: '9' });
     this.alphaRow = h('label', { class: 'ui-color-alpha-row' }, h('span', { text: 'Opacity' }), this.alphaInput);
     this.presetRow = h('div', { class: 'ui-color-presets', role: 'group', 'aria-label': 'Color presets' });
-    const presets = ['#0a0a0a', '#737373', '#d4d4d4', '#f5f5f5', '#b58bbf', '#8aa1bd', '#a4b89c', '#d7b477'];
-    presets.forEach((color) => {
-      const swatch = h('button', { type: 'button', class: 'ui-color-preset', title: color, 'aria-label': 'Choose ' + color });
-      swatch.style.backgroundColor = color;
-      swatch.addEventListener('click', () => this.setColor(color));
-      this.presetRow.append(swatch);
-    });
+    this.renderPresets();
     this.panel.append(this.saturation, this.hue, this.alphaRow, h('label', { class: 'ui-color-hex-row' }, h('span', { text: 'Hex' }), this.hexInput), this.presetRow);
-    this.popoverElement = h('ui-popover', { placement: 'bottom-start' }, this.trigger, this.panel);
+    this.popoverElement = h('ui-popover', { placement: valueAttr(this, 'placement', 'bottom-start') }, this.trigger, this.panel);
     this.replaceChildren(this.popoverElement, this.formValue);
     this.trigger.addEventListener('click', () => { if (this.disabled) return; });
     this.hue.addEventListener('input', () => this.updateFromHsl());
@@ -107,7 +101,28 @@ export class UIColorPicker extends HTMLElement {
   attributeChangedCallback(name) {
     if (!this.popoverElement) return;
     if (name === 'value') this._value = normalizeColor(this.getAttribute('value')) || this._value;
+    else if (name === 'presets') this.renderPresets();
+    else if (name === 'placement' && this.popoverElement) this.popoverElement.setAttribute('placement', valueAttr(this, 'placement', 'bottom-start'));
+    else if (name === 'label' && this.trigger) this.trigger.setAttribute('aria-label', valueAttr(this, 'label', 'Choose color'));
     this.sync();
+  }
+  get presets() {
+    if (Array.isArray(this._presets)) return [...this._presets];
+    const raw = valueAttr(this, 'presets');
+    return raw ? raw.split(/[\s,]+/).map(normalizeColor).filter(Boolean) : ['#0a0a0a', '#737373', '#d4d4d4', '#f5f5f5', '#b58bbf', '#8aa1bd', '#a4b89c', '#d7b477'];
+  }
+  set presets(value) {
+    this._presets = Array.from(value || []).map(normalizeColor).filter(Boolean);
+    this.renderPresets();
+  }
+  renderPresets() {
+    if (!this.presetRow) return;
+    this.presetRow.replaceChildren(...this.presets.map((color) => {
+      const swatch = h('button', { type: 'button', class: 'ui-color-preset', title: color, 'aria-label': 'Choose ' + color });
+      swatch.style.backgroundColor = color;
+      swatch.addEventListener('click', () => this.setColor(color));
+      return swatch;
+    }));
   }
   get value() { return this._value || normalizeColor(valueAttr(this, 'value', '#8b8b8b')); }
   set value(value) { this.setColor(value, false); }
@@ -122,7 +137,7 @@ export class UIColorPicker extends HTMLElement {
   focus(options) { this.trigger?.focus(options); }
   setColor(value, notify = true) {
     const normalized = normalizeColor(value);
-    if (!normalized) return false;
+    if (!normalized) { emit(this, 'ui-error', { value, reason: 'invalid-color' }); return false; }
     this._value = normalized;
     this.setAttribute('value', normalized);
     this.sync();
@@ -189,15 +204,17 @@ export class UIColorPicker extends HTMLElement {
 define('ui-color-picker', UIColorPicker);
 
 export class UIFileUpload extends HTMLElement {
-  static observedAttributes = ['name', 'accept', 'multiple', 'disabled', 'max-files', 'max-size', 'label'];
+  static observedAttributes = ['name', 'accept', 'multiple', 'disabled', 'max-files', 'max-size', 'label', 'capture', 'hint'];
   connectedCallback() {
     if (this.input) return;
     this._files = [];
     this.formValue = hiddenField(valueAttr(this, 'name'));
-    this.input = h('input', { id: uid('ui-file-native'), type: 'file', class: 'ui-file-native', name: valueAttr(this, 'name'), accept: valueAttr(this, 'accept'), multiple: bool(this, 'multiple'), disabled: bool(this, 'disabled'), 'aria-label': valueAttr(this, 'label', 'Choose files') });
+    this.input = h('input', { id: uid('ui-file-native'), type: 'file', class: 'ui-file-native', name: valueAttr(this, 'name'), accept: valueAttr(this, 'accept'), capture: valueAttr(this, 'capture') || null, multiple: bool(this, 'multiple'), disabled: bool(this, 'disabled'), 'aria-label': valueAttr(this, 'label', 'Choose files') });
     this.trigger = h('ui-button', { variant: 'secondary', icon: 'upload' }, valueAttr(this, 'label', 'Choose files'));
     this.dropZone = h('div', { class: 'ui-file-dropzone', role: 'group', tabindex: '0', 'aria-label': 'File drop area' });
-    this.dropZone.append(h('ui-icon', { name: 'upload', size: '20' }), h('span', { class: 'ui-file-drop-copy', text: 'Drop files here or choose from your device' }), this.trigger);
+    this.hintNode = h('span', { class: 'ui-file-hint', text: valueAttr(this, 'hint') });
+    this.hintNode.hidden = !valueAttr(this, 'hint');
+    this.dropZone.append(h('ui-icon', { name: 'upload', size: '20' }), h('span', { class: 'ui-file-drop-copy', text: 'Drop files here or choose from your device' }), this.trigger, this.hintNode);
     this.fileList = h('ul', { class: 'ui-file-list', 'aria-live': 'polite' });
     this.error = h('p', { class: 'ui-file-error', role: 'alert', hidden: true });
     this.trigger.addEventListener('click', () => this.openPicker());
@@ -244,7 +261,12 @@ export class UIFileUpload extends HTMLElement {
     }
     this.showErrors(errors);
     this.sync();
-    if (added.length) emit(this, 'ui-change', { files: this.files });
+    if (added.length) {
+      const detail = { files: this.files, added };
+      emit(this, 'ui-input', detail);
+      emit(this, 'ui-change', detail);
+      emit(this, 'ui-files', detail);
+    }
     return added;
   }
   syncNativeFiles() {
@@ -271,12 +293,19 @@ export class UIFileUpload extends HTMLElement {
     if (!Number.isInteger(index) || index < 0 || index >= this._files.length) return false;
     this._files.splice(index, 1);
     this.sync();
-    emit(this, 'ui-change', { files: this.files });
+    const detail = { files: this.files, removed: index };
+    emit(this, 'ui-input', detail);
+    emit(this, 'ui-change', detail);
+    emit(this, 'ui-files', detail);
     return true;
   }
   sync() {
     if (!this.input) return;
     this.input.accept = valueAttr(this, 'accept');
+    if (valueAttr(this, 'capture')) this.input.setAttribute('capture', valueAttr(this, 'capture'));
+    else this.input.removeAttribute('capture');
+    this.hintNode.textContent = valueAttr(this, 'hint');
+    this.hintNode.hidden = !valueAttr(this, 'hint');
     this.input.multiple = bool(this, 'multiple');
     this.input.disabled = this.disabled;
     this.input.name = this.disabled ? '' : valueAttr(this, 'name');
