@@ -634,6 +634,7 @@ export class UITour extends HTMLElement {
   get open() { return !!this._open; }
   start(index = 0) {
     if (!this.isConnected) return false;
+    if (this.open) this.end('restart');
     this._index = clamp(Math.floor(Number(index) || 0), 0, Math.max(0, this.steps.length - 1));
     if (!this.steps.length) { emit(this, 'ui-error', { reason: 'no-steps' }); return false; }
     this._restoreFocus = this.ownerDocument.activeElement;
@@ -644,7 +645,7 @@ export class UITour extends HTMLElement {
     this.ownerDocument.addEventListener('keydown', this._onTourKey, true);
     this._view?.addEventListener('resize', this._onTourViewport, { passive: true });
     this._view?.addEventListener('scroll', this._onTourViewport, { passive: true, capture: true });
-    if (!this.renderStep()) { this.removeTourListeners(); this._open = false; return false; }
+    if (!this.renderStep()) { this.removeTourListeners(); this._open = false; this._restoreFocus = null; return false; }
     emit(this, 'ui-open', { index: this._index, step: this.steps[this._index] });
     this.closeButton?.focus({ preventScroll: true });
     return true;
