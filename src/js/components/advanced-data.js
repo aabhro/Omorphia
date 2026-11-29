@@ -100,7 +100,7 @@ export class UIDataTable extends HTMLElement {
     this.syncControls();
     this.columnOptions.replaceChildren(...this.columns.map((column) => {
       const label = h('label', { class: 'ui-table-column-option' });
-      const checkbox = h('input', { type: 'checkbox', checked: this._visible.has(column.key), 'aria-label': 'Show ' + (column.label || column.key) });
+      const checkbox = h('input', { id: uid('ui-table-column'), type: 'checkbox', checked: this._visible.has(column.key), 'aria-label': 'Show ' + (column.label || column.key) });
       checkbox.checked = this._visible.has(column.key);
       checkbox.addEventListener('change', () => this.setColumnVisible(column.key, checkbox.checked));
       label.append(checkbox, h('span', { text: column.label || column.key }));
@@ -137,7 +137,7 @@ export class UIDataTable extends HTMLElement {
     } else visibleRows.forEach(({ row, index }) => {
       const cells = [];
       if (bool(this, 'selectable')) {
-        const checkbox = h('input', { type: 'checkbox', 'aria-label': 'Select row ' + (index + 1) });
+        const checkbox = h('input', { id: uid('ui-table-row'), type: 'checkbox', 'aria-label': 'Select row ' + (index + 1) });
         checkbox.checked = this._selected.has(index);
         checkbox.addEventListener('change', () => {
           checkbox.checked ? this._selected.add(index) : this._selected.delete(index);
