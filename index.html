@@ -15,6 +15,14 @@
   <!-- The same two entry points developers use. Swap ./dist for https://cdn.jsdelivr.net/gh/aabhro/Omorphia@v1.4.0/dist to load from the CDN. -->
   <link rel="stylesheet" href="./dist/omorphia.min.css">
   <link rel="stylesheet" href="./showcase/showcase.css">
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/"
+      }
+    }
+  </script>
 </head>
 <body class="ui-root">
 <div class="shell">
@@ -44,32 +52,39 @@
     </div>
 
     <header class="hero">
-      <h1 class="ui-display">Interfaces shaped by light.</h1>
-      <p>Omorphia is a dependency-free UI library for websites. Use one stylesheet, one script, and native custom elements. Directional illumination adds a restrained highlight without turning every surface into an outline.</p>
-      <section class="main-reference ui-edge ui-edge--soft" id="main-reference" aria-labelledby="main-reference-title">
-        <div class="main-reference-header">
-          <div class="main-reference-intro">
-            <p class="main-reference-label">Main reference</p>
-            <h2 class="main-reference-title" id="main-reference-title">One stylesheet. One script.</h2>
-            <p class="main-reference-description">The complete Omorphia library, served straight from jsDelivr.</p>
-          </div>
-          <ui-button id="main-reference-copy" variant="subtle" size="sm" icon="copy">Copy both</ui-button>
-        </div>
-        <div class="main-reference-files" role="group" aria-label="Omorphia CDN files">
-          <div class="main-reference-file">
-            <div class="main-reference-file-head">
-              <div class="main-reference-file-name"><strong>Stylesheet</strong><span>CSS</span></div>
-              <a class="main-reference-open" href="https://cdn.jsdelivr.net/gh/aabhro/Omorphia@v1.4.0/dist/omorphia.min.css" target="_blank" rel="noopener noreferrer" aria-label="Open the Omorphia stylesheet on jsDelivr">Open CDN file <ui-icon name="external-link" size="13"></ui-icon></a>
+      <div class="hero-copy">
+        <h1 class="ui-display">Interfaces shaped by light.</h1>
+        <p>Omorphia is a dependency-free UI library for websites. Use one stylesheet, one script, and native custom elements. Directional illumination adds a restrained highlight without turning every surface into an outline.</p>
+      </div>
+      <section class="main-reference" id="main-reference" aria-label="Omorphia CDN installation" data-three-state="pending">
+        <div class="main-reference-stage" id="main-reference-stage">
+          <article class="main-reference-card ui-edge ui-edge--soft" id="main-reference-card" aria-labelledby="main-reference-title">
+            <div class="main-reference-extrusion" aria-hidden="true"></div>
+            <div class="main-reference-card-head">
+              <div class="main-reference-heading">
+                <p class="main-reference-label">Main reference · CDN</p>
+                <h2 class="main-reference-title" id="main-reference-title">One stylesheet. One script.</h2>
+              </div>
+              <ui-button id="main-reference-copy" variant="subtle" size="sm" icon="copy">Copy both</ui-button>
             </div>
-            <pre class="main-reference-code"><code data-reference-code="css">&lt;link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/aabhro/Omorphia@v1.4.0/dist/omorphia.min.css"&gt;</code></pre>
-          </div>
-          <div class="main-reference-file">
-            <div class="main-reference-file-head">
-              <div class="main-reference-file-name"><strong>Script</strong><span>JavaScript</span></div>
-              <a class="main-reference-open" href="https://cdn.jsdelivr.net/gh/aabhro/Omorphia@v1.4.0/dist/omorphia.min.js" target="_blank" rel="noopener noreferrer" aria-label="Open the Omorphia JavaScript bundle on jsDelivr">Open CDN file <ui-icon name="external-link" size="13"></ui-icon></a>
+            <p class="main-reference-description">Add both files to your page to get started.</p>
+            <div class="main-reference-files" role="group" aria-label="Omorphia CDN files">
+              <section class="main-reference-file" aria-labelledby="main-reference-css-label">
+                <div class="main-reference-file-head">
+                  <div class="main-reference-file-name"><strong id="main-reference-css-label">Stylesheet</strong><span>CSS</span></div>
+                  <a class="main-reference-open" href="https://cdn.jsdelivr.net/gh/aabhro/Omorphia@v1.4.0/dist/omorphia.min.css" target="_blank" rel="noopener noreferrer" aria-label="Open the Omorphia stylesheet on jsDelivr">Open file <ui-icon name="external-link" size="13"></ui-icon></a>
+                </div>
+                <pre class="main-reference-code"><code data-reference-code="css">&lt;link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/aabhro/Omorphia@v1.4.0/dist/omorphia.min.css"&gt;</code></pre>
+              </section>
+              <section class="main-reference-file" aria-labelledby="main-reference-js-label">
+                <div class="main-reference-file-head">
+                  <div class="main-reference-file-name"><strong id="main-reference-js-label">Script</strong><span>JavaScript</span></div>
+                  <a class="main-reference-open" href="https://cdn.jsdelivr.net/gh/aabhro/Omorphia@v1.4.0/dist/omorphia.min.js" target="_blank" rel="noopener noreferrer" aria-label="Open the Omorphia JavaScript bundle on jsDelivr">Open file <ui-icon name="external-link" size="13"></ui-icon></a>
+                </div>
+                <pre class="main-reference-code"><code data-reference-code="js">&lt;script src="https://cdn.jsdelivr.net/gh/aabhro/Omorphia@v1.4.0/dist/omorphia.min.js"&gt;&lt;/script&gt;</code></pre>
+              </section>
             </div>
-            <pre class="main-reference-code"><code data-reference-code="js">&lt;script src="https://cdn.jsdelivr.net/gh/aabhro/Omorphia@v1.4.0/dist/omorphia.min.js"&gt;&lt;/script&gt;</code></pre>
-          </div>
+          </article>
         </div>
       </section>
     </header>
@@ -533,5 +548,6 @@
 
 <script src="./dist/omorphia.min.js"></script>
 <script src="./showcase/showcase.js"></script>
+<script type="module" src="./showcase/main-reference-3d.js"></script>
 </body>
 </html>
