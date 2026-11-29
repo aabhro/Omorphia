@@ -52,6 +52,8 @@ https://raw.githubusercontent.com/aabhro/Omorphia/main/AI/AGENT-PROMPT.md
 
 Read AGENTS.md and AI/COMPONENT-CATALOG.md in full. Also read the full Modernimal Stylesheet, inspect Components/Modernimal.html, and read motion/README.md, motion/SKILL.md, motion/catalog.md, motion/tokens.css, motion/patterns.css, and motion/motion.js. Check motion/demo.html when needed.
 
+COMPONENT-FIRST RULE (NON-NEGOTIABLE): Map every interactive requirement to an exact catalogued Omorphia custom element. Inspect its implementation in src/js/, its styles in src/css/, and its working usage in index.html. Do not guess tag names, attributes, methods, events, or slots. If no component matches, label the gap NO BUILT-IN COMPONENT and get approval before proposing custom UI.
+
 Do not skip its pre-coding gates, component-first rules, design approval requirements, or final verification and reporting requirements.
 ~~~ 
 
