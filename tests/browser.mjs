@@ -273,12 +273,15 @@ try {
       viewport: layerRect.top === 0 && layerRect.left === 0 &&
         Math.abs(layerRect.width - document.documentElement.clientWidth) < 1 &&
         Math.abs(layerRect.height - document.documentElement.clientHeight) < 1,
+      layerRect: { x: layerRect.x, y: layerRect.y, width: layerRect.width, height: layerRect.height },
+      layoutViewport: { width: document.documentElement.clientWidth, height: document.documentElement.clientHeight, innerWidth, innerHeight },
+      position: getComputedStyle(layer).position,
       targetClickable: hit === target || target.contains(hit),
       cutoutAligned: Math.abs(parseFloat(topPart.style.height) - Math.max(0, targetRect.top - 8)) < 1
     };
   })()`);
   assert.equal(firstTourState.portal, true, 'tour overlay escapes a layout-contained host');
-  assert.equal(firstTourState.viewport, true, 'tour overlay covers the viewport rather than its host');
+  assert.equal(firstTourState.viewport, true, 'tour overlay covers the viewport rather than its host: ' + JSON.stringify(firstTourState));
   assert.equal(firstTourState.targetClickable, true, 'spotlight leaves the target interactive');
   assert.equal(firstTourState.cutoutAligned, true, 'scrim cutout follows the target during scrolling');
   await evaluate(`document.querySelector('#tour-test').nextStep()`);
