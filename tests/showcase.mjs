@@ -125,7 +125,12 @@ assert.doesNotMatch(showcaseStyles.slice(popoverStyleStart, popoverStyleEnd), /b
 assert.ok((d.querySelector('link[rel="icon"]')?.getAttribute('href') || '').endsWith('favicon.svg'));
 assert.match(d.title, /Omorphia/);
 const mainReference = d.getElementById('main-reference');
-assert.ok(mainReference?.classList.contains('ui-edge') && mainReference.classList.contains('ui-edge--soft'), 'the main CDN reference uses Omorphia edge illumination');
+const mainReferenceCard = d.getElementById('main-reference-card');
+assert.ok(mainReferenceCard?.classList.contains('ui-edge') && mainReferenceCard.classList.contains('ui-edge--soft'), 'the floating CDN card uses Omorphia edge illumination');
+assert.ok(d.getElementById('main-reference-stage'), 'the reference card has a dedicated 3D stage');
+const threeImportMap = JSON.parse(d.querySelector('script[type="importmap"]')?.textContent || '{}');
+assert.equal(threeImportMap.imports?.three, 'https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js', 'Three.js is pinned to a stable version');
+assert.ok(sourceHtml.includes('./showcase/main-reference-3d.js'), 'the showcase loads its progressive 3D enhancement');
 const referenceCss = mainReference.querySelector('[data-reference-code="css"]')?.textContent.trim();
 const referenceJs = mainReference.querySelector('[data-reference-code="js"]')?.textContent.trim();
 assert.equal(referenceCss, '<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/aabhro/Omorphia@v1.4.0/dist/omorphia.min.css">');
