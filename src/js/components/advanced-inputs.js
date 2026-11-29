@@ -484,6 +484,13 @@ export class UINumberInput extends HTMLElement {
     this.hiddenValue.value = String(this.value);
   }
   focus(options) { this.input?.focus(options); }
+  checkValidity() {
+    if (this.input) return this.input.checkValidity();
+    const value = Number(this.value);
+    const required = bool(this, 'required');
+    return (!required || this.value !== null) && (!Number.isFinite(this.min) || value >= this.min) && (!Number.isFinite(this.max) || value <= this.max);
+  }
+  reportValidity() { return this.input?.reportValidity() ?? this.checkValidity(); }
 }
 define('ui-number-input', UINumberInput);
 
