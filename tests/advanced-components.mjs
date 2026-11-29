@@ -90,10 +90,33 @@ await test('skeleton and empty state render accessible content',()=>{
  const skeleton=root.querySelector('ui-skeleton');assert.equal(skeleton.querySelectorAll('.ui-skeleton-shape').length,3);assert.equal(skeleton.getAttribute('aria-label'),'Loading projects');
  const empty=root.querySelector('ui-empty-state');assert.equal(empty.querySelector('.ui-empty-title').textContent,'Nothing here');assert.equal(empty.querySelector('.ui-empty-actions ui-button').textContent,'Create');assert.equal(empty.children.length,4);
 });
-await test('tour advances and restores target state when closed',()=>{
- const root=mount('<div id="tour-target">Target</div><ui-tour></ui-tour>'),el=root.querySelector('ui-tour');
+await test('tour portals its spotlight to the viewport and restores target state',()=>{
+ const root=mount('<div id="tour-target">Target</div><ui-tour></ui-tour>');
+ root.style.position='relative';root.style.contain='layout style';
+ const target=root.querySelector('#tour-target'),el=root.querySelector('ui-tour');
+ let scrollOptions=null;
+ target.getBoundingClientRect=()=>({left:120,top:100,right:220,bottom:150,width:100,height:50});
+ target.scrollIntoView=(options)=>{scrollOptions=options;};
  el.steps=[{selector:'#tour-target',title:'First',description:'First step'},{selector:'#tour-target',title:'Second'}];
- assert.equal(el.start(),true);assert.equal(el.target.id,'tour-target');assert.ok(el.target.classList.contains('ui-tour-target'));el.nextStep();assert.equal(el.counter.textContent,'2 of 2');
- el.end();assert.equal(el.open,false);assert.equal(el.target,null);assert.ok(!root.querySelector('#tour-target').classList.contains('ui-tour-target'));
+ assert.equal(el.start(),true);
+ assert.equal(el.target.id,'tour-target');
+ assert.ok(el.target.classList.contains('ui-tour-target'));
+ assert.equal(el.layer.parentElement,d.body,'the overlay escapes layout-contained demo wrappers');
+ assert.equal(el.panel.parentElement,el.layer,'the tooltip shares the viewport overlay layer');
+ assert.equal(el.scrimParts.length,4,'four scrim panels leave a real target cutout');
+ assert.equal(el.scrimParts[0].style.height,'92px','the spotlight cutout tracks the target rectangle');
+ assert.deepEqual(scrollOptions,{behavior:'smooth',block:'center',inline:'nearest'});
+ assert.equal(target.style.position,'','the tour does not alter target positioning');
+ assert.equal(target.style.zIndex,'','the tour does not alter target stacking');
+ assert.equal(target.getAttribute('aria-describedby'),el.descriptionNode.id);
+ el.nextStep();
+ assert.equal(el.counter.textContent,'2 of 2');
+ assert.equal(el.layer.parentElement,d.body,'the overlay remains viewport-rooted between steps');
+ el.end();
+ assert.equal(el.open,false);
+ assert.equal(el.target,null);
+ assert.equal(el.layer.isConnected,false);
+ assert.ok(!target.classList.contains('ui-tour-target'));
+ assert.equal(target.hasAttribute('aria-describedby'),false,'the original accessibility state is restored');
 });
 console.log('Advanced component checks passed ('+passed+').');dom.window.close();
