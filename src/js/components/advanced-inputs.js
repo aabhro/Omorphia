@@ -213,17 +213,20 @@ export class UIFileUpload extends HTMLElement {
       else if (maxSize > 0 && Number(file.size || 0) > maxSize) errors.push(file.name + ': file exceeds the size limit');
       else valid.push(file);
     });
+    let added = [];
     if (multiple) {
       const room = Math.max(0, maxFiles - this._files.length);
       if (valid.length > room) errors.push('Only ' + maxFiles + ' files can be selected');
-      this._files = [...this._files, ...valid.slice(0, room)];
+      added = valid.slice(0, room);
+      this._files = [...this._files, ...added];
     } else if (valid.length) {
-      this._files = [valid[valid.length - 1]];
+      added = [valid[valid.length - 1]];
+      this._files = added.slice();
     }
     this.showErrors(errors);
     this.sync();
-    if (valid.length) emit(this, 'ui-change', { files: this.files });
-    return multiple ? valid.slice(0, Math.max(0, maxFiles - (this._files.length - valid.length))) : (valid.length ? [valid[valid.length - 1]] : []);
+    if (added.length) emit(this, 'ui-change', { files: this.files });
+    return added;
   }
   showErrors(errors) {
     this.error.textContent = errors.join('. ');
@@ -575,6 +578,7 @@ function sanitizeHtml(value) {
         child.replaceWith(...child.childNodes);
         return;
       }
+      if (['SCRIPT', 'STYLE', 'IFRAME', 'OBJECT', 'EMBED', 'SVG', 'MATH'].includes(child.tagName)) { child.remove(); return; }
       const href = child.tagName === 'A' ? (child.getAttribute('href') || '').trim() : '';
       [...child.attributes].forEach((attribute) => child.removeAttribute(attribute.name));
       if (child.tagName === 'A' && /^(https?:|mailto:)/i.test(href)) {
@@ -599,8 +603,8 @@ export class UIRichTextEditor extends HTMLElement {
     if (this.editor) return;
     const initial = this._value ?? valueAttr(this, 'value', this.innerHTML);
     this.toolbar = h('div', { class: 'ui-rich-toolbar', role: 'toolbar', 'aria-label': 'Text formatting' });
-    [['bold','Bold','bold'],['italic','Italic','italic'],['underline','Underline','underline'],['insertUnorderedList','Bulleted list','list'],['insertOrderedList','Numbered list','list-ordered'],['formatBlock','Heading','heading'],['createLink','Link','link']].forEach(([command, label, iconName]) => {
-      const button = h('button', { type: 'button', class: 'ui-rich-tool', title: label, 'aria-label': label }, h('ui-icon', { name: iconName, size: '14' }));
+    [['bold','Bold','B'],['italic','Italic','I'],['underline','Underline','U'],['insertUnorderedList','Bulleted list','•'],['insertOrderedList','Numbered list','1.'],['formatBlock','Heading','H'],['createLink','Link','↗']].forEach(([command, label, glyph]) => {
+      const button = h('button', { type: 'button', class: 'ui-rich-tool', title: label, 'aria-label': label }, h('span', { text: glyph }));
       button.addEventListener('click', () => {
         if (command === 'formatBlock') this.exec(command, 'h3');
         else if (command === 'createLink') { const url = window.prompt('Link URL'); if (url) this.setLink(url); }
