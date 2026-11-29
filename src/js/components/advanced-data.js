@@ -81,10 +81,12 @@ export class UIDataTable extends HTMLElement {
     this.render();
   }
   go(page) {
+    const previousPage = this._page;
     const pages = Math.max(1, Math.ceil(this.filteredRows.length / this.pageSize));
     this._page = clamp(Math.floor(Number(page) || 1), 1, pages);
     this.setAttribute('page', String(this._page));
     this.render();
+    emit(this, 'ui-page', { page: this._page, pageSize: this.pageSize, previousPage });
   }
   setColumnVisible(key, visible) {
     const name = String(key);
@@ -491,7 +493,8 @@ export class UIRating extends HTMLElement {
   connectedCallback() {
     if (this.group) return;
     this._value = clamp(Number(attr(this, 'value', '0')) || 0, 0, this.max);
-    this.group = h('div', { class: 'ui-rating-stars', role: 'group', 'aria-label': attr(this, 'label', 'Rating') });
+    this.group = h('div', { class: 'ui-rating-stars', role: 'radiogroup', 'aria-label': attr(this, 'label', 'Rating') });
+    this.group.addEventListener('keydown', (event) => this.onKey(event));
     this.numeric = h('span', { class: 'ui-rating-value', 'aria-live': 'polite' });
     this.hiddenValue = hiddenField(attr(this, 'name'), this._value);
     this.replaceChildren(this.group, this.numeric, this.hiddenValue);
@@ -517,12 +520,30 @@ export class UIRating extends HTMLElement {
     if (notify) { emit(this, 'ui-input', { value: this.value }); emit(this, 'ui-change', { value: this.value }); }
     return true;
   }
+  onKey(event) {
+    if (this.disabled || bool(this, 'readonly')) return;
+    const step = bool(this, 'allow-half') ? Math.min(.5, Math.max(.1, Number(attr(this, 'step', '.5')) || .5)) : Math.max(.1, Number(attr(this, 'step', '1')) || 1);
+    let next = this.value;
+    if (event.key === 'ArrowRight' || event.key === 'ArrowUp') next += step;
+    else if (event.key === 'ArrowLeft' || event.key === 'ArrowDown') next -= step;
+    else if (event.key === 'Home') next = 0;
+    else if (event.key === 'End') next = this.max;
+    else return;
+    event.preventDefault();
+    this.setValue(next);
+    const index = clamp(Math.max(0, Math.ceil(this.value) - 1), 0, this.max - 1);
+    this.group.querySelectorAll('button')[index]?.focus();
+  }
   sync() {
     if (!this.group) return;
+    const activeIndex = this.group.contains(this.ownerDocument.activeElement)
+      ? Number(this.ownerDocument.activeElement.dataset.ratingIndex)
+      : null;
     const allowHalf = bool(this, 'allow-half');
+    const selectedIndex = clamp(Math.max(0, Math.ceil(this.value) - 1), 0, this.max - 1);
     this.group.replaceChildren(...Array.from({ length: this.max }, (_, index) => {
       const star = index + 1;
-      const button = h('button', { type: 'button', class: 'ui-rating-star', 'aria-label': star + ' of ' + this.max, 'aria-pressed': String(this.value >= star), disabled: this.disabled || bool(this, 'readonly') });
+      const button = h('button', { type: 'button', class: 'ui-rating-star', 'data-rating-index': String(index), role: 'radio', 'aria-label': star + ' of ' + this.max, 'aria-checked': String(this.value >= star), 'aria-pressed': String(this.value >= star), tabindex: index === selectedIndex ? '0' : '-1', disabled: this.disabled || bool(this, 'readonly') });
       const fill = clamp(this.value - index, 0, 1);
       button.style.setProperty('--ui-rating-fill', String(fill));
       button.append(h('span', { class: 'ui-rating-star-glyph', text: '★' }));
@@ -534,10 +555,16 @@ export class UIRating extends HTMLElement {
       return button;
     }));
     this.group.setAttribute('aria-disabled', String(this.disabled));
+    this.group.setAttribute('aria-readonly', String(bool(this, 'readonly')));
+    this.group.setAttribute('aria-valuemin', '0');
+    this.group.setAttribute('aria-valuemax', String(this.max));
+    this.group.setAttribute('aria-valuenow', String(this.value));
+    this.group.setAttribute('aria-valuetext', this.value + ' out of ' + this.max);
     this.numeric.hidden = !bool(this, 'show-value');
     this.numeric.textContent = this.value + ' / ' + this.max;
     this.hiddenValue.name = this.disabled ? '' : attr(this, 'name');
     this.hiddenValue.value = String(this.value);
+    if (activeIndex != null && Number.isFinite(activeIndex)) this.group.querySelectorAll('button')[clamp(activeIndex, 0, this.max - 1)]?.focus({ preventScroll: true });
   }
 }
 define('ui-rating', UIRating);
