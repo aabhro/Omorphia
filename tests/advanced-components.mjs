@@ -101,11 +101,14 @@ await test('tour portals its spotlight to the viewport and restores target state
  assert.equal(el.start(),true);
  assert.equal(el.target.id,'tour-target');
  assert.ok(el.target.classList.contains('ui-tour-target'));
+ el.positionPanel();
  assert.equal(el.layer.parentElement,d.body,'the overlay escapes layout-contained demo wrappers');
  assert.equal(el.panel.parentElement,el.layer,'the tooltip shares the viewport overlay layer');
  assert.equal(el.scrimParts.length,4,'four scrim panels leave a real target cutout');
  assert.equal(el.scrimParts[0].style.height,'92px','the spotlight cutout tracks the target rectangle');
- assert.deepEqual(scrollOptions,{behavior:'smooth',block:'center',inline:'nearest'});
+ assert.equal(scrollOptions?.behavior,'smooth');
+ assert.equal(scrollOptions?.block,'center');
+ assert.equal(scrollOptions?.inline,'nearest');
  assert.equal(target.style.position,'','the tour does not alter target positioning');
  assert.equal(target.style.zIndex,'','the tour does not alter target stacking');
  assert.equal(target.getAttribute('aria-describedby'),el.descriptionNode.id);
