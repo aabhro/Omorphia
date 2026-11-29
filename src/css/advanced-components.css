@@ -141,6 +141,7 @@ ui-split-panel[data-direction="vertical"] .ui-split-separator::after{width:34px;
 .ui-stepper-trigger.is-active .ui-stepper-number,.ui-stepper-trigger.is-complete .ui-stepper-number{border-color:var(--ui-text-muted);background:var(--ui-text);color:var(--ui-bg)}
 .ui-stepper-trigger.is-active .ui-stepper-label{color:var(--ui-text)}
 .ui-stepper-trigger:disabled{opacity:.35;cursor:not-allowed}
+ui-step{display:block}
 ui-step[hidden]{display:none}
 
 /* Timeline */
