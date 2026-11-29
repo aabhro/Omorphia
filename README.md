@@ -217,7 +217,7 @@ These elements are registered in the main JavaScript bundle and styled by the fu
 
 <code>ui-file-upload</code> exposes selected File objects through <code>.files</code> and validates type, byte size, and count. It selects local files only. It does not send them to a server. Your application handles the actual upload.
 
-<code>ui-color-picker</code> supports hue, saturation/lightness, alpha, presets, and hex input. Read <code>.value</code> as hex and <code>.color</code> as CSS color text.
+<code>ui-color-picker</code> uses a compact hue wheel with a saturation/brightness field, plus optional opacity, presets, and hex input. Read <code>.value</code> as hex and <code>.color</code> as CSS color text.
 
 <code>ui-combobox</code> accepts local <code>.data</code> or an async <code>.source(query, signal)</code> function. It supports value creation and abortable requests.
 

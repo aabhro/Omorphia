@@ -11,10 +11,37 @@ await test('registers and exports all advanced elements',()=>{
  for(const name of names)assert.equal(typeof O[name],'function',name);
  for(const tag of ['ui-color-picker','ui-file-upload','ui-combobox','ui-multi-select','ui-number-input','ui-otp-input','ui-rich-text-editor','ui-data-table','ui-tree-view','ui-split-panel','ui-stepper','ui-step','ui-timeline','ui-timeline-item','ui-rating','ui-skeleton','ui-empty-state','ui-tour'])assert.ok(w.customElements.get(tag),tag);
 });
-await test('color picker validates hex and alpha values',()=>{
+await test('color picker wheel selects hue, saturation, brightness, alpha and hex values',()=>{
  const el=mount('<ui-color-picker value="#b58bbf" alpha name="accent"></ui-color-picker>').querySelector('ui-color-picker');
- assert.equal(el.value,'#b58bbf');assert.equal(el.setColor('rgba(20,40,60,.5)'),true);assert.equal(el.value,'#14283c80');
- assert.equal(el.setColor('not-a-color'),false);assert.equal(el.querySelector('input[type=hidden]').value,'#14283c80');assert.ok(el.querySelectorAll('.ui-color-preset').length>=5);
+ assert.equal(el.value,'#b58bbf');
+ assert.ok(el.wheel.classList.contains('ui-color-wheel'));
+ assert.equal(el.hueWheel.getAttribute('role'),'slider');
+ assert.equal(el.saturation.getAttribute('role'),'slider');
+
+ el.hueWheel.getBoundingClientRect=()=>({left:0,top:0,width:200,height:200});
+ el.pickHue({clientX:100,clientY:0,preventDefault(){}});
+ assert.equal(el.hueWheel.getAttribute('aria-valuenow'),'0','the top of the wheel selects red');
+ assert.ok(el._dragCleanup,'pointer tracking is registered while dragging');
+ d.dispatchEvent(new w.Event('pointerup'));
+ assert.equal(el._dragCleanup,null,'pointer tracking is cleaned up on release');
+
+ el.saturation.getBoundingClientRect=()=>({left:100,top:100,width:100,height:100});
+ el.pickSaturation({clientX:200,clientY:100,preventDefault(){}});
+ assert.equal(el.value,'#ff0000','the saturation field can select fully saturated, full-brightness red');
+ el.hueWheel.dispatchEvent(new w.KeyboardEvent('keydown',{key:'ArrowRight',bubbles:true,cancelable:true}));
+ assert.equal(el.hueWheel.getAttribute('aria-valuenow'),'1','the hue wheel supports keyboard adjustment');
+
+ assert.equal(el.setColor('rgba(20,40,60,.5)'),true);
+ assert.equal(el.value,'#14283c80');
+ assert.equal(el.setColor('not-a-color'),false);
+ assert.equal(el.querySelector('input[type=hidden]').value,'#14283c80');
+ assert.ok(el.querySelectorAll('.ui-color-preset').length>=5);
+ el.setColor('#f5f5f5');
+ assert.equal(el.querySelector('.ui-color-preset[data-color="#f5f5f5"]').getAttribute('aria-pressed'),'true');
+ el.disabled=true;
+ assert.equal(el.hueWheel.getAttribute('aria-disabled'),'true');
+ el.remove();
+ assert.equal(el._dragCleanup,null,'disconnect cleans up active pointer listeners');
 });
 await test('file upload validates and preserves a valid file on invalid replacement',()=>{
  const el=mount('<ui-file-upload name="docs" accept=".pdf" multiple max-files="2" max-size="100"></ui-file-upload>').querySelector('ui-file-upload');
