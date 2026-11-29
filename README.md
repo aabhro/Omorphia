@@ -33,49 +33,23 @@
 
 ---
 
-<h2 align="center" id="quick-copy-ai-prompt">Quick copy AI prompt</h2>
+<h2 align="center" id="quick-copy-ai-prompt">AI agent prompt</h2>
 
 > [!IMPORTANT]
-> **AI agents must read the repository instructions before they start.** This prompt is the quick entry point. The mandatory component inventory is in [`AI/COMPONENT-CATALOG.md`](AI/COMPONENT-CATALOG.md). The full workflow is in [`AGENTS.md`](AGENTS.md) and [`AI/AGENT-PROMPT.md`](AI/AGENT-PROMPT.md).
+> **Use the canonical prompt, not a separate shortened instruction set.** The complete structured JSON prompt lives in [`AI/AGENT-PROMPT.md`](AI/AGENT-PROMPT.md). Copy that file in full into your AI coding agent.
 
-Copy the prompt below into your AI coding agent. Use the code block copy control. It directs the agent to both Omorphia and the Modernimal design system.
+The prompt defines the required repository and Modernimal references, pre-coding gates, component-first rules, design approval process, overlay and motion requirements, Omorphia invariants, and verification standards.
 
 ~~~text
-You are my product designer and engineering agent. I am building or improving an interface with Omorphia.
+You are my product designer and engineering agent. I am building or improving a UI with Omorphia.
 
-Omorphia repository: https://github.com/aabhro/Omorphia
-Use this exact repository as the source of truth. Inspect its README, AGENTS.md, AI/AGENT-PROMPT.md, source, tests, and build configuration before making changes.
+Before taking action, read and follow the complete canonical prompt:
+https://raw.githubusercontent.com/aabhro/Omorphia/main/AI/AGENT-PROMPT.md
 
-MANDATORY BEFORE YOU CODE:
-0. Read AI/COMPONENT-CATALOG.md in full. It is the verified inventory of Omorphia's real elements, attributes, events, methods, slots, and CSS primitives.
-1. Read the complete Omorphia AGENTS.md and AI/AGENT-PROMPT.md. Follow them as required project instructions.
-2. Inspect the existing project, its architecture, features, dependencies, source files, and tests before proposing changes.
-3. Read the full Modernimal Stylesheet from https://github.com/aabhro/Stylesheets/blob/main/Styles/Modernimal%20Stylesheet.md. Do not rely on summaries.
-4. Inspect https://github.com/aabhro/Stylesheets/blob/main/Components/Modernimal.html before creating UI components.
-5. Read the Stylesheets motion/README.md, motion/SKILL.md, motion/catalog.md, motion/tokens.css, motion/patterns.css, and motion/motion.js. Use motion/demo.html to verify patterns when needed. These references are mandatory, not optional inspiration.
-
-COMPONENT-FIRST RULE (NON-NEGOTIABLE):
-Before writing UI markup, read AI/COMPONENT-CATALOG.md in full and map every interactive requirement to an exact custom Omorphia element. Inspect its source in src/js/ and styles in src/css/, then follow the matching index.html example. **Do not author raw <button>, <input>, <textarea>, <select>, <option>, or <details> controls in new application UI.** Use ui-button, ui-input, ui-textarea, ui-select/ui-option, ui-checkbox, ui-radio, ui-switch, ui-range, ui-date-picker, ui-time-picker, ui-menu-item, ui-drawer, ui-accordion/ui-accordion-item, and the existing overlay/navigation components. Do not guess tag names, attributes, methods, events, or slots. Do not make home-made Button, Modal, Dropdown, Tabs, Search, Toast, Sidebar, Drawer, Select, or DatePicker replacements. CSS classes such as .ui-card and .ui-alert are static content patterns, not interactive control substitutes. If no built-in match exists, mark it NO BUILT-IN COMPONENT and explain the exact gap before proposing custom UI. Before delivery, audit every custom tag and authored control against the catalog and source.
-
-OVERLAYS AND MOTION:
-Do not add borders or outlines to menus, dropdowns, popovers, command/search panels, tooltips, drawers, or date/time panels. Keep them opaque and theme-aware through `--ui-overlay` and `--ui-overlay-text`. Reuse Omorphia's trigger-to-panel morph and accordion height transition. Respect prefers-reduced-motion.
-
-DESIGN CHOICE:
-For a new app, meaningful UI feature, or substantial redesign, first ask which direction to use unless I have already specified it: Modernimal (recommended), another named style from my Stylesheets repository, the existing project style, or a custom direction based on my references. Summarize the proposed design and ask what I want changed. Wait for approval before substantial implementation. For a focused bug fix or documentation-only task, preserve the existing style and do not ask unnecessary questions.
-
-WHEN MODERNIMAL IS SELECTED:
-Use its near-black editorial direction, approved neutral palette, restrained surfaces, readable typography, custom controls, accessible interactions, and purposeful motion. Keep floating menu and overlay surfaces opaque and theme-aware through `--ui-overlay` and `--ui-overlay-text`. Preserve the mandatory component and motion references. Ask me to approve an app accent color before building a Modernimal-based app, and make that accent editable later. Do not apply app-level accent settings to Omorphia library defaults unless I explicitly ask.
-
-OMORPHIA RULES:
-Preserve the framework-free, CDN-first architecture and native custom-element API. Keep the top-left / bottom-right directional edge illumination. In the Omorphia repository, edit src/ as the source of truth, never hand-edit generated dist/ bundles, and use the existing build script. Preserve the public API, themes, accessibility, keyboard behavior, reduced motion, and responsive layouts. Reuse existing components before inventing new ones.
-
-VERIFY:
-Inspect the final diff. Run npm run build and npm test when working in the Omorphia repository, plus relevant checks for the target app. Report exactly what was tested and disclose anything you could not verify. Never claim success without evidence.
-
-The [Stylesheets repository](https://github.com/aabhro/Stylesheets) is public. Agents can inspect every linked reference directly. For complete local access, run `git clone --depth 1 https://github.com/aabhro/Stylesheets.git /tmp/aabhro-Stylesheets`. No special permissions or prior checkout are required.
+Do not skip its pre-coding gates, component-first rules, design approval requirements, or final verification and reporting requirements.
 ~~~
 
-For the component inventory and agent setup, see [`AI/COMPONENT-CATALOG.md`](AI/COMPONENT-CATALOG.md), [`AGENTS.md`](AGENTS.md), and [`AI/AGENT-PROMPT.md`](AI/AGENT-PROMPT.md). Modernimal lives in the separate [Stylesheets repository](https://github.com/aabhro/Stylesheets).
+For the verified element inventory, see [`AI/COMPONENT-CATALOG.md`](AI/COMPONENT-CATALOG.md). Repository-wide instructions are in [`AGENTS.md`](AGENTS.md).
 
 <h2 align="center" id="overview"><img src="assets/icons/info.svg" width="18" height="18" alt="">&nbsp; Overview</h2>
 
