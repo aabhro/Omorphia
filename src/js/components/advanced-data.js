@@ -244,7 +244,7 @@ export class UITreeView extends HTMLElement {
     const id = String(node.id);
     const children = Array.isArray(node.children) ? node.children : [];
     const expanded = this.expanded.includes(id);
-    const row = h('div', { class: 'ui-tree-row', role: 'treeitem', 'data-node-id': id, 'aria-level': String(depth), 'aria-selected': String(this.value.includes(id)), 'aria-expanded': children.length ? String(expanded) : null, 'aria-disabled': String(!!node.disabled), tabindex: '-1', draggable: bool(this, 'drag-drop') && !node.disabled ? 'true' : null });
+    const row = h('div', { class: 'ui-tree-row', role: 'treeitem', 'data-node-id': id, 'data-tree-id': id, 'aria-level': String(depth), 'aria-selected': String(this.value.includes(id)), 'aria-expanded': children.length ? String(expanded) : null, 'aria-disabled': String(!!node.disabled), tabindex: '-1', draggable: bool(this, 'drag-drop') && !node.disabled ? 'true' : null });
     row.style.paddingLeft = (4 + (depth - 1) * 18) + 'px';
     if (children.length) {
       const toggle = h('button', { type: 'button', class: 'ui-tree-toggle', 'aria-label': (expanded ? 'Collapse ' : 'Expand ') + node.label }, h('ui-icon', { name: expanded ? 'chevron-down' : 'chevron-right', size: '13' }));
@@ -647,7 +647,7 @@ export class UITour extends HTMLElement {
       this.closeButton.addEventListener('click', () => this.end('close'));
       this.scrim.addEventListener('click', () => this.end('backdrop'));
     }
-    if (!this.scrim.isConnected) document.body.append(this.scrim, this.panel);
+    if (!this.scrim.isConnected) this.append(this.scrim, this.panel);
     this.scrim.style.zIndex = '1800';
     this.panel.style.zIndex = '1803';
     this.titleNode.textContent = step.title || 'Step ' + (this._index + 1);
