@@ -299,7 +299,7 @@ export class UIFileUpload extends HTMLElement {
     emit(this, 'ui-files', detail);
     return true;
   }
-  sync() {
+  sync(preserveInput = false) {
     if (!this.input) return;
     this.input.accept = valueAttr(this, 'accept');
     if (valueAttr(this, 'capture')) this.input.setAttribute('capture', valueAttr(this, 'capture'));
@@ -333,7 +333,7 @@ export class UIFileUpload extends HTMLElement {
 define('ui-file-upload', UIFileUpload);
 
 export class UICombobox extends HTMLElement {
-  static observedAttributes = ['value', 'name', 'disabled', 'placeholder', 'allow-create', 'min-chars', 'label'];
+  static observedAttributes = ['value', 'name', 'disabled', 'placeholder', 'allow-create', 'min-chars', 'label', 'required'];
   connectedCallback() {
     if (this.popoverElement) return;
     this.data = this.data || [];
@@ -345,6 +345,7 @@ export class UICombobox extends HTMLElement {
     this.input.value = this._value;
     this.trigger = h('span', { slot: 'trigger', class: 'ui-combobox-anchor' }, this.input);
     this.list = h('div', { class: 'ui-combobox-list', role: 'listbox', 'aria-label': valueAttr(this, 'label', 'Suggestions') });
+    this.list.addEventListener('keydown', (event) => this.onListKey(event));
     this.panel = h('div', { class: 'ui-combobox-panel' }, this.list);
     this.popoverElement = h('ui-popover', { placement: 'bottom-start' }, this.trigger, this.panel);
     this.input.addEventListener('ui-input', () => this.search(this.input.value));
@@ -369,11 +370,14 @@ export class UICombobox extends HTMLElement {
     this.input.disabled = this.disabled;
     this.input.setAttribute('placeholder', valueAttr(this, 'placeholder', 'Search options'));
     this.input.setAttribute('aria-expanded', String(this.popoverElement.open));
+    if (bool(this, 'required')) this.input.setAttribute('required', '');
+    else this.input.removeAttribute('required');
     this.formValue.name = this.disabled ? '' : valueAttr(this, 'name');
     this.formValue.value = this.value;
   }
   async search(query) {
     const q = String(query || '');
+    emit(this, 'ui-input', { value: q, query: q });
     if (this._controller) this._controller.abort();
     const controller = new AbortController();
     this._controller = controller;
@@ -411,8 +415,20 @@ export class UICombobox extends HTMLElement {
   }
   onKey(event) {
     if (event.key === 'ArrowDown' && this.popoverElement.open) { event.preventDefault(); this.list.querySelector('button:not(:disabled)')?.focus(); }
-    else if (event.key === 'Escape') this.close();
+    else if (event.key === 'Escape') { this.close(); this.focus(); }
     else if (event.key === 'Enter' && this.popoverElement.open) { event.preventDefault(); this.list.querySelector('button:not(:disabled)')?.click(); }
+  }
+  onListKey(event) {
+    const options = [...this.list.querySelectorAll('button:not(:disabled)')];
+    if (!options.length) return;
+    const current = options.indexOf(this.ownerDocument.activeElement);
+    if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+      event.preventDefault();
+      const direction = event.key === 'ArrowDown' ? 1 : -1;
+      options[(current + direction + options.length) % options.length]?.focus();
+    } else if (event.key === 'Home') { event.preventDefault(); options[0].focus(); }
+    else if (event.key === 'End') { event.preventDefault(); options.at(-1).focus(); }
+    else if (event.key === 'Escape') { event.preventDefault(); this.close(); this.focus(); }
   }
   choose(item) {
     if (!item || item.disabled || this.disabled) return;
@@ -503,8 +519,18 @@ export class UINumberInput extends HTMLElement {
     this.replaceChildren(this.field, this.hiddenValue);
     this.decrement.addEventListener('click', () => this.stepBy(-1));
     this.increment.addEventListener('click', () => this.stepBy(1));
-    this.input.addEventListener('input', () => { this._value = this.clamp(Number(this.input.value)); this.sync(); emit(this, 'ui-input', { value: this.value }); });
-    this.input.addEventListener('change', () => { this.sync(); emit(this, 'ui-change', { value: this.value }); });
+    this.input.addEventListener('input', () => {
+      const raw = this.input.value;
+      this._value = raw === '' ? null : (Number.isFinite(Number(raw)) ? Number(raw) : this._value);
+      this.sync(true);
+      emit(this, 'ui-input', { value: raw === '' ? null : Number(raw) });
+    });
+    this.input.addEventListener('change', () => {
+      const raw = this.input.value;
+      this._value = this.clamp(raw === '' ? (Number.isFinite(this.min) ? this.min : 0) : Number(raw));
+      this.sync();
+      emit(this, 'ui-change', { value: this.value });
+    });
     this.sync();
   }
   attributeChangedCallback(name) {
@@ -543,11 +569,11 @@ export class UINumberInput extends HTMLElement {
     this.input.readOnly = bool(this, 'readonly');
     this.input.required = bool(this, 'required');
     this.input.setAttribute('aria-label', valueAttr(this, 'label', 'Number'));
-    this.input.value = String(this.value);
+    if (!preserveInput) this.input.value = String(this.value);
     this.decrement.disabled = this.disabled || bool(this, 'readonly') || this.value <= this.min;
     this.increment.disabled = this.disabled || bool(this, 'readonly') || this.value >= this.max;
     this.hiddenValue.name = this.disabled ? '' : valueAttr(this, 'name');
-    this.hiddenValue.value = String(this.value);
+    this.hiddenValue.value = preserveInput && this.input.value === '' ? '' : String(this.value);
   }
   focus(options) { this.input?.focus(options); }
   checkValidity() {
@@ -648,6 +674,8 @@ function sanitizeHtml(value) {
       if (child.nodeType === 8) { child.remove(); return; }
       if (child.nodeType !== 1) return;
       if (!allowedTags.has(child.tagName)) {
+        if (['SCRIPT', 'STYLE', 'IFRAME', 'OBJECT', 'EMBED', 'SVG', 'MATH', 'TEMPLATE'].includes(child.tagName)) { child.remove(); return; }
+        clean(child);
         child.replaceWith(...child.childNodes);
         return;
       }
