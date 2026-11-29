@@ -81,9 +81,9 @@ export class UIColorPicker extends HTMLElement {
     this.saturation = h('div', { class: 'ui-color-saturation', role: 'slider', tabindex: '0', 'aria-label': 'Color saturation and brightness' });
     this.saturationThumb = h('span', { class: 'ui-color-saturation-thumb', 'aria-hidden': 'true' });
     this.saturation.append(this.saturationThumb);
-    this.hue = h('input', { type: 'range', class: 'ui-color-hue', min: '0', max: '360', step: '1', value: '0', 'aria-label': 'Hue' });
-    this.alphaInput = h('input', { type: 'range', class: 'ui-color-alpha', min: '0', max: '100', step: '1', value: '100', 'aria-label': 'Opacity' });
-    this.hexInput = h('input', { type: 'text', class: 'ui-color-hex', spellcheck: 'false', 'aria-label': 'Hex color', maxlength: '9' });
+    this.hue = h('input', { id: uid('ui-color-hue'), type: 'range', class: 'ui-color-hue', min: '0', max: '360', step: '1', value: '0', 'aria-label': 'Hue' });
+    this.alphaInput = h('input', { id: uid('ui-color-alpha'), type: 'range', class: 'ui-color-alpha', min: '0', max: '100', step: '1', value: '100', 'aria-label': 'Opacity' });
+    this.hexInput = h('input', { id: uid('ui-color-hex'), type: 'text', class: 'ui-color-hex', spellcheck: 'false', 'aria-label': 'Hex color', maxlength: '9' });
     this.alphaRow = h('label', { class: 'ui-color-alpha-row' }, h('span', { text: 'Opacity' }), this.alphaInput);
     this.presetRow = h('div', { class: 'ui-color-presets', role: 'group', 'aria-label': 'Color presets' });
     const presets = ['#0a0a0a', '#737373', '#d4d4d4', '#f5f5f5', '#b58bbf', '#8aa1bd', '#a4b89c', '#d7b477'];
@@ -194,14 +194,14 @@ export class UIFileUpload extends HTMLElement {
     if (this.input) return;
     this._files = [];
     this.formValue = hiddenField(valueAttr(this, 'name'));
-    this.input = h('input', { type: 'file', class: 'ui-file-native', accept: valueAttr(this, 'accept'), multiple: bool(this, 'multiple'), disabled: bool(this, 'disabled'), 'aria-label': valueAttr(this, 'label', 'Choose files') });
+    this.input = h('input', { id: uid('ui-file-native'), type: 'file', class: 'ui-file-native', name: valueAttr(this, 'name'), accept: valueAttr(this, 'accept'), multiple: bool(this, 'multiple'), disabled: bool(this, 'disabled'), 'aria-label': valueAttr(this, 'label', 'Choose files') });
     this.trigger = h('ui-button', { variant: 'secondary', icon: 'upload' }, valueAttr(this, 'label', 'Choose files'));
     this.dropZone = h('div', { class: 'ui-file-dropzone', role: 'group', tabindex: '0', 'aria-label': 'File drop area' });
     this.dropZone.append(h('ui-icon', { name: 'upload', size: '20' }), h('span', { class: 'ui-file-drop-copy', text: 'Drop files here or choose from your device' }), this.trigger);
     this.fileList = h('ul', { class: 'ui-file-list', 'aria-live': 'polite' });
     this.error = h('p', { class: 'ui-file-error', role: 'alert', hidden: true });
     this.trigger.addEventListener('click', () => this.openPicker());
-    this.input.addEventListener('change', () => { this.addFiles(Array.from(this.input.files || [])); this.input.value = ''; });
+    this.input.addEventListener('change', () => { this.addFiles(Array.from(this.input.files || [])); this.syncNativeFiles(); });
     this.dropZone.addEventListener('dragover', (e) => { e.preventDefault(); this.dropZone.classList.add('is-dragging'); });
     this.dropZone.addEventListener('dragleave', (e) => { if (!this.dropZone.contains(e.relatedTarget)) this.dropZone.classList.remove('is-dragging'); });
     this.dropZone.addEventListener('drop', (e) => { e.preventDefault(); this.dropZone.classList.remove('is-dragging'); this.addFiles(Array.from(e.dataTransfer?.files || [])); });
@@ -247,6 +247,21 @@ export class UIFileUpload extends HTMLElement {
     if (added.length) emit(this, 'ui-change', { files: this.files });
     return added;
   }
+  syncNativeFiles() {
+    if (!this.input) return;
+    const current = Array.from(this.input.files || []);
+    const same = current.length === this._files.length && current.every((file, index) => file === this._files[index]);
+    if (same) return;
+    try {
+      if (typeof DataTransfer !== 'undefined') {
+        const transfer = new DataTransfer();
+        this._files.forEach((file) => transfer.items.add(file));
+        this.input.files = transfer.files;
+      } else if (current.length) this.input.value = '';
+    } catch {
+      if (current.length) this.input.value = '';
+    }
+  }
   showErrors(errors) {
     this.error.textContent = errors.join('. ');
     this.error.hidden = !errors.length;
@@ -264,10 +279,12 @@ export class UIFileUpload extends HTMLElement {
     this.input.accept = valueAttr(this, 'accept');
     this.input.multiple = bool(this, 'multiple');
     this.input.disabled = this.disabled;
+    this.input.name = this.disabled ? '' : valueAttr(this, 'name');
     this.trigger.disabled = this.disabled;
     this.dropZone.setAttribute('aria-disabled', String(this.disabled));
-    this.formValue.name = this.disabled ? '' : valueAttr(this, 'name');
+    this.formValue.name = '';
     this.formValue.value = this.files.map((file) => file.name).join(',');
+    this.syncNativeFiles();
     this.fileList.replaceChildren(...this.files.map((file, index) => {
       const row = h('li', { class: 'ui-file-item' }, h('span', { class: 'ui-file-name', text: file.name }), h('span', { class: 'ui-file-size', text: this.formatSize(file.size) }));
       const remove = h('button', { type: 'button', class: 'ui-file-remove', 'aria-label': 'Remove ' + file.name }, h('ui-icon', { name: 'x', size: '14' }));
@@ -448,7 +465,7 @@ export class UINumberInput extends HTMLElement {
   connectedCallback() {
     if (this.input) return;
     this._value = this.clamp(Number(valueAttr(this, 'value', '0')));
-    this.input = h('input', { type: 'number', class: 'ui-number-control', min: valueAttr(this, 'min'), max: valueAttr(this, 'max'), step: valueAttr(this, 'step', '1'), disabled: bool(this, 'disabled'), readonly: bool(this, 'readonly'), required: bool(this, 'required'), placeholder: valueAttr(this, 'placeholder'), 'aria-label': valueAttr(this, 'label', 'Number') });
+    this.input = h('input', { id: uid('ui-number-input'), type: 'number', class: 'ui-number-control', min: valueAttr(this, 'min'), max: valueAttr(this, 'max'), step: valueAttr(this, 'step', '1'), disabled: bool(this, 'disabled'), readonly: bool(this, 'readonly'), required: bool(this, 'required'), placeholder: valueAttr(this, 'placeholder'), 'aria-label': valueAttr(this, 'label', 'Number') });
     this.input.value = String(this._value);
     this.decrement = h('button', { type: 'button', class: 'ui-number-step', 'aria-label': 'Decrease value' }, h('ui-icon', { name: 'minus', size: '14' }));
     this.increment = h('button', { type: 'button', class: 'ui-number-step', 'aria-label': 'Increase value' }, h('ui-icon', { name: 'plus', size: '14' }));
@@ -538,7 +555,7 @@ export class UIOtpInput extends HTMLElement {
     if (!this.group) return;
     const old = this.value;
     this.inputs = Array.from({ length: this.length }, (_, index) => {
-      const input = h('input', { type: 'text', class: 'ui-otp-cell', inputmode: valueAttr(this, 'inputmode', 'numeric'), maxlength: '1', autocomplete: index === 0 ? 'one-time-code' : 'off', 'aria-label': 'Digit ' + (index + 1) + ' of ' + this.length });
+      const input = h('input', { id: uid('ui-otp-digit'), type: 'text', class: 'ui-otp-cell', inputmode: valueAttr(this, 'inputmode', 'numeric'), maxlength: '1', autocomplete: index === 0 ? 'one-time-code' : 'off', 'aria-label': 'Digit ' + (index + 1) + ' of ' + this.length });
       input.addEventListener('input', () => {
         let value = input.value;
         if (valueAttr(this, 'inputmode', 'numeric') === 'numeric') value = value.replace(/\D/g, '');
