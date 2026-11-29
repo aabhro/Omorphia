@@ -279,6 +279,7 @@ export class UICombobox extends HTMLElement {
     this.panel = h('div', { class: 'ui-combobox-panel' }, this.list);
     this.popover = h('ui-popover', { placement: 'bottom-start' }, this.trigger, this.panel);
     this.input.addEventListener('ui-input', () => this.search(this.input.value));
+    this.input.addEventListener('click', (event) => event.stopPropagation());
     this.input.addEventListener('keydown', (e) => this.onKey(e));
     this.popover.addEventListener('ui-close', () => this.input.setAttribute('aria-expanded', 'false'));
     this.replaceChildren(this.popover, this.formValue);
@@ -407,7 +408,6 @@ export class UIMultiSelect extends UISelect {
       const row = h('button', { class: 'ui-select-option', type: 'button', role: 'option', 'data-ui-option-index': String(index), 'aria-selected': String(selected), disabled: option.disabled });
       if (option.hasAttribute('icon')) row.append(h('ui-icon', { name: option.getAttribute('icon') }));
       row.append(h('span', { class: 'ui-select-option-copy' }, h('span', { class: 'ui-select-option-label', text: option.label })), h('ui-icon', { class: 'ui-select-option-check', name: 'check' }));
-      row.addEventListener('click', () => this.choose(option));
       this.list.append(row);
     });
   }
@@ -575,11 +575,11 @@ function sanitizeHtml(value) {
         child.replaceWith(...child.childNodes);
         return;
       }
+      const href = child.tagName === 'A' ? (child.getAttribute('href') || '').trim() : '';
       [...child.attributes].forEach((attribute) => child.removeAttribute(attribute.name));
-      if (child.tagName === 'A') {
-        const old = node.querySelector('a')?.getAttribute('href') || '';
-        const href = old.trim();
-        if (/^(https?:|mailto:)/i.test(href)) { child.setAttribute('href', href); child.setAttribute('rel', 'noopener noreferrer'); }
+      if (child.tagName === 'A' && /^(https?:|mailto:)/i.test(href)) {
+        child.setAttribute('href', href);
+        child.setAttribute('rel', 'noopener noreferrer');
       }
       clean(child);
     });
