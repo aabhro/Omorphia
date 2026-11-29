@@ -131,8 +131,8 @@ assert.ok(d.getElementById('main-reference-stage'), 'the reference card has a de
 const threeImportMap = JSON.parse(d.querySelector('script[type="importmap"]')?.textContent || '{}');
 assert.equal(threeImportMap.imports?.three, 'https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js', 'Three.js is pinned to a stable version');
 assert.ok(sourceHtml.includes('./showcase/main-reference-3d.js'), 'the showcase loads its progressive 3D enhancement');
-const showcaseCss = readFileSync('showcase/showcase.css', 'utf8');
-assert.match(showcaseCss, /user-select:\s*text\s*!important/, 'the real DOM card remains selectable after CSS3DRenderer mounts it');
+const referenceShowcaseCss = readFileSync('showcase/showcase.css', 'utf8');
+assert.match(referenceShowcaseCss, /user-select:\s*text\s*!important/, 'the real DOM card remains selectable after CSS3DRenderer mounts it');
 const referenceModule = readFileSync('showcase/main-reference-3d.js', 'utf8');
 assert.match(referenceModule, /import\("three\/addons\/renderers\/CSS3DRenderer\.js"\)/, 'the card uses Three.js CSS3DRenderer');
 assert.match(referenceModule, /Promise\.race/, 'a stalled CDN request falls back without blocking the showcase');
