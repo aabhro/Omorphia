@@ -203,6 +203,7 @@ section.block > header p { margin: 6px 0 0; color: var(--ui-text-muted); max-wid
   box-shadow: 0 30px 75px rgb(0 0 0 / .34), 0 8px 22px rgb(0 0 0 / .22);
   transform-style: preserve-3d;
   backface-visibility: hidden;
+  user-select: text !important;
 }
 .main-reference-extrusion {
   position: absolute;
