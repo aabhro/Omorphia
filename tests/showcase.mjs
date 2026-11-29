@@ -97,7 +97,7 @@ for (const id of advancedNames) assert.ok(d.getElementById(id), id + ' advanced 
 assert.ok(d.getElementById('color-picker-demo').querySelector('.ui-color-wheel'), 'advanced color picker renders its hue wheel');
 assert.equal(d.getElementById('data-table-demo').data.length, 6, 'data table gets example rows');
 assert.equal(d.getElementById('tree-view-demo').visibleNodes().length, 6, 'tree renders expanded hierarchy');
-assert.ok(d.getElementById('color-picker-demo').querySelector('.ui-color-wheel'), 'advanced color picker renders its hue wheel');
+
 const tour = d.getElementById('tour-demo');
 assert.equal(tour.steps.length, 3, 'tour has three walkthrough steps');
 assert.ok((tour.compareDocumentPosition(d.getElementById('color-picker-demo')) & dom.window.Node.DOCUMENT_POSITION_FOLLOWING) !== 0, 'tour launch appears before the first target');
