@@ -16,9 +16,12 @@ if (section && stage && card) {
     const mount = async () => {
       let renderer;
       try {
-        const [{ CSS3DObject, CSS3DRenderer }, { MathUtils, PerspectiveCamera, Scene }] = await Promise.all([
-          import("three/addons/renderers/CSS3DRenderer.js"),
-          import("three")
+        const [{ CSS3DObject, CSS3DRenderer }, { MathUtils, PerspectiveCamera, Scene }] = await Promise.race([
+          Promise.all([
+            import("three/addons/renderers/CSS3DRenderer.js"),
+            import("three")
+          ]),
+          new Promise((_, reject) => window.setTimeout(() => reject(new Error("Three.js CDN request timed out")), 4500))
         ]);
         const scene = new Scene();
         const camera = new PerspectiveCamera(34, 1, 1, 3000);
