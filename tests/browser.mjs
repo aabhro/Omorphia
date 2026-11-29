@@ -277,43 +277,19 @@ try {
       viewport: layerRect.top === 0 && layerRect.left === 0 &&
         Math.abs(layerRect.width - document.documentElement.clientWidth) < 1 &&
         Math.abs(layerRect.height - document.documentElement.clientHeight) < 1,
-      layerRect: { x: layerRect.x, y: layerRect.y, width: layerRect.width, height: layerRect.height },
-      layoutViewport: { width: document.documentElement.clientWidth, height: document.documentElement.clientHeight, innerWidth, innerHeight },
-      position: getComputedStyle(layer).position,
       targetClickable: hit === target || target.contains(hit),
-      hit: hit ? { tag: hit.localName, id: hit.id, className: String(hit.className || '') } : null,
-      targetRect: { left: targetRect.left, top: targetRect.top, right: targetRect.right, bottom: targetRect.bottom },
-      scrimRects: [...layer.querySelectorAll('.ui-tour-scrim-part')].map((part) => { const r = part.getBoundingClientRect(); return { className: part.className, left: r.left, top: r.top, right: r.right, bottom: r.bottom, pointerEvents: getComputedStyle(part).pointerEvents }; }),
       cutoutAligned: Math.abs(parseFloat(topPart.style.height) - Math.max(0, targetRect.top - 8)) < 1
     };
   })()`);
   assert.equal(firstTourState.portal, true, 'tour overlay escapes a layout-contained host');
-  assert.equal(firstTourState.viewport, true, 'tour overlay covers the viewport rather than its host: ' + JSON.stringify(firstTourState));
-  assert.equal(firstTourState.targetClickable, true, 'spotlight leaves the target interactive: ' + JSON.stringify(firstTourState));
+  assert.equal(firstTourState.viewport, true, 'tour overlay covers the viewport rather than its host');
+  assert.equal(firstTourState.targetClickable, true, 'spotlight leaves the target interactive');
   assert.equal(firstTourState.cutoutAligned, true, 'scrim cutout follows the target during scrolling');
   await evaluate(`document.querySelector('#tour-test').nextStep()`);
-  try {
-    await waitFor(`(() => {
-      const r = document.querySelector('#tour-target-b').getBoundingClientRect();
-      return Math.abs((r.top + r.bottom) / 2 - innerHeight / 2) < 80;
-    })()`, 'tour scrolls to the next target instead of drifting');
-  } catch (error) {
-    const geometry = await evaluate(`(() => {
-      const target = document.querySelector('#tour-target-b');
-      const rect = target.getBoundingClientRect();
-      const scroll = document.scrollingElement;
-      return {
-        rect: { top: rect.top, bottom: rect.bottom, height: rect.height },
-        scrollTop: scroll.scrollTop,
-        scrollHeight: scroll.scrollHeight,
-        bodyHeight: document.body.getBoundingClientRect().height,
-        viewport: innerHeight,
-        tourIndex: document.querySelector('#tour-test')._index,
-        targetConnected: target.isConnected
-      };
-    })()`);
-    throw new Error(error.message + ': ' + JSON.stringify(geometry));
-  }
+  await waitFor(`(() => {
+    const r = document.querySelector('#tour-target-b').getBoundingClientRect();
+    return Math.abs((r.top + r.bottom) / 2 - innerHeight / 2) < 80;
+  })()`, 'tour scrolls to the next target instead of drifting');
   const secondTourState = await evaluate(`(() => {
     const layer = document.querySelector('.ui-tour-layer');
     const panel = document.querySelector('.ui-tour-panel').getBoundingClientRect();
@@ -324,15 +300,12 @@ try {
       portal: layer.parentElement === document.body,
       panelInViewport: panel.top >= 0 && panel.bottom <= innerHeight,
       targetClickable: hit === target || target.contains(hit),
-      hit: hit ? { tag: hit.localName, id: hit.id, className: String(hit.className || '') } : null,
-      targetRect: { left: rect.left, top: rect.top, right: rect.right, bottom: rect.bottom },
-      scrimRects: [...layer.querySelectorAll('.ui-tour-scrim-part')].map((part) => { const r = part.getBoundingClientRect(); return { className: part.className, left: r.left, top: r.top, right: r.right, bottom: r.bottom }; }),
       title: document.querySelector('.ui-tour-title').textContent
     };
   })()`);
   assert.equal(secondTourState.portal, true, 'tour remains viewport-rooted on later steps');
   assert.equal(secondTourState.panelInViewport, true, 'tour tooltip stays within the viewport');
-  assert.equal(secondTourState.targetClickable, true, 'later spotlight targets remain interactive: ' + JSON.stringify(secondTourState));
+  assert.equal(secondTourState.targetClickable, true, 'later spotlight targets remain interactive');
   assert.equal(secondTourState.title, 'Second target');
   const tourCleanup = await evaluate(`(() => {
     const tour = document.querySelector('#tour-test');
