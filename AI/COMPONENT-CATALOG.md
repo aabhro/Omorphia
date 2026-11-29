@@ -48,7 +48,7 @@ For every task that creates or changes interface markup:
 | <code>&lt;ui-popover&gt;</code> | Anchored floating content | [popover.js](../src/js/components/popover.js) |
 | <code>&lt;ui-dropdown&gt;</code> | Keyboard-accessible action menu | [popover.js](../src/js/components/popover.js) |
 | <code>&lt;ui-menu-item&gt;</code> | Custom menu row used inside `ui-dropdown` | [menu-item.js](../src/js/components/menu-item.js) |
-| <code>&lt;ui-color-picker&gt;</code> | Hue, saturation/lightness, alpha, presets, and hex input | [advanced-inputs.js](../src/js/components/advanced-inputs.js) |
+| <code>&lt;ui-color-picker&gt;</code> | Hue wheel, saturation/brightness, alpha, presets, and hex input | [advanced-inputs.js](../src/js/components/advanced-inputs.js) |
 | <code>&lt;ui-file-upload&gt;</code> | Local file picker and drag/drop with validation | [advanced-inputs.js](../src/js/components/advanced-inputs.js) |
 | <code>&lt;ui-combobox&gt;</code> | Searchable local/async selection and value creation | [advanced-inputs.js](../src/js/components/advanced-inputs.js) |
 | <code>&lt;ui-multi-select&gt;</code> | Grouped multi-choice with removable tags | [advanced-inputs.js](../src/js/components/advanced-inputs.js) |
@@ -323,7 +323,7 @@ Use <code>&lt;ui-sidebar&gt;</code> with nested <code>&lt;ui-sidebar-item&gt;</c
 
 ### Advanced inputs
 
-<code>ui-color-picker</code> supports hue, saturation/lightness, alpha, presets, and hex input. Attributes include <code>value</code>, <code>name</code>, <code>label</code>, <code>disabled</code>, <code>alpha</code>, <code>presets</code>, and <code>placement</code>. Read <code>.value</code> as hex and <code>.color</code> as CSS color text. Methods: <code>setColor(value, notify?)</code>, <code>show()</code>, <code>hide()</code>, and <code>focus()</code>. Emits <code>ui-input</code>, <code>ui-change</code>, and <code>ui-error</code>.
+<code>ui-color-picker</code> uses a hue wheel and saturation/brightness field, with optional alpha, presets, and hex input. Attributes include <code>value</code>, <code>name</code>, <code>label</code>, <code>disabled</code>, <code>alpha</code>, <code>presets</code>, and <code>placement</code>. Read <code>.value</code> as hex and <code>.color</code> as CSS color text. Methods: <code>setColor(value, notify?)</code>, <code>show()</code>, <code>hide()</code>, and <code>focus()</code>. Emits <code>ui-input</code>, <code>ui-change</code>, and <code>ui-error</code>.
 
 <code>ui-file-upload</code> accepts <code>accept</code>, <code>multiple</code>, <code>disabled</code>, <code>name</code>, <code>max-size</code> (bytes), <code>max-files</code>, <code>capture</code>, <code>label</code>, and <code>hint</code>. Read selected <code>File[]</code> through <code>.files</code>, or call <code>.addFiles(files)</code> and <code>.removeFile(index)</code>. Events: <code>ui-input</code>, <code>ui-change</code>, <code>ui-files</code>, and <code>ui-error</code>. It selects local files only. It does not send them to a server.
 
