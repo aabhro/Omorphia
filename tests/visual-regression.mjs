@@ -35,7 +35,20 @@ try{
  assert.equal(await page.locator('#stepper-demo').evaluate(el=>el.steps.length),3);
  await page.locator('#advanced-library').scrollIntoViewIfNeeded();await page.screenshot({path:resolve(output,'advanced-components.png'),fullPage:true,animations:'disabled'});
  const color=page.locator('#color-picker-demo');await color.evaluate(el=>el.show());assert.equal(await color.evaluate(el=>el.popoverElement.open),true);
- await page.screenshot({path:resolve(output,'advanced-color-picker-open.png'),fullPage:true,animations:'disabled'});await color.evaluate(el=>el.hide());
+ const hueWheel=color.locator('.ui-color-hue-wheel'),svField=color.locator('.ui-color-saturation');
+ assert.ok(await hueWheel.isVisible(),'the circular hue ring is visible');
+ assert.ok(await svField.isVisible(),'the saturation and brightness field is visible');
+ const wheelSize=await color.locator('.ui-color-wheel').boundingBox();
+ assert.ok(wheelSize&&wheelSize.width>=190&&Math.abs(wheelSize.width-wheelSize.height)<1,'the picker presents a compact circular wheel');
+ await page.screenshot({path:resolve(output,'advanced-color-picker-open.png'),fullPage:true,animations:'disabled'});
+ const ringBox=await hueWheel.boundingBox();
+ await page.mouse.click(ringBox.x+ringBox.width/2,ringBox.y+8);
+ assert.equal(await hueWheel.getAttribute('aria-valuenow'),'0','the top of the hue ring selects red');
+ const fieldBox=await svField.boundingBox();
+ await page.mouse.click(fieldBox.x+fieldBox.width-2,fieldBox.y+2);
+ assert.ok(Number(await svField.getAttribute('aria-valuenow'))>=95,'the saturation field responds to pointer selection');
+ assert.match(await color.evaluate(el=>el.value),/^#f[0-9a-f]{5,7}$/i,'wheel interaction updates the public hex value');
+ await color.evaluate(el=>el.hide());
  const tour=page.locator('#tour-demo');await tour.evaluate(el=>el.start());assert.equal(await tour.evaluate(el=>el.open),true);
  assert.equal(await tour.evaluate(el=>el.layer.parentElement===document.body),true,'guided tour UI is portalled out of layout-contained demo wrappers');
  const tourLayer=page.locator('body > .ui-tour-layer');assert.ok(await tourLayer.isVisible());
@@ -45,6 +58,10 @@ try{
  await mobile.goto('http://127.0.0.1:'+address.port+'/index.html',{waitUntil:'domcontentloaded'});await mobile.waitForFunction(()=>document.querySelector('#data-table-demo')?.data?.length===6);
  await mobile.locator('#advanced-library').scrollIntoViewIfNeeded();const width=await mobile.evaluate(()=>({viewport:document.documentElement.clientWidth,page:document.documentElement.scrollWidth}));
  assert.ok(width.page<=width.viewport+1,'advanced showcase must not cause page overflow: '+JSON.stringify(width));
+ const mobileColor=mobile.locator('#color-picker-demo');await mobileColor.evaluate(el=>el.show());
+ const mobileWheel=await mobileColor.locator('.ui-color-wheel').boundingBox();
+ assert.ok(mobileWheel&&mobileWheel.width<=mobile.viewportSize().width-32,'color wheel fits a narrow viewport');
+ await mobileColor.evaluate(el=>el.hide());
  await mobile.screenshot({path:resolve(output,'advanced-components-mobile.png'),fullPage:true,animations:'disabled'});
  assert.deepEqual(errors,[]);console.log('Playwright visual regression checks passed. Screenshots saved to test-results/visual/.');
 }finally{await browser.close();await new Promise(resolvePromise=>server.close(resolvePromise));}
