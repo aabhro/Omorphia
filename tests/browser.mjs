@@ -324,12 +324,15 @@ try {
       portal: layer.parentElement === document.body,
       panelInViewport: panel.top >= 0 && panel.bottom <= innerHeight,
       targetClickable: hit === target || target.contains(hit),
+      hit: hit ? { tag: hit.localName, id: hit.id, className: String(hit.className || '') } : null,
+      targetRect: { left: rect.left, top: rect.top, right: rect.right, bottom: rect.bottom },
+      scrimRects: [...layer.querySelectorAll('.ui-tour-scrim-part')].map((part) => { const r = part.getBoundingClientRect(); return { className: part.className, left: r.left, top: r.top, right: r.right, bottom: r.bottom }; }),
       title: document.querySelector('.ui-tour-title').textContent
     };
   })()`);
   assert.equal(secondTourState.portal, true, 'tour remains viewport-rooted on later steps');
   assert.equal(secondTourState.panelInViewport, true, 'tour tooltip stays within the viewport');
-  assert.equal(secondTourState.targetClickable, true, 'later spotlight targets remain interactive');
+  assert.equal(secondTourState.targetClickable, true, 'later spotlight targets remain interactive: ' + JSON.stringify(secondTourState));
   assert.equal(secondTourState.title, 'Second target');
   const tourCleanup = await evaluate(`(() => {
     const tour = document.querySelector('#tour-test');
