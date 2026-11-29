@@ -285,10 +285,28 @@ try {
   assert.equal(firstTourState.targetClickable, true, 'spotlight leaves the target interactive');
   assert.equal(firstTourState.cutoutAligned, true, 'scrim cutout follows the target during scrolling');
   await evaluate(`document.querySelector('#tour-test').nextStep()`);
-  await waitFor(`(() => {
-    const r = document.querySelector('#tour-target-b').getBoundingClientRect();
-    return Math.abs((r.top + r.bottom) / 2 - innerHeight / 2) < 80;
-  })()`, 'tour scrolls to the next target instead of drifting');
+  try {
+    await waitFor(`(() => {
+      const r = document.querySelector('#tour-target-b').getBoundingClientRect();
+      return Math.abs((r.top + r.bottom) / 2 - innerHeight / 2) < 80;
+    })()`, 'tour scrolls to the next target instead of drifting');
+  } catch (error) {
+    const geometry = await evaluate(`(() => {
+      const target = document.querySelector('#tour-target-b');
+      const rect = target.getBoundingClientRect();
+      const scroll = document.scrollingElement;
+      return {
+        rect: { top: rect.top, bottom: rect.bottom, height: rect.height },
+        scrollTop: scroll.scrollTop,
+        scrollHeight: scroll.scrollHeight,
+        bodyHeight: document.body.getBoundingClientRect().height,
+        viewport: innerHeight,
+        tourIndex: document.querySelector('#tour-test')._index,
+        targetConnected: target.isConnected
+      };
+    })()`);
+    throw new Error(error.message + ': ' + JSON.stringify(geometry));
+  }
   const secondTourState = await evaluate(`(() => {
     const layer = document.querySelector('.ui-tour-layer');
     const panel = document.querySelector('.ui-tour-panel').getBoundingClientRect();
