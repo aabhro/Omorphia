@@ -14,6 +14,7 @@ await test('registers and exports all advanced elements',()=>{
 await test('color picker wheel selects hue, saturation, brightness, alpha and hex values',()=>{
  const el=mount('<ui-color-picker value="#b58bbf" alpha name="accent"></ui-color-picker>').querySelector('ui-color-picker');
  assert.equal(el.value,'#b58bbf');
+  assert.equal(el.swatch.style.getPropertyValue('--ui-color-preview'),'#b58bbf','opaque preview uses the selected color directly');
  assert.ok(el.wheel.classList.contains('ui-color-wheel'));
  assert.equal(el.hueWheel.getAttribute('role'),'slider');
  assert.equal(el.saturation.getAttribute('role'),'slider');
@@ -33,10 +34,12 @@ await test('color picker wheel selects hue, saturation, brightness, alpha and he
 
  assert.equal(el.setColor('rgba(20,40,60,.5)'),true);
  assert.equal(el.value,'#14283c80');
+  assert.ok(el.swatch.style.getPropertyValue('--ui-color-preview').startsWith('rgba('),'alpha preview exposes a translucent color layer');
  assert.equal(el.setColor('not-a-color'),false);
  assert.equal(el.querySelector('input[type=hidden]').value,'#14283c80');
  assert.ok(el.querySelectorAll('.ui-color-preset').length>=5);
  el.setColor('#f5f5f5');
+  assert.equal(el.swatch.style.getPropertyValue('--ui-color-preview'),'#f5f5f5','opaque selections replace the alpha preview cleanly');
  assert.equal(el.querySelector('.ui-color-preset[data-color="#f5f5f5"]').getAttribute('aria-pressed'),'true');
  el.disabled=true;
  assert.equal(el.hueWheel.getAttribute('aria-disabled'),'true');
