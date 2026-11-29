@@ -245,6 +245,7 @@ export class UITreeView extends HTMLElement {
     const children = Array.isArray(node.children) ? node.children : [];
     const expanded = this.expanded.includes(id);
     const row = h('div', { class: 'ui-tree-row', role: 'treeitem', 'data-node-id': id, 'aria-level': String(depth), 'aria-selected': String(this.value.includes(id)), 'aria-expanded': children.length ? String(expanded) : null, 'aria-disabled': String(!!node.disabled), tabindex: '-1', draggable: bool(this, 'drag-drop') && !node.disabled ? 'true' : null });
+    row.style.paddingLeft = (4 + (depth - 1) * 18) + 'px';
     if (children.length) {
       const toggle = h('button', { type: 'button', class: 'ui-tree-toggle', 'aria-label': (expanded ? 'Collapse ' : 'Expand ') + node.label }, h('ui-icon', { name: expanded ? 'chevron-down' : 'chevron-right', size: '13' }));
       toggle.addEventListener('click', () => this.toggle(id));
@@ -387,17 +388,18 @@ export class UIStepper extends HTMLElement {
   connectedCallback() {
     if (this.nav) return;
     this.steps = [...this.children].filter((child) => child.localName === 'ui-step');
+    this.steps.forEach((step) => { step.id = step.id || 'ui-step-panel-' + uid(); step.setAttribute('role', 'region'); step.setAttribute('aria-label', attr(step, 'label', 'Step')); });
     this._index = Math.max(0, this.steps.findIndex((step) => step.getAttribute('value') === attr(this, 'value')));
     if (this._index < 0) this._index = 0;
     this.nav = h('nav', { class: 'ui-stepper-nav', 'aria-label': 'Progress' });
     this.steps.forEach((step, index) => {
-      const button = h('button', { type: 'button', class: 'ui-stepper-trigger', 'aria-controls': 'ui-step-' + uid('panel') });
+      const button = h('button', { type: 'button', class: 'ui-stepper-trigger', 'aria-controls': step.id });
       button.append(h('span', { class: 'ui-stepper-number', text: String(index + 1) }), h('span', { class: 'ui-stepper-copy' }, h('span', { class: 'ui-stepper-label', text: attr(step, 'label', 'Step ' + (index + 1)) }), step.hasAttribute('description') ? h('span', { class: 'ui-stepper-description', text: step.getAttribute('description') }) : null));
       button.addEventListener('click', () => this.go(index));
       this.nav.append(button);
     });
     this.insertBefore(this.nav, this.firstChild);
-    this.steps.forEach((step, index) => { step.id = step.id || 'ui-step-panel-' + uid(); step.setAttribute('role', 'region'); step.setAttribute('aria-label', attr(step, 'label', 'Step ' + (index + 1))); });
+    this.steps.forEach((step, index) => step.setAttribute('aria-label', attr(step, 'label', 'Step ' + (index + 1))));
     this.sync();
   }
   attributeChangedCallback() { if (this.nav) this.sync(); }
@@ -495,12 +497,13 @@ export class UIRating extends HTMLElement {
   attributeChangedCallback(name) {
     if (!this.group) return;
     if (name === 'value') this._value = clamp(Number(this.getAttribute('value')) || 0, 0, this.max);
+    else if (name === 'max') this._value = clamp(this._value || 0, 0, this.max);
     this.sync();
   }
   get max() { return Math.max(1, Math.min(10, Number(attr(this, 'max', '5')) || 5)); }
   get value() { return this._value ?? 0; }
   set value(value) { this.setValue(value, false); }
-  get disabled() { return bool(this, 'disabled') || bool(this, 'readonly'); }
+  get disabled() { return bool(this, 'disabled'); }
   set disabled(value) { this.toggleAttribute('disabled', !!value); }
   setValue(value, notify = true) {
     const allowHalf = bool(this, 'allow-half');
@@ -516,7 +519,7 @@ export class UIRating extends HTMLElement {
     const allowHalf = bool(this, 'allow-half');
     this.group.replaceChildren(...Array.from({ length: this.max }, (_, index) => {
       const star = index + 1;
-      const button = h('button', { type: 'button', class: 'ui-rating-star', 'aria-label': star + ' of ' + this.max, 'aria-pressed': String(this.value >= star), disabled: this.disabled });
+      const button = h('button', { type: 'button', class: 'ui-rating-star', 'aria-label': star + ' of ' + this.max, 'aria-pressed': String(this.value >= star), disabled: this.disabled || bool(this, 'readonly') });
       const fill = clamp(this.value - index, 0, 1);
       button.style.setProperty('--ui-rating-fill', String(fill));
       button.append(h('span', { class: 'ui-rating-star-glyph', text: '★' }));
