@@ -105,7 +105,7 @@ await t('README surfaces the quick AI prompt and keeps its structure valid', () 
       continue;
     }
     if (fenced) continue;
-    for (const match of line.matchAll(/<\\/?details\\b[^>]*>/gi)) {
+    for (const match of line.matchAll(/<\/?details\b[^>]*>/gi)) {
       if (match[0].startsWith('</')) depth--;
       else depth++;
       assert.ok(depth >= 0, 'details sections close in order');
