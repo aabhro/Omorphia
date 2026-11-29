@@ -95,6 +95,7 @@ export class UIColorPicker extends HTMLElement {
     });
     this.panel.append(this.saturation, this.hue, this.alphaRow, h('label', { class: 'ui-color-hex-row' }, h('span', { text: 'Hex' }), this.hexInput), this.presetRow);
     this.popover = h('ui-popover', { placement: 'bottom-start' }, this.trigger, this.panel);
+    this.popoverElement = this.popover;
     this.replaceChildren(this.popover, this.formValue);
     this.trigger.addEventListener('click', () => { if (this.disabled) return; });
     this.hue.addEventListener('input', () => this.updateFromHsl());
@@ -318,6 +319,7 @@ export class UICombobox extends HTMLElement {
     this.list = h('div', { class: 'ui-combobox-list', role: 'listbox', 'aria-label': valueAttr(this, 'label', 'Suggestions') });
     this.panel = h('div', { class: 'ui-combobox-panel' }, this.list);
     this.popover = h('ui-popover', { placement: 'bottom-start' }, this.trigger, this.panel);
+    this.popoverElement = this.popover;
     this.input.addEventListener('ui-input', () => this.search(this.input.value));
     this.input.addEventListener('click', (event) => event.stopPropagation());
     this.input.addEventListener('keydown', (e) => this.onKey(e));
