@@ -95,14 +95,19 @@ await t('README surfaces the quick AI prompt and keeps its structure valid', () 
   assert.ok(prompt.includes('~~~text') && prompt.includes('~~~'), 'quick prompt has a copyable text block');
   assert.doesNotMatch(readme, /<details\s+open/i);
   let depth = 0;
-  for (const line of readme.split(String.fromCharCode(10))) {
-    if (line.trim() === '<details>') depth++;
+  const lines = readme.split(String.fromCharCode(10));
+  let fenced = false;
+  for (const line of lines) {
     if (line.startsWith('~~~')) {
       const inQuickPrompt = readme.indexOf(line) >= promptStart && readme.indexOf(line) < overviewStart;
       assert.ok(depth > 0 || inQuickPrompt, 'fenced examples are inside a collapsed detail or the quick-copy prompt');
+      fenced = !fenced;
+      continue;
     }
-    if (line.trim() === '</details>') {
-      depth--;
+    if (fenced) continue;
+    for (const match of line.matchAll(/<\\/?details\\b[^>]*>/gi)) {
+      if (match[0].startsWith('</')) depth--;
+      else depth++;
       assert.ok(depth >= 0, 'details sections close in order');
     }
   }
