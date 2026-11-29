@@ -37,7 +37,10 @@ try{
  const color=page.locator('#color-picker-demo');await color.evaluate(el=>el.show());assert.equal(await color.evaluate(el=>el.popoverElement.open),true);
  await page.screenshot({path:resolve(output,'advanced-color-picker-open.png'),fullPage:true,animations:'disabled'});await color.evaluate(el=>el.hide());
  const tour=page.locator('#tour-demo');await tour.evaluate(el=>el.start());assert.equal(await tour.evaluate(el=>el.open),true);
- assert.ok(await tour.locator('.ui-tour-panel').isVisible());await page.screenshot({path:resolve(output,'guided-tour-open.png'),fullPage:true,animations:'disabled'});await tour.evaluate(el=>el.end());
+ assert.equal(await tour.evaluate(el=>el.layer.parentElement===document.body),true,'guided tour UI is portalled out of layout-contained demo wrappers');
+ const tourLayer=page.locator('body > .ui-tour-layer');assert.ok(await tourLayer.isVisible());
+ assert.ok(await tourLayer.locator('.ui-tour-panel').isVisible());
+ await page.screenshot({path:resolve(output,'guided-tour-open.png'),fullPage:true,animations:'disabled'});await tour.evaluate(el=>el.end());
  const mobile=await browser.newPage({viewport:{width:390,height:844},deviceScaleFactor:1,reducedMotion:'reduce'});mobile.on('pageerror',e=>errors.push(e.message));
  await mobile.goto('http://127.0.0.1:'+address.port+'/index.html',{waitUntil:'domcontentloaded'});await mobile.waitForFunction(()=>document.querySelector('#data-table-demo')?.data?.length===6);
  await mobile.locator('#advanced-library').scrollIntoViewIfNeeded();const width=await mobile.evaluate(()=>({viewport:document.documentElement.clientWidth,page:document.documentElement.scrollWidth}));

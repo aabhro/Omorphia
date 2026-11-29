@@ -231,7 +231,90 @@ try {
   })()`);
   await waitFor(`document.querySelector('#time-test').value === '15:45'`, 'typed time updates the value');
   assert.equal(await evaluate(`document.querySelector('#time-test').hiddenValue.value`), '15:45');
+  await evaluate(`document.querySelector('#time-test').hide()`);
+  await delay(240);
   console.log('  ✓ time picker accepts typed 12-hour values');
+
+  await evaluate(`(() => {
+    const targetA = document.createElement('div');
+    targetA.id = 'tour-target-a';
+    targetA.textContent = 'First tour target';
+    targetA.style.cssText = 'min-height:44px;padding:12px;background:var(--ui-surface-2)';
+    const host = document.createElement('div');
+    host.id = 'tour-host';
+    host.style.cssText = 'contain:layout style;position:relative;min-height:24px';
+    const spacer = document.createElement('div');
+    spacer.style.height = '1200px';
+    const targetB = document.createElement('div');
+    targetB.id = 'tour-target-b';
+    targetB.textContent = 'Second tour target';
+    targetB.style.cssText = 'min-height:44px;padding:12px;background:var(--ui-surface-2)';
+    const endSpacer = document.createElement('div');
+    endSpacer.style.height = '600px';
+    const tour = document.createElement('ui-tour');
+    tour.id = 'tour-test';
+    host.append(tour);
+    document.body.append(targetA, host, spacer, targetB, endSpacer);
+    tour.steps = [
+      { selector: '#tour-target-a', title: 'First target', description: 'Start here.' },
+      { selector: '#tour-target-b', title: 'Second target', description: 'Continue here.' }
+    ];
+    return tour.start();
+  })()`);
+  await waitFor(`(() => {
+    const r = document.querySelector('#tour-target-a').getBoundingClientRect();
+    return Math.abs((r.top + r.bottom) / 2 - innerHeight / 2) < 80;
+  })()`, 'tour scrolls its first target into a useful viewport position');
+  const firstTourState = await evaluate(`(() => {
+    const layer = document.querySelector('.ui-tour-layer');
+    const target = document.querySelector('#tour-target-a');
+    const layerRect = layer.getBoundingClientRect();
+    const targetRect = target.getBoundingClientRect();
+    const hit = document.elementFromPoint(targetRect.left + targetRect.width / 2, targetRect.top + targetRect.height / 2);
+    const topPart = layer.querySelector('.ui-tour-scrim-part--top');
+    return {
+      portal: layer.parentElement === document.body,
+      viewport: layerRect.top === 0 && layerRect.left === 0 &&
+        Math.abs(layerRect.width - document.documentElement.clientWidth) < 1 &&
+        Math.abs(layerRect.height - document.documentElement.clientHeight) < 1,
+      targetClickable: hit === target || target.contains(hit),
+      cutoutAligned: Math.abs(parseFloat(topPart.style.height) - Math.max(0, targetRect.top - 8)) < 1
+    };
+  })()`);
+  assert.equal(firstTourState.portal, true, 'tour overlay escapes a layout-contained host');
+  assert.equal(firstTourState.viewport, true, 'tour overlay covers the viewport rather than its host');
+  assert.equal(firstTourState.targetClickable, true, 'spotlight leaves the target interactive');
+  assert.equal(firstTourState.cutoutAligned, true, 'scrim cutout follows the target during scrolling');
+  await evaluate(`document.querySelector('#tour-test').nextStep()`);
+  await waitFor(`(() => {
+    const r = document.querySelector('#tour-target-b').getBoundingClientRect();
+    return Math.abs((r.top + r.bottom) / 2 - innerHeight / 2) < 80;
+  })()`, 'tour scrolls to the next target instead of drifting');
+  const secondTourState = await evaluate(`(() => {
+    const layer = document.querySelector('.ui-tour-layer');
+    const panel = document.querySelector('.ui-tour-panel').getBoundingClientRect();
+    const target = document.querySelector('#tour-target-b');
+    const rect = target.getBoundingClientRect();
+    const hit = document.elementFromPoint(rect.left + rect.width / 2, rect.top + rect.height / 2);
+    return {
+      portal: layer.parentElement === document.body,
+      panelInViewport: panel.top >= 0 && panel.bottom <= innerHeight,
+      targetClickable: hit === target || target.contains(hit),
+      title: document.querySelector('.ui-tour-title').textContent
+    };
+  })()`);
+  assert.equal(secondTourState.portal, true, 'tour remains viewport-rooted on later steps');
+  assert.equal(secondTourState.panelInViewport, true, 'tour tooltip stays within the viewport');
+  assert.equal(secondTourState.targetClickable, true, 'later spotlight targets remain interactive');
+  assert.equal(secondTourState.title, 'Second target');
+  const tourCleanup = await evaluate(`(() => {
+    const tour = document.querySelector('#tour-test');
+    const target = document.querySelector('#tour-target-b');
+    tour.end('test');
+    return !document.querySelector('.ui-tour-layer') && !target.classList.contains('ui-tour-target') && !target.hasAttribute('aria-describedby');
+  })()`);
+  assert.equal(tourCleanup, true, 'tour removes its portal and restores the target on close');
+  console.log('  ✓ guided tour stays viewport-aligned through contained layout and multi-step scrolling');
 
   assert.deepEqual(runtimeErrors, [], `No uncaught browser errors: ${runtimeErrors.join('; ')}`);
   console.log('Browser interaction checks passed.');

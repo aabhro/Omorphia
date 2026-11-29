@@ -88,9 +88,9 @@ document.addEventListener('DOMContentLoaded', () => {
   }
   const tour = document.getElementById('tour-demo');
   if (tour) tour.steps = [
-    { selector: '#color-picker-demo', title: 'Choose a color', description: 'Adjust the color, opacity, and exact hex value.' },
-    { selector: '#data-table-demo', title: 'Explore your data', description: 'Filter records, sort columns, and control which columns remain visible.' },
-    { selector: '#tree-view-demo', title: 'Navigate a hierarchy', description: 'Expand folders, select items, and move nodes by dragging them.' }
+    { selector: '#color-picker-demo', title: 'Choose a color', description: 'Adjust the hue, opacity, and exact hex value in the color picker.' },
+    { selector: '#data-table-demo', title: 'Sort and filter projects', description: 'Search the sample rows, sort a column, and move between pages.' },
+    { selector: '#tree-view-demo', title: 'Explore project files', description: 'Expand folders, select files, or drag an item onto another folder.' }
   ];
   document.getElementById('file-upload-demo')?.addEventListener('ui-error', (event) => {
     Omorphia.toast({ title: 'Some files were not added', description: event.detail.errors.join(' '), variant: 'warning' });

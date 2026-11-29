@@ -182,8 +182,11 @@ ui-timeline-item[data-status="current"] .ui-timeline-marker{box-shadow:inset 0 0
 .ui-empty-actions:empty{display:none}
 
 /* Guided tour */
-.ui-tour-scrim{position:fixed;inset:0;background:rgba(10,10,10,.72);pointer-events:auto}
-.ui-tour-panel{position:fixed;z-index:1803;box-sizing:border-box;max-width:calc(100vw - 32px);padding:16px;border-radius:var(--ui-radius-lg);background:var(--ui-overlay);color:var(--ui-overlay-text);box-shadow:var(--ui-shadow-lg);font-family:var(--ui-font)}
+.ui-tour-layer{position:fixed;inset:0;z-index:1800;pointer-events:none}
+.ui-tour-scrim{position:absolute;inset:0;pointer-events:none}
+.ui-tour-scrim-part{position:absolute;background:rgba(10,10,10,.72);pointer-events:auto}
+.ui-tour-highlight{position:absolute;z-index:1;border:1px solid var(--ui-overlay-text);border-radius:var(--ui-radius-sm);box-shadow:0 0 0 4px rgba(245,245,245,.08);pointer-events:none}
+.ui-tour-panel{position:absolute;z-index:3;box-sizing:border-box;max-width:calc(100vw - 32px);max-height:calc(100vh - 32px);overflow:auto;padding:16px;border-radius:var(--ui-radius-lg);background:var(--ui-overlay);color:var(--ui-overlay-text);box-shadow:var(--ui-shadow-lg);font-family:var(--ui-font);pointer-events:auto}
 .ui-tour-header{display:flex;align-items:flex-start;justify-content:space-between;gap:16px}
 .ui-tour-title{margin:0;color:var(--ui-overlay-text);font-size:var(--ui-text-md);font-weight:600}
 .ui-tour-description{margin:8px 0 14px;color:var(--ui-overlay-text-muted);font-size:var(--ui-text-sm);line-height:1.5}
@@ -195,7 +198,7 @@ ui-timeline-item[data-status="current"] .ui-timeline-marker{box-shadow:inset 0 0
 .ui-tour-step-button:disabled{opacity:.35;cursor:not-allowed}
 .ui-tour-close{display:grid;place-items:center;width:28px;height:28px;padding:0;border:0;border-radius:50%;background:transparent;color:var(--ui-overlay-text-muted);cursor:pointer}
 .ui-tour-close:hover{background:var(--ui-overlay-hover);color:var(--ui-overlay-text)}
-.ui-tour-target{scroll-margin:28px}
+.ui-tour-target{scroll-margin:32px}
 @media(max-width:640px){
   .ui-table-toolbar,.ui-table-footer{align-items:flex-start;flex-wrap:wrap}
   .ui-data-table-native th,.ui-data-table-native td{padding:9px 8px}
