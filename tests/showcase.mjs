@@ -96,7 +96,10 @@ const advancedNames = ['color-picker-demo','file-upload-demo','combobox-demo','m
 for (const id of advancedNames) assert.ok(d.getElementById(id), id + ' advanced example renders');
 assert.equal(d.getElementById('data-table-demo').data.length, 6, 'data table gets example rows');
 assert.equal(d.getElementById('tree-view-demo').visibleNodes().length, 6, 'tree renders expanded hierarchy');
-assert.equal(d.getElementById('tour-demo').steps.length, 3, 'tour has three walkthrough steps');
+const tour = d.getElementById('tour-demo');
+assert.equal(tour.steps.length, 3, 'tour has three walkthrough steps');
+assert.ok((tour.compareDocumentPosition(d.getElementById('color-picker-demo')) & dom.window.Node.DOCUMENT_POSITION_FOLLOWING) !== 0, 'tour launch appears before the first target');
+for (const step of tour.steps) assert.ok(d.querySelector(step.selector), 'tour target exists: ' + step.selector);
 assert.equal(d.getElementById('multi-select-demo').multiple, true, 'multi-select enables multiple values');
 assert.equal(d.getElementById('stepper-demo').steps.length, 3, 'stepper has three stages');
 const missing = [...d.querySelectorAll('ui-icon')].filter((i) => !i.querySelector('svg')).map((i) => i.getAttribute('name'));
