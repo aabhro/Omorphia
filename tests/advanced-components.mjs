@@ -112,6 +112,9 @@ await test('tour portals its spotlight to the viewport and restores target state
  assert.equal(target.style.position,'','the tour does not alter target positioning');
  assert.equal(target.style.zIndex,'','the tour does not alter target stacking');
  assert.equal(target.getAttribute('aria-describedby'),el.descriptionNode.id);
+ assert.equal(el.start(),true,'starting an active tour restarts it cleanly');
+ d.dispatchEvent(new w.KeyboardEvent('keydown',{key:'ArrowRight',bubbles:true,cancelable:true}));
+ assert.equal(el.open,true,'one arrow key does not advance multiple times after a restart');
  el.nextStep();
  assert.equal(el.counter.textContent,'2 of 2');
  assert.equal(el.layer.parentElement,d.body,'the overlay remains viewport-rooted between steps');
