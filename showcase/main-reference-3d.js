@@ -24,7 +24,6 @@ if (section && stage && card) {
         const camera = new PerspectiveCamera(34, 1, 1, 3000);
         renderer = new CSS3DRenderer();
         renderer.domElement.className = "main-reference-renderer";
-        renderer.domElement.setAttribute("aria-hidden", "true");
         stage.append(renderer.domElement);
         const object = new CSS3DObject(card);
         scene.add(object);
