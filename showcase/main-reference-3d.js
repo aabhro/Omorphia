@@ -1,6 +1,3 @@
-import { CSS3DObject, CSS3DRenderer } from "three/addons/renderers/CSS3DRenderer.js";
-import { MathUtils, PerspectiveCamera, Scene } from "three";
-
 const section = document.getElementById("main-reference");
 const stage = document.getElementById("main-reference-stage");
 const card = document.getElementById("main-reference-card");
@@ -16,9 +13,13 @@ if (section && stage && card) {
   if (!finePointer?.matches || window.innerWidth < 760) {
     state("fallback");
   } else {
-    const mount = () => {
+    const mount = async () => {
       let renderer;
       try {
+        const [{ CSS3DObject, CSS3DRenderer }, { MathUtils, PerspectiveCamera, Scene }] = await Promise.all([
+          import("three/addons/renderers/CSS3DRenderer.js"),
+          import("three")
+        ]);
         const scene = new Scene();
         const camera = new PerspectiveCamera(34, 1, 1, 3000);
         renderer = new CSS3DRenderer();
@@ -52,9 +53,13 @@ if (section && stage && card) {
         render();
         state("ready");
 
-        const resizeObserver = new ResizeObserver(render);
-        resizeObserver.observe(stage);
-        resizeObserver.observe(card);
+        if ("ResizeObserver" in window) {
+          const resizeObserver = new ResizeObserver(render);
+          resizeObserver.observe(stage);
+          resizeObserver.observe(card);
+        } else {
+          window.addEventListener("resize", render, { passive: true });
+        }
 
         if (!reducedMotion?.matches) {
           const onPointerMove = (event) => {
