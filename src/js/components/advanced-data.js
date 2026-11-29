@@ -302,8 +302,11 @@ export class UISplitPanel extends HTMLElement {
     const key = attr(this, 'storage-key');
     if (key) {
       try {
-        const saved = Number(localStorage.getItem('omorphia:split:' + key));
-        if (Number.isFinite(saved)) this._ratio = clamp(saved, this.minSize, this.maxSize);
+        const stored = localStorage.getItem('omorphia:split:' + key);
+        if (stored !== null && stored.trim() !== '') {
+          const saved = Number(stored);
+          if (Number.isFinite(saved)) this._ratio = clamp(saved, this.minSize, this.maxSize);
+        }
       } catch {}
     }
     const slotted = [...this.children];
