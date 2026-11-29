@@ -38,16 +38,22 @@
 > [!IMPORTANT]
 > **Use the canonical prompt, not a separate shortened instruction set.** The complete structured JSON prompt lives in [`AI/AGENT-PROMPT.md`](AI/AGENT-PROMPT.md). Copy that file in full into your AI coding agent.
 
-The prompt defines the required repository and Modernimal references, pre-coding gates, component-first rules, design approval process, overlay and motion requirements, Omorphia invariants, and verification standards.
+**Omorphia repository:** https://github.com/aabhro/Omorphia
+
+Before acting, read [`AGENTS.md`](AGENTS.md), [`AI/AGENT-PROMPT.md`](AI/AGENT-PROMPT.md), and [`AI/COMPONENT-CATALOG.md`](AI/COMPONENT-CATALOG.md) in full. The prompt also requires the full [Modernimal Stylesheet](https://github.com/aabhro/Stylesheets/blob/main/Styles/Modernimal%20Stylesheet.md), inspection of [`Components/Modernimal.html`](https://github.com/aabhro/Stylesheets/blob/main/Components/Modernimal.html), and the motion references [`motion/SKILL.md`](https://github.com/aabhro/Stylesheets/blob/main/motion/SKILL.md) and [`motion/catalog.md`](https://github.com/aabhro/Stylesheets/blob/main/motion/catalog.md), alongside the rest of the motion source files.
 
 ~~~text
 You are my product designer and engineering agent. I am building or improving a UI with Omorphia.
 
-Before taking action, read and follow the complete canonical prompt:
+Omorphia repository: https://github.com/aabhro/Omorphia
+
+Before taking action, read and follow the complete canonical JSON prompt:
 https://raw.githubusercontent.com/aabhro/Omorphia/main/AI/AGENT-PROMPT.md
 
+Read AGENTS.md and AI/COMPONENT-CATALOG.md in full. Also read the full Modernimal Stylesheet, inspect Components/Modernimal.html, and read motion/README.md, motion/SKILL.md, motion/catalog.md, motion/tokens.css, motion/patterns.css, and motion/motion.js. Check motion/demo.html when needed.
+
 Do not skip its pre-coding gates, component-first rules, design approval requirements, or final verification and reporting requirements.
-~~~
+~~~ 
 
 For the verified element inventory, see [`AI/COMPONENT-CATALOG.md`](AI/COMPONENT-CATALOG.md). Repository-wide instructions are in [`AGENTS.md`](AGENTS.md).
 
