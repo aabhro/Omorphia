@@ -47,6 +47,26 @@ function rgbaToHex({ r, g, b, a = 1 }, includeAlpha = true) {
   return '#' + rgb + (includeAlpha && alpha !== 'ff' ? alpha : '');
 }
 
+function rgbToHsv({ r, g, b }) {
+  r /= 255; g /= 255; b /= 255;
+  const max = Math.max(r, g, b), min = Math.min(r, g, b), delta = max - min;
+  let hue = 0;
+  if (delta) {
+    if (max === r) hue = 60 * (((g - b) / delta) % 6);
+    else if (max === g) hue = 60 * ((b - r) / delta + 2);
+    else hue = 60 * ((r - g) / delta + 4);
+  }
+  return { h: (hue + 360) % 360, s: max === 0 ? 0 : delta / max, v: max };
+}
+
+function hsvToRgb(hue, saturation, value) {
+  const h = ((hue % 360) + 360) % 360 / 60;
+  const s = clamp(saturation, 0, 1), v = clamp(value, 0, 1);
+  const c = v * s, x = c * (1 - Math.abs((h % 2) - 1)), m = v - c;
+  const rgb = h < 1 ? [c, x, 0] : h < 2 ? [x, c, 0] : h < 3 ? [0, c, x] : h < 4 ? [0, x, c] : h < 5 ? [x, 0, c] : [c, 0, x];
+  return { r: (rgb[0] + m) * 255, g: (rgb[1] + m) * 255, b: (rgb[2] + m) * 255 };
+}
+
 export class UIColorPicker extends HTMLElement {
   static observedAttributes = ['value', 'name', 'disabled', 'alpha', 'label'];
   connectedCallback() {
@@ -111,15 +131,10 @@ export class UIColorPicker extends HTMLElement {
   }
   updateFromHsl() {
     const hue = Number(this.hue.value);
-    const rect = this.saturation.getBoundingClientRect();
-    const x = this._satX == null ? 1 : this._satX;
-    const y = this._satY == null ? 0 : this._satY;
-    const s = clamp(x, 0, 1), l = 1 - clamp(y, 0, 1);
-    const c = (1 - Math.abs(2 * l - 1)) * s;
-    const hp = hue / 60, x2 = c * (1 - Math.abs((hp % 2) - 1));
-    const [r1, g1, b1] = hp < 1 ? [c, x2, 0] : hp < 2 ? [x2, c, 0] : hp < 3 ? [0, c, x2] : hp < 4 ? [0, x2, c] : hp < 5 ? [x2, 0, c] : [c, 0, x2];
-    const m = l - c / 2;
-    this.setColor(rgbaToHex({ r: (r1 + m) * 255, g: (g1 + m) * 255, b: (b1 + m) * 255, a: hexToRgba(this.value).a }), true);
+    const saturation = this._satX == null ? 1 : this._satX;
+    const value = 1 - (this._satY == null ? 0 : this._satY);
+    const rgb = hsvToRgb(hue, saturation, value);
+    this.setColor(rgbaToHex({ ...rgb, a: hexToRgba(this.value).a }), true);
   }
   updateAlpha() {
     const c = hexToRgba(this.value);
@@ -152,6 +167,10 @@ export class UIColorPicker extends HTMLElement {
   sync() {
     if (!this.swatch) return;
     const c = hexToRgba(this.value);
+    const hsv = rgbToHsv(c);
+    this.hue.value = String(Math.round(hsv.h));
+    this._satX = hsv.s;
+    this._satY = 1 - hsv.v;
     this.trigger.disabled = this.disabled;
     this.trigger.setAttribute('aria-disabled', String(this.disabled));
     this.swatch.style.backgroundColor = this.color;
