@@ -247,10 +247,12 @@ try {
     targetB.id = 'tour-target-b';
     targetB.textContent = 'Second tour target';
     targetB.style.cssText = 'min-height:44px;padding:12px;background:var(--ui-surface-2)';
+    const endSpacer = document.createElement('div');
+    endSpacer.style.height = '600px';
     const tour = document.createElement('ui-tour');
     tour.id = 'tour-test';
     host.append(tour);
-    document.body.append(targetA, host, spacer, targetB);
+    document.body.append(targetA, host, spacer, targetB, endSpacer);
     tour.steps = [
       { selector: '#tour-target-a', title: 'First target', description: 'Start here.' },
       { selector: '#tour-target-b', title: 'Second target', description: 'Continue here.' }
