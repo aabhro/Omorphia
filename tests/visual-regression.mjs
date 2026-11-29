@@ -35,10 +35,10 @@ try{
  assert.equal(await page.locator('#stepper-demo').evaluate(el=>el.steps.length),3);
  await page.locator('#advanced-library').scrollIntoViewIfNeeded();await page.screenshot({path:resolve(output,'advanced-components.png'),fullPage:true,animations:'disabled'});
  const color=page.locator('#color-picker-demo');await color.evaluate(el=>el.show());assert.equal(await color.evaluate(el=>el.popoverElement.open),true);
- const hueWheel=color.locator('.ui-color-hue-wheel'),svField=color.locator('.ui-color-saturation');
+ const hueWheel=page.locator('.ui-color-hue-wheel'),svField=page.locator('.ui-color-saturation');
  assert.ok(await hueWheel.isVisible(),'the circular hue ring is visible');
  assert.ok(await svField.isVisible(),'the saturation and brightness field is visible');
- const wheelSize=await color.locator('.ui-color-wheel').boundingBox();
+ const wheelSize=await page.locator('.ui-color-wheel').boundingBox();
  assert.ok(wheelSize&&wheelSize.width>=190&&Math.abs(wheelSize.width-wheelSize.height)<1,'the picker presents a compact circular wheel');
  await page.screenshot({path:resolve(output,'advanced-color-picker-open.png'),fullPage:true,animations:'disabled'});
  const ringBox=await hueWheel.boundingBox();
@@ -59,7 +59,7 @@ try{
  await mobile.locator('#advanced-library').scrollIntoViewIfNeeded();const width=await mobile.evaluate(()=>({viewport:document.documentElement.clientWidth,page:document.documentElement.scrollWidth}));
  assert.ok(width.page<=width.viewport+1,'advanced showcase must not cause page overflow: '+JSON.stringify(width));
  const mobileColor=mobile.locator('#color-picker-demo');await mobileColor.evaluate(el=>el.show());
- const mobileWheel=await mobileColor.locator('.ui-color-wheel').boundingBox();
+ const mobileWheel=await mobile.locator('.ui-color-wheel').boundingBox();
  assert.ok(mobileWheel&&mobileWheel.width<=mobile.viewportSize().width-32,'color wheel fits a narrow viewport');
  await mobileColor.evaluate(el=>el.hide());
  await mobile.screenshot({path:resolve(output,'advanced-components-mobile.png'),fullPage:true,animations:'disabled'});
