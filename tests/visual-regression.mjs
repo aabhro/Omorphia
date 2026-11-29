@@ -35,6 +35,11 @@ try{
  assert.equal(await page.locator('#stepper-demo').evaluate(el=>el.steps.length),3);
  await page.locator('#advanced-library').scrollIntoViewIfNeeded();await page.screenshot({path:resolve(output,'advanced-components.png'),fullPage:true,animations:'disabled'});
  const color=page.locator('#color-picker-demo');await color.evaluate(el=>el.show());assert.equal(await color.evaluate(el=>el.popoverElement.open),true);
+ const previewState=await color.evaluate(el=>({value:el.swatch.style.getPropertyValue('--ui-color-preview'),image:getComputedStyle(el.swatch).backgroundImage}));
+ assert.equal(previewState.value,'#b58bbf','the opaque preview uses the selected swatch color');assert.ok(previewState.image.includes('linear-gradient'));assert.ok(previewState.image.includes('conic-gradient'));
+ await color.evaluate(el=>el.setColor('#b58bbf80'));const alphaPreview=await color.evaluate(el=>el.swatch.style.getPropertyValue('--ui-color-preview'));
+ assert.ok(alphaPreview.startsWith('rgba('),'transparency reveals the checkerboard beneath the selected color');
+ await color.evaluate(el=>el.setColor('#b58bbf'));
  const hueWheel=page.locator('.ui-color-hue-wheel'),svField=page.locator('.ui-color-saturation');
  assert.ok(await hueWheel.isVisible(),'the circular hue ring is visible');
  assert.ok(await svField.isVisible(),'the saturation and brightness field is visible');
@@ -58,6 +63,14 @@ try{
  await mobile.goto('http://127.0.0.1:'+address.port+'/index.html',{waitUntil:'domcontentloaded'});await mobile.waitForFunction(()=>document.querySelector('#data-table-demo')?.data?.length===6);
  await mobile.locator('#advanced-library').scrollIntoViewIfNeeded();const width=await mobile.evaluate(()=>({viewport:document.documentElement.clientWidth,page:document.documentElement.scrollWidth}));
  assert.ok(width.page<=width.viewport+1,'advanced showcase must not cause page overflow: '+JSON.stringify(width));
+ const colorDemo=mobile.locator('.demo').filter({has:mobile.locator('#color-picker-demo')});
+ const codePanel=colorDemo.locator('ui-accordion.demo-code');await codePanel.locator('.ui-accordion-trigger').click();
+ const codeMetrics=await codePanel.evaluate(el=>{const pre=el.querySelector('pre'),toolbar=el.querySelector('.demo-code-toolbar'),root=el.getBoundingClientRect(),code=pre.getBoundingClientRect(),copy=toolbar.getBoundingClientRect();return{viewport:document.documentElement.clientWidth,page:document.documentElement.scrollWidth,rootRight:root.right,codeLeft:code.left,codeRight:code.right,scrollWidth:pre.scrollWidth,clientWidth:pre.clientWidth,overflow:getComputedStyle(pre).overflowX,toolbarRight:copy.right,toolbarBottom:copy.bottom,codeTop:code.top};});
+ assert.ok(codeMetrics.page<=codeMetrics.viewport+1,'opening example code does not widen the page');
+ assert.ok(codeMetrics.rootRight<=codeMetrics.viewport+1&&codeMetrics.codeLeft>=0&&codeMetrics.codeRight<=codeMetrics.viewport+1,'code frame remains inside the viewport: '+JSON.stringify(codeMetrics));
+ assert.equal(codeMetrics.overflow,'auto');assert.ok(codeMetrics.scrollWidth>codeMetrics.clientWidth,'long example lines scroll inside the code panel');
+ assert.ok(codeMetrics.toolbarRight<=codeMetrics.viewport+1&&codeMetrics.toolbarBottom<=codeMetrics.codeTop+1,'Copy action sits in its own visible toolbar above the code');
+ await mobile.screenshot({path:resolve(output,'example-code-mobile.png'),fullPage:true,animations:'disabled'});
  const mobileColor=mobile.locator('#color-picker-demo');await mobileColor.evaluate(el=>el.show());
  const mobileWheel=await mobile.locator('.ui-color-wheel').boundingBox();
  assert.ok(mobileWheel&&mobileWheel.width<=mobile.viewportSize().width-32,'color wheel fits a narrow viewport');

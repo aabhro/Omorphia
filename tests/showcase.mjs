@@ -25,6 +25,7 @@ assert.ok(d.querySelector('#settings-drawer')?.matches('ui-drawer'), 'drawer dem
 assert.ok(d.querySelectorAll('ui-accordion ui-accordion-item').length >= 2, 'accordion demo renders');
 const codePanels = [...d.querySelectorAll('ui-accordion.demo-code')];
 assert.ok(codePanels.length >= 25 && codePanels.every((panel) => panel.firstElementChild?.matches('ui-accordion-item')), 'example code disclosures use the accordion component');
+assert.ok(codePanels.every((panel) => panel.querySelector('.demo-code-body') && panel.querySelector('.demo-code-toolbar .copy[aria-label="Copy example code"]') && panel.querySelector('pre[tabindex="0"][aria-label="Example code"]')), 'copy actions stay outside keyboard-scrollable code blocks');
 assert.equal(d.querySelector('#settings-drawer').hidden, true, 'drawer starts closed');
 const deployChoice = d.querySelector('#choice-deploys');
 const weeklyChoice = d.querySelector('#choice-weekly');
