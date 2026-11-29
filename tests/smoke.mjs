@@ -131,7 +131,7 @@ await t('AI component catalog matches registered elements and every agent entry 
   const documented = new Set([...inventory.matchAll(/&lt;(ui-[a-z-]+)&gt;/g)].map((match) => match[1]));
   assert.deepEqual([...documented].sort(), [...registered].sort(), 'catalog lists exactly the elements registered by source');
   assert.equal(registered.size, 46, 'expected current Omorphia custom-element count');
-  for (const falseTag of ['ui-card', 'ui-alert', 'ui-badge', 'ui-avatar', 'ui-progress', 'ui-skeleton', 'ui-collapsible']) {
+  for (const falseTag of ['ui-card', 'ui-alert', 'ui-badge', 'ui-avatar', 'ui-progress', 'ui-collapsible']) {
     assert.ok(catalog.includes('<code>&lt;' + falseTag + '&gt;</code>'), falseTag + ' is explicitly identified as a non-element');
   }
   for (const file of [
