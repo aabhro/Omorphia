@@ -636,38 +636,28 @@ export class UITour extends HTMLElement {
     if (!this.isConnected) return false;
     this._index = clamp(Math.floor(Number(index) || 0), 0, Math.max(0, this.steps.length - 1));
     if (!this.steps.length) { emit(this, 'ui-error', { reason: 'no-steps' }); return false; }
-    this._restoreFocus = document.activeElement;
+    this._restoreFocus = this.ownerDocument.activeElement;
+    this._view = this.ownerDocument.defaultView;
     this._open = true;
     this._onTourKey = (event) => this.onTourKey(event);
-    this._onTourViewport = () => this.positionPanel();
+    this._onTourViewport = () => this.schedulePosition();
     this.ownerDocument.addEventListener('keydown', this._onTourKey, true);
-    window.addEventListener('resize', this._onTourViewport, { passive: true });
-    window.addEventListener('scroll', this._onTourViewport, { passive: true, capture: true });
+    this._view?.addEventListener('resize', this._onTourViewport, { passive: true });
+    this._view?.addEventListener('scroll', this._onTourViewport, { passive: true, capture: true });
     if (!this.renderStep()) { this.removeTourListeners(); this._open = false; return false; }
     emit(this, 'ui-open', { index: this._index, step: this.steps[this._index] });
     this.closeButton?.focus({ preventScroll: true });
     return true;
   }
-  renderStep() {
-    const step = this.steps[this._index];
-    let target = null;
-    try { target = step?.selector ? document.querySelector(step.selector) : null; } catch {}
-    if (!target) {
-      emit(this, 'ui-step-missing', { index: this._index, step });
-      emit(this, 'ui-error', { reason: 'target-not-found', step });
-      return false;
-    }
-    this.restoreTarget();
-    this.target = target;
-    this._targetStyle = { position: target.style.position, zIndex: target.style.zIndex, describedBy: target.getAttribute('aria-describedby') };
-    target.classList.add('ui-tour-target');
-    if (getComputedStyle(target).position === 'static') target.style.position = 'relative';
-    target.style.zIndex = '1802';
-    const describedBy = (this._targetStyle.describedBy || '').split(/\s+/).filter(Boolean);
-    if (!describedBy.includes(this.descriptionNode?.id || '')) describedBy.push(this.descriptionNode?.id || 'ui-tour-description');
-    target.setAttribute('aria-describedby', describedBy.join(' '));
-    if (!this.scrim) {
+  ensureOverlay() {
+    if (!this.layer) {
+      this.layer = h('div', { class: 'ui-tour-layer' });
       this.scrim = h('div', { class: 'ui-tour-scrim', 'aria-hidden': 'true' });
+      this.scrimParts = ['top', 'right', 'bottom', 'left'].map((side) =>
+        h('div', { class: 'ui-tour-scrim-part ui-tour-scrim-part--' + side })
+      );
+      this.scrim.append(...this.scrimParts);
+      this.highlight = h('div', { class: 'ui-tour-highlight', 'aria-hidden': 'true' });
       const titleId = uid('ui-tour-title'), descriptionId = uid('ui-tour-description');
       this.panel = h('section', { class: 'ui-tour-panel', role: 'dialog', tabindex: '-1', 'aria-modal': 'true', 'aria-labelledby': titleId, 'aria-describedby': descriptionId });
       this.titleNode = h('h3', { id: titleId, class: 'ui-tour-title' });
@@ -682,17 +672,38 @@ export class UITour extends HTMLElement {
       this.nextButton.addEventListener('click', () => this.nextStep());
       this.closeButton.addEventListener('click', () => this.end('close'));
       this.scrim.addEventListener('click', () => this.end('backdrop'));
+      this.layer.append(this.scrim, this.highlight, this.panel);
     }
-    if (!this.scrim.isConnected) this.append(this.scrim, this.panel);
-    this.scrim.style.zIndex = '1800';
-    this.panel.style.zIndex = '1803';
+    if (!this.layer.isConnected) {
+      const root = this.ownerDocument.body || this.ownerDocument.documentElement;
+      root.append(this.layer);
+    }
+  }
+  renderStep() {
+    const step = this.steps[this._index];
+    let target = null;
+    try { target = step?.selector ? this.ownerDocument.querySelector(step.selector) : null; } catch {}
+    if (!target) {
+      emit(this, 'ui-step-missing', { index: this._index, step });
+      emit(this, 'ui-error', { reason: 'target-not-found', step });
+      return false;
+    }
+    this.restoreTarget();
+    this.target = target;
+    this.ensureOverlay();
+    this._targetState = { describedBy: target.getAttribute('aria-describedby') };
+    target.classList.add('ui-tour-target');
+    const describedBy = (this._targetState.describedBy || '').split(/\s+/).filter(Boolean);
+    if (!describedBy.includes(this.descriptionNode.id)) describedBy.push(this.descriptionNode.id);
+    target.setAttribute('aria-describedby', describedBy.join(' '));
     this.titleNode.textContent = step.title || 'Step ' + (this._index + 1);
     this.descriptionNode.textContent = step.description || '';
     this.counter.textContent = (this._index + 1) + ' of ' + this.steps.length;
     this.previousButton.disabled = this._index === 0;
     this.nextButton.textContent = this._index === this.steps.length - 1 ? 'Finish' : 'Next';
-    this.positionPanel();
-    target.scrollIntoView?.({ behavior: window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'nearest', inline: 'nearest' });
+    const reducedMotion = !!this._view?.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    target.scrollIntoView?.({ behavior: reducedMotion ? 'auto' : 'smooth', block: 'center', inline: 'nearest' });
+    this.schedulePosition();
     emit(this, 'ui-step', { index: this._index, step, target });
     return true;
   }
@@ -726,37 +737,79 @@ export class UITour extends HTMLElement {
       first.focus();
     }
   }
+  schedulePosition() {
+    const view = this._view || this.ownerDocument.defaultView;
+    if (!view?.requestAnimationFrame) { this.positionPanel(); return; }
+    if (this._positionFrame != null) return;
+    this._positionFrame = view.requestAnimationFrame(() => {
+      this._positionFrame = null;
+      this.positionPanel();
+    });
+  }
   removeTourListeners() {
     if (this._onTourKey) this.ownerDocument.removeEventListener('keydown', this._onTourKey, true);
     if (this._onTourViewport) {
-      window.removeEventListener('resize', this._onTourViewport);
-      window.removeEventListener('scroll', this._onTourViewport, true);
+      this._view?.removeEventListener('resize', this._onTourViewport);
+      this._view?.removeEventListener('scroll', this._onTourViewport, true);
+    }
+    if (this._positionFrame != null) {
+      this._view?.cancelAnimationFrame?.(this._positionFrame);
+      this._positionFrame = null;
     }
     this._onTourKey = null;
     this._onTourViewport = null;
   }
   positionPanel() {
-    if (!this.target || !this.panel) return;
+    if (!this.target || !this.panel || !this.layer?.isConnected) return;
+    const view = this._view || this.ownerDocument.defaultView;
+    const viewportWidth = Math.max(0, view?.innerWidth || this.ownerDocument.documentElement.clientWidth);
+    const viewportHeight = Math.max(0, view?.innerHeight || this.ownerDocument.documentElement.clientHeight);
     const rect = this.target.getBoundingClientRect();
-    const width = Math.min(340, window.innerWidth - 32);
+    const width = Math.max(0, Math.min(340, viewportWidth - 32));
     this.panel.style.width = width + 'px';
-    const height = this.panel.getBoundingClientRect().height || 170;
-    const top = rect.bottom + height + 14 < window.innerHeight ? rect.bottom + 12 : Math.max(16, rect.top - height - 12);
-    const left = clamp(rect.left, 16, window.innerWidth - width - 16);
+    const panelHeight = this.panel.getBoundingClientRect().height || this.panel.offsetHeight || 170;
+    const gap = 12;
+    const belowSpace = viewportHeight - rect.bottom - gap - 16;
+    const aboveSpace = rect.top - gap - 16;
+    const placeBelow = belowSpace >= panelHeight || belowSpace >= aboveSpace;
+    const desiredTop = placeBelow ? rect.bottom + gap : rect.top - panelHeight - gap;
+    const top = clamp(desiredTop, 16, Math.max(16, viewportHeight - panelHeight - 16));
+    const desiredLeft = rect.left + (rect.width - width) / 2;
+    const left = clamp(desiredLeft, 16, Math.max(16, viewportWidth - width - 16));
     this.panel.style.left = left + 'px';
     this.panel.style.top = top + 'px';
+
+    const padding = 8;
+    const holeLeft = clamp(rect.left - padding, 0, viewportWidth);
+    const holeTop = clamp(rect.top - padding, 0, viewportHeight);
+    const holeRight = clamp(rect.right + padding, 0, viewportWidth);
+    const holeBottom = clamp(rect.bottom + padding, 0, viewportHeight);
+    const holeWidth = Math.max(0, holeRight - holeLeft);
+    const holeHeight = Math.max(0, holeBottom - holeTop);
+    const setRect = (part, x, y, w, h) => {
+      part.style.left = x + 'px';
+      part.style.top = y + 'px';
+      part.style.width = Math.max(0, w) + 'px';
+      part.style.height = Math.max(0, h) + 'px';
+    };
+    const [topPart, rightPart, bottomPart, leftPart] = this.scrimParts;
+    setRect(topPart, 0, 0, viewportWidth, holeTop);
+    setRect(rightPart, holeRight, holeTop, viewportWidth - holeRight, holeHeight);
+    setRect(bottomPart, 0, holeBottom, viewportWidth, viewportHeight - holeBottom);
+    setRect(leftPart, 0, holeTop, holeLeft, holeHeight);
+
+    this.highlight.style.left = rect.left + 'px';
+    this.highlight.style.top = rect.top + 'px';
+    this.highlight.style.width = Math.max(0, rect.width) + 'px';
+    this.highlight.style.height = Math.max(0, rect.height) + 'px';
   }
   restoreTarget() {
     if (!this.target) return;
     this.target.classList.remove('ui-tour-target');
-    if (this._targetStyle) {
-      this.target.style.position = this._targetStyle.position;
-      this.target.style.zIndex = this._targetStyle.zIndex;
-      if (this._targetStyle.describedBy == null) this.target.removeAttribute('aria-describedby');
-      else this.target.setAttribute('aria-describedby', this._targetStyle.describedBy);
-    }
+    if (this._targetState?.describedBy == null) this.target.removeAttribute('aria-describedby');
+    else this.target.setAttribute('aria-describedby', this._targetState.describedBy);
     this.target = null;
-    this._targetStyle = null;
+    this._targetState = null;
   }
   nextStep() {
     if (!this.open) return;
@@ -773,8 +826,7 @@ export class UITour extends HTMLElement {
     if (!this.open) return;
     this.removeTourListeners();
     this.restoreTarget();
-    this.scrim?.remove();
-    this.panel?.remove();
+    this.layer?.remove();
     this._open = false;
     this._restoreFocus?.focus?.({ preventScroll: true });
     this._restoreFocus = null;
