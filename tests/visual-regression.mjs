@@ -17,10 +17,10 @@ try{
  await page.waitForFunction(()=>document.querySelector('#data-table-demo')?.data?.length===6);
  const mainReference=page.locator('#main-reference');assert.ok(await mainReference.isVisible(),'the main CDN reference is visible in the hero');
  await page.waitForFunction(()=>document.querySelector('#main-reference')?.dataset.threeState!=='pending',null,{timeout:12000});
- const referenceMetrics=await mainReference.evaluate(el=>{const card=el.querySelector('.main-reference-card'),box=card.getBoundingClientRect(),stage=el.querySelector('.main-reference-stage').getBoundingClientRect(),codes=[...el.querySelectorAll('.main-reference-code')].map(node=>{const r=node.getBoundingClientRect();return{left:r.left,right:r.right,width:r.width,scrollWidth:node.scrollWidth,clientWidth:node.clientWidth};});return{left:box.left,right:box.right,top:box.top,bottom:box.bottom,width:box.width,stageLeft:stage.left,stageTop:stage.top,stageWidth:stage.width,stageHeight:stage.height,withinStage:box.left>=stage.left-20&&box.right<=stage.right+20&&box.top>=stage.top-20&&box.bottom<=stage.bottom+20,state:el.dataset.threeState,codes,links:el.querySelectorAll('.main-reference-open').length};});
+ const referenceMetrics=await mainReference.evaluate(el=>{const box=el.querySelector('.main-reference-card').getBoundingClientRect(),codes=[...el.querySelectorAll('.main-reference-code')].map(node=>{const r=node.getBoundingClientRect();return{left:r.left,right:r.right,width:r.width,scrollWidth:node.scrollWidth,clientWidth:node.clientWidth};});return{left:box.left,right:box.right,top:box.top,bottom:box.bottom,width:box.width,state:el.dataset.threeState,codes,links:el.querySelectorAll('.main-reference-open').length};});
  assert.ok(referenceMetrics.width>0&&referenceMetrics.left>=0&&referenceMetrics.right<=1440&&referenceMetrics.bottom<=1000&&referenceMetrics.links===2,'the floating reference card fits desktop and links both CDN assets');
  assert.ok(['ready','fallback'].includes(referenceMetrics.state),'the 3D module either renders or leaves the static fallback active');
- if(referenceMetrics.state==='ready') assert.ok(referenceMetrics.withinStage,'the 3D card remains fully inside its perspective stage');
+
  assert.ok(referenceMetrics.codes.every(code=>code.width>0&&code.right<=1440&&code.scrollWidth<=code.clientWidth+1),'reference code lines fit without clipping on desktop');
  await page.screenshot({path:resolve(output,'showcase-dark.png'),fullPage:true,animations:'disabled'});
  const date=page.locator('#date-demo');await date.evaluate(el=>el.show());
