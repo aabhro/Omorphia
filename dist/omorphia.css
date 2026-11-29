@@ -505,7 +505,7 @@ ui-color-picker[hidden],ui-file-upload[hidden],ui-combobox[hidden],ui-multi-sele
 /* Color picker */
 .ui-color-trigger{display:inline-flex;align-items:center;gap:10px;min-height:40px;padding:5px 12px 5px 6px;border:1px solid var(--ui-control-border);border-radius:var(--ui-radius);background:var(--ui-surface);color:var(--ui-text);font:var(--ui-text-sm)/1 var(--ui-font);cursor:pointer}
 .ui-color-trigger:disabled{opacity:.5;cursor:not-allowed}
-.ui-color-swatch{width:27px;height:27px;border-radius:50%;border:1px solid var(--ui-border);background-position:0 0,6px 6px;background-size:12px 12px}
+.ui-color-swatch{width:27px;height:27px;flex:none;border-radius:50%;border:1px solid var(--ui-border);background-color:var(--ui-surface-2);background-image:linear-gradient(var(--ui-color-preview),var(--ui-color-preview)),conic-gradient(var(--ui-surface-3) 25%,var(--ui-surface) 0 50%,var(--ui-surface-3) 0 75%,var(--ui-surface) 0);background-position:center,0 0;background-size:100% 100%,8px 8px;background-repeat:no-repeat,repeat}
 .ui-color-value{font-family:var(--ui-font-mono);font-size:var(--ui-text-xs);color:var(--ui-text-muted)}
 .ui-color-panel{display:grid;gap:12px;width:248px;padding:14px;color:var(--ui-overlay-text)}
 .ui-color-wheel{position:relative;width:200px;max-width:100%;aspect-ratio:1;margin-inline:auto;touch-action:none;user-select:none}

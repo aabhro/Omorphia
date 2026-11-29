@@ -3581,7 +3581,7 @@ var Omorphia = (() => {
       this.saturation.setAttribute("aria-valuetext", "Saturation " + Math.round(this._satX * 100) + "%, brightness " + Math.round((1 - this._satY) * 100) + "%");
       this.hueThumb.style.left = 50 + 46 * Math.sin(angle) + "%";
       this.hueThumb.style.top = 50 - 46 * Math.cos(angle) + "%";
-      this.swatch.style.backgroundColor = this.color;
+      this.swatch.style.setProperty("--ui-color-preview", this.color);
       this.valueText.textContent = this.value;
       this.hexInput.value = this.value;
       this.formValue.name = this.disabled ? "" : valueAttr(this, "name");
@@ -3589,7 +3589,6 @@ var Omorphia = (() => {
       this.alphaRow.hidden = !this.hasAttribute("alpha");
       this.alphaInput.value = String(Math.round(c.a * 100));
       this.saturation.style.setProperty("--ui-color-hue", "hsl(" + hue + " 100% 50%)");
-      if (this.hasAttribute("alpha")) this.swatch.style.backgroundImage = "linear-gradient(45deg,var(--ui-surface-3) 25%,transparent 25%),linear-gradient(-45deg,var(--ui-surface-3) 25%,transparent 25%)";
       this.saturationThumb.style.left = this._satX * 100 + "%";
       this.saturationThumb.style.top = this._satY * 100 + "%";
       this.presetRow?.querySelectorAll(".ui-color-preset").forEach((swatch) => {
