@@ -15,6 +15,10 @@ try{
  await page.goto('http://127.0.0.1:'+address.port+'/index.html',{waitUntil:'domcontentloaded'});
  await page.waitForSelector('#date-demo');await page.waitForFunction(()=>!!document.querySelector('#date-demo')?.popoverElement?.panel);
  await page.waitForFunction(()=>document.querySelector('#data-table-demo')?.data?.length===6);
+ const mainReference=page.locator('#main-reference');assert.ok(await mainReference.isVisible(),'the main CDN reference is visible in the hero');
+ const referenceMetrics=await mainReference.evaluate(el=>{const box=el.getBoundingClientRect(),codes=[...el.querySelectorAll('.main-reference-code')].map(node=>{const r=node.getBoundingClientRect();return{left:r.left,right:r.right,width:r.width,scrollWidth:node.scrollWidth,clientWidth:node.clientWidth};});return{left:box.left,right:box.right,width:box.width,codes,links:el.querySelectorAll('.main-reference-open').length};});
+ assert.ok(referenceMetrics.width>0&&referenceMetrics.right<=1440&&referenceMetrics.links===2,'the main reference fits desktop and links both CDN assets');
+ assert.ok(referenceMetrics.codes.every(code=>code.width>0&&code.right<=1440&&code.scrollWidth<=code.clientWidth+1),'reference code lines fit without clipping on desktop');
  await page.screenshot({path:resolve(output,'showcase-dark.png'),fullPage:true,animations:'disabled'});
  const date=page.locator('#date-demo');await date.evaluate(el=>el.show());
  const geometry=await date.evaluate(el=>{const panel=el.popoverElement.panel,r=panel.getBoundingClientRect(),style=getComputedStyle(panel);return{position:style.position,pointerEvents:style.pointerEvents,width:r.width,height:r.height,left:r.left,top:r.top};});
@@ -61,6 +65,13 @@ try{
  await page.screenshot({path:resolve(output,'guided-tour-open.png'),fullPage:true,animations:'disabled'});await tour.evaluate(el=>el.end());
  const mobile=await browser.newPage({viewport:{width:390,height:844},deviceScaleFactor:1,reducedMotion:'reduce'});mobile.on('pageerror',e=>errors.push(e.message));
  await mobile.goto('http://127.0.0.1:'+address.port+'/index.html',{waitUntil:'domcontentloaded'});await mobile.waitForFunction(()=>document.querySelector('#data-table-demo')?.data?.length===6);
+ const mobileReference=mobile.locator('#main-reference');await mobileReference.scrollIntoViewIfNeeded();
+ const mobileReferenceMetrics=await mobileReference.evaluate(el=>{const box=el.getBoundingClientRect(),codes=[...el.querySelectorAll('.main-reference-code')].map(node=>{const r=node.getBoundingClientRect();return{left:r.left,right:r.right,width:r.width,scrollWidth:node.scrollWidth,clientWidth:node.clientWidth};});return{viewport:document.documentElement.clientWidth,page:document.documentElement.scrollWidth,left:box.left,right:box.right,codes,copyRight:el.querySelector('#main-reference-copy').getBoundingClientRect().right};});
+ assert.ok(mobileReferenceMetrics.page<=mobileReferenceMetrics.viewport+1,'main reference does not cause mobile page overflow');
+ assert.ok(mobileReferenceMetrics.left>=0&&mobileReferenceMetrics.right<=mobileReferenceMetrics.viewport+1,'main reference stays inside the mobile viewport');
+ assert.ok(mobileReferenceMetrics.codes.every(code=>code.width>0&&code.right<=mobileReferenceMetrics.viewport+1&&code.scrollWidth<=code.clientWidth+1),'CDN URLs wrap cleanly on mobile');
+ assert.ok(mobileReferenceMetrics.copyRight<=mobileReferenceMetrics.viewport+1,'copy action stays visible on mobile');
+ await mobile.screenshot({path:resolve(output,'main-reference-mobile.png'),fullPage:true,animations:'disabled'});
  await mobile.locator('#advanced-library').scrollIntoViewIfNeeded();const width=await mobile.evaluate(()=>({viewport:document.documentElement.clientWidth,page:document.documentElement.scrollWidth}));
  assert.ok(width.page<=width.viewport+1,'advanced showcase must not cause page overflow: '+JSON.stringify(width));
  const colorDemo=mobile.locator('.demo').filter({has:mobile.locator('#color-picker-demo')});
