@@ -231,6 +231,8 @@ try {
   })()`);
   await waitFor(`document.querySelector('#time-test').value === '15:45'`, 'typed time updates the value');
   assert.equal(await evaluate(`document.querySelector('#time-test').hiddenValue.value`), '15:45');
+  await evaluate(`document.querySelector('#time-test').hide()`);
+  await delay(240);
   console.log('  ✓ time picker accepts typed 12-hour values');
 
   await evaluate(`(() => {
