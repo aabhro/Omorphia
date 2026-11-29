@@ -277,12 +277,15 @@ try {
       layoutViewport: { width: document.documentElement.clientWidth, height: document.documentElement.clientHeight, innerWidth, innerHeight },
       position: getComputedStyle(layer).position,
       targetClickable: hit === target || target.contains(hit),
+      hit: hit ? { tag: hit.localName, id: hit.id, className: String(hit.className || '') } : null,
+      targetRect: { left: targetRect.left, top: targetRect.top, right: targetRect.right, bottom: targetRect.bottom },
+      scrimRects: [...layer.querySelectorAll('.ui-tour-scrim-part')].map((part) => { const r = part.getBoundingClientRect(); return { className: part.className, left: r.left, top: r.top, right: r.right, bottom: r.bottom, pointerEvents: getComputedStyle(part).pointerEvents }; }),
       cutoutAligned: Math.abs(parseFloat(topPart.style.height) - Math.max(0, targetRect.top - 8)) < 1
     };
   })()`);
   assert.equal(firstTourState.portal, true, 'tour overlay escapes a layout-contained host');
   assert.equal(firstTourState.viewport, true, 'tour overlay covers the viewport rather than its host: ' + JSON.stringify(firstTourState));
-  assert.equal(firstTourState.targetClickable, true, 'spotlight leaves the target interactive');
+  assert.equal(firstTourState.targetClickable, true, 'spotlight leaves the target interactive: ' + JSON.stringify(firstTourState));
   assert.equal(firstTourState.cutoutAligned, true, 'scrim cutout follows the target during scrolling');
   await evaluate(`document.querySelector('#tour-test').nextStep()`);
   try {
