@@ -549,7 +549,8 @@ export class UISkeleton extends HTMLElement {
   render() {
     const variant = attr(this, 'variant', 'text');
     const count = Math.max(1, Math.min(12, Number(attr(this, 'lines', '1')) || 1));
-    this.className = 'ui-skeleton ui-skeleton--' + variant;
+    this.classList.remove('ui-skeleton--text', 'ui-skeleton--avatar', 'ui-skeleton--image');
+    this.classList.add('ui-skeleton', 'ui-skeleton--' + variant);
     this.setAttribute('role', 'status');
     this.setAttribute('aria-busy', 'true');
     this.setAttribute('aria-label', attr(this, 'label', 'Loading'));
