@@ -133,6 +133,11 @@ assert.equal(threeImportMap.imports?.three, 'https://cdn.jsdelivr.net/npm/three@
 assert.ok(sourceHtml.includes('./showcase/main-reference-3d.js'), 'the showcase loads its progressive 3D enhancement');
 const referenceShowcaseCss = readFileSync('showcase/showcase.css', 'utf8');
 assert.match(referenceShowcaseCss, /user-select:\s*text\s*!important/, 'the real DOM card remains selectable after CSS3DRenderer mounts it');
+const referenceSurfaceStyles = referenceShowcaseCss.slice(referenceShowcaseCss.indexOf('.main-reference-stage::before'), referenceShowcaseCss.indexOf('.main-reference-card-head'));
+assert.match(referenceSurfaceStyles, /background:\s*#050505/, 'the dark reference face uses a pure near-black surface');
+assert.match(referenceSurfaceStyles, /#0b0b0b 0%, #030303 48%, #000000/, 'the card extrusion stays black through its depth');
+assert.doesNotMatch(referenceSurfaceStyles, /#262626|#171717|rgb\(245 245 245 \/ \.075\)|rgb\(255 255 255 \/ \.018\)/, 'the floating card avoids grey surfaces and pale sheen');
+assert.match(referenceSurfaceStyles, /html\[data-ui-theme="light"\]/, 'the card face still adapts to the light theme');
 const referenceModule = readFileSync('showcase/main-reference-3d.js', 'utf8');
 assert.match(referenceModule, /import\("three\/addons\/renderers\/CSS3DRenderer\.js"\)/, 'the card uses Three.js CSS3DRenderer');
 assert.match(referenceModule, /Promise\.race/, 'a stalled CDN request falls back without blocking the showcase');
