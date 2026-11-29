@@ -268,7 +268,7 @@ export class UITreeView extends HTMLElement {
   }
   onKey(event, id) {
     const rows = this.visibleNodes(), current = rows.findIndex((item) => String(item.node.id) === id);
-    const row = (index) => this.root.querySelector('[data-node-id="' + CSS.escape(String(rows[index]?.node.id || '')) + '"]');
+    const row = (index) => [...this.root.querySelectorAll('[data-node-id]')].find((item) => item.dataset.nodeId === String(rows[index]?.node.id || ''));
     if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
       event.preventDefault(); row(clamp(current + (event.key === 'ArrowDown' ? 1 : -1), 0, rows.length - 1))?.focus();
     } else if (event.key === 'Home' || event.key === 'End') {
@@ -278,7 +278,7 @@ export class UITreeView extends HTMLElement {
     } else if (event.key === 'ArrowLeft') {
       const item = this.find(id);
       if (this.expanded.includes(id)) { event.preventDefault(); this.toggle(id); }
-      else if (item?.parent) { event.preventDefault(); this.root.querySelector('[data-node-id="' + CSS.escape(String(item.parent.id)) + '"]')?.focus(); }
+      else if (item?.parent) { event.preventDefault(); [...this.root.querySelectorAll('[data-node-id]')].find((node) => node.dataset.nodeId === String(item.parent.id))?.focus(); }
     } else if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); this.select(id); }
   }
   render() {
@@ -305,8 +305,9 @@ export class UISplitPanel extends HTMLElement {
         if (Number.isFinite(saved)) this._ratio = clamp(saved, this.minSize, this.maxSize);
       } catch {}
     }
-    this.start = h('div', { class: 'ui-split-start' }, h('slot', { name: 'start' }));
-    this.end = h('div', { class: 'ui-split-end' }, h('slot', { name: 'end' }));
+    const slotted = [...this.children];
+    this.start = h('div', { class: 'ui-split-start' }, ...slotted.filter((node) => node.getAttribute('slot') === 'start'));
+    this.end = h('div', { class: 'ui-split-end' }, ...slotted.filter((node) => node.getAttribute('slot') === 'end'));
     this.separator = h('div', { class: 'ui-split-separator', role: 'separator', tabindex: bool(this, 'disabled') ? '-1' : '0', 'aria-label': 'Resize panels', 'aria-valuemin': String(this.minSize), 'aria-valuemax': String(this.maxSize), 'aria-orientation': this.vertical ? 'horizontal' : 'vertical' });
     this.replaceChildren(this.start, this.separator, this.end);
     this.separator.addEventListener('pointerdown', (event) => this.startResize(event));
@@ -518,7 +519,7 @@ export class UIRating extends HTMLElement {
       const button = h('button', { type: 'button', class: 'ui-rating-star', 'aria-label': star + ' of ' + this.max, 'aria-pressed': String(this.value >= star), disabled: this.disabled });
       const fill = clamp(this.value - index, 0, 1);
       button.style.setProperty('--ui-rating-fill', String(fill));
-      button.append(h('ui-icon', { name: 'star', size: '20' }));
+      button.append(h('span', { class: 'ui-rating-star-glyph', text: '★' }));
       button.addEventListener('click', (event) => {
         const rect = button.getBoundingClientRect();
         const half = allowHalf && event.clientX && event.clientX - rect.left < rect.width / 2;
@@ -648,7 +649,7 @@ export class UITour extends HTMLElement {
     this.previousButton.disabled = this._index === 0;
     this.nextButton.textContent = this._index === this.steps.length - 1 ? 'Finish' : 'Next';
     this.positionPanel();
-    target.scrollIntoView?.({ behavior: matchMedia?.('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'nearest', inline: 'nearest' });
+    target.scrollIntoView?.({ behavior: window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'nearest', inline: 'nearest' });
     emit(this, 'ui-step', { index: this._index, step, target });
     return true;
   }
