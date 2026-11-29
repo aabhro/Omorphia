@@ -299,7 +299,7 @@ export class UIFileUpload extends HTMLElement {
     emit(this, 'ui-files', detail);
     return true;
   }
-  sync(preserveInput = false) {
+  sync() {
     if (!this.input) return;
     this.input.accept = valueAttr(this, 'accept');
     if (valueAttr(this, 'capture')) this.input.setAttribute('capture', valueAttr(this, 'capture'));
@@ -560,7 +560,7 @@ export class UINumberInput extends HTMLElement {
     emit(this, 'ui-input', { value: this.value });
     emit(this, 'ui-change', { value: this.value });
   }
-  sync() {
+  sync(preserveInput = false) {
     if (!this.input) return;
     this.input.min = valueAttr(this, 'min', '');
     this.input.max = valueAttr(this, 'max', '');
