@@ -1,0 +1,661 @@
+import { define, h, uid, emit, bool } from '../core.js';
+import { UISelect } from './select.js';
+
+const valueAttr = (el, key, fallback = '') => el.getAttribute(key) ?? fallback;
+const hiddenField = (name, value = '') => h('input', { type: 'hidden', id: uid('ui-advanced-value'), name: name || '', value: value == null ? '' : String(value) });
+const clamp = (n, min, max) => Math.min(max, Math.max(min, Number.isFinite(n) ? n : min));
+const dispatchValue = (el, value, input = true) => {
+  if (input) emit(el, 'ui-input', { value, color: el.color });
+  emit(el, 'ui-change', { value, color: el.color });
+};
+
+function normalizeColor(input) {
+  const raw = String(input || '').trim().toLowerCase();
+  let hex = raw;
+  if (/^rgba?\(/.test(raw)) {
+    const match = raw.match(/^rgba?\(\s*([\d.]+)[,\s]+([\d.]+)[,\s]+([\d.]+)(?:\s*[,/]\s*([\d.]+%?))?\s*\)$/);
+    if (!match) return null;
+    const rgb = match.slice(1, 4).map((v) => Math.round(clamp(Number(v), 0, 255)));
+    let alpha = 255;
+    if (match[4] != null) {
+      const a = match[4].endsWith('%') ? Number(match[4].slice(0, -1)) / 100 : Number(match[4]);
+      alpha = Math.round(clamp(a, 0, 1) * 255);
+    }
+    hex = '#' + rgb.map((v) => v.toString(16).padStart(2, '0')).join('') + (alpha < 255 ? alpha.toString(16).padStart(2, '0') : '');
+  }
+  if (!hex.startsWith('#')) return null;
+  hex = hex.slice(1);
+  if (/^[0-9a-f]{3,4}$/.test(hex)) hex = [...hex].map((c) => c + c).join('');
+  if (!/^(?:[0-9a-f]{6}|[0-9a-f]{8})$/.test(hex)) return null;
+  return '#' + hex;
+}
+
+function hexToRgba(hex) {
+  const value = normalizeColor(hex) || '#000000';
+  const raw = value.slice(1);
+  return {
+    r: parseInt(raw.slice(0, 2), 16),
+    g: parseInt(raw.slice(2, 4), 16),
+    b: parseInt(raw.slice(4, 6), 16),
+    a: raw.length === 8 ? parseInt(raw.slice(6, 8), 16) / 255 : 1
+  };
+}
+
+function rgbaToHex({ r, g, b, a = 1 }, includeAlpha = true) {
+  const rgb = [r, g, b].map((v) => Math.round(clamp(v, 0, 255)).toString(16).padStart(2, '0')).join('');
+  const alpha = Math.round(clamp(a, 0, 1) * 255).toString(16).padStart(2, '0');
+  return '#' + rgb + (includeAlpha && alpha !== 'ff' ? alpha : '');
+}
+
+export class UIColorPicker extends HTMLElement {
+  static observedAttributes = ['value', 'name', 'disabled', 'alpha', 'label'];
+  connectedCallback() {
+    if (this.popover) return;
+    this._value = normalizeColor(valueAttr(this, 'value', '#8b8b8b')) || '#8b8b8b';
+    this.formValue = hiddenField(valueAttr(this, 'name'), this._value);
+    this.trigger = h('button', { type: 'button', class: 'ui-color-trigger', 'aria-label': valueAttr(this, 'label', 'Choose color'), 'aria-haspopup': 'dialog' });
+    this.swatch = h('span', { class: 'ui-color-swatch', 'aria-hidden': 'true' });
+    this.valueText = h('span', { class: 'ui-color-value' });
+    this.trigger.append(this.swatch, this.valueText);
+    this.panel = h('div', { class: 'ui-color-panel' });
+    this.saturation = h('div', { class: 'ui-color-saturation', role: 'slider', tabindex: '0', 'aria-label': 'Color saturation and brightness' });
+    this.saturationThumb = h('span', { class: 'ui-color-saturation-thumb', 'aria-hidden': 'true' });
+    this.saturation.append(this.saturationThumb);
+    this.hue = h('input', { type: 'range', class: 'ui-color-hue', min: '0', max: '360', step: '1', value: '0', 'aria-label': 'Hue' });
+    this.alphaInput = h('input', { type: 'range', class: 'ui-color-alpha', min: '0', max: '100', step: '1', value: '100', 'aria-label': 'Opacity' });
+    this.hexInput = h('input', { type: 'text', class: 'ui-color-hex', spellcheck: 'false', 'aria-label': 'Hex color', maxlength: '9' });
+    this.alphaRow = h('label', { class: 'ui-color-alpha-row' }, h('span', { text: 'Opacity' }), this.alphaInput);
+    this.presetRow = h('div', { class: 'ui-color-presets', role: 'group', 'aria-label': 'Color presets' });
+    const presets = ['#0a0a0a', '#737373', '#d4d4d4', '#f5f5f5', '#b58bbf', '#8aa1bd', '#a4b89c', '#d7b477'];
+    presets.forEach((color) => {
+      const swatch = h('button', { type: 'button', class: 'ui-color-preset', title: color, 'aria-label': 'Choose ' + color });
+      swatch.style.backgroundColor = color;
+      swatch.addEventListener('click', () => this.setColor(color));
+      this.presetRow.append(swatch);
+    });
+    this.panel.append(this.saturation, this.hue, this.alphaRow, h('label', { class: 'ui-color-hex-row' }, h('span', { text: 'Hex' }), this.hexInput), this.presetRow);
+    this.popover = h('ui-popover', { placement: 'bottom-start' }, this.trigger, this.panel);
+    this.replaceChildren(this.popover, this.formValue);
+    this.trigger.addEventListener('click', () => { if (this.disabled) return; });
+    this.hue.addEventListener('input', () => this.updateFromHsl());
+    this.alphaInput.addEventListener('input', () => this.updateAlpha());
+    this.hexInput.addEventListener('change', () => { if (!this.setColor(this.hexInput.value)) { this.hexInput.value = this._value; this.classList.add('is-invalid'); } else this.classList.remove('is-invalid'); });
+    this.saturation.addEventListener('pointerdown', (event) => this.pickSaturation(event));
+    this.saturation.addEventListener('keydown', (event) => this.saturationKey(event));
+    this.sync();
+  }
+  attributeChangedCallback(name) {
+    if (!this.popover) return;
+    if (name === 'value') this._value = normalizeColor(this.getAttribute('value')) || this._value;
+    this.sync();
+  }
+  get value() { return this._value || normalizeColor(valueAttr(this, 'value', '#8b8b8b')); }
+  set value(value) { this.setColor(value, false); }
+  get color() {
+    const c = hexToRgba(this.value);
+    return c.a < 1 ? 'rgba(' + c.r + ', ' + c.g + ', ' + c.b + ', ' + Number(c.a.toFixed(3)) + ')' : this.value;
+  }
+  get disabled() { return bool(this, 'disabled'); }
+  set disabled(value) { this.toggleAttribute('disabled', !!value); }
+  show() { if (!this.disabled) this.popover?.show(); }
+  hide() { this.popover?.hide(); }
+  focus(options) { this.trigger?.focus(options); }
+  setColor(value, notify = true) {
+    const normalized = normalizeColor(value);
+    if (!normalized) return false;
+    this._value = normalized;
+    this.setAttribute('value', normalized);
+    this.sync();
+    if (notify) dispatchValue(this, this.value);
+    return true;
+  }
+  updateFromHsl() {
+    const hue = Number(this.hue.value);
+    const rect = this.saturation.getBoundingClientRect();
+    const x = this._satX == null ? 1 : this._satX;
+    const y = this._satY == null ? 0 : this._satY;
+    const s = clamp(x, 0, 1), l = 1 - clamp(y, 0, 1);
+    const c = (1 - Math.abs(2 * l - 1)) * s;
+    const hp = hue / 60, x2 = c * (1 - Math.abs((hp % 2) - 1));
+    const [r1, g1, b1] = hp < 1 ? [c, x2, 0] : hp < 2 ? [x2, c, 0] : hp < 3 ? [0, c, x2] : hp < 4 ? [0, x2, c] : hp < 5 ? [x2, 0, c] : [c, 0, x2];
+    const m = l - c / 2;
+    this.setColor(rgbaToHex({ r: (r1 + m) * 255, g: (g1 + m) * 255, b: (b1 + m) * 255, a: hexToRgba(this.value).a }), true);
+  }
+  updateAlpha() {
+    const c = hexToRgba(this.value);
+    this.setColor(rgbaToHex({ ...c, a: Number(this.alphaInput.value) / 100 }), true);
+  }
+  pickSaturation(event) {
+    if (this.disabled) return;
+    const update = (e) => {
+      const rect = this.saturation.getBoundingClientRect();
+      this._satX = clamp((e.clientX - rect.left) / Math.max(1, rect.width), 0, 1);
+      this._satY = clamp((e.clientY - rect.top) / Math.max(1, rect.height), 0, 1);
+      this.saturationThumb.style.left = (this._satX * 100) + '%';
+      this.saturationThumb.style.top = (this._satY * 100) + '%';
+      this.updateFromHsl();
+    };
+    update(event);
+    const move = (e) => update(e);
+    const end = () => { document.removeEventListener('pointermove', move); document.removeEventListener('pointerup', end); };
+    document.addEventListener('pointermove', move);
+    document.addEventListener('pointerup', end, { once: true });
+  }
+  saturationKey(event) {
+    const step = event.shiftKey ? .1 : .02;
+    if (!['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].includes(event.key)) return;
+    event.preventDefault();
+    this._satX = clamp((this._satX ?? 1) + (event.key === 'ArrowRight' ? step : event.key === 'ArrowLeft' ? -step : 0), 0, 1);
+    this._satY = clamp((this._satY ?? 0) + (event.key === 'ArrowDown' ? step : event.key === 'ArrowUp' ? -step : 0), 0, 1);
+    this.updateFromHsl();
+  }
+  sync() {
+    if (!this.swatch) return;
+    const c = hexToRgba(this.value);
+    this.trigger.disabled = this.disabled;
+    this.trigger.setAttribute('aria-disabled', String(this.disabled));
+    this.swatch.style.backgroundColor = this.color;
+    this.valueText.textContent = this.value;
+    this.hexInput.value = this.value;
+    this.formValue.name = this.disabled ? '' : valueAttr(this, 'name');
+    this.formValue.value = this.value;
+    this.alphaRow.hidden = !this.hasAttribute('alpha');
+    this.alphaInput.value = String(Math.round(c.a * 100));
+    this.saturation.style.setProperty('--ui-color-hue', 'hsl(' + this.hue.value + ' 100% 50%)');
+    if (this.hasAttribute('alpha')) this.swatch.style.backgroundImage = 'linear-gradient(45deg,var(--ui-surface-3) 25%,transparent 25%),linear-gradient(-45deg,var(--ui-surface-3) 25%,transparent 25%)';
+    this.saturationThumb.style.left = ((this._satX ?? 1) * 100) + '%';
+    this.saturationThumb.style.top = ((this._satY ?? 0) * 100) + '%';
+  }
+}
+define('ui-color-picker', UIColorPicker);
+
+export class UIFileUpload extends HTMLElement {
+  static observedAttributes = ['name', 'accept', 'multiple', 'disabled', 'max-files', 'max-size', 'label'];
+  connectedCallback() {
+    if (this.input) return;
+    this._files = [];
+    this.formValue = hiddenField(valueAttr(this, 'name'));
+    this.input = h('input', { type: 'file', class: 'ui-file-native', accept: valueAttr(this, 'accept'), multiple: bool(this, 'multiple'), disabled: bool(this, 'disabled'), 'aria-label': valueAttr(this, 'label', 'Choose files') });
+    this.trigger = h('ui-button', { variant: 'secondary', icon: 'upload' }, valueAttr(this, 'label', 'Choose files'));
+    this.dropZone = h('div', { class: 'ui-file-dropzone', role: 'group', tabindex: '0', 'aria-label': 'File drop area' });
+    this.dropZone.append(h('ui-icon', { name: 'upload', size: '20' }), h('span', { class: 'ui-file-drop-copy', text: 'Drop files here or choose from your device' }), this.trigger);
+    this.fileList = h('ul', { class: 'ui-file-list', 'aria-live': 'polite' });
+    this.error = h('p', { class: 'ui-file-error', role: 'alert', hidden: true });
+    this.trigger.addEventListener('click', () => this.openPicker());
+    this.input.addEventListener('change', () => { this.addFiles(Array.from(this.input.files || [])); this.input.value = ''; });
+    this.dropZone.addEventListener('dragover', (e) => { e.preventDefault(); this.dropZone.classList.add('is-dragging'); });
+    this.dropZone.addEventListener('dragleave', (e) => { if (!this.dropZone.contains(e.relatedTarget)) this.dropZone.classList.remove('is-dragging'); });
+    this.dropZone.addEventListener('drop', (e) => { e.preventDefault(); this.dropZone.classList.remove('is-dragging'); this.addFiles(Array.from(e.dataTransfer?.files || [])); });
+    this.dropZone.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); this.openPicker(); } });
+    this.replaceChildren(this.dropZone, this.fileList, this.error, this.input, this.formValue);
+    this.sync();
+  }
+  attributeChangedCallback() { if (this.input) this.sync(); }
+  get files() { return this._files ? [...this._files] : []; }
+  get disabled() { return bool(this, 'disabled'); }
+  set disabled(value) { this.toggleAttribute('disabled', !!value); }
+  openPicker() { if (!this.disabled) this.input?.click(); }
+  accepts(file) {
+    const accept = valueAttr(this, 'accept').split(',').map((x) => x.trim().toLowerCase()).filter(Boolean);
+    if (!accept.length) return true;
+    const name = String(file.name || '').toLowerCase(), type = String(file.type || '').toLowerCase();
+    return accept.some((rule) => rule.startsWith('.') ? name.endsWith(rule) : rule.endsWith('/*') ? type.startsWith(rule.slice(0, -1)) : type === rule || (!type && name.endsWith('.' + rule.split('/').at(-1))));
+  }
+  addFiles(files) {
+    if (this.disabled) return [];
+    const incoming = Array.from(files || []);
+    const multiple = bool(this, 'multiple');
+    const maxFiles = Math.max(1, Number(valueAttr(this, 'max-files', multiple ? 'Infinity' : '1')) || (multiple ? Infinity : 1));
+    const maxSize = Number(valueAttr(this, 'max-size', '0')) || 0;
+    const errors = [], valid = [];
+    incoming.forEach((file) => {
+      if (!this.accepts(file)) errors.push(file.name + ': unsupported file type');
+      else if (maxSize > 0 && Number(file.size || 0) > maxSize) errors.push(file.name + ': file exceeds the size limit');
+      else valid.push(file);
+    });
+    if (multiple) {
+      const room = Math.max(0, maxFiles - this._files.length);
+      if (valid.length > room) errors.push('Only ' + maxFiles + ' files can be selected');
+      this._files = [...this._files, ...valid.slice(0, room)];
+    } else if (valid.length) {
+      this._files = [valid[valid.length - 1]];
+    }
+    this.showErrors(errors);
+    this.sync();
+    if (valid.length) emit(this, 'ui-change', { files: this.files });
+    return multiple ? valid.slice(0, Math.max(0, maxFiles - (this._files.length - valid.length))) : (valid.length ? [valid[valid.length - 1]] : []);
+  }
+  showErrors(errors) {
+    this.error.textContent = errors.join('. ');
+    this.error.hidden = !errors.length;
+    if (errors.length) emit(this, 'ui-error', { errors });
+  }
+  removeFile(index) {
+    if (!Number.isInteger(index) || index < 0 || index >= this._files.length) return false;
+    this._files.splice(index, 1);
+    this.sync();
+    emit(this, 'ui-change', { files: this.files });
+    return true;
+  }
+  sync() {
+    if (!this.input) return;
+    this.input.accept = valueAttr(this, 'accept');
+    this.input.multiple = bool(this, 'multiple');
+    this.input.disabled = this.disabled;
+    this.trigger.disabled = this.disabled;
+    this.dropZone.setAttribute('aria-disabled', String(this.disabled));
+    this.formValue.name = this.disabled ? '' : valueAttr(this, 'name');
+    this.formValue.value = this.files.map((file) => file.name).join(',');
+    this.fileList.replaceChildren(...this.files.map((file, index) => {
+      const row = h('li', { class: 'ui-file-item' }, h('span', { class: 'ui-file-name', text: file.name }), h('span', { class: 'ui-file-size', text: this.formatSize(file.size) }));
+      const remove = h('button', { type: 'button', class: 'ui-file-remove', 'aria-label': 'Remove ' + file.name }, h('ui-icon', { name: 'x', size: '14' }));
+      remove.disabled = this.disabled;
+      remove.addEventListener('click', () => this.removeFile(index));
+      row.append(remove);
+      return row;
+    }));
+  }
+  formatSize(bytes) {
+    const n = Number(bytes || 0);
+    if (n < 1024) return n + ' B';
+    if (n < 1048576) return (n / 1024).toFixed(1) + ' KB';
+    return (n / 1048576).toFixed(1) + ' MB';
+  }
+}
+define('ui-file-upload', UIFileUpload);
+
+export class UICombobox extends HTMLElement {
+  static observedAttributes = ['value', 'name', 'disabled', 'placeholder', 'allow-create', 'min-chars', 'label'];
+  connectedCallback() {
+    if (this.popover) return;
+    this.data = this.data || [];
+    this._results = [];
+    this._value = valueAttr(this, 'value');
+    this.formValue = hiddenField(valueAttr(this, 'name'), this._value);
+    this.input = h('ui-input', { class: 'ui-combobox-input', label: valueAttr(this, 'label', 'Search options'), placeholder: valueAttr(this, 'placeholder', 'Search options') });
+    this.input.value = this._value;
+    this.trigger = h('span', { slot: 'trigger', class: 'ui-combobox-anchor' }, this.input);
+    this.list = h('div', { class: 'ui-combobox-list', role: 'listbox', 'aria-label': valueAttr(this, 'label', 'Suggestions') });
+    this.panel = h('div', { class: 'ui-combobox-panel' }, this.list);
+    this.popover = h('ui-popover', { placement: 'bottom-start' }, this.trigger, this.panel);
+    this.input.addEventListener('ui-input', () => this.search(this.input.value));
+    this.input.addEventListener('keydown', (e) => this.onKey(e));
+    this.popover.addEventListener('ui-close', () => this.input.setAttribute('aria-expanded', 'false'));
+    this.replaceChildren(this.popover, this.formValue);
+    this.sync();
+  }
+  attributeChangedCallback() { if (this.input) this.sync(); }
+  get value() { return this._value || ''; }
+  set value(value) {
+    this._value = String(value ?? '');
+    if (this.input) this.input.value = this._value;
+    if (this.formValue) this.formValue.value = this._value;
+    this.setAttribute('value', this._value);
+  }
+  get disabled() { return bool(this, 'disabled'); }
+  set disabled(value) { this.toggleAttribute('disabled', !!value); }
+  sync() {
+    if (!this.input) return;
+    this.input.disabled = this.disabled;
+    this.input.setAttribute('placeholder', valueAttr(this, 'placeholder', 'Search options'));
+    this.input.setAttribute('aria-expanded', String(this.popover.open));
+    this.formValue.name = this.disabled ? '' : valueAttr(this, 'name');
+    this.formValue.value = this.value;
+  }
+  async search(query) {
+    const q = String(query || '');
+    if (this._controller) this._controller.abort();
+    const controller = new AbortController();
+    this._controller = controller;
+    const min = Math.max(0, Number(valueAttr(this, 'min-chars', '0')) || 0);
+    if (q.length < min) { this._results = []; this.renderResults(); this.close(); return; }
+    try {
+      let results;
+      if (typeof this.source === 'function') results = await this.source(q, controller.signal);
+      else results = (this.data || []).filter((item) => (String(item.label ?? item.text ?? item.value) + ' ' + String(item.description || '')).toLowerCase().includes(q.toLowerCase()));
+      if (controller.signal.aborted) return;
+      this._results = Array.from(results || []);
+      this.renderResults();
+      if (this._results.length || bool(this, 'allow-create')) this.popover.show();
+      else this.close();
+    } catch (error) {
+      if (!controller.signal.aborted) emit(this, 'ui-error', { error });
+    }
+  }
+  renderResults() {
+    if (!this.list) return;
+    this.list.replaceChildren();
+    this._results.forEach((item, index) => {
+      const row = h('button', { type: 'button', role: 'option', class: 'ui-combobox-option', 'data-index': String(index), 'aria-selected': 'false' });
+      row.append(h('span', { class: 'ui-combobox-option-label', text: item.label ?? item.text ?? item.value }));
+      if (item.description) row.append(h('span', { class: 'ui-combobox-option-desc', text: item.description }));
+      row.disabled = !!item.disabled;
+      row.addEventListener('click', () => this.choose(item));
+      this.list.append(row);
+    });
+    if (!this._results.length && bool(this, 'allow-create')) {
+      const create = h('button', { type: 'button', class: 'ui-combobox-create' }, 'Create “' + (this.input?.value || '') + '”');
+      create.addEventListener('click', () => this.create(this.input.value));
+      this.list.append(create);
+    }
+  }
+  onKey(event) {
+    if (event.key === 'ArrowDown' && this.popover.open) { event.preventDefault(); this.list.querySelector('button:not(:disabled)')?.focus(); }
+    else if (event.key === 'Escape') this.close();
+    else if (event.key === 'Enter' && this.popover.open) { event.preventDefault(); this.list.querySelector('button:not(:disabled)')?.click(); }
+  }
+  choose(item) {
+    if (!item || item.disabled || this.disabled) return;
+    this.value = item.value ?? item.label ?? item.text ?? '';
+    this.selectedItem = item;
+    this.close();
+    emit(this, 'ui-input', { value: this.value, item });
+    emit(this, 'ui-change', { value: this.value, item });
+  }
+  create(label) {
+    const value = String(label || '').trim();
+    if (!value || this.disabled) return false;
+    this.value = value;
+    this.close();
+    emit(this, 'ui-create', { value, label: value });
+    emit(this, 'ui-input', { value, created: true });
+    emit(this, 'ui-change', { value, created: true });
+    return true;
+  }
+  close() { this.popover?.hide(); }
+  focus(options) { this.input?.focus(options); }
+  disconnectedCallback() { this._controller?.abort(); }
+}
+define('ui-combobox', UICombobox);
+
+export class UIMultiSelect extends UISelect {
+  connectedCallback() {
+    if (this.popoverElement) return;
+    this.chipBar = h('div', { class: 'ui-multi-chipbar', 'aria-label': 'Selected options' });
+    super.connectedCallback();
+    this.insertBefore(this.chipBar, this.popoverElement);
+    this.renderChips();
+  }
+  get multiple() { return true; }
+  renderLabel() {
+    if (!this.valueLabel) return;
+    const selected = this.selectedOptions;
+    this.valueLabel.textContent = selected.length ? selected.length + ' selected' : (this.getAttribute('placeholder') || 'Select options');
+    this.trigger.classList.toggle('is-placeholder', !selected.length);
+    this.renderChips();
+  }
+  renderChips() {
+    if (!this.chipBar || !this.options) return;
+    this.chipBar.replaceChildren(...this.selectedOptions.map((option) => {
+      const chip = h('span', { class: 'ui-multi-chip' }, h('span', { text: option.label }));
+      const remove = h('button', { type: 'button', 'aria-label': 'Remove ' + option.label }, h('ui-icon', { name: 'x', size: '12' }));
+      remove.addEventListener('click', () => this.removeValue(option.value));
+      chip.append(remove);
+      return chip;
+    }));
+    this.chipBar.hidden = !this.selectedOptions.length;
+  }
+  renderOptions() {
+    if (!this.list || !this.options) return;
+    this.list.replaceChildren();
+    let lastGroup = null;
+    this.options.forEach((option, index) => {
+      const group = option.getAttribute('group') || '';
+      if (group && group !== lastGroup) this.list.append(h('div', { class: 'ui-select-group', text: group, role: 'presentation' }));
+      lastGroup = group;
+      const selected = this.value.includes(option.value);
+      const row = h('button', { class: 'ui-select-option', type: 'button', role: 'option', 'data-ui-option-index': String(index), 'aria-selected': String(selected), disabled: option.disabled });
+      if (option.hasAttribute('icon')) row.append(h('ui-icon', { name: option.getAttribute('icon') }));
+      row.append(h('span', { class: 'ui-select-option-copy' }, h('span', { class: 'ui-select-option-label', text: option.label })), h('ui-icon', { class: 'ui-select-option-check', name: 'check' }));
+      row.addEventListener('click', () => this.choose(option));
+      this.list.append(row);
+    });
+  }
+  removeValue(value) {
+    this.value = this.value.filter((item) => item !== value);
+    this.sync();
+    emit(this, 'ui-input', { value: this.value, option: null });
+    emit(this, 'ui-change', { value: this.value, option: null, selectedOptions: this.selectedOptions });
+  }
+}
+define('ui-multi-select', UIMultiSelect);
+
+export class UINumberInput extends HTMLElement {
+  static observedAttributes = ['value', 'min', 'max', 'step', 'precision', 'disabled', 'readonly', 'required', 'name', 'label', 'placeholder'];
+  connectedCallback() {
+    if (this.input) return;
+    this._value = this.clamp(Number(valueAttr(this, 'value', '0')));
+    this.input = h('input', { type: 'number', class: 'ui-number-control', min: valueAttr(this, 'min'), max: valueAttr(this, 'max'), step: valueAttr(this, 'step', '1'), disabled: bool(this, 'disabled'), readonly: bool(this, 'readonly'), required: bool(this, 'required'), placeholder: valueAttr(this, 'placeholder'), 'aria-label': valueAttr(this, 'label', 'Number') });
+    this.input.value = String(this._value);
+    this.decrement = h('button', { type: 'button', class: 'ui-number-step', 'aria-label': 'Decrease value' }, h('ui-icon', { name: 'minus', size: '14' }));
+    this.increment = h('button', { type: 'button', class: 'ui-number-step', 'aria-label': 'Increase value' }, h('ui-icon', { name: 'plus', size: '14' }));
+    this.field = h('div', { class: 'ui-number-field' }, this.decrement, this.input, this.increment);
+    this.hiddenValue = hiddenField(valueAttr(this, 'name'), this._value);
+    this.replaceChildren(this.field, this.hiddenValue);
+    this.decrement.addEventListener('click', () => this.stepBy(-1));
+    this.increment.addEventListener('click', () => this.stepBy(1));
+    this.input.addEventListener('input', () => { this._value = this.clamp(Number(this.input.value)); this.sync(); emit(this, 'ui-input', { value: this.value }); });
+    this.input.addEventListener('change', () => { this.sync(); emit(this, 'ui-change', { value: this.value }); });
+    this.sync();
+  }
+  attributeChangedCallback(name) {
+    if (!this.input) return;
+    if (name === 'value') this._value = this.clamp(Number(this.getAttribute('value')));
+    this.sync();
+  }
+  get min() { return Number(valueAttr(this, 'min', '-Infinity')); }
+  get max() { return Number(valueAttr(this, 'max', 'Infinity')); }
+  get step() { return Math.max(0.000001, Number(valueAttr(this, 'step', '1')) || 1); }
+  get precision() { return clamp(Number(valueAttr(this, 'precision', String((String(this.step).split('.')[1] || '').length))), 0, 8); }
+  get value() { return this._value ?? 0; }
+  set value(value) { this._value = this.clamp(Number(value)); this.setAttribute('value', String(this._value)); this.sync(); }
+  get disabled() { return bool(this, 'disabled'); }
+  set disabled(value) { this.toggleAttribute('disabled', !!value); }
+  clamp(value) {
+    const min = Number(valueAttr(this, 'min', '-Infinity')), max = Number(valueAttr(this, 'max', 'Infinity'));
+    const step = Math.max(0.000001, Number(valueAttr(this, 'step', '1')) || 1);
+    const precision = clamp(Number(valueAttr(this, 'precision', String((String(step).split('.')[1] || '').length))), 0, 8);
+    const safe = Number.isFinite(value) ? value : (Number.isFinite(min) ? min : 0);
+    const stepped = Math.round((safe - (Number.isFinite(min) ? min : 0)) / step) * step + (Number.isFinite(min) ? min : 0);
+    return Number(clamp(stepped, min, max).toFixed(precision));
+  }
+  stepBy(direction) {
+    if (this.disabled || bool(this, 'readonly')) return;
+    this.value = this.value + this.step * direction;
+    emit(this, 'ui-input', { value: this.value });
+    emit(this, 'ui-change', { value: this.value });
+  }
+  sync() {
+    if (!this.input) return;
+    this.input.min = valueAttr(this, 'min', '');
+    this.input.max = valueAttr(this, 'max', '');
+    this.input.step = valueAttr(this, 'step', '1');
+    this.input.disabled = this.disabled;
+    this.input.readOnly = bool(this, 'readonly');
+    this.input.required = bool(this, 'required');
+    this.input.setAttribute('aria-label', valueAttr(this, 'label', 'Number'));
+    this.input.value = String(this.value);
+    this.decrement.disabled = this.disabled || bool(this, 'readonly') || this.value <= this.min;
+    this.increment.disabled = this.disabled || bool(this, 'readonly') || this.value >= this.max;
+    this.hiddenValue.name = this.disabled ? '' : valueAttr(this, 'name');
+    this.hiddenValue.value = String(this.value);
+  }
+  focus(options) { this.input?.focus(options); }
+}
+define('ui-number-input', UINumberInput);
+
+export class UIOtpInput extends HTMLElement {
+  static observedAttributes = ['length', 'value', 'name', 'disabled', 'mask', 'label', 'inputmode', 'autofocus'];
+  connectedCallback() {
+    if (this.inputs) return;
+    this._value = String(valueAttr(this, 'value'));
+    this.group = h('div', { class: 'ui-otp-group', role: 'group', 'aria-label': valueAttr(this, 'label', 'Verification code') });
+    this.hiddenValue = hiddenField(valueAttr(this, 'name'), this._value);
+    this.replaceChildren(this.group, this.hiddenValue);
+    this.buildInputs();
+  }
+  attributeChangedCallback(name) {
+    if (!this.group) return;
+    if (name === 'length') this.buildInputs();
+    else this.sync();
+  }
+  get length() { return clamp(Number(valueAttr(this, 'length', '6')), 1, 12); }
+  get value() { return this._value || ''; }
+  set value(value) { this.setValue(value, false); }
+  get disabled() { return bool(this, 'disabled'); }
+  set disabled(value) { this.toggleAttribute('disabled', !!value); }
+  buildInputs() {
+    if (!this.group) return;
+    const old = this.value;
+    this.inputs = Array.from({ length: this.length }, (_, index) => {
+      const input = h('input', { type: 'text', class: 'ui-otp-cell', inputmode: valueAttr(this, 'inputmode', 'numeric'), maxlength: '1', autocomplete: index === 0 ? 'one-time-code' : 'off', 'aria-label': 'Digit ' + (index + 1) + ' of ' + this.length });
+      input.addEventListener('input', () => {
+        let value = input.value;
+        if (valueAttr(this, 'inputmode', 'numeric') === 'numeric') value = value.replace(/\D/g, '');
+        input.value = value.slice(-1);
+        this._value = this.inputs.map((item) => item.value).join('');
+        this.sync();
+        emit(this, 'ui-input', { value: this.value });
+        if (input.value && this.inputs[index + 1]) this.inputs[index + 1].focus();
+        if (this.value.length === this.length) emit(this, 'ui-change', { value: this.value });
+      });
+      input.addEventListener('keydown', (event) => this.onKey(event, index));
+      input.addEventListener('paste', (event) => {
+        const text = event.clipboardData?.getData('text') || '';
+        if (!text) return;
+        event.preventDefault();
+        this.setValue(text, true);
+      });
+      return input;
+    });
+    this.group.replaceChildren(...this.inputs);
+    this.setValue(old, false);
+    this.sync();
+    if (bool(this, 'autofocus')) this.inputs[0]?.focus();
+  }
+  setValue(value, notify = false) {
+    let next = String(value ?? '');
+    if (valueAttr(this, 'inputmode', 'numeric') === 'numeric') next = next.replace(/\D/g, '');
+    this._value = next.slice(0, this.length);
+    if (this.inputs) this.inputs.forEach((input, index) => { input.value = this._value[index] || ''; });
+    this.sync();
+    if (notify) { emit(this, 'ui-input', { value: this.value }); emit(this, 'ui-change', { value: this.value }); }
+  }
+  onKey(event, index) {
+    if (event.key === 'ArrowLeft' && index > 0) { event.preventDefault(); this.inputs[index - 1].focus(); }
+    else if (event.key === 'ArrowRight' && index < this.length - 1) { event.preventDefault(); this.inputs[index + 1].focus(); }
+    else if (event.key === 'Home') { event.preventDefault(); this.inputs[0].focus(); }
+    else if (event.key === 'End') { event.preventDefault(); this.inputs.at(-1).focus(); }
+    else if (event.key === 'Backspace' && !this.inputs[index].value && index > 0) { event.preventDefault(); this.inputs[index - 1].value = ''; this.inputs[index - 1].focus(); this._value = this.inputs.map((i) => i.value).join(''); this.sync(); emit(this, 'ui-input', { value: this.value }); }
+  }
+  sync() {
+    if (!this.inputs) return;
+    this.inputs.forEach((input, index) => {
+      input.disabled = this.disabled;
+      input.type = bool(this, 'mask') ? 'password' : 'text';
+      input.setAttribute('aria-label', 'Digit ' + (index + 1) + ' of ' + this.length);
+    });
+    this.group.setAttribute('aria-disabled', String(this.disabled));
+    this.hiddenValue.name = this.disabled ? '' : valueAttr(this, 'name');
+    this.hiddenValue.value = this.value;
+  }
+  focus(options) { (this.inputs || [])[0]?.focus(options); }
+}
+define('ui-otp-input', UIOtpInput);
+
+const allowedTags = new Set(['P', 'BR', 'STRONG', 'B', 'EM', 'I', 'U', 'H2', 'H3', 'UL', 'OL', 'LI', 'BLOCKQUOTE', 'A']);
+function sanitizeHtml(value) {
+  const template = document.createElement('template');
+  template.innerHTML = String(value ?? '');
+  const clean = (node) => {
+    [...node.childNodes].forEach((child) => {
+      if (child.nodeType === 8) { child.remove(); return; }
+      if (child.nodeType !== 1) return;
+      if (!allowedTags.has(child.tagName)) {
+        child.replaceWith(...child.childNodes);
+        return;
+      }
+      [...child.attributes].forEach((attribute) => child.removeAttribute(attribute.name));
+      if (child.tagName === 'A') {
+        const old = node.querySelector('a')?.getAttribute('href') || '';
+        const href = old.trim();
+        if (/^(https?:|mailto:)/i.test(href)) { child.setAttribute('href', href); child.setAttribute('rel', 'noopener noreferrer'); }
+      }
+      clean(child);
+    });
+  };
+  clean(template.content);
+  template.content.querySelectorAll('a').forEach((anchor) => {
+    const raw = anchor.getAttribute('href') || '';
+    if (!/^(https?:|mailto:)/i.test(raw)) anchor.replaceWith(...anchor.childNodes);
+    else { anchor.setAttribute('target', '_blank'); anchor.setAttribute('rel', 'noopener noreferrer'); }
+  });
+  return template.innerHTML;
+}
+
+export class UIRichTextEditor extends HTMLElement {
+  static observedAttributes = ['value', 'placeholder', 'name', 'disabled', 'readonly', 'label'];
+  connectedCallback() {
+    if (this.editor) return;
+    const initial = this._value ?? valueAttr(this, 'value', this.innerHTML);
+    this.toolbar = h('div', { class: 'ui-rich-toolbar', role: 'toolbar', 'aria-label': 'Text formatting' });
+    [['bold','Bold','bold'],['italic','Italic','italic'],['underline','Underline','underline'],['insertUnorderedList','Bulleted list','list'],['insertOrderedList','Numbered list','list-ordered'],['formatBlock','Heading','heading'],['createLink','Link','link']].forEach(([command, label, iconName]) => {
+      const button = h('button', { type: 'button', class: 'ui-rich-tool', title: label, 'aria-label': label }, h('ui-icon', { name: iconName, size: '14' }));
+      button.addEventListener('click', () => {
+        if (command === 'formatBlock') this.exec(command, 'h3');
+        else if (command === 'createLink') { const url = window.prompt('Link URL'); if (url) this.setLink(url); }
+        else this.exec(command);
+      });
+      this.toolbar.append(button);
+    });
+    this.editor = h('div', { class: 'ui-rich-content', contenteditable: 'true', role: 'textbox', 'aria-multiline': 'true', 'aria-label': valueAttr(this, 'label', 'Rich text editor'), 'data-placeholder': valueAttr(this, 'placeholder', 'Write something…') });
+    this.editor.innerHTML = sanitizeHtml(initial);
+    this.hiddenValue = hiddenField(valueAttr(this, 'name'), this.editor.innerHTML);
+    this.editor.addEventListener('input', () => this.sync(true));
+    this.editor.addEventListener('keydown', (event) => {
+      if ((event.ctrlKey || event.metaKey) && ['b','i','u'].includes(event.key.toLowerCase())) { event.preventDefault(); this.exec(({b:'bold',i:'italic',u:'underline'})[event.key.toLowerCase()]); }
+    });
+    this.replaceChildren(this.toolbar, this.editor, this.hiddenValue);
+    this.sync(false);
+  }
+  attributeChangedCallback(name) {
+    if (!this.editor) return;
+    if (name === 'value') this.value = this.getAttribute('value') || '';
+    else this.sync(false);
+  }
+  get value() { return this.editor ? sanitizeHtml(this.editor.innerHTML) : sanitizeHtml(this._value || valueAttr(this, 'value')); }
+  set value(value) {
+    this._value = sanitizeHtml(value);
+    if (this.editor) { this.editor.innerHTML = this._value; this.sync(false); }
+  }
+  get readonly() { return bool(this, 'readonly'); }
+  get textContentValue() { return this.editor?.textContent || ''; }
+  getHTML() { return this.value; }
+  setLink(url) {
+    const value = String(url || '').trim();
+    if (!/^(https?:\/\/|mailto:)/i.test(value)) return false;
+    if (this.editor) {
+      const selection = window.getSelection();
+      if (selection && selection.rangeCount && this.editor.contains(selection.anchorNode)) this.exec('createLink', value);
+    }
+    this.sync(true);
+    return true;
+  }
+  exec(command, value) {
+    if (this.disabled || this.readonly || !this.editor) return false;
+    this.editor.focus();
+    try { return document.execCommand(command, false, value) !== false; } catch { return false; }
+  }
+  get disabled() { return bool(this, 'disabled'); }
+  focus(options) { this.editor?.focus(options); }
+  sync(notify) {
+    if (!this.editor) return;
+    const blocked = this.disabled || this.readonly;
+    this.editor.contentEditable = blocked ? 'false' : 'true';
+    this.toolbar.querySelectorAll('button').forEach((button) => { button.disabled = blocked; });
+    this.hiddenValue.name = this.disabled ? '' : valueAttr(this, 'name');
+    this.hiddenValue.value = this.value;
+    if (notify) { emit(this, 'ui-input', { value: this.value }); emit(this, 'ui-change', { value: this.value }); }
+  }
+}
+define('ui-rich-text-editor', UIRichTextEditor);
