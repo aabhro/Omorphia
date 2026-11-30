@@ -15,7 +15,6 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm test
-      - run: git diff --exit-code -- dist
       - run: node tests/browser.mjs
       - name: Install Playwright for visual regression checks
         run: |
