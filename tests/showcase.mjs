@@ -94,6 +94,20 @@ document.querySelector('#copy').click();
 await new Promise((resolve) => setTimeout(resolve, 0));
 assert.ok(clipboardWrites.at(-1)?.includes('<ui-input'), 'copy writes the component markup');
 
+index.select('authentication-toolkit');
+const authToolkit = document.querySelector('.component-page .auth-demo');
+assert.ok(authToolkit, 'the authentication toolkit demo renders');
+assert.ok(authToolkit.querySelector('#auth-strength-password'), 'password strength demo renders');
+assert.ok(authToolkit.querySelector('#auth-totp-create'), 'TOTP demo renders');
+assert.ok(authToolkit.querySelector('#auth-recovery-generate'), 'recovery code demo renders');
+assert.ok(authToolkit.querySelector('#auth-passkey-support'), 'passkey support status renders');
+assert.match(authToolkit.textContent, /SessionManager/);
+assert.match(authToolkit.textContent, /LoginFlow/);
+const strengthField = authToolkit.querySelector('#auth-strength-password');
+strengthField.value = 'A-strong-demo-password-42!';
+strengthField.dispatchEvent(new window.CustomEvent('ui-input', { bubbles: true, detail: { value: strengthField.value } }));
+assert.match(authToolkit.querySelector('#auth-strength-result').textContent, /strong/i, 'password strength is assessed interactively');
+
 index.select('ui-auth-password');
 const authPassword = document.querySelector('.component-page ui-auth-password');
 authPassword.value = 'sample-password';

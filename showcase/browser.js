@@ -55,7 +55,8 @@
       ['ui-auth-username', 'Username field with username autocomplete.', '<ui-auth-username minlength="3"></ui-auth-username>'],
       ['ui-auth-password', 'Password field with an accessible show and hide control.', '<ui-auth-password autocomplete="new-password" required></ui-auth-password>'],
       ['ui-otp-input', 'Segmented one-time verification code input, reused by the auth package.', '<ui-otp-input label="Verification code" length="6"></ui-otp-input>'],
-      ['ui-oauth-button', 'Configurable OAuth sign-in button with provider logos and authorization-code flows.', '<div class="ui-stack ui-gap-2"><ui-oauth-button provider="google" logo="google">Continue with Google</ui-oauth-button><ui-oauth-button provider="discord" logo="discord">Continue with Discord</ui-oauth-button><ui-oauth-button provider="github" logo="github">Continue with GitHub</ui-oauth-button></div>']
+      ['ui-oauth-button', 'Configurable OAuth sign-in button with provider logos and authorization-code flows.', '<div class="ui-stack ui-gap-2"><ui-oauth-button provider="google" logo="google">Continue with Google</ui-oauth-button><ui-oauth-button provider="discord" logo="discord">Continue with Discord</ui-oauth-button><ui-oauth-button provider="github" logo="github">Continue with GitHub</ui-oauth-button></div>'],
+      ['Authentication toolkit', 'Interactive password strength, TOTP, recovery-code and passkey capability demos, plus backend flow integration examples.', '<div class="auth-demo ui-stack ui-gap-4"><section class="auth-demo-section"><h3>Password strength</h3><ui-auth-password id="auth-strength-password" autocomplete="new-password" placeholder="Try a password"></ui-auth-password><div class="auth-meter" aria-hidden="true"><span id="auth-strength-meter"></span></div><p class="ui-small ui-muted" id="auth-strength-result" aria-live="polite">Enter a password to assess it locally.</p></section><section class="auth-demo-section"><h3>Authenticator codes (TOTP)</h3><p class="ui-small ui-muted">Generate a local demo secret and a time-based code. No secret is sent anywhere.</p><div class="auth-actions"><ui-button id="auth-totp-create" variant="subtle">Generate secret</ui-button><ui-button id="auth-totp-code" variant="subtle" disabled>Generate code</ui-button></div><ui-input id="auth-totp-secret" label="Base32 secret" readonly placeholder="Generate a secret first"></ui-input><ui-input id="auth-totp-output" label="Current code" readonly placeholder="6-digit code"></ui-input><ui-input id="auth-totp-verify" label="Verify a code" placeholder="Enter a 6-digit code" inputmode="numeric"></ui-input><ui-button id="auth-totp-check" variant="subtle" disabled>Verify code</ui-button><p class="ui-small ui-muted" id="auth-totp-result" aria-live="polite">Codes rotate every 30 seconds.</p></section><section class="auth-demo-section"><h3>Recovery codes</h3><p class="ui-small ui-muted">Generate one-time recovery codes and SHA-256 hashes for a backend integration example.</p><ui-button id="auth-recovery-generate" variant="subtle">Generate 8 recovery codes</ui-button><pre id="auth-recovery-output" class="auth-output" aria-live="polite">Codes will appear here. Treat generated codes as secrets.</pre></section><section class="auth-demo-section"><h3>Passkey support</h3><p class="ui-small ui-muted" id="auth-passkey-support" aria-live="polite">Checking browser support…</p></section><section class="auth-demo-section"><h3>Backend-connected flows</h3><p class="ui-small ui-muted">Login, signup, password reset, email verification, magic links, account recovery, second-factor verification, sessions, devices and login history are endpoint-driven. Configure your own HTTPS endpoints and server-side verification.</p><pre class="auth-output"><code>const login = new Omorphia.LoginFlow({ url: "/api/auth/login" });&#10;await login.submit({ identifier, password, remember: true });&#10;&#10;const signup = new Omorphia.SignupFlow({ url: "/api/auth/signup" });&#10;await signup.submit({ email, username, password });&#10;&#10;await Omorphia.requestMagicLink(email, { url: "/api/auth/magic-link" });&#10;await Omorphia.requestPasswordReset(email, { url: "/api/auth/password-reset" });&#10;await Omorphia.sendVerificationEmail(email, { url: "/api/auth/verify-email" });&#10;&#10;const sessions = new Omorphia.SessionManager({&#10;  listUrl: "/api/sessions",&#10;  revokeUrl: "/api/sessions/revoke",&#10;  revokeOthersUrl: "/api/sessions/revoke-others"&#10;});&#10;await sessions.list();</code></pre><p class="ui-small ui-muted">The demo intentionally does not send credentials or call placeholder endpoints. Your backend must validate credentials, challenges, TOTP, recovery-code use and session permissions.</p></section></div>']
     ]],
     ['Data and status', [
       ['ui-data-table', 'Sortable, filterable, paginated table.', '<ui-data-table id="table" page-size="3" selectable sortable filterable label="Table"></ui-data-table>'],
@@ -157,6 +158,45 @@
         ]
       }];
       by('#tree').expanded = ['root', 'folder'];
+    }
+    if (by('#auth-strength-password')) {
+      const field = by('#auth-strength-password');
+      const meter = by('#auth-strength-meter');
+      const result = by('#auth-strength-result');
+      const updateStrength = () => {
+        const assessment = Omorphia.assessPasswordStrength(field.value);
+        meter.style.width = (assessment.score / assessment.maxScore * 100) + '%';
+        result.textContent = assessment.level[0].toUpperCase() + assessment.level.slice(1) + ' · ' + assessment.score + '/' + assessment.maxScore + ' checks passed' + (assessment.valid ? ' · meets the local checks' : '');
+      };
+      field.addEventListener('ui-input', updateStrength);
+      field.addEventListener('ui-change', updateStrength);
+      by('#auth-totp-create').addEventListener('click', () => {
+        const secret = Omorphia.createTotpSecret();
+        by('#auth-totp-secret').value = secret;
+        by('#auth-totp-code').disabled = false;
+        by('#auth-totp-check').disabled = false;
+        by('#auth-totp-result').textContent = 'Secret generated locally. Use it only for this demonstration.';
+      });
+      by('#auth-totp-code').addEventListener('click', async () => {
+        try {
+          const code = await Omorphia.generateTotp(by('#auth-totp-secret').value);
+          by('#auth-totp-output').value = code;
+          by('#auth-totp-result').textContent = 'Generated at ' + new Date().toLocaleTimeString() + '. Refresh after the 30-second time step.';
+        } catch (error) {
+          by('#auth-totp-result').textContent = error.message;
+        }
+      });
+      by('#auth-totp-check').addEventListener('click', async () => {
+        const valid = await Omorphia.verifyTotp(by('#auth-totp-secret').value, by('#auth-totp-verify').value);
+        by('#auth-totp-result').textContent = valid ? 'Code verified.' : 'Code is invalid or expired.';
+      });
+      by('#auth-recovery-generate').addEventListener('click', async () => {
+        const prepared = await Omorphia.prepareRecoveryCodes({ count: 8 });
+        by('#auth-recovery-output').textContent = prepared.codes.join('\\n') + '\\n\\nSHA-256 hashes (store these server-side):\\n' + prepared.hashes.join('\\n');
+      });
+      by('#auth-passkey-support').textContent = Omorphia.passkey.supported()
+        ? 'WebAuthn is available in this browser. Registration and sign-in require your own challenge and verification endpoints.'
+        : 'WebAuthn is unavailable in this browser or current context.';
     }
     if (by('#tour')) by('#tour').steps = [
       { selector: '#t1', title: 'First target', description: 'The tour highlights an existing element.' },
