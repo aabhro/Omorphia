@@ -19,7 +19,9 @@ await t('Modernimal neutral theme and opaque overlay defaults', () => {
   const css = readFileSync('dist/omorphia.css', 'utf8');
   assert.match(css, /--ui-bg:\s*#0a0a0a/);
   assert.match(css, /--ui-text:\s*#f5f5f5/);
-  assert.match(css, /--ui-overlay:\s*#0a0a0a/);\n  assert.match(css, /--ui-radius:7px/);\n  assert.match(css, /ui-auth-password/);
+  assert.match(css, /--ui-overlay:\s*#0a0a0a/);
+  assert.match(css, /--ui-radius:7px/);
+  assert.match(css, /ui-auth-password/);
   assert.match(css, /background:\s*var\(--ui-overlay\)/);
   assert.match(css, /--ui-overlay:#fafafa/);
   assert.match(css, /--ui-overlay-text:#0a0a0a/);
