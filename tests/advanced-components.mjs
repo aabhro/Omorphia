@@ -155,7 +155,7 @@ await test('data table filters, sorts, paginates, hides columns and selects rows
  el.setFilter('alpha');assert.equal(el.filteredRows.length,1);el.setFilter('');el._sort={key:'rank',direction:'asc'};el.render();assert.equal(el.filteredRows[0].row.name,'Alpha');
  const rankToggle=Array.from(el.columnOptions.querySelectorAll('ui-checkbox')).find(item=>item.getAttribute('label')==='Rank');
  assert.ok(rankToggle,'column visibility uses the custom checkbox');rankToggle.control.click();
- assert.equal(el._visible.has('rank'),false);assert.equal(el.table.querySelectorAll('thead th').length,1);
+ assert.equal(el._visible.has('rank'),false);assert.equal(el.table.querySelectorAll('thead th[aria-sort]').length,1);
  el.go(2);assert.equal(el.page,2);
  const rowToggle=el.table.querySelector('tbody ui-checkbox');assert.ok(rowToggle,'row selection uses the custom checkbox');rowToggle.control.click();
  assert.equal(el.selectedRows.length,1);assert.equal(el.querySelectorAll('input[type=checkbox]').length,0);
