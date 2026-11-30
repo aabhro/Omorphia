@@ -144,12 +144,12 @@ await t('AI component catalog matches registered elements and every agent entry 
     assert.ok(instructions.includes('AI/COMPONENT-CATALOG.md') || instructions.includes('COMPONENT-CATALOG.md'), file + ' links the component catalog');
   }
   const readme = readFileSync('README.md', 'utf8');
-  const promptStart = readme.indexOf('~~~text');
-  const promptEnd = readme.indexOf('~~~', promptStart + 7);
-  const quickPrompt = readme.slice(promptStart, promptEnd);
-  assert.ok(quickPrompt.includes('AI/COMPONENT-CATALOG.md'), 'copyable prompt requires the component catalog');
-  assert.match(quickPrompt, /COMPONENT-FIRST RULE/);
-  assert.match(quickPrompt, /Do not guess/);
+  const instructionsStart = readme.indexOf('id="ai-agent-instructions"');
+  const overviewStart = readme.indexOf('id="overview"');
+  const instructions = readme.slice(instructionsStart, overviewStart);
+  assert.ok(instructions.includes('AI/COMPONENT-CATALOG.md'), 'README links to the verified component catalog');
+  assert.ok(instructions.includes('AI/AGENT-PROMPT.md'), 'README links to the canonical agent prompt');
+  assert.doesNotMatch(readme, /~~~text|quick-copy-ai-prompt/, 'README does not duplicate the agent prompt');
   assert.match(catalog, /Component reuse audit/);
 });
 await t('custom text fields preserve typed input and programmatic values', () => {
