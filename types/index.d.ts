@@ -133,7 +133,8 @@ declare global {
  }
 }
 
-export interface AuthTransportOptions { fetch?: typeof fetch; signal?: AbortSignal; credentials?: RequestCredentials; headers?: Record<string,string>; }\nexport interface AuthRequestOptions extends AuthTransportOptions { url: string; }
+export interface AuthTransportOptions { fetch?: typeof fetch; signal?: AbortSignal; credentials?: RequestCredentials; headers?: Record<string,string>; }
+export interface AuthRequestOptions extends AuthTransportOptions { url: string; }
 export interface AuthFlowOptions extends AuthRequestOptions { onSuccess?: (result: unknown) => void | Promise<void>; onError?: (error: Error) => void | Promise<void>; }
 export class UIAuthPassword extends HTMLElement { value: string; disabled: boolean; setVisible(visible: boolean): void; focus(options?: FocusOptions): void; checkValidity(): boolean; reportValidity(): boolean; }
 export class UIAuthEmail extends HTMLElement { value: string; focus(options?: FocusOptions): void; checkValidity(): boolean; reportValidity(): boolean; }
