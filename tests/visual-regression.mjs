@@ -105,7 +105,7 @@ try {
       logoFilter: getComputedStyle(logo).filter
     };
   });
-  assert.equal(oauthLayout.wrapperDisplay, 'inline-flex', 'OAuth icon and label use a shared inline-flex layout');
+  assert.equal(oauthLayout.wrapperDisplay, 'flex', 'OAuth icon and label use a shared flex layout');
   assert.ok(oauthLayout.logoGap >= 8, 'OAuth logos have clear spacing before their labels');
   assert.equal(oauthLayout.radius, '0px', 'OAuth buttons use square corners');
   assert.match(oauthLayout.logoFilter, /invert\\(1\\)/, 'OAuth logos are monochrome white in dark mode');
