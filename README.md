@@ -675,7 +675,7 @@ npm run test:visual
 <ui-otp-input length="6"></ui-otp-input>
 ```
 
-The three ui-auth fields compose the existing ui-input and emit bubbling ui-input and ui-change events with a value. They expose value and focus(). Password adds setVisible(boolean). OTP reuses the existing segmented ui-otp-input.
+The authentication elements are purpose-built controls rather than wrappers around ui-input. Password includes live strength analysis, a seven-rule checklist, reveal/hide and secure generation. Email validates addresses and suggests corrections for common domain typos. Username supports live format checks and optional server-side availability checks. Passkey provides WebAuthn registration and sign-in controls. Verification combines segmented OTP entry with endpoint-backed verification and resend cooldown. These flows require your own server endpoints for credential verification and challenge handling.
 
 ### Methods
 
