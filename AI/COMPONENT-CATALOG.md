@@ -123,7 +123,7 @@ Attributes: `provider`, `logo`, `variant`, `size`, `block`, `disabled`, `client-
 
 The helper methods are `get()`, `buildAuthorizationUrl()`, `start()`, `consumeCallback()`, and `exchangeCallback()`. PKCE uses S256, generates a random state/verifier, stores the verifier in session storage for ten minutes, and rejects a callback whose state does not match. The callback route must share the app's origin so it can recover the verifier.
 
-Set `exchangeUrl` to POST the authorization code and relevant verifier/state data to your own backend. That backend exchanges the code with the provider and creates the application session. Never put OAuth client secrets in browser configuration. Without `exchangeUrl`, handle the returned code in your own callback/event listener.
+Set `exchangeUrl` to POST the authorization code and relevant verifier/state data to your own backend. That backend exchanges the code with the provider and creates the application session. Never put OAuth client secrets in browser configuration. Without `exchangeUrl`, handle the returned code in your own callback/event listener. An optional `onCode(detail)` callback can handle the returned code without an exchange endpoint. Custom authorization servers must accept PKCE S256.
 
 ### Custom input and textarea
 

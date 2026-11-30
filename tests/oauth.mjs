@@ -32,6 +32,29 @@ assert.equal(button.labelNode.textContent, 'Continue with Discord');
 assert.equal(button.logoNode.getAttribute('src'), 'https://cdn.simpleicons.org/discord');
 assert.equal(button.control.getAttribute('variant'), 'secondary');
 
+const customProviderButton = d.createElement('ui-oauth-button');
+customProviderButton.setAttribute('provider', 'acme');
+d.body.append(customProviderButton);
+assert.equal(customProviderButton.labelNode.textContent, 'Continue with Acme');
+O.oauth.configure('acme', { name: 'Acme Portal', logo: 'simpleicons' });
+assert.equal(customProviderButton.labelNode.textContent, 'Continue with Acme Portal');
+assert.equal(customProviderButton.logoNode.getAttribute('src'), 'https://cdn.simpleicons.org/simpleicons');
+
+let customCode = null;
+O.oauth.configure('acme', {
+  clientId: 'acme-client-id',
+  authorizationUrl: 'https://auth.example.test/oauth/authorize',
+  redirectUri: 'https://app.example.test/auth/callback',
+  scope: 'openid email',
+  onCode: async (detail) => { customCode = detail.code; }
+});
+const customRequest = await O.oauth.buildAuthorizationUrl('acme');
+const customCallback = await O.oauth.exchangeCallback(
+  'https://app.example.test/auth/callback?code=acme-code&state=' + encodeURIComponent(customRequest.state)
+);
+assert.equal(customCode, 'acme-code');
+assert.equal(customCallback.code, 'acme-code');
+
 let buttonError = null;
 const unconfigured = d.createElement('ui-oauth-button');
 unconfigured.setAttribute('provider', 'missing-provider');

@@ -194,6 +194,13 @@ function emitOAuthError(source, provider, error) {
   });
 }
 
+function refreshOAuthButtons(provider) {
+  if (typeof document === 'undefined') return;
+  document.querySelectorAll('ui-oauth-button').forEach((button) => {
+    if (button.provider?.toLowerCase() === provider) button.render();
+  });
+}
+
 async function sendCode(config, detail, view, source, googlePopup = false) {
   if (typeof config.onCode === 'function') await config.onCode(detail);
   if (!config.exchangeUrl) return null;
@@ -283,6 +290,7 @@ export const oauth = {
       const provider = providerKey(providerOrMap);
       validateConfig(config);
       providerConfigs.set(provider, { ...(providerConfigs.get(provider) || {}), ...config });
+      refreshOAuthButtons(provider);
       return oauth;
     }
     if (!providerOrMap || typeof providerOrMap !== 'object' || Array.isArray(providerOrMap)) {
@@ -292,6 +300,7 @@ export const oauth = {
       const key = providerKey(provider);
       validateConfig(next);
       providerConfigs.set(key, { ...(providerConfigs.get(key) || {}), ...next });
+      refreshOAuthButtons(key);
     }
     return oauth;
   },
@@ -383,6 +392,7 @@ export const oauth = {
     }
     const config = resolveConfig(callback.provider);
     if (!config.exchangeUrl) {
+      if (typeof config.onCode === 'function') await config.onCode(callback);
       if (source) emit(source, 'ui-oauth-code', callback);
       return callback;
     }
@@ -469,7 +479,8 @@ export class UIOAuthButton extends HTMLElement {
   render() {
     if (!this.control) return;
     const provider = this.provider.toLowerCase();
-    const preset = PROVIDERS[provider] || { name: titleCase(provider || 'provider'), logo: provider };
+    const fallback = PROVIDERS[provider] || { name: titleCase(provider || 'provider'), logo: provider };
+    const preset = { ...fallback, ...(providerConfigs.get(provider) || {}) };
     const logo = this.getAttribute('logo') || preset.logo;
     if (logo && logo !== 'none' && /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(logo)) {
       this.logoNode.hidden = false;

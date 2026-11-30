@@ -308,7 +308,24 @@ if (result?.error) {
 }
 ~~~
 
-The optional <code>exchangeUrl</code> receives a JSON POST containing the provider, code, redirect URI, state, and PKCE verifier. Your backend must exchange the code with the provider and establish your app session. Keep provider secrets on the server. Without <code>exchangeUrl</code>, the helper returns the validated code data so your app can send it to its own backend.
+The optional <code>exchangeUrl</code> receives a JSON POST containing the provider, code, redirect URI, state, and PKCE verifier. Your backend must exchange the code with the provider and establish your app session. Keep provider secrets on the server. Without <code>exchangeUrl</code>, the helper returns the validated code data so your app can send it to its own backend. An optional <code>onCode(detail)</code> callback can handle validated code data directly.
+
+A custom authorization server can use the same PKCE flow when it accepts the S256 challenge:
+
+~~~js
+Omorphia.oauth.configure('my-provider', {
+  name: 'Acme',
+  logo: 'your-simple-icons-slug',
+  clientId: 'YOUR_PUBLIC_CLIENT_ID',
+  authorizationUrl: 'https://auth.example.com/oauth/authorize',
+  redirectUri: location.origin + '/auth/callback',
+  scope: 'openid email',
+  authorizationParams: { prompt: 'consent' },
+  exchangeUrl: location.origin + '/api/auth/custom'
+});
+~~~
+
+Then use <code>&lt;ui-oauth-button provider="my-provider"&gt;Continue with Acme&lt;/ui-oauth-button&gt;</code>. Custom PKCE providers must support <code>code_challenge_method=S256</code>. Configure a real Simple Icons slug for the brand mark.
 
 Google uses Google Identity Services' authorization-code client. Popup mode emits <code>ui-oauth-code</code>; it can POST to <code>exchangeUrl</code> automatically and sends Google's required <code>X-Requested-With</code> header. Redirect mode requires a server-created, single-use <code>state</code> and a backend callback endpoint.
 
