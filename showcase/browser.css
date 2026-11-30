@@ -249,3 +249,15 @@ html[data-theme="light"] .landing-mark { filter: invert(1); }
 .auth-signup-status[data-state="success"] { color: var(--ui-success); }
 .auth-signup-status[data-state="error"] { color: var(--ui-danger); }
 .auth-signup-note { padding-top: 12px; border-top: 1px solid var(--ui-border); }
+
+
+/* Toast examples stay grouped and compact rather than stretching across the page. */
+.toast-demo-actions {
+  display: flex;
+  flex: 1 1 100%;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  min-width: 0;
+}
+.toast-demo-actions > ui-button { flex: 0 0 auto; }

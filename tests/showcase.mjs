@@ -184,6 +184,25 @@ const tour = document.querySelector('.component-page ui-tour');
 assert.equal(tour.steps.length, 2, 'tour receives both walkthrough steps');
 assert.ok(document.querySelector('#t1') && document.querySelector('#t2'), 'tour targets exist');
 
+index.select('omorphia-toast');
+const toastDemo = document.querySelector('.component-page .toast-demo-actions');
+assert.ok(toastDemo, 'the toast page shows grouped examples');
+assert.equal(toastDemo.querySelectorAll('ui-button').length, 4, 'the toast examples stay compact and grouped');
+const toastRegion = document.querySelector('.ui-toast-region');
+const existingToasts = toastRegion?.querySelectorAll('.ui-toast').length || 0;
+toastDemo.querySelector('#toast-success').click();
+const successToasts = [...(toastRegion?.querySelectorAll('.ui-toast--success') || [])];
+const successToast = successToasts.at(-1);
+assert.ok(successToast && toastRegion.querySelectorAll('.ui-toast').length > existingToasts, 'the success example opens a new toast');
+assert.match(successToast.textContent, /Changes saved/);
+successToast.querySelector('.ui-toast-close').click();
+await new Promise((resolve) => setTimeout(resolve, 190));
+toastDemo.querySelector('#toast-action').click();
+const actionToast = [...(toastRegion?.querySelectorAll('.ui-toast') || [])].at(-1);
+assert.ok(actionToast?.querySelector('.ui-toast-action'), 'the action example renders its Undo action');
+actionToast.querySelector('.ui-toast-action').click();
+await new Promise((resolve) => setTimeout(resolve, 190));
+
 const missingIcons = [...document.querySelectorAll('ui-icon')]
   .filter((icon) => !icon.querySelector('svg'))
   .map((icon) => icon.getAttribute('name'));

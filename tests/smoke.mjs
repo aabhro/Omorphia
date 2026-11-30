@@ -497,7 +497,49 @@ await t('ui-dropdown menu: roles, keyboard, select event', () => {
   dd.panel.dispatchEvent(new w.KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true })); assert.equal(d.activeElement, items[1]);
   let v; dd.addEventListener('ui-select', (e) => (v = e.detail.value)); items[1].click(); assert.equal(v, 'b'); assert.ok(!dd.open);
 });
-await t('toast appears, stacks, dismisses', async () => { const a = E.toast({ title: 'Saved', variant: 'success', duration: 0 }); E.toast('Second'); assert.equal(d.querySelectorAll('.ui-toast').length, 2); a.dismiss(); await tick(220); assert.equal(d.querySelectorAll('.ui-toast').length, 1); });
+await t('toast appears, stacks, dismisses, and keeps the square neutral surface', async () => {
+  const a = E.toast({ title: 'Saved', variant: 'success', duration: 0 });
+  E.toast('Second');
+  assert.equal(d.querySelectorAll('.ui-toast').length, 2);
+  assert.equal(a.element.style.borderRadius, '');
+  assert.equal(a.element.querySelector('.ui-toast-timer'), null);
+  assert.equal(a.element.querySelector('[aria-label="Dismiss notification"]')?.tagName, 'BUTTON');
+  const feedback = readFileSync('src/css/feedback.css', 'utf8');
+  assert.match(feedback, /\.ui-toast\{[^}]*border-radius:0/);
+  assert.doesNotMatch(feedback, /ui-toast-timer/);
+  a.dismiss();
+  await tick(190);
+  assert.equal(d.querySelectorAll('.ui-toast').length, 1);
+});
+await t('toast pauses its lifetime while hovered and focused', async () => {
+  const n = E.toast({ title: 'Pause timer', duration: 65 });
+  n.element.dispatchEvent(new w.Event('pointerenter'));
+  await tick(85);
+  assert.ok(n.element.isConnected, 'hover keeps the toast visible');
+  n.element.dispatchEvent(new w.Event('pointerleave'));
+  n.element.querySelector('.ui-toast-close').focus();
+  await tick(85);
+  assert.ok(n.element.isConnected, 'keyboard focus keeps the toast visible');
+  n.element.querySelector('.ui-toast-close').blur();
+  await tick(190);
+  assert.ok(!n.element.isConnected, 'the timer resumes after hover and focus leave');
+});
+await t('toast action runs once and dismisses the notification', async () => {
+  let actions = 0;
+  let dismissed = 0;
+  const n = E.toast({
+    title: 'File moved',
+    duration: 0,
+    action: { label: 'Undo', onClick: () => actions++ },
+    onDismiss: () => dismissed++
+  });
+  n.element.querySelector('.ui-toast-action').click();
+  n.dismiss();
+  assert.equal(actions, 1);
+  assert.equal(dismissed, 1);
+  await tick(190);
+  assert.ok(!n.element.isConnected);
+});
 await t('command palette: open, filter+highlight, keyboard, callback, empty/no-results', async () => {
   const c = mount('<ui-command-palette></ui-command-palette>'); const p = c.firstChild; assert.ok(p.dialog);
   assert.equal(p.dialog.parentElement, d.body, 'native dialog is portalled outside the hidden custom-element host');
