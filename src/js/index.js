@@ -20,13 +20,36 @@ import { UIAccordion, UIAccordionItem } from './components/accordion.js';
 import { UIMenuItem } from './components/menu-item.js';
 import { UIColorPicker, UIFileUpload, UICombobox, UIMultiSelect, UINumberInput, UIOtpInput, UIRichTextEditor } from './components/advanced-inputs.js';
 import { UIDataTable, UITreeView, UISplitPanel, UIStepper, UIStep, UITimeline, UITimelineItem, UIRating, UISkeleton, UIEmptyState, UITour } from './components/advanced-data.js';
+import { UIAuthPassword } from './authentication/inputs/password-input.js';
+import { UIAuthEmail } from './authentication/inputs/email-input.js';
+import { UIAuthUsername } from './authentication/inputs/username-input.js';
+import { UIAuthOtpInput } from './authentication/inputs/otp-input.js';
+import { passkey } from './authentication/methods/passkey.js';
+import { requestMagicLink, consumeMagicLink } from './authentication/methods/magic-link.js';
+import { createTotpSecret, encodeBase32, decodeBase32, totpUri, generateTotp, verifyTotp } from './authentication/methods/totp.js';
+import { generateRecoveryCodes, hashRecoveryCode, prepareRecoveryCodes } from './authentication/methods/recovery-codes.js';
+import { assessPasswordStrength, passwordStrength } from './authentication/security/password-strength.js';
+import { SessionManager } from './authentication/security/session-manager.js';
+import { DeviceManager } from './authentication/security/device-manager.js';
+import { LoginHistory } from './authentication/security/login-history.js';
+import { LoginFlow } from './authentication/flows/login.js';
+import { SignupFlow } from './authentication/flows/signup.js';
+import { requestPasswordReset, confirmPasswordReset } from './authentication/flows/password-reset.js';
+import { sendVerificationEmail, verifyEmail } from './authentication/flows/email-verification.js';
+import { startAccountRecovery, completeAccountRecovery } from './authentication/flows/account-recovery.js';
+import { verifySecondFactor, resendSecondFactor, disableSecondFactor } from './authentication/flows/two-factor.js';
 
 export const version = typeof __VERSION__ !== 'undefined' ? __VERSION__ : 'dev';
-
-/** Theme helper: theme.set('light' | 'dark' | 'auto', element = <html>) */
 export const theme = {
   get: (el = document.documentElement) => el.getAttribute('data-ui-theme') || 'dark',
   set(mode, el = document.documentElement) { el.setAttribute('data-ui-theme', mode); el.dispatchEvent(new CustomEvent('ui-theme', { detail: { mode }, bubbles: true })); },
   toggle(el = document.documentElement) { theme.set(theme.get(el) === 'light' ? 'dark' : 'light', el); },
 };
-export { config, toast, confirm, commands, icons, icon, iconConfig, oauth, UIOAuthButton, UIButton, UITooltip, UIModal, UIPopover, UIDropdown, UITabs, UITab, UIPagination, UICommandPalette, shortcutLabel, UISearch, UISidebar, UISidebarItem, UIInput, UITextarea, UICheckbox, UIRadio, UISwitch, UIRange, UIOption, UISelect, UIDatePicker, UITimePicker, UIDrawer, UIAccordion, UIAccordionItem, UIMenuItem, UIColorPicker, UIFileUpload, UICombobox, UIMultiSelect, UINumberInput, UIOtpInput, UIRichTextEditor, UIDataTable, UITreeView, UISplitPanel, UIStepper, UIStep, UITimeline, UITimelineItem, UIRating, UISkeleton, UIEmptyState, UITour };
+export {
+  config, toast, confirm, commands, icons, icon, iconConfig, oauth, UIOAuthButton, UIButton, UITooltip, UIModal, UIPopover, UIDropdown, UITabs, UITab, UIPagination, UICommandPalette, shortcutLabel, UISearch, UISidebar, UISidebarItem, UIInput, UITextarea, UICheckbox, UIRadio, UISwitch, UIRange, UIOption, UISelect, UIDatePicker, UITimePicker, UIDrawer, UIAccordion, UIAccordionItem, UIMenuItem, UIColorPicker, UIFileUpload, UICombobox, UIMultiSelect, UINumberInput, UIOtpInput, UIRichTextEditor, UIDataTable, UITreeView, UISplitPanel, UIStepper, UIStep, UITimeline, UITimelineItem, UIRating, UISkeleton, UIEmptyState, UITour,
+  UIAuthPassword, UIAuthEmail, UIAuthUsername, UIAuthOtpInput, passkey, requestMagicLink, consumeMagicLink,
+  createTotpSecret, encodeBase32, decodeBase32, totpUri, generateTotp, verifyTotp, generateRecoveryCodes, hashRecoveryCode, prepareRecoveryCodes,
+  assessPasswordStrength, passwordStrength, SessionManager, DeviceManager, LoginHistory, LoginFlow, SignupFlow,
+  requestPasswordReset, confirmPasswordReset, sendVerificationEmail, verifyEmail, startAccountRecovery, completeAccountRecovery,
+  verifySecondFactor, resendSecondFactor, disableSecondFactor
+};
