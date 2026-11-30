@@ -77,20 +77,8 @@ try {
   assert.equal(await logo.getAttribute('src'), './assets/logo.svg');
   assert.ok(await page.locator('.landing').getByText('A small, considered foundation for browser interfaces.').isVisible());
   assert.equal(await page.locator('ui-split-panel').count(), 0, 'the page shell has no adjustable divider');
-  const treeSnapshot = await page.locator('#idx').evaluate((element) => ({
-    data: element.data.map((node) => ({ id: node.id, label: node.label, count: node.count, countType: typeof node.count })),
-    rows: [...element.querySelectorAll('.ui-tree-row')].map((row) => ({
-      id: row.dataset.nodeId,
-      text: row.textContent,
-      inner: row.innerText,
-      selectHTML: row.querySelector('.ui-tree-select')?.innerHTML,
-      before: getComputedStyle(row, '::before').content,
-      after: getComputedStyle(row, '::after').content,
-      selectAfter: getComputedStyle(row.querySelector('.ui-tree-select'), '::after').content
-    }))
-  }));
-  await page.screenshot({ path: resolve(output, 'tree-debug.png'), fullPage: true, animations: 'disabled' });
-  assert.doesNotMatch(treeSnapshot.rows.map((row) => row.text + ' ' + row.inner + ' ' + row.before + ' ' + row.after).join(' '), /\\b(?:null|undefined)\\b/i, 'data tree rows contain no null text: ' + JSON.stringify(treeSnapshot));
+  const treeText = await page.locator('#idx').innerText();
+  assert.doesNotMatch(treeText, /\b(?:null|undefined)\b/i, 'the component index never shows null or undefined text');
 
   await page.screenshot({ path: resolve(output, 'browser-home-dark.png'), fullPage: true, animations: 'disabled' });
 
