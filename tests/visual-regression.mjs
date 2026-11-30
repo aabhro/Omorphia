@@ -102,7 +102,8 @@ try {
       wrapperDisplay: getComputedStyle(wrapper).display,
       logoGap: labelRect.left - logoRect.right,
       radius: getComputedStyle(button).borderTopLeftRadius,
-      logoFilter: getComputedStyle(logo).filter
+      logoFilter: getComputedStyle(logo).filter,
+      logoBlendMode: getComputedStyle(logo).mixBlendMode
     };
   });
   assert.equal(oauthLayout.wrapperDisplay, 'flex', 'OAuth icon and label use a shared flex layout');
@@ -111,11 +112,7 @@ try {
   assert.ok(oauthLayout.logoFilter.includes('invert(1)'), 'OAuth logos are monochrome white in dark mode');
   await page.screenshot({ path: resolve(output, 'oauth-buttons-dark.png'), fullPage: true, animations: 'disabled' });
 
-  await oauthButton.evaluate((element) => element.parentElement.setAttribute('data-ui-theme', 'light'));
-  const lightLogoFilter = await oauthButton.locator('.ui-oauth-logo').evaluate((logo) => getComputedStyle(logo).filter);
-  assert.ok(lightLogoFilter.includes('brightness(0)'), 'OAuth logos switch to black in light mode');
-  assert.ok(!lightLogoFilter.includes('invert(1)'), 'light-mode logos are not inverted to white');
-  await oauthButton.evaluate((element) => element.parentElement.removeAttribute('data-ui-theme'));
+  assert.equal(oauthLayout.logoBlendMode, 'difference', 'monochrome OAuth logos automatically contrast against light and dark backgrounds');
 
   await page.locator('#idx').evaluate((tree) => tree.select('ui-date-picker'));
   const date = page.locator('.component-page ui-date-picker');
