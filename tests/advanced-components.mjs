@@ -153,7 +153,12 @@ await test('data table filters, sorts, paginates, hides columns and selects rows
  const el=mount('<ui-data-table page-size="2" selectable sortable filterable></ui-data-table>').querySelector('ui-data-table');
  el.columns=[{key:'name',label:'Name'},{key:'rank',label:'Rank'}];el.data=[{name:'Beta',rank:2},{name:'Alpha',rank:1},{name:'Gamma',rank:3}];
  el.setFilter('alpha');assert.equal(el.filteredRows.length,1);el.setFilter('');el._sort={key:'rank',direction:'asc'};el.render();assert.equal(el.filteredRows[0].row.name,'Alpha');
- el.go(2);assert.equal(el.page,2);el.setColumnVisible('rank',false);el.table.querySelector('tbody input[type=checkbox]').click();assert.equal(el.selectedRows.length,1);
+ const rankToggle=Array.from(el.columnOptions.querySelectorAll('ui-checkbox')).find(item=>item.getAttribute('label')==='Rank');
+ assert.ok(rankToggle,'column visibility uses the custom checkbox');rankToggle.control.click();
+ assert.equal(el._visible.has('rank'),false);assert.equal(el.table.querySelectorAll('thead th[aria-sort]').length,1);
+ el.go(2);assert.equal(el.page,2);
+ const rowToggle=el.table.querySelector('tbody ui-checkbox');assert.ok(rowToggle,'row selection uses the custom checkbox');rowToggle.control.click();
+ assert.equal(el.selectedRows.length,1);assert.equal(el.querySelectorAll('input[type=checkbox]').length,0);
 });
 await test('tree view expands, selects, and prevents invalid reparenting',()=>{
  const el=mount('<ui-tree-view selectable multiple drag-drop></ui-tree-view>').querySelector('ui-tree-view');

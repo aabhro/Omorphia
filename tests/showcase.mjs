@@ -55,6 +55,7 @@ assert.ok(welcome, 'the welcome page is the initial view');
 assert.match(welcome.textContent, /Omorphia/);
 assert.match(welcome.textContent, /dependency-free UI library/i);
 assert.ok(welcome.querySelector('ui-button#browse'), 'the welcome page links to the component index');
+assert.match(welcome.querySelector('#browse').textContent, /view components/i);
 assert.equal(document.querySelectorAll('.component-page').length, 0, 'no component is selected on first load');
 
 const index = document.querySelector('#idx');
@@ -78,6 +79,10 @@ assert.doesNotMatch(source, /<(?:button|input|textarea|select|option|details)\b/
 assert.match(source, /showcase\/browser\.js/);
 assert.match(source, /showcase\/browser\.css/);
 assert.doesNotMatch(browserScript, /id=["']split["']/, 'the app shell contains no draggable split divider');
+
+document.querySelector('#browse').click();
+assert.equal(document.querySelector('.component-page h1')?.textContent, 'ui-input', 'the landing CTA opens the first component preview');
+assert.equal(index.value[0], 'ui-input', 'the component tree tracks the CTA destination');
 
 index.select('ui-input');
 assert.equal(document.querySelector('.component-page h1')?.textContent, 'ui-input');
