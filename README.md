@@ -602,7 +602,7 @@ Place it once inside the content region it should cover. For layouts with a fixe
 | [index.html](index.html) | Component showcase · [Live demo](https://aabhro.github.io/Omorphia/) |
 | [assets/omorphia-mark-preview.webp](assets/omorphia-mark-preview.webp) | Generated white logo preview |
 | [src/css/](src/css/) | Source tokens, base styles, modules, and illumination |
-| [src/js/](src/js/) | Custom elements, icon system, and public API |
+| [src/js/](src/js/) | Custom elements, icon system, and public API |\n| [src/js/authentication/](src/js/authentication/) | Authentication inputs, methods, security clients, and flows |
 | [dist/](dist/) | CDN-ready CSS and JavaScript bundles |
 | [dist/css/](dist/css/) | Individual minified CSS modules |
 | [dist/esm/](dist/esm/) | Individual ES module components |
