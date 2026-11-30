@@ -1,15 +1,18 @@
-import { define, h, emit, uid, bool } from '../core.js';
+import { define, h, emit, uid, bool, place } from '../core.js';
 
 export function matchPopoverWidth(popover, anchor, minWidth = 232, maxWidth = 380) {
-  const reposition = popover.reposition.bind(popover);
   popover.reposition = () => {
+    if (!popover.panel) return;
     const view = anchor.ownerDocument.defaultView;
     const available = Math.max(160, (view?.innerWidth || 1024) - 24);
     const minimum = Math.min(minWidth, available);
     const anchorWidth = anchor.getBoundingClientRect().width || 0;
-    const width = Math.min(available, Math.max(minimum, anchorWidth));
-    if (popover.panel) popover.panel.style.width = Math.round(width) + 'px';
-    reposition();
+    const width = Math.min(available, maxWidth, Math.max(minimum, anchorWidth));
+    place(anchor, popover.panel, {
+      placement: popover.getAttribute('placement') || 'bottom-start',
+      offset: 6,
+      width: Math.round(width)
+    });
   };
 }
 
