@@ -62,6 +62,7 @@ const index = document.querySelector('#idx');
 assert.ok(index.data.length >= 5, 'component categories are loaded');
 assert.ok(index.visibleNodes().length >= 35, 'the component tree is populated');
 assert.equal(index.value.length, 0, 'the component tree starts without a selection');
+assert.ok(index.data.some(group => group.label === 'Authentication'), 'authentication examples are discoverable');
 assert.doesNotMatch(index.root.textContent, /\b(?:null|undefined)\b/i, 'the navigation tree contains no null labels');
 
 const sourceTags = ['ui-input', 'ui-textarea', 'ui-checkbox', 'ui-radio', 'ui-switch', 'ui-range',
@@ -72,7 +73,7 @@ const sourceTags = ['ui-input', 'ui-textarea', 'ui-checkbox', 'ui-radio', 'ui-sw
   'ui-accordion', 'ui-accordion-item', 'ui-sidebar', 'ui-sidebar-item', 'ui-search',
   'ui-command-palette', 'ui-command', 'ui-tour', 'ui-data-table', 'ui-tree-view',
   'ui-split-panel', 'ui-stepper', 'ui-step', 'ui-timeline', 'ui-timeline-item',
-  'ui-skeleton', 'ui-empty-state'];
+  'ui-skeleton', 'ui-empty-state', 'ui-auth-password', 'ui-auth-email', 'ui-auth-username'];
 for (const tag of sourceTags) assert.ok(window.customElements.get(tag), tag + ' is registered');
 
 assert.doesNotMatch(source, /<(?:button|input|textarea|select|option|details)\b/i, 'the page uses Omorphia controls');
@@ -93,6 +94,21 @@ document.querySelector('#copy').click();
 await new Promise((resolve) => setTimeout(resolve, 0));
 assert.ok(clipboardWrites.at(-1)?.includes('<ui-input'), 'copy writes the component markup');
 
+index.select('ui-auth-password');
+const authPassword = document.querySelector('.component-page ui-auth-password');
+authPassword.value = 'sample-password';
+assert.equal(authPassword.value, 'sample-password');
+authPassword.setVisible(true);
+assert.equal(authPassword.field.getAttribute('type'), 'text');
+authPassword.setVisible(false);
+index.select('ui-auth-email');
+const authEmail = document.querySelector('.component-page ui-auth-email');
+authEmail.value = 'user@example.test';
+assert.equal(authEmail.value, 'user@example.test');
+index.select('ui-auth-username');
+const authUsername = document.querySelector('.component-page ui-auth-username');
+authUsername.value = 'sample-user';
+assert.equal(authUsername.value, 'sample-user');
 index.select('ui-combobox');
 assert.equal(document.querySelector('#combo').data.length, 3, 'combobox receives example options');
 index.select('ui-search');

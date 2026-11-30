@@ -1,0 +1,3 @@
+const common=new Set(['password','password1','12345678','qwerty123','letmein','admin123','welcome123']);
+export function assessPasswordStrength(password,{minLength=12}={}){const value=String(password??'');const checks={length:[...value].length>=minLength,lowercase:/[a-z]/.test(value),uppercase:/[A-Z]/.test(value),number:/\d/.test(value),symbol:/[^A-Za-z0-9]/.test(value),notCommon:!common.has(value.toLowerCase()),notRepeated:!(/^(.)\1+$/.test(value))};const score=Object.values(checks).filter(Boolean).length;return{score,maxScore:7,checks,valid:Object.values(checks).every(Boolean),level:score<=2?'weak':score<=4?'fair':score<=6?'good':'strong'};}
+export const passwordStrength=assessPasswordStrength;

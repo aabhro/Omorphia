@@ -603,6 +603,7 @@ Place it once inside the content region it should cover. For layouts with a fixe
 | [assets/omorphia-mark-preview.webp](assets/omorphia-mark-preview.webp) | Generated white logo preview |
 | [src/css/](src/css/) | Source tokens, base styles, modules, and illumination |
 | [src/js/](src/js/) | Custom elements, icon system, and public API |
+| [src/js/authentication/](src/js/authentication/) | Authentication inputs, methods, security clients, and flows |
 | [dist/](dist/) | CDN-ready CSS and JavaScript bundles |
 | [dist/css/](dist/css/) | Individual minified CSS modules |
 | [dist/esm/](dist/esm/) | Individual ES module components |
@@ -662,3 +663,31 @@ npx playwright install chromium
 npm run test:types
 npm run test:visual
 ```
+
+## Authentication modules
+
+### Inputs
+
+```html
+<ui-auth-email required></ui-auth-email>
+<ui-auth-username minlength="3"></ui-auth-username>
+<ui-auth-password autocomplete="new-password" required></ui-auth-password>
+<ui-otp-input length="6"></ui-otp-input>
+```
+
+The three ui-auth fields compose the existing ui-input and emit bubbling ui-input and ui-change events with a value. They expose value and focus(). Password adds setVisible(boolean). OTP reuses the existing segmented ui-otp-input.
+
+### Methods
+
+- oauth re-exports the existing OAuth implementation and shared provider registry.
+- passkey.supported(), passkey.register({ optionsUrl, verifyUrl }), and passkey.authenticate({ optionsUrl, verifyUrl }) use WebAuthn. The server must create challenges and verify credentials.
+- requestMagicLink(email, { url }) and consumeMagicLink({ exchangeUrl }).
+- TOTP: createTotpSecret(), totpUri(), generateTotp(), verifyTotp().
+- Recovery codes: generateRecoveryCodes(), hashRecoveryCode(), prepareRecoveryCodes(). Display raw codes once and persist only hashes server-side.
+
+### Security and flows
+
+assessPasswordStrength() returns a local advisory score. SessionManager, DeviceManager, and LoginHistory are endpoint clients. LoginFlow and SignupFlow expose submit() and state. Other helpers cover password reset, email verification, account recovery, and second-factor verification/resend/disable.
+
+All network helpers accept an injected fetch and AbortSignal. Requests use JSON POST and same-origin credentials by default. Cross-origin endpoints must use HTTPS. These modules are browser-side integrations, not an authentication server. Credential verification, password hashing, TOTP enrollment persistence, recovery-code consumption, session issuance, authorization, rate limits, and anti-abuse checks belong on your backend.
+

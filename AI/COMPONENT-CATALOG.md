@@ -37,12 +37,12 @@ For every task that creates or changes interface markup:
 
 ## 2. Actual custom elements
 
-**These 47 names are registered by the current source.** Do not add names to this list from memory.
+**These 50 names are registered by the current source.** Do not add names to this list from memory.
 
 | Exact element | Use it for | Implementation |
 | --- | --- | --- |
 | <code>&lt;ui-button&gt;</code> | Buttons and button states | [button.js](../src/js/components/button.js) |
-| <code>&lt;ui-oauth-button&gt;</code> | Configurable OAuth provider sign-in action | [oauth.js](../src/js/components/oauth.js) |
+| <code>&lt;ui-oauth-button&gt;</code> | Configurable OAuth provider sign-in action | [oauth.js](../src/js/components/oauth.js) |\n| <code>&lt;ui-auth-password&gt;</code> | Password field with show/hide control | [password-input.js](../src/js/authentication/inputs/password-input.js) |\n| <code>&lt;ui-auth-email&gt;</code> | Email field with email autocomplete | [email-input.js](../src/js/authentication/inputs/email-input.js) |\n| <code>&lt;ui-auth-username&gt;</code> | Username field with username autocomplete | [username-input.js](../src/js/authentication/inputs/username-input.js) |
 | <code>&lt;ui-icon&gt;</code> | Lucide icons | [icons.js](../src/js/icons.js) |
 | <code>&lt;ui-tooltip&gt;</code> | Hover/focus tooltip | [tooltip.js](../src/js/components/tooltip.js) |
 | <code>&lt;ui-modal&gt;</code> | Dialog with body and footer | [modal.js](../src/js/components/modal.js) |
@@ -85,7 +85,7 @@ For every task that creates or changes interface markup:
 | <code>&lt;ui-drawer&gt;</code> | Off-canvas drawer/sheet | [drawer.js](../src/js/components/drawer.js) |
 | <code>&lt;ui-accordion&gt;</code> + <code>&lt;ui-accordion-item&gt;</code> | Animated disclosure sections | [accordion.js](../src/js/components/accordion.js) |
 
-There are 47 registered element names when paired elements are counted individually. `ui-command` is a declarative child of `ui-command-palette`; `ui-option` is an option definition consumed by `ui-select`. They are registered custom elements, not standalone controls.
+There are 50 registered element names when paired elements are counted individually. The auth OTP module re-exports the existing ui-otp-input element rather than registering a duplicate. `ui-command` is a declarative child of `ui-command-palette`; `ui-option` is an option definition consumed by `ui-select`. They are registered custom elements, not standalone controls.
 
 ### Buttons and icons
 
@@ -478,3 +478,19 @@ Include a brief **Component reuse audit** in the delivery report: name the Omorp
 - Runtime and showcase tests: [`tests/smoke.mjs`](../tests/smoke.mjs), [`tests/showcase.mjs`](../tests/showcase.mjs)
 
 **When uncertain, inspect source. Do not guess. Reuse first. Extend only when the gap is real.**
+
+## Authentication API
+
+The authentication package lives in `src/js/authentication/`. The three registered `ui-auth-*` fields compose Omorphia's existing `ui-input`. They expose `.value`, `focus()`, `checkValidity()`, and `reportValidity()`, and forward the existing `ui-input` / `ui-change` events. Password adds `setVisible(boolean)`. The OTP entry point re-exports `UIOtpInput`; use the existing `<ui-otp-input>` element.
+
+The `methods/` modules provide:
+- `oauth.js`: re-export of the existing OAuth API, not a second provider registry.
+- `passkey.js`: browser WebAuthn registration and assertion, using server-provided options and server verification endpoints.
+- `magic-link.js`: request and consume one-time sign-in links.
+- `totp.js`: base32, secret generation, otpauth URI, TOTP generation and verification.
+- `recovery-codes.js`: cryptographically random codes and SHA-256 hashes.
+
+The `security/` modules provide password-strength assessment and endpoint clients for sessions, devices, and login history. The `flows/` modules provide login/signup classes and password-reset, email-verification, account-recovery, and second-factor request helpers.
+
+Every network helper accepts an injected fetch implementation and AbortSignal. Configure HTTPS backend endpoints. The backend remains responsible for credential verification, WebAuthn challenge validation, password hashing, TOTP secret storage, one-time recovery-code consumption, session issuance, rate limiting, and authorization. The browser-side password-strength result is advisory only.
+

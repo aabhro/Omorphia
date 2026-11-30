@@ -51,6 +51,10 @@
       ['ui-tour', 'Guided tour over existing page elements.', '<ui-button id="t1">First target</ui-button><ui-button id="t2">Second target</ui-button><ui-button icon="sparkles" variant="primary" onclick="document.getElementById(\'tour\').start()">Start tour</ui-button><ui-tour id="tour"></ui-tour>']
     ]],
     ['Authentication', [
+      ['ui-auth-email', 'Email field composed from the shared Omorphia input.', '<ui-auth-email required></ui-auth-email>'],
+      ['ui-auth-username', 'Username field with username autocomplete.', '<ui-auth-username minlength="3"></ui-auth-username>'],
+      ['ui-auth-password', 'Password field with an accessible show and hide control.', '<ui-auth-password autocomplete="new-password" required></ui-auth-password>'],
+      ['ui-otp-input', 'Segmented one-time verification code input, reused by the auth package.', '<ui-otp-input label="Verification code" length="6"></ui-otp-input>'],
       ['ui-oauth-button', 'Configurable OAuth sign-in button with provider logos and authorization-code flows.', '<div class="ui-stack ui-gap-2"><ui-oauth-button provider="google" logo="google">Continue with Google</ui-oauth-button><ui-oauth-button provider="discord" logo="discord">Continue with Discord</ui-oauth-button><ui-oauth-button provider="github" logo="github">Continue with GitHub</ui-oauth-button></div>']
     ]],
     ['Data and status', [

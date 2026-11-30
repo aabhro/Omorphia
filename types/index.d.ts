@@ -132,3 +132,42 @@ declare global {
   'ui-empty-state':UIEmptyState; 'ui-tour':UITour;
  }
 }
+
+export interface AuthTransportOptions { fetch?: typeof fetch; signal?: AbortSignal; credentials?: RequestCredentials; headers?: Record<string,string>; }
+export interface AuthRequestOptions extends AuthTransportOptions { url: string; }
+export interface AuthFlowOptions extends AuthRequestOptions { onSuccess?: (result: unknown) => void | Promise<void>; onError?: (error: Error) => void | Promise<void>; }
+export class UIAuthPassword extends HTMLElement { value: string; disabled: boolean; setVisible(visible: boolean): void; focus(options?: FocusOptions): void; checkValidity(): boolean; reportValidity(): boolean; }
+export class UIAuthEmail extends HTMLElement { value: string; focus(options?: FocusOptions): void; checkValidity(): boolean; reportValidity(): boolean; }
+export class UIAuthUsername extends HTMLElement { value: string; focus(options?: FocusOptions): void; checkValidity(): boolean; reportValidity(): boolean; }
+export { UIOtpInput as UIAuthOtpInput };
+export interface PasskeyOptions extends AuthTransportOptions { optionsUrl: string; verifyUrl: string; }
+export const passkey: { supported(): boolean; register(options: PasskeyOptions): Promise<unknown>; authenticate(options: PasskeyOptions): Promise<unknown>; };
+export function requestMagicLink(email: string, options: AuthRequestOptions & { redirectTo?: string }): Promise<unknown>;
+export function consumeMagicLink(options: AuthTransportOptions & { exchangeUrl: string; url?: string; parameter?: string; cleanUrl?: boolean }): Promise<unknown>;
+export function encodeBase32(bytes: Uint8Array): string;
+export function decodeBase32(secret: string): Uint8Array;
+export function createTotpSecret(bytes?: number): string;
+export function totpUri(options: { secret: string; account: string; issuer?: string; digits?: number; period?: number; algorithm?: string }): string;
+export function generateTotp(secret: string, options?: { timestamp?: number; digits?: 6|7|8; period?: number; algorithm?: string }): Promise<string>;
+export function verifyTotp(secret: string, token: string, options?: { timestamp?: number; window?: number; digits?: 6|7|8; period?: number; algorithm?: string }): Promise<boolean>;
+export function generateRecoveryCodes(options?: { count?: number; bytes?: number }): string[];
+export function hashRecoveryCode(code: string): Promise<string>;
+export function prepareRecoveryCodes(options?: { count?: number; bytes?: number }): Promise<{ codes: string[]; hashes: string[] }>;
+export interface PasswordStrengthResult { score: number; maxScore: number; valid: boolean; level: 'weak'|'fair'|'good'|'strong'; checks: Record<string,boolean>; }
+export function assessPasswordStrength(password: string, options?: { minLength?: number }): PasswordStrengthResult;
+export const passwordStrength: typeof assessPasswordStrength;
+export class SessionManager { constructor(options: AuthTransportOptions & { listUrl: string; revokeUrl: string; revokeOthersUrl: string }); list(options?: object): Promise<unknown>; revoke(sessionId: string): Promise<unknown>; revokeOthers(currentSessionId?: string): Promise<unknown>; }
+export class DeviceManager { constructor(options: AuthTransportOptions & { listUrl: string; trustUrl: string; revokeUrl: string }); list(): Promise<unknown>; trust(deviceId: string, trusted?: boolean): Promise<unknown>; revoke(deviceId: string): Promise<unknown>; }
+export class LoginHistory { constructor(options: AuthRequestOptions); list(options?: { cursor?: string|null; limit?: number }): Promise<unknown>; }
+export class LoginFlow extends EventTarget { constructor(options: AuthFlowOptions); state: string; submit(data: { identifier: string; password: string; remember?: boolean }): Promise<unknown>; }
+export class SignupFlow extends EventTarget { constructor(options: AuthFlowOptions); state: string; submit(data: { email: string; username?: string; password: string; profile?: Record<string,unknown> }): Promise<unknown>; }
+export function requestPasswordReset(email: string, options: AuthRequestOptions): Promise<unknown>;
+export function confirmPasswordReset(data: { token: string; password: string }, options: AuthRequestOptions): Promise<unknown>;
+export function sendVerificationEmail(options: AuthRequestOptions): Promise<unknown>;
+export function verifyEmail(token: string, options: AuthRequestOptions): Promise<unknown>;
+export function startAccountRecovery(data: { identifier: string; method?: string }, options: AuthRequestOptions): Promise<unknown>;
+export function completeAccountRecovery(data: { token: string; proof: string }, options: AuthRequestOptions): Promise<unknown>;
+export function verifySecondFactor(data: { challengeId: string; code: string; method?: string }, options: AuthRequestOptions): Promise<unknown>;
+export function resendSecondFactor(data: { challengeId: string; method?: string }, options: AuthRequestOptions): Promise<unknown>;
+export function disableSecondFactor(data: { password: string; code: string }, options: AuthRequestOptions): Promise<unknown>;
+declare global { interface HTMLElementTagNameMap { 'ui-auth-password': UIAuthPassword; 'ui-auth-email': UIAuthEmail; 'ui-auth-username': UIAuthUsername; } }
