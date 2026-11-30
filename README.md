@@ -341,7 +341,7 @@ Also available: <code>&lt;ui-tooltip&gt;</code>, <code>&lt;ui-modal&gt;</code>, 
 
 </details>
 
-Both pickers render custom interactive panels and store predictable values. Dates use `YYYY-MM-DD`. Times use 24-hour `HH:MM` values even when displayed in 12-hour format.
+Both pickers render custom interactive panels and store predictable values. Dates use `YYYY-MM-DD`. The time picker combines a clickable, draggable analog hour/minute dial with an editable text field. You can choose the time on the dial or type `HH:MM`, `h:mm AM`, or `h:mm PM`. Its form value remains 24-hour `HH:MM` in either display format.
 
 ### Drawer and accordion
 
