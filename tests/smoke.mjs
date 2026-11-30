@@ -120,7 +120,7 @@ await t('AI component catalog matches registered elements and every agent entry 
   const componentFiles = readdirSync('src/js/components')
     .filter((file) => file.endsWith('.js'))
     .map((file) => 'src/js/components/' + file)
-    .concat('src/js/icons.js');
+    .concat('src/js/icons.js', 'src/js/authentication/inputs/password-input.js', 'src/js/authentication/inputs/email-input.js', 'src/js/authentication/inputs/username-input.js');
   const registered = new Set();
   for (const file of componentFiles) {
     const source = readFileSync(file, 'utf8');
@@ -132,7 +132,7 @@ await t('AI component catalog matches registered elements and every agent entry 
   const inventory = catalog.slice(inventoryStart, inventoryEnd);
   const documented = new Set([...inventory.matchAll(/&lt;(ui-[a-z-]+)&gt;/g)].map((match) => match[1]));
   assert.deepEqual([...documented].sort(), [...registered].sort(), 'catalog lists exactly the elements registered by source');
-  assert.equal(registered.size, 47, 'expected current Omorphia custom-element count');
+  assert.equal(registered.size, 50, 'expected current Omorphia custom-element count');
   for (const falseTag of ['ui-card', 'ui-alert', 'ui-badge', 'ui-avatar', 'ui-progress', 'ui-collapsible']) {
     assert.ok(catalog.includes('<code>&lt;' + falseTag + '&gt;</code>'), falseTag + ' is explicitly identified as a non-element');
   }
