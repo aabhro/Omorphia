@@ -113,7 +113,7 @@ const authPassword = document.querySelector('.component-page ui-auth-password');
 authPassword.value = 'sample-password';
 assert.equal(authPassword.value, 'sample-password');
 authPassword.setVisible(true);
-assert.equal(authPassword.field.getAttribute('type'), 'text');
+assert.equal(authPassword.input.type, 'text');
 authPassword.setVisible(false);
 index.select('ui-auth-email');
 const authEmail = document.querySelector('.component-page ui-auth-email');
