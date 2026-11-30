@@ -51,6 +51,14 @@ const agents = read('AGENTS.md');
 assert.ok(agents.includes('52 registered custom elements'), 'agent instructions match the component inventory');
 assert.ok(!agents.includes('47 registered custom elements'), 'stale component count is removed');
 
+const buildScript = read('scripts/build.mjs');
+assert.ok(buildScript.includes("sourceModules('src/js/components')"), 'component entry points are discovered recursively');
+assert.ok(buildScript.includes("sourceModules('src/js/authentication')"), 'authentication entry points are discovered recursively');
+
+const workflow = read('.github/workflows/ci.yml');
+assert.ok(workflow.includes('git diff --exit-code -- dist'), 'CI checks generated distribution files');
+assert.equal((workflow.match(/npm run build/g) || []).length, 0, 'CI does not invoke the build twice');
+
 const license = read('LICENSE');
 assert.ok(!license.includes('Edgelit'), 'license attribution uses the current project identity');
 
