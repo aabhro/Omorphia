@@ -1,5 +1,5 @@
 import { define, h, uid, emit, bool } from '../core.js';
-import { UISelect } from './select.js';
+import { UISelect, matchPopoverWidth } from './select.js';
 
 const valueAttr = (el, key, fallback = '') => el.getAttribute(key) ?? fallback;
 const hiddenField = (name, value = '') => h('input', { type: 'hidden', id: uid('ui-advanced-value'), name: name || '', value: value == null ? '' : String(value) });
@@ -450,9 +450,11 @@ export class UICombobox extends HTMLElement {
     this.list.addEventListener('keydown', (event) => this.onListKey(event));
     this.panel = h('div', { class: 'ui-combobox-panel' }, this.list);
     this.popoverElement = h('ui-popover', { placement: 'bottom-start' }, this.trigger, this.panel);
+    matchPopoverWidth(this.popoverElement, this.trigger);
     this.input.addEventListener('ui-input', () => this.search(this.input.value));
     this.input.addEventListener('click', (event) => event.stopPropagation());
     this.input.addEventListener('keydown', (e) => this.onKey(e));
+    this.popoverElement.addEventListener('ui-open', () => this.input.setAttribute('aria-expanded', 'true'));
     this.popoverElement.addEventListener('ui-close', () => this.input.setAttribute('aria-expanded', 'false'));
     this.replaceChildren(this.popoverElement, this.formValue);
     this.sync();
@@ -502,15 +504,18 @@ export class UICombobox extends HTMLElement {
     if (!this.list) return;
     this.list.replaceChildren();
     this._results.forEach((item, index) => {
-      const row = h('button', { type: 'button', role: 'option', class: 'ui-combobox-option', 'data-index': String(index), 'aria-selected': 'false' });
-      row.append(h('span', { class: 'ui-combobox-option-label', text: item.label ?? item.text ?? item.value }));
-      if (item.description) row.append(h('span', { class: 'ui-combobox-option-desc', text: item.description }));
+      const value = String(item.value ?? item.label ?? item.text ?? '');
+      const selected = value === this.value;
+      const row = h('button', { type: 'button', role: 'option', class: 'ui-combobox-option', 'data-index': String(index), 'aria-selected': String(selected) });
+      const copy = h('span', { class: 'ui-combobox-option-copy' }, h('span', { class: 'ui-combobox-option-label', text: item.label ?? item.text ?? item.value }));
+      if (item.description) copy.append(h('span', { class: 'ui-combobox-option-desc', text: item.description }));
+      row.append(copy, h('ui-icon', { class: 'ui-combobox-option-check', name: 'check' }));
       row.disabled = !!item.disabled;
       row.addEventListener('click', () => this.choose(item));
       this.list.append(row);
     });
     if (!this._results.length && bool(this, 'allow-create')) {
-      const create = h('button', { type: 'button', class: 'ui-combobox-create' }, 'Create “' + (this.input?.value || '') + '”');
+      const create = h('button', { type: 'button', class: 'ui-combobox-create' }, h('ui-icon', { name: 'plus', size: '14' }), 'Create “' + (this.input?.value || '') + '”');
       create.addEventListener('click', () => this.create(this.input.value));
       this.list.append(create);
     }
@@ -594,7 +599,9 @@ export class UIMultiSelect extends UISelect {
       const selected = this.value.includes(option.value);
       const row = h('button', { class: 'ui-select-option', type: 'button', role: 'option', 'data-ui-option-index': String(index), 'aria-selected': String(selected), disabled: option.disabled });
       if (option.hasAttribute('icon')) row.append(h('ui-icon', { name: option.getAttribute('icon') }));
-      row.append(h('span', { class: 'ui-select-option-copy' }, h('span', { class: 'ui-select-option-label', text: option.label })), h('ui-icon', { class: 'ui-select-option-check', name: 'check' }));
+      const content = h('span', { class: 'ui-select-option-copy' }, h('span', { class: 'ui-select-option-label', text: option.label }));
+      if (option.hasAttribute('description')) content.append(h('span', { class: 'ui-select-option-desc', text: option.getAttribute('description') }));
+      row.append(content, h('ui-icon', { class: 'ui-select-option-check', name: 'check' }));
       this.list.append(row);
     });
   }
