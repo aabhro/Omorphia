@@ -1,0 +1,72 @@
+import { JSDOM } from 'jsdom';
+import assert from 'node:assert/strict';
+import { webcrypto } from 'node:crypto';
+import { TextEncoder } from 'node:util';
+import { readFileSync } from 'node:fs';
+
+const dom = new JSDOM('<!doctype html><html data-ui-theme="dark"><body></body></html>', { runScripts: 'outside-only', pretendToBeVisual: true, url: 'https://app.example.test/' });
+const w = dom.window;
+Object.defineProperty(w, 'crypto', { value: webcrypto, configurable: true });
+w.TextEncoder = TextEncoder;
+w.eval(readFileSync('dist/omorphia.min.js', 'utf8'));
+const O = w.Omorphia;
+for (const name of ['UIAuthPassword','UIAuthEmail','UIAuthUsername','UIAuthOtpInput','passkey','requestMagicLink','consumeMagicLink','createTotpSecret','totpUri','generateTotp','verifyTotp','generateRecoveryCodes','hashRecoveryCode','prepareRecoveryCodes','assessPasswordStrength','SessionManager','DeviceManager','LoginHistory','LoginFlow','SignupFlow','requestPasswordReset','confirmPasswordReset','sendVerificationEmail','verifyEmail','startAccountRecovery','completeAccountRecovery','verifySecondFactor','resendSecondFactor','disableSecondFactor']) assert.ok(O[name], name);
+for (const tag of ['ui-auth-password','ui-auth-email','ui-auth-username']) assert.ok(w.customElements.get(tag), tag);
+assert.equal(O.UIAuthOtpInput, O.UIOtpInput, 'auth OTP export reuses the existing OTP implementation');
+
+const password = w.document.createElement('ui-auth-password');
+w.document.body.append(password);
+password.value = 'test-password';
+assert.equal(password.value, 'test-password');
+password.setVisible(true);
+assert.equal(password.field.getAttribute('type'), 'text');
+password.setVisible(false);
+assert.equal(password.field.getAttribute('type'), 'password');
+const email = w.document.createElement('ui-auth-email');
+w.document.body.append(email);
+email.value = 'person@example.test';
+assert.equal(email.value, 'person@example.test');
+const username = w.document.createElement('ui-auth-username');
+w.document.body.append(username);
+username.value = 'sample-user';
+assert.equal(username.value, 'sample-user');
+
+const strength = O.assessPasswordStrength('S0mething!Longer');
+assert.equal(strength.level, 'strong');
+assert.equal(O.assessPasswordStrength('password').level, 'weak');
+assert.equal(O.assessPasswordStrength('password').valid, false);
+
+const secret = 'GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ';
+assert.equal(await O.generateTotp(secret, { timestamp: 59000, digits: 8 }), '94287082');
+assert.equal(await O.verifyTotp(secret, '94287082', { timestamp: 59000, digits: 8, window: 0 }), true);
+assert.equal(await O.verifyTotp(secret, '000000', { timestamp: 59000, digits: 8, window: 0 }), false);
+const generated = O.createTotpSecret();
+assert.match(generated, /^[A-Z2-7]+$/);
+assert.match(O.totpUri({ secret: generated, account: 'person@example.test' }), /^otpauth:\/\/totp\//);
+
+const codes = O.generateRecoveryCodes({ count: 4 });
+assert.equal(codes.length, 4);
+assert.ok(codes.every(code => code.includes('-')));
+const prepared = await O.prepareRecoveryCodes({ count: 3 });
+assert.equal(prepared.codes.length, 3);
+assert.equal(prepared.hashes.length, 3);
+assert.ok(prepared.hashes.every(hash => /^[a-f0-9]{64}$/.test(hash)));
+assert.equal(await O.hashRecoveryCode(codes[0]), await O.hashRecoveryCode(codes[0].toLowerCase().replaceAll('-', '')));
+
+assert.equal(O.passkey.supported(), false);
+assert.throws(() => O.requestMagicLink('invalid', { url: '/api/magic' }), /valid email/i);
+assert.throws(() => O.verifySecondFactor({ challengeId: 'x' }, { url: '/api/2fa' }), /verification code/i);
+
+let posted;
+const fetch = async (url, options) => {
+  posted = { url, options };
+  return { ok: true, status: 200, headers: { get: () => 'application/json' }, json: async () => ({ ok: true }) };
+};
+await O.requestMagicLink('person@example.test', { url: '/api/magic', fetch });
+assert.equal(posted.url, 'https://app.example.test/api/magic');
+assert.equal(posted.options.method, 'POST');
+assert.equal(JSON.parse(posted.options.body).email, 'person@example.test');
+
+assert.throws(() => O.assessPasswordStrength('x'), () => false, 'strength assessment is non-throwing');
+console.log('Authentication module checks passed.');
+dom.window.close();
