@@ -67,6 +67,6 @@ assert.equal(posted.url, 'https://app.example.test/api/magic');
 assert.equal(posted.options.method, 'POST');
 assert.equal(JSON.parse(posted.options.body).email, 'person@example.test');
 
-assert.throws(() => O.assessPasswordStrength('x'), () => false, 'strength assessment is non-throwing');
+assert.doesNotThrow(() => O.assessPasswordStrength('x'));
 console.log('Authentication module checks passed.');
 dom.window.close();
