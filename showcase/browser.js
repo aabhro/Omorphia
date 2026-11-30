@@ -50,6 +50,9 @@
       ['ui-command-palette / ui-command', 'Global command search and actions.', '<ui-button icon="command" onclick="document.querySelector(\'ui-command-palette\').open()">Open palette</ui-button><span class="ui-small ui-muted"><span class="ui-kbd">Ctrl</span> <span class="ui-kbd">Shift</span> <span class="ui-kbd">K</span></span>'],
       ['ui-tour', 'Guided tour over existing page elements.', '<ui-button id="t1">First target</ui-button><ui-button id="t2">Second target</ui-button><ui-button icon="sparkles" variant="primary" onclick="document.getElementById(\'tour\').start()">Start tour</ui-button><ui-tour id="tour"></ui-tour>']
     ]],
+    ['Authentication', [
+      ['ui-oauth-button', 'Configurable OAuth sign-in button with provider logos and authorization-code flows.', '<div class="ui-stack ui-gap-2"><ui-oauth-button provider="google" logo="google">Continue with Google</ui-oauth-button><ui-oauth-button provider="discord" logo="discord">Continue with Discord</ui-oauth-button><ui-oauth-button provider="github" logo="github">Continue with GitHub</ui-oauth-button></div>']
+    ]],
     ['Data and status', [
       ['ui-data-table', 'Sortable, filterable, paginated table.', '<ui-data-table id="table" page-size="3" selectable sortable filterable label="Table"></ui-data-table>'],
       ['ui-tree-view', 'Expandable, selectable hierarchy.', '<ui-tree-view id="tree" label="Tree" selectable drag-drop></ui-tree-view>'],
@@ -168,6 +171,14 @@
     overlay.hidden = !open;
     trigger?.setAttribute('aria-expanded', String(open));
   }
+
+  document.addEventListener('ui-oauth-error', (event) => {
+    Omorphia.toast({
+      title: 'OAuth is not configured',
+      description: event.detail.error,
+      variant: 'warning'
+    });
+  });
 
   index.addEventListener('ui-change', (event) => {
     const id = event.detail.value?.[0];

@@ -55,3 +55,28 @@ tour.start(); tour.end();
 const files: File[] = document.createElement('ui-file-upload').files;
 void color; void upload; void combo; void multi; void number; void otp; void editor;
 void table; void tree; void split; void stepper; void timeline; void rating; void skeleton; void empty; void tour; void files;
+
+import { oauth, UIOAuthButton, OAuthProviderConfig } from '../types';
+const oauthButton: UIOAuthButton = document.createElement('ui-oauth-button');
+oauthButton.setAttribute('provider', 'discord');
+oauthButton.disabled = false;
+oauth.configure({
+  discord: {
+    clientId: 'discord-client-id',
+    redirectUri: 'https://app.example.test/auth/callback',
+    scope: ['identify', 'email'],
+    exchangeUrl: 'https://app.example.test/api/auth/discord'
+  },
+  google: {
+    clientId: 'google-client-id',
+    uxMode: 'popup',
+    exchangeUrl: 'https://app.example.test/api/auth/google'
+  }
+});
+const providerOptions: OAuthProviderConfig = { clientId: 'custom-client-id', mode: 'pkce' };
+void oauth.get('discord');
+void oauth.buildAuthorizationUrl('discord');
+void oauth.consumeCallback();
+void oauth.exchangeCallback();
+void oauthButton.start();
+void providerOptions;

@@ -39,6 +39,52 @@ export interface ComboboxOption { value: string; label?: string; text?: string; 
 export interface DataTableColumn<T = Record<string, unknown>> { key: keyof T | string; label?: string; sortable?: boolean; format?: (value: unknown, row: T) => string | number | Node; }
 export interface TreeNode { id: string; label: string; icon?: string; count?: number; disabled?: boolean; children?: TreeNode[]; }
 export interface TourStep { selector?: string; title?: string; description?: string; }
+export interface OAuthCode { provider: string; code: string; scope?: string; session?: unknown; }
+export interface OAuthCallback {
+  provider: string | null;
+  code?: string;
+  codeVerifier?: string;
+  redirectUri?: string;
+  nonce?: string;
+  state?: string;
+  scope?: string;
+  session?: unknown;
+  error?: string;
+  errorDescription?: string;
+}
+export interface OAuthAuthorizationRequest { provider: string; url: string; state: string; redirectUri: string; scope: string; codeChallengeMethod: 'S256'; }
+export interface OAuthProviderConfig {
+  name?: string;
+  logo?: string;
+  clientId?: string;
+  clientSecret?: never;
+  mode?: 'pkce' | 'google';
+  authorizationUrl?: string;
+  redirectUri?: string;
+  scope?: string | string[];
+  authorizationParams?: Record<string, string | number | boolean>;
+  uxMode?: 'popup' | 'redirect';
+  state?: string;
+  nonce?: string;
+  exchangeUrl?: string;
+  exchangeCredentials?: RequestCredentials;
+  exchangeHeaders?: Record<string, string>;
+  onCode?: (detail: OAuthCode) => void | Promise<void>;
+}
+export interface OAuthAPI {
+  configure(provider: string, config: OAuthProviderConfig): OAuthAPI;
+  configure(config: Record<string, OAuthProviderConfig>): OAuthAPI;
+  get(provider: string): OAuthProviderConfig & { provider: string };
+  buildAuthorizationUrl(provider: string, overrides?: OAuthProviderConfig, source?: HTMLElement | null): Promise<OAuthAuthorizationRequest>;
+  start(provider: string, overrides?: OAuthProviderConfig, source?: HTMLElement | null): Promise<OAuthAuthorizationRequest | OAuthCode>;
+  consumeCallback(input?: string | URL): OAuthCallback | null;
+  exchangeCallback(input?: string | URL, source?: HTMLElement | null): Promise<OAuthCallback | null>;
+}
+export class UIOAuthButton extends HTMLElement {
+  readonly provider: string;
+  disabled: boolean;
+  start(): Promise<OAuthAuthorizationRequest | OAuthCode | null>;
+}
 export class UIColorPicker extends HTMLElement { value: string; color: string; disabled: boolean; setColor(value: string, notify?: boolean): boolean; show(): void; hide(): void; focus(options?: FocusOptions): void; }
 export class UIFileUpload extends HTMLElement { readonly files: File[]; disabled: boolean; openPicker(): void; addFiles(files: File[]): File[]; removeFile(index: number): boolean; }
 export class UICombobox extends HTMLElement { data: ComboboxOption[]; source: ((query: string, signal: AbortSignal) => Promise<ComboboxOption[]>) | null; value: string; disabled: boolean; search(query: string): Promise<void>; choose(item: ComboboxOption): void; create(label: string): void; close(): void; focus(options?: FocusOptions): void; }
@@ -65,12 +111,13 @@ export function toast(options?:ToastOptions|string):ToastHandle;
 export function confirm(options?:ConfirmOptions):Promise<boolean>;
 export const commands:CommandRegistry;
 export const icons:IconRegistry;
+export const oauth:OAuthAPI;
 export function icon(name:string,size?:number|string):HTMLElement;
 export const iconConfig:IconConfig;
 export function shortcutLabel(): string;
 declare global {
  interface HTMLElementTagNameMap {
-  'ui-button':UIButton; 'ui-icon':HTMLElement; 'ui-tooltip':UITooltip; 'ui-modal':UIModal;
+  'ui-oauth-button':UIOAuthButton; 'ui-button':UIButton; 'ui-icon':HTMLElement; 'ui-tooltip':UITooltip; 'ui-modal':UIModal;
   'ui-popover':UIPopover; 'ui-dropdown':UIDropdown; 'ui-menu-item':UIMenuItem;
   'ui-tabs':UITabs; 'ui-tab':UITab; 'ui-pagination':UIPagination;
   'ui-command-palette':UICommandPalette; 'ui-command':HTMLElement; 'ui-search':UISearch;

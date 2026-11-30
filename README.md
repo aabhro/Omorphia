@@ -153,7 +153,7 @@ Load <code>core.min.css</code> first. It contains the design tokens, base styles
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/aabhro/Omorphia@v1.4.0/dist/css/feedback.min.css">
 ~~~
 
-Available modules: <code>button</code>, <code>forms</code>, <code>nav</code>, <code>feedback</code>, <code>containers</code>, <code>advanced</code>, and <code>overlays</code>.
+Available modules: <code>button</code>, <code>forms</code>, <code>nav</code>, <code>feedback</code>, <code>containers</code>, <code>advanced</code>, <code>overlays</code>, and <code>oauth</code>.
 
 The complete stylesheet is <a href="dist/omorphia.min.css"><code>dist/omorphia.min.css</code></a>. Integrity hashes for the published bundles are in <a href="dist/sri.json"><code>dist/sri.json</code></a>.
 
@@ -164,7 +164,7 @@ The complete stylesheet is <a href="dist/omorphia.min.css"><code>dist/omorphia.m
 - **Development:** use the <code>@main</code> URLs to follow the current default branch.
 - **Production:** pin an exact release tag, such as <code>@v1.4.0</code>, so deployed projects use a known revision.
 - **Online requirement:** the browser must be able to reach <code>cdn.jsdelivr.net</code>. CDN imports do not work offline unless the project deliberately hosts the files locally.
-- **Content Security Policy:** allow <code>https://cdn.jsdelivr.net</code> in the relevant <code>style-src</code> and <code>script-src</code> directives.
+- **Content Security Policy:** allow <code>https://cdn.jsdelivr.net</code> in <code>style-src</code>/<code>script-src</code>, <code>https://cdn.simpleicons.org</code> in <code>img-src</code>, and <code>https://accounts.google.com</code> in <code>script-src</code> when using the corresponding features. Configure any additional provider and backend hosts in the relevant CSP directives.
 - **ES modules:** load the module in the browser runtime. Keep browser-only imports out of server-side rendering entry points.
 
 <h2 align="center" id="components"><img src="assets/icons/layers.svg" width="18" height="18" alt=""> Components</h2>
@@ -181,6 +181,7 @@ The stylesheet is split into focused modules. The JavaScript bundle registers th
 | <code>containers</code> | Cards, avatars, dialogs, popovers, dropdowns, drawers, and animated accordions |
 | <code>advanced</code> | Command palette, search, date/time pickers, and side navigation |
 | <code>advanced-components</code> | File upload, color picker, combobox, multi-select, number and OTP inputs, rich text, data table, tree, split panel, stepper, timeline, rating, skeleton, empty state, and tour |
+| <code>oauth</code> | Configurable provider sign-in buttons and OAuth authorization helpers |
 
 ### Advanced components
 
@@ -254,6 +255,66 @@ Set <code>tour.steps</code> to selector/title/description objects, then call <co
 ~~~
 
 Variants: <code>primary</code>, <code>secondary</code>, <code>subtle</code>, and <code>destructive</code>. Sizes: <code>sm</code>, <code>md</code>, and <code>lg</code>.
+
+</details>
+
+### OAuth sign-in
+
+<details>
+  <summary><strong>Google, Discord, GitHub, and custom providers</strong></summary>
+
+Use <code>&lt;ui-oauth-button&gt;</code> for provider-branded sign-in actions. The <code>logo</code> value is a Simple Icons slug and is independent of the OAuth provider.
+
+~~~html
+<ui-oauth-button provider="google" logo="google">Continue with Google</ui-oauth-button>
+<ui-oauth-button provider="discord" logo="discord">Continue with Discord</ui-oauth-button>
+<ui-oauth-button provider="github" logo="github">Continue with GitHub</ui-oauth-button>
+~~~
+
+Configure providers once in your app. Public client IDs are safe to expose; client secrets are not.
+
+~~~js
+Omorphia.oauth.configure({
+  google: {
+    clientId: 'YOUR_GOOGLE_CLIENT_ID',
+    uxMode: 'popup',
+    exchangeUrl: location.origin + '/api/auth/google'
+  },
+  discord: {
+    clientId: 'YOUR_DISCORD_CLIENT_ID',
+    redirectUri: location.origin + '/auth/callback',
+    scope: 'identify email',
+    exchangeUrl: location.origin + '/api/auth/discord'
+  },
+  github: {
+    clientId: 'YOUR_GITHUB_CLIENT_ID',
+    redirectUri: location.origin + '/auth/callback',
+    scope: 'read:user user:email',
+    exchangeUrl: location.origin + '/api/auth/github'
+  }
+});
+~~~
+
+For Discord, GitHub, and custom PKCE providers, configure the provider's registered redirect URI. After the browser returns to that same-origin callback route, consume and exchange the authorization code:
+
+~~~js
+const result = await Omorphia.oauth.exchangeCallback();
+
+if (result?.error) {
+  console.error('Sign-in failed:', result.errorDescription || result.error);
+} else if (result?.session) {
+  // Your backend should establish an HttpOnly application session.
+  console.log('Signed in:', result.provider);
+}
+~~~
+
+The optional <code>exchangeUrl</code> receives a JSON POST containing the provider, code, redirect URI, state, and PKCE verifier. Your backend must exchange the code with the provider and establish your app session. Keep provider secrets on the server. Without <code>exchangeUrl</code>, the helper returns the validated code data so your app can send it to its own backend.
+
+Google uses Google Identity Services' authorization-code client. Popup mode emits <code>ui-oauth-code</code>; it can POST to <code>exchangeUrl</code> automatically and sends Google's required <code>X-Requested-With</code> header. Redirect mode requires a server-created, single-use <code>state</code> and a backend callback endpoint.
+
+Supported component attributes include <code>provider</code>, <code>logo</code>, <code>variant</code>, <code>size</code>, <code>block</code>, <code>disabled</code>, <code>client-id</code>, <code>redirect-uri</code>, <code>scope</code>, <code>authorization-url</code>, <code>exchange-url</code>, and <code>ux-mode</code>. Events: <code>ui-oauth-start</code>, <code>ui-oauth-code</code>, <code>ui-oauth-success</code>, and <code>ui-oauth-error</code>.
+
+Simple Icons logos load from <a href="https://simpleicons.org/">Simple Icons</a>. The library does not store provider access tokens or replace your server-side session management.
 
 </details>
 
