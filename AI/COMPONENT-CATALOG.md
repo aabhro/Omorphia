@@ -478,3 +478,19 @@ Include a brief **Component reuse audit** in the delivery report: name the Omorp
 - Runtime and showcase tests: [`tests/smoke.mjs`](../tests/smoke.mjs), [`tests/showcase.mjs`](../tests/showcase.mjs)
 
 **When uncertain, inspect source. Do not guess. Reuse first. Extend only when the gap is real.**
+
+## Authentication API
+
+The authentication package lives in `src/js/authentication/`. The three registered `ui-auth-*` fields compose Omorphia's existing `ui-input`. They expose `.value`, `focus()`, `checkValidity()`, and `reportValidity()`, and forward the existing `ui-input` / `ui-change` events. Password adds `setVisible(boolean)`. The OTP entry point re-exports `UIOtpInput`; use the existing `<ui-otp-input>` element.
+
+The `methods/` modules provide:
+- `oauth.js`: re-export of the existing OAuth API, not a second provider registry.
+- `passkey.js`: browser WebAuthn registration and assertion, using server-provided options and server verification endpoints.
+- `magic-link.js`: request and consume one-time sign-in links.
+- `totp.js`: base32, secret generation, otpauth URI, TOTP generation and verification.
+- `recovery-codes.js`: cryptographically random codes and SHA-256 hashes.
+
+The `security/` modules provide password-strength assessment and endpoint clients for sessions, devices, and login history. The `flows/` modules provide login/signup classes and password-reset, email-verification, account-recovery, and second-factor request helpers.
+
+Every network helper accepts an injected fetch implementation and AbortSignal. Configure HTTPS backend endpoints. The backend remains responsible for credential verification, WebAuthn challenge validation, password hashing, TOTP secret storage, one-time recovery-code consumption, session issuance, rate limiting, and authorization. The browser-side password-strength result is advisory only.
+
