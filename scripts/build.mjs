@@ -7,8 +7,8 @@ const banner = `/*! Omorphia v${pkg.version} | MIT | https://github.com/aabhro/O
 rmSync('dist', { recursive: true, force: true });
 mkdirSync('dist/css', { recursive: true });
 const read = (file) => readFileSync(`src/css/${file}.css`, 'utf8');
-const order = ['tokens', 'base', 'edge', 'button', 'forms', 'nav', 'feedback', 'containers', 'advanced', 'advanced-components', 'overlays', 'oauth', 'authentication'];
-const all = order.map(read).join('\n');
+const order = ['tokens', 'base', 'edge', 'button', 'forms', 'nav', 'feedback', 'containers', 'advanced', 'advanced-components', 'overlays', 'oauth'];
+const authenticationStyles = readFileSync('src/js/authentication/styles/authentication.css', 'utf8');\nconst all = [...order.map(read), authenticationStyles].join('\\n');
 writeFileSync('dist/omorphia.css', `${banner}\n${all}`);
 writeFileSync('dist/omorphia.min.css', `${banner}\n${(await transform(all, { loader: 'css', minify: true })).code}`);
 const core = ['tokens', 'base', 'edge'].map(read).join('\n');
