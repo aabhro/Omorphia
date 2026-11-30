@@ -489,11 +489,14 @@ export class UIOAuthButton extends HTMLElement {
       this.logoNode.removeAttribute('src');
       this.logoNode.hidden = true;
     }
-    const hasLabel = [...this.labelNode.childNodes].some((node) =>
+    const hasAuthorLabel = !this._generatedLabel && [...this.labelNode.childNodes].some((node) =>
       node.nodeType === 3 ? node.textContent.trim() : !!node.textContent?.trim()
     );
-    if (!hasLabel) {
+    if (!hasAuthorLabel) {
       this.labelNode.textContent = 'Continue with ' + (preset.name || titleCase(provider || 'provider'));
+      this._generatedLabel = true;
+    } else {
+      this._generatedLabel = false;
     }
 
     this.control.setAttribute('variant', this.getAttribute('variant') || 'secondary');
