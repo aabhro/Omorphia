@@ -745,3 +745,13 @@ ui-timeline-item[data-status="current"] .ui-timeline-marker{box-shadow:inset 0 0
   transition:left var(--ui-duration) var(--ui-ease);
 }
 @media(prefers-reduced-motion:reduce){.ui-page-fade{transition:none}}
+
+/* OAuth buttons. The inner ui-button owns the shared control treatment. */
+ui-oauth-button{display:inline-flex;vertical-align:middle;max-width:100%}
+ui-oauth-button[block]{display:flex;width:100%}
+ui-oauth-button[block]>ui-button{width:100%}
+ui-oauth-button .ui-btn{gap:10px}
+.ui-oauth-logo{display:block;width:17px;height:17px;flex:0 0 17px;object-fit:contain}
+.ui-oauth-logo[hidden]{display:none}
+.ui-oauth-label{min-width:0}
+@media(prefers-reduced-motion:reduce){ui-oauth-button .ui-btn{transition:none}}
