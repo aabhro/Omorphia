@@ -169,10 +169,10 @@ await test('tree view normalizes null rows, IDs, and labels',()=>{
  assert.deepEqual(Array.from(el.visibleNodes(),({node})=>node.id),['tree-root-2','tree-root-2-2','empty']);
  assert.deepEqual(Array.from(el.visibleNodes(),({node})=>node.label),['Workspace','notes.md','empty']);
  assert.doesNotMatch(el.root.textContent, /\b(?:null|undefined)\b/i);
+ assert.equal(el.find('tree-root-2-2').node.label,'notes.md');
  el.data=[{id:'counted',label:'Files',count:3},{id:'no-count',label:'Empty'}];
  assert.equal(el.root.querySelector('.ui-tree-count')?.textContent,'3','real count values still render');
  assert.doesNotMatch(el.root.textContent, /\b(?:null|undefined)\b/i);
- assert.equal(el.find('tree-root-2-2').node.label,'notes.md');
 });
 await test('split panel supports bounded pointer and keyboard sizing with persistence',()=>{
  const el=mount('<ui-split-panel direction="horizontal" sizes="40,60" storage-key="test-panel"><div slot="start">Left</div><div slot="end">Right</div></ui-split-panel>').querySelector('ui-split-panel');
