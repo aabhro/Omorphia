@@ -56,7 +56,8 @@ assert.ok(buildScript.includes("sourceModules('src/js/components')"), 'component
 assert.ok(buildScript.includes("sourceModules('src/js/authentication')"), 'authentication entry points are discovered recursively');
 
 const workflow = read('.github/workflows/ci.yml');
-assert.ok(workflow.includes('git diff --exit-code -- dist'), 'CI checks generated distribution files');
+assert.ok(workflow.includes('Commit current CDN files'), 'main-branch CI publishes regenerated distribution files');
+assert.ok(workflow.includes('if: github.event_name == \'push\' && github.ref == \'refs/heads/main\''), 'distribution publishing is restricted to main');
 assert.equal((workflow.match(/npm run build/g) || []).length, 0, 'CI does not invoke the build twice');
 
 const license = read('LICENSE');
