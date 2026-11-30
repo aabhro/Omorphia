@@ -578,12 +578,16 @@ Place it once inside the content region it should cover. For layouts with a fixe
 | [index.html](index.html) | Component showcase · [Live demo](https://aabhro.github.io/Omorphia/) |
 | [assets/omorphia-mark-preview.webp](assets/omorphia-mark-preview.webp) | Generated white logo preview |
 | [src/css/](src/css/) | Source tokens, base styles, modules, and illumination |
-| [src/js/](src/js/) | Custom elements, icon system, and public API |\n| [src/js/core/](src/js/core/) | Shared DOM, floating, search, date/time, and timing utilities |
-| [src/js/authentication/](src/js/authentication/) | Authentication inputs, methods, security clients, and flows |\n| [src/css/authentication.css](src/css/authentication.css) | Authentication component styles |
+| [src/js/](src/js/) | Custom elements, icon system, and public API |
+| [src/js/core/](src/js/core/) | Shared DOM, floating, search, date/time, and timing utilities |
+| [src/js/authentication/](src/js/authentication/) | Authentication inputs, methods, security clients, and flows |
+| [src/css/authentication.css](src/css/authentication.css) | Authentication component styles |
 | [dist/](dist/) | CDN-ready CSS and JavaScript bundles |
 | [dist/css/](dist/css/) | Individual minified CSS modules |
 | [dist/esm/](dist/esm/) | Individual ES module components |
-| [showcase/component-browser.js](showcase/component-browser.js) | Fullscreen component browser behavior |\n| [showcase/component-browser.css](showcase/component-browser.css) | Fullscreen component browser styles |\n| [showcase/](showcase/) | Additional showcase examples and reference assets |
+| [showcase/component-browser.js](showcase/component-browser.js) | Fullscreen component browser behavior |
+| [showcase/component-browser.css](showcase/component-browser.css) | Fullscreen component browser styles |
+| [showcase/](showcase/) | Additional showcase examples and reference assets |
 | [tests/](tests/) | Smoke tests and showcase checks |
 | [scripts/](scripts/) | Build and icon generation scripts |
 | [assets/](assets/) | Logo and README icons |
