@@ -216,11 +216,12 @@ html[data-theme="light"] .landing-mark { filter: invert(1); }
   display: grid;
   gap: 17px;
   box-sizing: border-box;
-  width: min(100%, 500px);
+  width: min(100%, 480px);
   margin: 0 auto;
-  padding: clamp(19px, 3vw, 27px);
-  border-radius: var(--ui-radius-lg, 8px);
-  background: var(--ui-bg-inset);
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
 }
 .auth-signup-heading { display: grid; gap: 7px; }
 .auth-signup-heading > p { margin: 0; }
