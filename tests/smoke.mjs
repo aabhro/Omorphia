@@ -506,6 +506,7 @@ await t('toast appears, stacks, dismisses, and keeps the square neutral surface'
   assert.equal(a.element.querySelector('[aria-label="Dismiss notification"]')?.tagName, 'BUTTON');
   const feedback = readFileSync('src/css/feedback.css', 'utf8');
   assert.match(feedback, /\.ui-toast\{[^}]*border-radius:0/);
+  assert.match(feedback, /\.ui-toast\{[^}]*background:var\(--ui-bg\)/, 'toast surface matches the active page background');
   assert.doesNotMatch(feedback, /ui-toast-timer/);
   a.dismiss();
   await tick(190);
