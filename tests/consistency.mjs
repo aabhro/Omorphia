@@ -57,7 +57,7 @@ assert.ok(existsSync('src/css/authentication.css'), 'authentication styles live 
 assert.ok(!existsSync('src/js/authentication/styles/authentication.css'), 'the JavaScript tree contains no stylesheet');
 assert.ok(existsSync('showcase/component-browser.js') && existsSync('showcase/component-browser.css'), 'component browser assets use explicit names');
 
-assert.doesNotMatch(source, /from ['\"](?:\\.\\.\\/|\\.\\/)core\\.js['\"]/, 'source modules use the core directory entry point');
+assert.doesNotMatch(source, /from ['"](?:\.\.\/|\.\/)core\.js['"]/, 'source modules use the core directory entry point');
 assert.ok(!existsSync('showcase/browser.js') && !existsSync('showcase/browser.css'), 'old component-browser filenames are removed');
 const showcasePage = read('index.html');
 assert.ok(showcasePage.includes('showcase/component-browser.js') && showcasePage.includes('showcase/component-browser.css'), 'the showcase loads the renamed browser assets');
