@@ -4,6 +4,8 @@ import { webcrypto } from 'node:crypto';
 import { TextEncoder } from 'node:util';
 import { readFileSync } from 'node:fs';
 
+const authStyles = readFileSync('src/js/authentication/styles/authentication.css', 'utf8');
+
 const dom = new JSDOM('<!doctype html><html data-ui-theme="dark"><body></body></html>', { runScripts: 'outside-only', pretendToBeVisual: true, url: 'https://app.example.test/' });
 const w = dom.window;
 Object.defineProperty(w, 'crypto', { value: webcrypto, configurable: true });
@@ -48,6 +50,13 @@ w.document.body.append(verification);
 verification.value = '123456';
 await verification.submit();
 assert.equal(verification.status.dataset.state, 'warning', 'verification requires configured backend endpoints');
+const verificationOtpLayout = authStyles.split('ui-auth-verification .ui-otp-group{')[1]?.split('}')[0] || '';
+const verificationOtpCell = authStyles.split('ui-auth-verification .ui-otp-cell{')[1]?.split('}')[0] || '';
+assert.match(verificationOtpLayout, /justify-content:center/, 'verification cells are centered as a group');
+assert.match(verificationOtpLayout, /width:fit-content/, 'verification cells keep their natural group width');
+assert.match(verificationOtpLayout, /gap:clamp\(/, 'verification cells use consistent responsive spacing');
+assert.doesNotMatch(verificationOtpLayout, /space-between/, 'verification cells do not distribute awkward empty space');
+assert.match(verificationOtpCell, /flex:0 0 clamp\(/, 'verification cells keep a consistent individual width');
 
 const strength = O.assessPasswordStrength('S0mething!Longer');
 assert.equal(strength.level, 'strong');
