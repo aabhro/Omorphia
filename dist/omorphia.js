@@ -374,14 +374,15 @@ var Omorphia = (() => {
     to._uiThemeScope = scope;
     to.setAttribute("data-ui-theme", scope.getAttribute("data-ui-theme") || "dark");
   }
-  function place(anchor, floating, { placement = "bottom", offset = 8, matchWidth = false } = {}) {
+  function place(anchor, floating, { placement = "bottom", offset = 8, matchWidth = false, width = null } = {}) {
     if (!anchor || !floating) return;
     const a = anchor.getBoundingClientRect();
     const vw = Math.max(1, document.documentElement.clientWidth || window.innerWidth);
     const vh = Math.max(1, document.documentElement.clientHeight || window.innerHeight);
     const pad2 = 8;
-    floating.style.minWidth = matchWidth ? `${a.width}px` : "";
-    floating.style.width = matchWidth ? `${a.width}px` : "";
+    const targetWidth = width != null && Number.isFinite(Number(width)) ? Math.max(0, Number(width)) : matchWidth ? a.width : null;
+    floating.style.minWidth = targetWidth == null ? "" : `${targetWidth}px`;
+    floating.style.width = targetWidth == null ? "" : `${targetWidth}px`;
     floating.style.maxWidth = `${Math.max(120, vw - pad2 * 2)}px`;
     floating.style.inset = "auto";
     floating.style.right = "auto";
@@ -2870,6 +2871,21 @@ var Omorphia = (() => {
   define("ui-range", UIRange);
 
   // src/js/components/select.js
+  function matchPopoverWidth(popover, anchor, minWidth = 232, maxWidth = 380) {
+    popover.reposition = () => {
+      if (!popover.panel) return;
+      const view = anchor.ownerDocument.defaultView;
+      const available = Math.max(160, (view?.innerWidth || 1024) - 24);
+      const minimum = Math.min(minWidth, available);
+      const anchorWidth = anchor.getBoundingClientRect().width || 0;
+      const width = Math.min(available, maxWidth, Math.max(minimum, anchorWidth));
+      place(anchor, popover.panel, {
+        placement: popover.getAttribute("placement") || "bottom-start",
+        offset: 6,
+        width: Math.round(width)
+      });
+    };
+  }
   var UIOption = class extends HTMLElement {
     static observedAttributes = ["value", "label", "description", "disabled", "selected", "icon"];
     get value() {
@@ -2897,6 +2913,7 @@ var Omorphia = (() => {
       trigger.append(this.valueLabel, h("ui-icon", { class: "ui-select-chevron", name: "chevron-down" }));
       this.popoverElement = h("ui-popover", { placement: this.getAttribute("placement") || "bottom-start" }, trigger);
       this.panelContent = h("div", { class: "ui-select-panel", role: "presentation" });
+      matchPopoverWidth(this.popoverElement, trigger);
       if (bool(this, "searchable")) {
         this.search = h("ui-input", { class: "ui-select-search", placeholder: "Search options\u2026", label: "Filter options", "aria-label": "Filter options" });
         this.search.addEventListener("ui-input", () => this.filter(this.search.value));
@@ -4557,9 +4574,11 @@ var Omorphia = (() => {
       this.list.addEventListener("keydown", (event) => this.onListKey(event));
       this.panel = h("div", { class: "ui-combobox-panel" }, this.list);
       this.popoverElement = h("ui-popover", { placement: "bottom-start" }, this.trigger, this.panel);
+      matchPopoverWidth(this.popoverElement, this.trigger);
       this.input.addEventListener("ui-input", () => this.search(this.input.value));
       this.input.addEventListener("click", (event) => event.stopPropagation());
       this.input.addEventListener("keydown", (e) => this.onKey(e));
+      this.popoverElement.addEventListener("ui-open", () => this.input.setAttribute("aria-expanded", "true"));
       this.popoverElement.addEventListener("ui-close", () => this.input.setAttribute("aria-expanded", "false"));
       this.replaceChildren(this.popoverElement, this.formValue);
       this.sync();
@@ -4622,15 +4641,18 @@ var Omorphia = (() => {
       if (!this.list) return;
       this.list.replaceChildren();
       this._results.forEach((item, index) => {
-        const row = h("button", { type: "button", role: "option", class: "ui-combobox-option", "data-index": String(index), "aria-selected": "false" });
-        row.append(h("span", { class: "ui-combobox-option-label", text: item.label ?? item.text ?? item.value }));
-        if (item.description) row.append(h("span", { class: "ui-combobox-option-desc", text: item.description }));
+        const value = String(item.value ?? item.label ?? item.text ?? "");
+        const selected = value === this.value;
+        const row = h("button", { type: "button", role: "option", class: "ui-combobox-option", "data-index": String(index), "aria-selected": String(selected) });
+        const copy = h("span", { class: "ui-combobox-option-copy" }, h("span", { class: "ui-combobox-option-label", text: item.label ?? item.text ?? item.value }));
+        if (item.description) copy.append(h("span", { class: "ui-combobox-option-desc", text: item.description }));
+        row.append(copy, h("ui-icon", { class: "ui-combobox-option-check", name: "check" }));
         row.disabled = !!item.disabled;
         row.addEventListener("click", () => this.choose(item));
         this.list.append(row);
       });
       if (!this._results.length && bool(this, "allow-create")) {
-        const create = h("button", { type: "button", class: "ui-combobox-create" }, "Create \u201C" + (this.input?.value || "") + "\u201D");
+        const create = h("button", { type: "button", class: "ui-combobox-create" }, h("ui-icon", { name: "plus", size: "14" }), "Create \u201C" + (this.input?.value || "") + "\u201D");
         create.addEventListener("click", () => this.create(this.input.value));
         this.list.append(create);
       }
@@ -4736,7 +4758,9 @@ var Omorphia = (() => {
         const selected = this.value.includes(option.value);
         const row = h("button", { class: "ui-select-option", type: "button", role: "option", "data-ui-option-index": String(index), "aria-selected": String(selected), disabled: option.disabled });
         if (option.hasAttribute("icon")) row.append(h("ui-icon", { name: option.getAttribute("icon") }));
-        row.append(h("span", { class: "ui-select-option-copy" }, h("span", { class: "ui-select-option-label", text: option.label })), h("ui-icon", { class: "ui-select-option-check", name: "check" }));
+        const content = h("span", { class: "ui-select-option-copy" }, h("span", { class: "ui-select-option-label", text: option.label }));
+        if (option.hasAttribute("description")) content.append(h("span", { class: "ui-select-option-desc", text: option.getAttribute("description") }));
+        row.append(content, h("ui-icon", { class: "ui-select-option-check", name: "check" }));
         this.list.append(row);
       });
     }
@@ -6562,7 +6586,7 @@ var Omorphia = (() => {
       this.heading = h("div", { class: "ui-auth-label", text: this.getAttribute("label") || "Verify it\u2019s you" });
       this.description = h("p", { class: "ui-auth-hint", text: "Enter the one-time code from your authenticator or message." });
       this.code = h("ui-otp-input", { length: this.getAttribute("length") || "6", label: "One-time verification code", autocomplete: "one-time-code" });
-      this.verify = h("ui-button", { variant: "primary", block: true }, "Verify code");
+      this.verify = h("ui-button", { variant: "primary" }, "Verify code");
       this.resend = h("button", { type: "button", class: "ui-auth-text-button" }, "Resend code");
       this.status = h("p", { class: "ui-auth-status", "aria-live": "polite" });
       this.append(this.heading, this.description, this.code, this.verify, this.resend, this.status);
