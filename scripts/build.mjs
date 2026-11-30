@@ -8,7 +8,8 @@ rmSync('dist', { recursive: true, force: true });
 mkdirSync('dist/css', { recursive: true });
 const read = (file) => readFileSync(`src/css/${file}.css`, 'utf8');
 const order = ['tokens', 'base', 'edge', 'button', 'forms', 'nav', 'feedback', 'containers', 'advanced', 'advanced-components', 'overlays', 'oauth'];
-const authenticationStyles = readFileSync('src/js/authentication/styles/authentication.css', 'utf8');\nconst all = [...order.map(read), authenticationStyles].join('\\n');
+const authenticationStyles = readFileSync('src/js/authentication/styles/authentication.css', 'utf8');
+const all = [...order.map(read), authenticationStyles].join('\n');
 writeFileSync('dist/omorphia.css', `${banner}\n${all}`);
 writeFileSync('dist/omorphia.min.css', `${banner}\n${(await transform(all, { loader: 'css', minify: true })).code}`);
 const core = ['tokens', 'base', 'edge'].map(read).join('\n');
@@ -16,6 +17,7 @@ writeFileSync('dist/css/core.min.css', `${banner}\n${(await transform(core, { lo
 for (const module of order.slice(3)) {
   writeFileSync(`dist/css/${module}.min.css`, `${banner}\n${(await transform(read(module), { loader: 'css', minify: true })).code}`);
 }
+writeFileSync('dist/css/authentication.min.css', `${banner}\n${(await transform(authenticationStyles, { loader: 'css', minify: true })).code}`);
 const common = { bundle: true, banner: { js: banner }, define: { __VERSION__: JSON.stringify(pkg.version) }, target: ['es2022'], legalComments: 'none' };
 for (const min of [false, true]) {
   const suffix = min ? '.min' : '';
