@@ -202,7 +202,7 @@ export function place(anchor, floating, { placement = 'bottom', offset = 8, matc
   const vw = Math.max(1, document.documentElement.clientWidth || window.innerWidth);
   const vh = Math.max(1, document.documentElement.clientHeight || window.innerHeight);
   const pad = 8;
-  const targetWidth = Number.isFinite(Number(width)) ? Math.max(0, Number(width)) : (matchWidth ? a.width : null);
+  const targetWidth = width != null && Number.isFinite(Number(width)) ? Math.max(0, Number(width)) : (matchWidth ? a.width : null);
   floating.style.minWidth = targetWidth == null ? '' : `${targetWidth}px`;
   floating.style.width = targetWidth == null ? '' : `${targetWidth}px`;
   floating.style.maxWidth = `${Math.max(120, vw - pad * 2)}px`;
