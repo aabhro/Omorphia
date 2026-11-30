@@ -607,7 +607,7 @@ npm test
 
 The build regenerates the committed CDN bundles and integrity manifest. Source CSS is in <code>src/css/</code>, component logic is in <code>src/js/</code>, and showcase-specific wiring is in <code>showcase/</code>.
 
-The test command runs the build first, then the unit, component, showcase, type-declaration, and repository-consistency checks. CI also verifies that the committed <code>dist/</code> files match the generated output.
+The test command runs the build first, then the unit, component, showcase, type-declaration, and repository-consistency checks. After checks pass on <code>main</code>, CI commits refreshed files to <code>dist/</code> for CDN delivery.
 
 For the optional browser visual and TypeScript checks, install their tools locally:
 
