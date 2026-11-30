@@ -1,4 +1,4 @@
-import { define, h, emit } from '../core.js';
+import { define, h, emit } from '../core/index.js';
 import { icon } from '../icons.js';
 
 /** <ui-pagination total="20" page="3" siblings="1">   Event: ui-change { page } */
