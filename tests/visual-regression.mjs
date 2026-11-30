@@ -108,13 +108,13 @@ try {
   assert.equal(oauthLayout.wrapperDisplay, 'flex', 'OAuth icon and label use a shared flex layout');
   assert.ok(oauthLayout.logoGap >= 8, 'OAuth logos have clear spacing before their labels');
   assert.equal(oauthLayout.radius, '0px', 'OAuth buttons use square corners');
-  assert.match(oauthLayout.logoFilter, /invert\\(1\\)/, 'OAuth logos are monochrome white in dark mode');
+  assert.ok(oauthLayout.logoFilter.includes('invert(1)'), 'OAuth logos are monochrome white in dark mode');
   await page.screenshot({ path: resolve(output, 'oauth-buttons-dark.png'), fullPage: true, animations: 'disabled' });
 
   await page.evaluate(() => document.documentElement.setAttribute('data-ui-theme', 'light'));
   const lightLogoFilter = await oauthButton.locator('.ui-oauth-logo').evaluate((logo) => getComputedStyle(logo).filter);
-  assert.match(lightLogoFilter, /brightness\\(0\\)/, 'OAuth logos switch to black in light mode');
-  assert.doesNotMatch(lightLogoFilter, /invert\\(1\\)/, 'light-mode logos are not inverted to white');
+  assert.ok(lightLogoFilter.includes('brightness(0)'), 'OAuth logos switch to black in light mode');
+  assert.ok(!lightLogoFilter.includes('invert(1)'), 'light-mode logos are not inverted to white');
   await page.evaluate(() => document.documentElement.setAttribute('data-ui-theme', 'dark'));
 
   await page.locator('#idx').evaluate((tree) => tree.select('ui-date-picker'));
