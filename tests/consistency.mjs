@@ -1,0 +1,57 @@
+import assert from 'node:assert/strict';
+import { readFileSync, readdirSync } from 'node:fs';
+import { join } from 'node:path';
+
+const read = (path) => readFileSync(path, 'utf8');
+
+function sourceFiles(directory) {
+  return readdirSync(directory, { withFileTypes: true }).flatMap((entry) => {
+    const path = join(directory, entry.name);
+    return entry.isDirectory() ? sourceFiles(path) : path.endsWith('.js') ? [path] : [];
+  });
+}
+
+const source = sourceFiles('src/js').map(read).join('\n');
+const registered = new Set(
+  [...source.matchAll(/define\(\s*['"]((?:ui-)[a-z-]+)['"]/g)].map((match) => match[1])
+);
+
+const catalog = read('AI/COMPONENT-CATALOG.md');
+const sectionStart = catalog.indexOf('## 2. Actual custom elements');
+const sectionEnd = catalog.indexOf('### Buttons and icons', sectionStart);
+assert.ok(sectionStart >= 0 && sectionEnd > sectionStart, 'component inventory section exists');
+
+const inventory = catalog.slice(sectionStart, sectionEnd);
+const documented = new Set(
+  [...inventory.matchAll(/&lt;(ui-[a-z-]+)&gt;/g)].map((match) => match[1])
+);
+
+assert.equal(documented.size, 52, 'catalog declares the expected number of custom elements');
+assert.deepEqual(
+  [...documented].filter((name) => !registered.has(name)).sort(),
+  [],
+  'every catalogued element is registered by source'
+);
+assert.deepEqual(
+  [...registered].filter((name) => !documented.has(name)).sort(),
+  [],
+  'every registered element is documented in the catalog'
+);
+
+const declarations = read('types/index.d.ts');
+for (const name of documented) {
+  assert.ok(declarations.includes(`'${name}':`), `TypeScript tag map includes ${name}`);
+}
+
+const packageJson = JSON.parse(read('package.json'));
+const readme = read('README.md');
+assert.ok(readme.includes(`version-${packageJson.version}-`), 'README version badge matches package.json');
+
+const agents = read('AGENTS.md');
+assert.ok(agents.includes('52 registered custom elements'), 'agent instructions match the component inventory');
+assert.ok(!agents.includes('47 registered custom elements'), 'stale component count is removed');
+
+const license = read('LICENSE');
+assert.ok(!license.includes('Edgelit'), 'license attribution uses the current project identity');
+
+console.log(`Repository consistency checks passed (${registered.size} registered elements).`);
