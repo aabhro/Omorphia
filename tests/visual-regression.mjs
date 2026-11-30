@@ -155,7 +155,7 @@ try {
   await mobile.screenshot({ path: resolve(output, 'component-preview-mobile.png'), fullPage: true, animations: 'disabled' });
 
   await mobile.locator('#mobile-menu').click();
-  await mobile.locator('#mobile-overlay').click();
+  await mobile.mouse.click(360, 400);
   assert.equal(await mobile.locator('#sidebar').evaluate((element) => element.classList.contains('is-open')), false, 'backdrop closes mobile navigation');
 
   assert.deepEqual(errors, [], 'no uncaught browser errors');
