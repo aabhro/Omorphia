@@ -94,7 +94,7 @@ document.querySelector('#copy').click();
 await new Promise((resolve) => setTimeout(resolve, 0));
 assert.ok(clipboardWrites.at(-1)?.includes('<ui-input'), 'copy writes the component markup');
 
-index.select('Authentication-toolkit');
+index.select('authentication-toolkit');
 const authToolkit = document.querySelector('.component-page .auth-demo');
 assert.ok(authToolkit, 'the authentication toolkit demo renders');
 assert.ok(authToolkit.querySelector('#auth-strength-password'), 'password strength demo renders');
