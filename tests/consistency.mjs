@@ -51,9 +51,16 @@ const agents = read('AGENTS.md');
 assert.ok(agents.includes('52 registered custom elements'), 'agent instructions match the component inventory');
 assert.ok(!agents.includes('47 registered custom elements'), 'stale component count is removed');
 
-assert.ok(read('src/js/core/index.js').includes("from './dom.js'"), 'shared utilities use the core directory entry point');\nassert.ok(!existsSync('src/js/core.js'), 'the ambiguous root core barrel is removed');\nassert.ok(existsSync('src/css/authentication.css'), 'authentication styles live with the CSS source');\nassert.ok(!existsSync('src/js/authentication/styles/authentication.css'), 'the JavaScript tree contains no stylesheet');\nassert.ok(existsSync('showcase/component-browser.js') && existsSync('showcase/component-browser.css'), 'component browser assets use explicit names');\n\nconst buildScript = read('scripts/build.mjs');
+assert.ok(read('src/js/core/index.js').includes("from './dom.js'"), 'shared utilities use the core directory entry point');
+assert.ok(!existsSync('src/js/core.js'), 'the ambiguous root core barrel is removed');
+assert.ok(existsSync('src/css/authentication.css'), 'authentication styles live with the CSS source');
+assert.ok(!existsSync('src/js/authentication/styles/authentication.css'), 'the JavaScript tree contains no stylesheet');
+assert.ok(existsSync('showcase/component-browser.js') && existsSync('showcase/component-browser.css'), 'component browser assets use explicit names');
+
+const buildScript = read('scripts/build.mjs');
 assert.ok(buildScript.includes("sourceModules('src/js/components')"), 'component entry points are discovered recursively');
-assert.ok(buildScript.includes("sourceModules('src/js/authentication')"), 'authentication entry points are discovered recursively');\nassert.ok(buildScript.includes("src/css/authentication.css"), 'the build reads authentication styles from the CSS source tree');
+assert.ok(buildScript.includes("sourceModules('src/js/authentication')"), 'authentication entry points are discovered recursively');
+assert.ok(buildScript.includes("src/css/authentication.css"), 'the build reads authentication styles from the CSS source tree');
 
 const workflow = read('.github/workflows/ci.yml');
 assert.ok(workflow.includes('Commit current CDN files'), 'main-branch CI publishes regenerated distribution files');
