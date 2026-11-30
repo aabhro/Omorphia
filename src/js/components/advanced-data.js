@@ -277,7 +277,10 @@ export class UITreeView extends HTMLElement {
     } else row.append(h('span', { class: 'ui-tree-indent' }));
     const select = h('button', { type: 'button', class: 'ui-tree-select', disabled: !!node.disabled });
     if (node.icon) select.append(h('ui-icon', { name: node.icon, size: '15' }));
-    select.append(h('span', { text: node.label }), node.count != null ? h('span', { class: 'ui-tree-count', text: node.count }) : null);
+    select.append(h('span', { text: node.label }));
+    if (node.count != null && !(typeof node.count === 'string' && /^(?:null|undefined)$/i.test(node.count.trim()))) {
+      select.append(h('span', { class: 'ui-tree-count', text: node.count }));
+    }
     select.addEventListener('click', () => { if (bool(this, 'selectable')) this.select(id); else if (children.length) this.toggle(id); });
     row.append(select);
     row.addEventListener('keydown', (event) => this.onKey(event, id));
