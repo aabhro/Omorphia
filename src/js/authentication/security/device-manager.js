@@ -1,0 +1,2 @@
+import {postJSON} from '../shared.js';
+export class DeviceManager{constructor({listUrl,trustUrl,revokeUrl,fetch,signal}={}){Object.assign(this,{listUrl,trustUrl,revokeUrl,fetch,signal});}list(){return postJSON(this.listUrl,{},this);}trust(deviceId,trusted=true){if(!deviceId)throw new TypeError('A device ID is required.');return postJSON(this.trustUrl,{deviceId,trusted:!!trusted},this);}revoke(deviceId){if(!deviceId)throw new TypeError('A device ID is required.');return postJSON(this.revokeUrl,{deviceId},this);}}
