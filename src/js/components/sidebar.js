@@ -1,4 +1,4 @@
-import { define, h, uid, emit, bool } from '../core.js';
+import { define, h, uid, emit, bool } from '../core/index.js';
 import { icon } from '../icons.js';
 
 /** <ui-sidebar-item icon="house" href="#" active expanded label="Text"> label…  [nested <ui-sidebar-item>] </ui-sidebar-item> */
