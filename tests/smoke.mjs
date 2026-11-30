@@ -81,38 +81,34 @@ await t('decorative perimeter outlines are omitted', () => {
   assert.match(buttons, /\.ui-btn:focus-visible\{outline:none/);
   assert.doesNotMatch(base, /\.ui-summary\):focus-visible/);
 });
-await t('README surfaces the quick AI prompt and keeps its structure valid', () => {
+await t('README links the canonical AI instructions and keeps its structure valid', () => {
   const readme = readFileSync('README.md', 'utf8');
-  const promptStart = readme.indexOf('id="quick-copy-ai-prompt"');
+  const instructionsStart = readme.indexOf('id="ai-agent-instructions"');
   const overviewStart = readme.indexOf('id="overview"');
-  assert.ok(readme.startsWith('<div align="center">'), 'README keeps its current centered masthead');
-  assert.ok(promptStart > 0 && promptStart < overviewStart, 'quick-copy prompt appears before the overview');
-  const prompt = readme.slice(promptStart, overviewStart);
-  assert.ok(prompt.includes('AGENTS.md'), 'quick prompt links to mandatory repository instructions');
-  assert.ok(prompt.includes('https://github.com/aabhro/Omorphia'), 'quick prompt links directly to the Omorphia repository');
-  assert.ok(prompt.includes('AI/AGENT-PROMPT.md'), 'quick prompt links to the full agent prompt');
-  assert.ok(prompt.includes('Modernimal Stylesheet'), 'quick prompt references the selected design system');
-  assert.ok(prompt.includes('Components/Modernimal.html'), 'quick prompt references the component library');
-  assert.ok(prompt.includes('motion/SKILL.md') && prompt.includes('motion/catalog.md'), 'quick prompt references the motion system');
-  assert.ok(prompt.includes('~~~text') && prompt.includes('~~~'), 'quick prompt has a copyable text block');
-  assert.doesNotMatch(readme, /<details\s+open/i);
+  assert.ok(readme.startsWith('<div align="center">'), 'README keeps its centered masthead');
+  assert.ok(instructionsStart > 0 && instructionsStart < overviewStart, 'AI instructions appear before the overview');
+  const instructions = readme.slice(instructionsStart, overviewStart);
+  assert.ok(instructions.includes('AGENTS.md'), 'AI instructions link to repository rules');
+  assert.ok(instructions.includes('AI/AGENT-PROMPT.md'), 'AI instructions link to the canonical prompt');
+  assert.ok(instructions.includes('AI/COMPONENT-CATALOG.md'), 'AI instructions link to the verified component catalog');
+  assert.doesNotMatch(readme, /quick-copy-ai-prompt|~~~text/, 'README does not duplicate the canonical prompt');
+  assert.doesNotMatch(readme, /<details\\s+open/i);
   let depth = 0;
-  const lines = readme.split(String.fromCharCode(10));
   let fenced = false;
-  for (const line of lines) {
+  for (const line of readme.split(String.fromCharCode(10))) {
     if (line.startsWith('~~~')) {
-      const inQuickPrompt = readme.indexOf(line) >= promptStart && readme.indexOf(line) < overviewStart;
-      assert.ok(depth > 0 || inQuickPrompt, 'fenced examples are inside a collapsed detail or the quick-copy prompt');
+      assert.ok(depth > 0, 'fenced examples are inside a collapsed detail section');
       fenced = !fenced;
       continue;
     }
     if (fenced) continue;
-    for (const match of line.matchAll(/<\/?details\b[^>]*>/gi)) {
+    for (const match of line.matchAll(/<\\/?details\\b[^>]*>/gi)) {
       if (match[0].startsWith('</')) depth--;
       else depth++;
       assert.ok(depth >= 0, 'details sections close in order');
     }
   }
+  assert.equal(fenced, false, 'all fenced examples are closed');
   assert.equal(depth, 0, 'all collapsible README sections are closed');
 });
 await t('AI component catalog matches registered elements and every agent entry point', () => {
