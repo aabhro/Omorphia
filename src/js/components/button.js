@@ -1,4 +1,4 @@
-import { define, h, bool } from '../core.js';
+import { define, h, bool } from '../core/index.js';
 import { icon } from '../icons.js';
 
 /** <ui-button variant="primary|secondary|subtle|destructive" size="sm|md|lg" icon="name" icon-end="name" loading disabled type label> */
