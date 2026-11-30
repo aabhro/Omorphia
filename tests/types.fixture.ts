@@ -101,8 +101,8 @@ const secret = createTotpSecret(); totpUri({ secret, account: 'a@example.test' }
 void generateTotp(secret); void verifyTotp(secret, '123456');
 const recovery = generateRecoveryCodes(); void hashRecoveryCode(recovery[0]); void prepareRecoveryCodes();
 assessPasswordStrength('a-longer-secret');
-new SessionManager({ url: '/unused', listUrl: '/sessions', revokeUrl: '/revoke', revokeOthersUrl: '/others' });
-new DeviceManager({ url: '/unused', listUrl: '/devices', trustUrl: '/trust', revokeUrl: '/device' });
+new SessionManager({ listUrl: '/sessions', revokeUrl: '/revoke', revokeOthersUrl: '/others' });
+new DeviceManager({ listUrl: '/devices', trustUrl: '/trust', revokeUrl: '/device' });
 new LoginHistory({ url: '/history' });
 new LoginFlow({ url: '/login' }); new SignupFlow({ url: '/signup' });
 void requestPasswordReset('a@example.test', { url: '/reset' });
