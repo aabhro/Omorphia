@@ -1,4 +1,0 @@
-import {secureRandom,base64url} from '../shared.js';
-export function generateRecoveryCodes({count=10,bytes=9}={}){if(!Number.isInteger(count)||count<1||count>100)throw new RangeError('Count must be 1–100.');if(!Number.isInteger(bytes)||bytes<6||bytes>32)throw new RangeError('Entropy must be 6–32 bytes.');return Array.from({length:count},()=>base64url(secureRandom(bytes)).toUpperCase().match(/.{1,4}/g).join('-'));}
-export async function hashRecoveryCode(code){const value=String(code??'').replace(/[^a-z0-9]/gi,'').toUpperCase();if(!value)throw new TypeError('A recovery code is required.');const digest=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(value));return[...new Uint8Array(digest)].map(x=>x.toString(16).padStart(2,'0')).join('');}
-export async function prepareRecoveryCodes(options){const codes=generateRecoveryCodes(options);return{codes,hashes:await Promise.all(codes.map(hashRecoveryCode))};}

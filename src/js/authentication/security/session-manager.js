@@ -1,2 +1,0 @@
-import {postJSON} from '../shared.js';
-export class SessionManager{constructor({listUrl,revokeUrl,revokeOthersUrl,fetch,signal}={}){Object.assign(this,{listUrl,revokeUrl,revokeOthersUrl,fetch,signal});}list(options={}){return postJSON(this.listUrl,options,this);}revoke(sessionId){if(!sessionId)throw new TypeError('A session ID is required.');return postJSON(this.revokeUrl,{sessionId},this);}revokeOthers(currentSessionId){return postJSON(this.revokeOthersUrl,{except:currentSessionId||null},this);}}
