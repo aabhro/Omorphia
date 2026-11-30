@@ -1,4 +1,4 @@
-import { define, h, uid, emit, bool } from '../core.js';
+import { define, h, uid, emit, bool } from '../core/index.js';
 
 const drawers = new Set();
 let previousOverflow = '';
