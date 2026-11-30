@@ -36,7 +36,34 @@ function sourceModules(directory) {
 }
 
 const components = sourceModules('src/js/components');
-const authModules = sourceModules('src/js/authentication');
+const discoveredAuthModules = sourceModules('src/js/authentication');
+const authOrder = [
+  'src/js/authentication/shared.js',
+  'src/js/authentication/controls.js',
+  'src/js/authentication/inputs/password-input.js',
+  'src/js/authentication/inputs/email-input.js',
+  'src/js/authentication/inputs/username-input.js',
+  'src/js/authentication/inputs/otp-input.js',
+  'src/js/authentication/methods/oauth.js',
+  'src/js/authentication/methods/passkey.js',
+  'src/js/authentication/methods/magic-link.js',
+  'src/js/authentication/methods/totp.js',
+  'src/js/authentication/methods/recovery-codes.js',
+  'src/js/authentication/security/password-strength.js',
+  'src/js/authentication/security/session-manager.js',
+  'src/js/authentication/security/device-manager.js',
+  'src/js/authentication/security/login-history.js',
+  'src/js/authentication/flows/login.js',
+  'src/js/authentication/flows/signup.js',
+  'src/js/authentication/flows/password-reset.js',
+  'src/js/authentication/flows/email-verification.js',
+  'src/js/authentication/flows/account-recovery.js',
+  'src/js/authentication/flows/two-factor.js'
+];
+const authModules = [
+  ...authOrder.filter((path) => discoveredAuthModules.includes(path)),
+  ...discoveredAuthModules.filter((path) => !authOrder.includes(path))
+];
 await build({ ...common, entryPoints: [...components, ...authModules, 'src/js/icons.js'], format: 'esm', splitting: true, outdir: 'dist/esm', chunkNames: 'chunks/[name]-[hash]', minify: true });
 const sri = {};
 for (const file of ['omorphia.min.css', 'omorphia.min.js', 'omorphia.esm.min.js']) sri[file] = 'sha384-' + createHash('sha384').update(readFileSync(`dist/${file}`)).digest('base64');
