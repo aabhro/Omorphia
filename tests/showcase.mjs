@@ -38,6 +38,10 @@ const document = window.document;
 const source = readFileSync('index.html', 'utf8');
 const browserScript = readFileSync('showcase/browser.js', 'utf8');
 const browserStyles = readFileSync('showcase/browser.css', 'utf8');
+const bundledStyles = readFileSync('dist/omorphia.min.css', 'utf8');
+assert.match(bundledStyles, /\\.ui-toast\\{--_c:var\\(--ui-text\\)/, 'the browser bundle uses the neutral toast icon');
+assert.match(bundledStyles, /ui-toast-desc\\{margin:4px 0 0;color:color-mix\\(in srgb,var\\(--ui-text\\) 68%,transparent\\)/, 'the browser bundle uses near-white toast descriptions');
+assert.match(bundledStyles, /ui-toast--info\\{--_c:var\\(--ui-text\\)\\}/, 'the browser bundle keeps info toasts neutral');
 
 assert.match(document.title, /Omorphia/);
 assert.ok(document.querySelector('.browser-shell'), 'the fullscreen shell renders');
