@@ -209,19 +209,30 @@ try {
 
   await click('#time-test .ui-time-trigger');
   await waitFor(`document.querySelector('#time-test').open`, 'time picker opens');
-  await waitFor(`document.querySelector('.ui-time-option[data-minute="25"]')`, 'time options render in the portalled panel');
+  await waitFor(`document.querySelector('.ui-time-dial[role="slider"]')`, 'analog time dial renders in the portalled panel');
   const timeGeometry = await evaluate(`(() => {
     const panel = document.querySelector('#time-test').popoverElement.panel.getBoundingClientRect();
-    const list = document.querySelector('#time-test').minuteList.getBoundingClientRect();
-    return { panelBottom: panel.bottom, listBottom: list.bottom, listHeight: list.height };
+    const dial = document.querySelector('#time-test').dial.getBoundingClientRect();
+    return { panelBottom: panel.bottom, dialBottom: dial.bottom, dialHeight: dial.height, dialWidth: dial.width,
+      left: dial.left, top: dial.top, centerX: dial.left + dial.width / 2, centerY: dial.top + dial.height / 2 };
   })()`);
-  assert.ok(timeGeometry.listBottom <= timeGeometry.panelBottom - 5, 'time lists stay inside the available floating panel height: ' + JSON.stringify(timeGeometry));
+  assert.ok(timeGeometry.dialHeight > 180 && Math.abs(timeGeometry.dialWidth - timeGeometry.dialHeight) < 1, 'analog dial is circular and has a usable hit area');
+  assert.ok(timeGeometry.dialBottom <= timeGeometry.panelBottom - 5, 'analog dial stays inside the available floating panel height: ' + JSON.stringify(timeGeometry));
   const timeMode = await evaluate(`document.querySelector('#time-test').popoverElement.panel._uiFloatMode`);
-  await click('.ui-time-option[data-minute="25"]');
-  await waitFor(`document.querySelector('#time-test').value === '14:25'`, 'minute selection updates the value');
-  assert.equal(await evaluate(`document.querySelector('#time-test').hiddenValue.value`), '14:25');
-  assert.equal(await evaluate(`document.querySelector('#time-test').input.value`), '2:25 PM');
-  console.log(`  ✓ time picker opens and selects by pointer (${timeMode})`);
+  const hourPoint = { x: timeGeometry.centerX + 79, y: timeGeometry.centerY - 46 };
+  await send('Input.dispatchMouseEvent', { type: 'mouseMoved', x: hourPoint.x, y: hourPoint.y });
+  await send('Input.dispatchMouseEvent', { type: 'mousePressed', x: hourPoint.x, y: hourPoint.y, button: 'left', clickCount: 1 });
+  await send('Input.dispatchMouseEvent', { type: 'mouseReleased', x: hourPoint.x, y: hourPoint.y, button: 'left', clickCount: 1 });
+  await waitFor(`document.querySelector('#time-test')._dialPart === 'minute'`, 'hour selection advances to the minute dial');
+  const minuteY = timeGeometry.centerY;
+  await send('Input.dispatchMouseEvent', { type: 'mouseMoved', x: timeGeometry.centerX + 88, y: minuteY });
+  await send('Input.dispatchMouseEvent', { type: 'mousePressed', x: timeGeometry.centerX + 88, y: minuteY, button: 'left', clickCount: 1 });
+  await send('Input.dispatchMouseEvent', { type: 'mouseMoved', x: timeGeometry.centerX - 88, y: minuteY, button: 'left' });
+  await send('Input.dispatchMouseEvent', { type: 'mouseReleased', x: timeGeometry.centerX - 88, y: minuteY, button: 'left', clickCount: 1 });
+  await waitFor(`document.querySelector('#time-test').value === '14:45'`, 'dragging the analog dial selects 45 minutes');
+  assert.equal(await evaluate(`document.querySelector('#time-test').hiddenValue.value`), '14:45');
+  assert.equal(await evaluate(`document.querySelector('#time-test').input.value`), '2:45 PM');
+  console.log(`  ✓ time picker opens and selects by analog drag (${timeMode})`);
 
   await evaluate(`(() => {
     const input = document.querySelector('#time-test').input;
