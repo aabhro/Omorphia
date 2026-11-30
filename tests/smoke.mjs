@@ -92,7 +92,7 @@ await t('README links the canonical AI instructions and keeps its structure vali
   assert.ok(instructions.includes('AI/AGENT-PROMPT.md'), 'AI instructions link to the canonical prompt');
   assert.ok(instructions.includes('AI/COMPONENT-CATALOG.md'), 'AI instructions link to the verified component catalog');
   assert.doesNotMatch(readme, /quick-copy-ai-prompt|~~~text/, 'README does not duplicate the canonical prompt');
-  assert.doesNotMatch(readme, /<details\\s+open/i);
+  assert.doesNotMatch(readme, /<details\s+open/i);
   let depth = 0;
   let fenced = false;
   for (const line of readme.split(String.fromCharCode(10))) {
@@ -102,7 +102,7 @@ await t('README links the canonical AI instructions and keeps its structure vali
       continue;
     }
     if (fenced) continue;
-    for (const match of line.matchAll(/<\\/?details\\b[^>]*>/gi)) {
+    for (const match of line.matchAll(/<\/?details\b[^>]*>/gi)) {
       if (match[0].startsWith('</')) depth--;
       else depth++;
       assert.ok(depth >= 0, 'details sections close in order');
