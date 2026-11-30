@@ -33,7 +33,7 @@ ui-option{display:none}
 .ui-popover-panel:has(> .ui-select-panel),.ui-popover-panel:has(> .ui-combobox-panel){padding:5px}
 .ui-select-search{padding:0 0 4px}
 .ui-select-search .ui-input-frame{height:36px}
-.ui-select-list{max-height:min(300px,var(--ui-float-available-height,300px));overflow:auto;overscroll-behavior:contain;padding:3px 0}
+.ui-select-list{display:grid;gap:2px;max-height:min(300px,var(--ui-float-available-height,300px));overflow:auto;overscroll-behavior:contain;padding:3px 0}
 .ui-select-option{display:flex;align-items:center;gap:9px;width:100%;min-height:36px;padding:7px 9px;border:0;border-radius:var(--ui-radius-sm);background:transparent;color:var(--ui-overlay-text-muted);font:var(--ui-text-sm)/1.4 var(--ui-font);text-align:left;cursor:pointer;transition:background-color var(--ui-duration-fast) var(--ui-ease),color var(--ui-duration-fast) var(--ui-ease)}
 .ui-select-option:hover,.ui-select-option:focus-visible{outline:0;background:var(--ui-overlay-hover);color:var(--ui-overlay-text)}
 .ui-select-option[aria-selected="true"]{background:var(--ui-overlay-selected);color:var(--ui-overlay-text);font-weight:550}
