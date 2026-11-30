@@ -1,5 +1,5 @@
 import { ICONS, ALIASES, LUCIDE_VERSION } from './icon-data.js';
-import { define } from './core.js';
+import { define } from './core/index.js';
 
 const registry = new Map(Object.entries(ICONS));
 const pending = new Map(); const failed = new Set();
