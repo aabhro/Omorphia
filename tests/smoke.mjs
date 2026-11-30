@@ -507,6 +507,9 @@ await t('toast appears, stacks, dismisses, and keeps the square neutral surface'
   const feedback = readFileSync('src/css/feedback.css', 'utf8');
   assert.match(feedback, /\.ui-toast\{[^}]*border-radius:0/);
   assert.doesNotMatch(feedback, /ui-toast-timer/);
+  assert.doesNotMatch(feedback, /ui-toast-desc\\{[^}]*color:var\\(--ui-text-muted\\)/);
+  assert.match(feedback, /ui-toast\\{--_c:var\\(--ui-text\\)/);
+  assert.match(feedback, /ui-toast--info\\{--_c:var\\(--ui-text\\)\\}/);
   a.dismiss();
   await tick(190);
   assert.equal(d.querySelectorAll('.ui-toast').length, 1);
