@@ -11,6 +11,68 @@ await test('registers and exports all advanced elements',()=>{
  for(const name of names)assert.equal(typeof O[name],'function',name);
  for(const tag of ['ui-color-picker','ui-file-upload','ui-combobox','ui-multi-select','ui-number-input','ui-otp-input','ui-rich-text-editor','ui-data-table','ui-tree-view','ui-split-panel','ui-stepper','ui-step','ui-timeline','ui-timeline-item','ui-rating','ui-skeleton','ui-empty-state','ui-tour'])assert.ok(w.customElements.get(tag),tag);
 });
+await test('time picker uses a draggable analog dial and keeps typed entry',()=>{
+ const el=mount('<ui-time-picker name="alarm" value="14:30" format="12h" step="5"></ui-time-picker>').querySelector('ui-time-picker');
+ assert.equal(el.value,'14:30');
+ assert.ok(el.dial.classList.contains('ui-time-dial'));
+ assert.equal(el.dial.getAttribute('role'),'slider');
+ assert.equal(el.hourButton.textContent,'2');
+ assert.equal(el.minuteButton.textContent,'30');
+ assert.equal(el.period.textContent,'PM');
+ el.dial.getBoundingClientRect=()=>({left:0,top:0,width:232,height:232});
+ let changes=0,inputs=0;
+ el.addEventListener('ui-change',()=>changes++);
+ el.addEventListener('ui-input',()=>inputs++);
+
+ el.show();
+ el.dial.dispatchEvent(new w.MouseEvent('pointerdown',{clientX:116,clientY:20,button:0,bubbles:true,cancelable:true}));
+ d.dispatchEvent(new w.MouseEvent('pointerup',{clientX:116,clientY:20,button:0,bubbles:true,cancelable:true}));
+ assert.equal(el._time.hour,12,'the top outer marker selects noon while preserving PM');
+ assert.equal(el._dialPart,'minute','choosing an hour advances to the minute dial');
+ assert.equal(el.value,'12:30');
+
+ el.dial.dispatchEvent(new w.MouseEvent('pointerdown',{clientX:210,clientY:116,button:0,bubbles:true,cancelable:true}));
+ d.dispatchEvent(new w.MouseEvent('pointermove',{clientX:22,clientY:116,button:0,bubbles:true,cancelable:true}));
+ d.dispatchEvent(new w.MouseEvent('pointerup',{clientX:22,clientY:116,button:0,bubbles:true,cancelable:true}));
+ assert.equal(el.value,'12:45','dragging around the minute dial updates the selected minute');
+ assert.equal(el.getAttribute('value'),'12:45');
+ assert.equal(el.hiddenValue.value,'12:45');
+ assert.equal(changes,1);
+ assert.equal(inputs,1);
+
+ el.input.value='7:15 AM';
+ el.input.dispatchEvent(new w.Event('input',{bubbles:true}));
+ assert.equal(el.value,'07:15','typed AM/PM values remain accepted');
+ assert.equal(el.hiddenValue.value,'07:15');
+ el.input.dispatchEvent(new w.Event('change',{bubbles:true}));
+ assert.equal(el.getAttribute('value'),'07:15');
+ assert.equal(el.input.value,'7:15 AM');
+ assert.equal(changes,2);
+ assert.equal(inputs,3);
+
+ el.dial.dispatchEvent(new w.KeyboardEvent('keydown',{key:'ArrowRight',bubbles:true,cancelable:true}));
+ assert.equal(el.value,'07:20','keyboard arrows adjust the active minute by the configured step');
+ el.dial.dispatchEvent(new w.KeyboardEvent('keydown',{key:'Enter',bubbles:true,cancelable:true}));
+ assert.equal(el.getAttribute('value'),'07:20','Enter commits a keyboard-selected minute');
+ el.disabled=true;
+ assert.equal(el.pickDialAt(210,116,'minute'),false,'disabled time pickers ignore dial input');
+ el.remove();
+});
+await test('24-hour time dial exposes inner midnight and evening hour rings',()=>{
+ const el=mount('<ui-time-picker name="night" value="18:20" step="10"></ui-time-picker>').querySelector('ui-time-picker');
+ assert.ok(el.dial.classList.contains('is-24-hour'));
+ el.dial.getBoundingClientRect=()=>({left:0,top:0,width:232,height:232});
+ assert.equal(el.pickDialAt(116,58,'hour'),true);
+ assert.equal(el._time.hour,0,'the inner ring top marker selects midnight');
+ assert.equal(el.hourButton.textContent,'00');
+ el.finishDialSelection('hour');
+ assert.equal(el._dialPart,'minute');
+ el.pickDialAt(210,116,'minute');
+ assert.equal(el._time.minute,20,'minute selection snaps to the configured ten-minute interval');
+ el.finishDialSelection('minute');
+ assert.equal(el.value,'00:20');
+ assert.equal(el.hiddenValue.value,'00:20');
+});
 await test('color picker wheel selects hue, saturation, brightness, alpha and hex values',()=>{
  const el=mount('<ui-color-picker value="#b58bbf" alpha name="accent"></ui-color-picker>').querySelector('ui-color-picker');
  assert.equal(el.value,'#b58bbf');
