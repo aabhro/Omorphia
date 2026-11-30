@@ -670,8 +670,14 @@ npm run test:visual
 
 ```html
 <ui-auth-email required></ui-auth-email>
-<ui-auth-username minlength="3"></ui-auth-username>
+<ui-auth-username minlength="3" availability-url="/api/usernames/check"></ui-auth-username>
 <ui-auth-password autocomplete="new-password" required></ui-auth-password>
+<ui-auth-passkey action="authenticate"
+  options-url="/api/passkeys/options"
+  verify-url="/api/passkeys/verify"></ui-auth-passkey>
+<ui-auth-verification challenge-id="challenge-id"
+  verify-url="/api/2fa/verify"
+  resend-url="/api/2fa/resend"></ui-auth-verification>
 <ui-otp-input length="6"></ui-otp-input>
 ```
 
