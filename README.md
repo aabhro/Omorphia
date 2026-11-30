@@ -578,12 +578,12 @@ Place it once inside the content region it should cover. For layouts with a fixe
 | [index.html](index.html) | Component showcase · [Live demo](https://aabhro.github.io/Omorphia/) |
 | [assets/omorphia-mark-preview.webp](assets/omorphia-mark-preview.webp) | Generated white logo preview |
 | [src/css/](src/css/) | Source tokens, base styles, modules, and illumination |
-| [src/js/](src/js/) | Custom elements, icon system, and public API |
-| [src/js/authentication/](src/js/authentication/) | Authentication inputs, methods, security clients, and flows |
+| [src/js/](src/js/) | Custom elements, icon system, and public API |\n| [src/js/core/](src/js/core/) | Shared DOM, floating, search, date/time, and timing utilities |
+| [src/js/authentication/](src/js/authentication/) | Authentication inputs, methods, security clients, and flows |\n| [src/css/authentication.css](src/css/authentication.css) | Authentication component styles |
 | [dist/](dist/) | CDN-ready CSS and JavaScript bundles |
 | [dist/css/](dist/css/) | Individual minified CSS modules |
 | [dist/esm/](dist/esm/) | Individual ES module components |
-| [showcase/](showcase/) | Showcase-specific styles and behavior |
+| [showcase/component-browser.js](showcase/component-browser.js) | Fullscreen component browser behavior |\n| [showcase/component-browser.css](showcase/component-browser.css) | Fullscreen component browser styles |\n| [showcase/](showcase/) | Additional showcase examples and reference assets |
 | [tests/](tests/) | Smoke tests and showcase checks |
 | [scripts/](scripts/) | Build and icon generation scripts |
 | [assets/](assets/) | Logo and README icons |
@@ -605,7 +605,7 @@ npm ci
 npm test
 ~~~
 
-The build regenerates the committed CDN bundles and integrity manifest. Source CSS is in <code>src/css/</code>, component logic is in <code>src/js/</code>, and showcase-specific wiring is in <code>showcase/</code>.
+The build regenerates the committed CDN bundles and integrity manifest. All source styles live in <code>src/css/</code>. JavaScript components live in <code>src/js/components/</code>, shared utilities in <code>src/js/core/</code>, and authentication modules in <code>src/js/authentication/</code>. The fullscreen browser's files are named <code>showcase/component-browser.*</code>.
 
 The test command runs the build first, then the unit, component, showcase, type-declaration, and repository-consistency checks. After checks pass on <code>main</code>, CI commits refreshed files to <code>dist/</code> for CDN delivery.
 
