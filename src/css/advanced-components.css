@@ -43,22 +43,28 @@ ui-color-picker[hidden],ui-file-upload[hidden],ui-combobox[hidden],ui-multi-sele
 .ui-file-error{margin:8px 0 0;color:var(--ui-danger);font-size:var(--ui-text-xs)}
 
 /* Searchable combobox and multi-select */
-.ui-combobox-anchor{display:block;width:100%;min-width:200px}
+.ui-combobox-anchor{display:block;width:100%;min-width:0}
 .ui-combobox-input{display:block;width:100%}
-.ui-combobox-panel{width:min(340px,calc(100vw - 24px));max-height:min(320px,var(--ui-float-available-height,320px));overflow:auto;padding:5px;color:var(--ui-overlay-text)}
-.ui-combobox-list{display:grid;gap:2px}
-.ui-combobox-option,.ui-combobox-create{display:flex;flex-direction:column;gap:3px;width:100%;padding:9px 10px;border:0;border-radius:var(--ui-radius-sm);background:transparent;color:var(--ui-overlay-text);text-align:left;font:var(--ui-text-sm)/1.35 var(--ui-font);cursor:pointer}
-.ui-combobox-option:hover,.ui-combobox-option:focus-visible,.ui-combobox-create:hover{background:var(--ui-overlay-hover);outline:none}
+.ui-combobox-panel{width:100%;max-height:min(320px,var(--ui-float-available-height,320px));overflow:auto;padding:0;color:var(--ui-overlay-text)}
+.ui-combobox-list{display:grid;gap:2px;padding:3px 0}
+.ui-combobox-option,.ui-combobox-create{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;min-height:36px;padding:7px 9px;border:0;border-radius:var(--ui-radius-sm);background:transparent;color:var(--ui-overlay-text-muted);text-align:left;font:var(--ui-text-sm)/1.4 var(--ui-font);cursor:pointer}
+.ui-combobox-option:hover,.ui-combobox-option:focus-visible,.ui-combobox-create:hover{background:var(--ui-overlay-hover);color:var(--ui-overlay-text);outline:none}
+.ui-combobox-option[aria-selected="true"]{background:var(--ui-overlay-selected);color:var(--ui-overlay-text);font-weight:550}
 .ui-combobox-option:disabled{opacity:.4;cursor:not-allowed}
+.ui-combobox-option-copy{display:flex;flex:1;flex-direction:column;gap:2px;min-width:0}
+.ui-combobox-option-label{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .ui-combobox-option-desc{color:var(--ui-overlay-text-faint);font-size:var(--ui-text-xs)}
-.ui-combobox-create{color:var(--ui-overlay-text-muted)}
-.ui-multi-chipbar{display:flex;flex-wrap:wrap;gap:6px;margin-top:7px}
+.ui-combobox-option-check{flex:none;width:14px;height:14px;opacity:0;color:var(--ui-overlay-text)}
+.ui-combobox-option[aria-selected="true"] .ui-combobox-option-check{opacity:1}
+.ui-combobox-create{justify-content:flex-start;color:var(--ui-overlay-text-muted)}
+.ui-combobox-create>ui-icon{flex:none;color:var(--ui-overlay-text-faint)}
+.ui-multi-chipbar{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 8px}
 .ui-multi-chipbar[hidden]{display:none}
-.ui-multi-chip{display:inline-flex;align-items:center;gap:5px;max-width:100%;padding:4px 7px 4px 10px;border-radius:var(--ui-radius);background:var(--ui-surface-2);color:var(--ui-text-muted);font-size:var(--ui-text-xs)}
+.ui-multi-chip{display:inline-flex;align-items:center;gap:4px;max-width:100%;min-height:26px;padding:2px 5px 2px 8px;border:1px solid var(--ui-border);border-radius:var(--ui-radius-sm);background:transparent;color:var(--ui-text-muted);font-size:var(--ui-text-xs)}
 .ui-multi-chip>span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.ui-multi-chip button{display:grid;place-items:center;width:20px;height:20px;padding:0;border:0;border-radius:50%;background:transparent;color:var(--ui-text-faint);cursor:pointer}
+.ui-multi-chip button{display:grid;place-items:center;flex:none;width:18px;height:18px;padding:0;border:0;border-radius:4px;background:transparent;color:var(--ui-text-faint);cursor:pointer}
 .ui-multi-chip button:hover{background:var(--ui-hover);color:var(--ui-text)}
-.ui-select-group{padding:8px 10px 4px;color:var(--ui-overlay-text-faint);font-size:var(--ui-text-xs);font-weight:600}
+.ui-select-group{padding:8px 9px 4px;color:var(--ui-overlay-text-faint);font-size:var(--ui-text-xs);font-weight:550;letter-spacing:.02em}
 
 /* Number and one-time-code inputs */
 .ui-number-field{display:flex;align-items:center;gap:4px;width:min(100%,240px);min-height:40px;padding:3px;border:1px solid var(--ui-control-border);border-radius:var(--ui-radius);background:var(--ui-surface)}
