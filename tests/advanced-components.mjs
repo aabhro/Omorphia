@@ -19,6 +19,8 @@ await test('time picker uses a draggable analog dial and keeps typed entry',()=>
  assert.equal(el.hourButton.textContent,'2');
  assert.equal(el.minuteButton.textContent,'30');
  assert.equal(el.period.textContent,'PM');
+ assert.equal(el.panel.querySelector('.ui-time-title'),null,'the dial has no extra heading');
+ assert.equal(el.display.querySelectorAll('button').length,3,'the compact readout still switches hour, minute and period');
  el.dial.getBoundingClientRect=()=>({left:0,top:0,width:232,height:232});
  let changes=0,inputs=0;
  el.addEventListener('ui-change',()=>changes++);
