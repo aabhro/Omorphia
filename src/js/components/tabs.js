@@ -1,4 +1,4 @@
-import { define, h, uid, emit } from '../core.js';
+import { define, h, uid, emit } from '../core/index.js';
 import { icon } from '../icons.js';
 
 /** <ui-tab label="Overview" value="overview" icon="layers" disabled> panel content </ui-tab> */
