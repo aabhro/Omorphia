@@ -1,4 +1,4 @@
-import { define, h, uid, emit, bool } from '../core.js';
+import { define, h, uid, emit, bool } from '../core/index.js';
 import { icon } from '../icons.js';
 
 /** <ui-modal heading="Title" size="sm|md|lg" persistent> body… <div slot="footer">buttons</div></ui-modal>

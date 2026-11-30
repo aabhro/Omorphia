@@ -1,4 +1,4 @@
-import { define, h, uid, emit, bool, fuzzy, highlight, floatEl, showFloat, hideFloat, place, whileOpen, inheritTheme, debounce } from '../core.js';
+import { define, h, uid, emit, bool, fuzzy, highlight, floatEl, showFloat, hideFloat, place, whileOpen, inheritTheme, debounce } from '../core/index.js';
 import { icon } from '../icons.js';
 
 const norm = (item) => {

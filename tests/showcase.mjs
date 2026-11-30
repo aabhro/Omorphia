@@ -36,8 +36,8 @@ await new Promise((resolve) => setTimeout(resolve, 80));
 const window = dom.window;
 const document = window.document;
 const source = readFileSync('index.html', 'utf8');
-const browserScript = readFileSync('showcase/browser.js', 'utf8');
-const browserStyles = readFileSync('showcase/browser.css', 'utf8');
+const browserScript = readFileSync('showcase/component-browser.js', 'utf8');
+const browserStyles = readFileSync('showcase/component-browser.css', 'utf8');
 
 assert.match(document.title, /Omorphia/);
 assert.ok(document.querySelector('.browser-shell'), 'the fullscreen shell renders');
@@ -77,8 +77,8 @@ const sourceTags = ['ui-input', 'ui-textarea', 'ui-checkbox', 'ui-radio', 'ui-sw
 for (const tag of sourceTags) assert.ok(window.customElements.get(tag), tag + ' is registered');
 
 assert.doesNotMatch(source, /<(?:button|input|textarea|select|option|details)\b/i, 'the page uses Omorphia controls');
-assert.match(source, /showcase\/browser\.js/);
-assert.match(source, /showcase\/browser\.css/);
+assert.match(source, /showcase\/component-browser\.js/);
+assert.match(source, /showcase\/component-browser\.css/);
 assert.doesNotMatch(browserScript, /id=["']split["']/, 'the app shell contains no draggable split divider');
 
 document.querySelector('#browse').click();

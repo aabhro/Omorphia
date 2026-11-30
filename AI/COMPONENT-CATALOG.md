@@ -475,7 +475,7 @@ Include a brief **Component reuse audit** in the delivery report: name the Omorp
 ## 10. Source map
 
 - Registration and public JS exports: [`src/js/index.js`](../src/js/index.js)
-- Shared custom-element helpers and morph transitions: [`src/js/core.js`](../src/js/core.js)
+- Shared custom-element helpers and morph transitions: [`src/js/core/index.js`](../src/js/core/index.js)
 - Verified component examples: [`index.html`](../index.html)
 - Component styles: [`src/css/`](../src/css/)
 - API and installation: [`README.md`](../README.md)

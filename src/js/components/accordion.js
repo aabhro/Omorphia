@@ -1,4 +1,4 @@
-import { define, h, uid, emit, bool } from '../core.js';
+import { define, h, uid, emit, bool } from '../core/index.js';
 import { icon } from '../icons.js';
 
 export class UIAccordionItem extends HTMLElement {

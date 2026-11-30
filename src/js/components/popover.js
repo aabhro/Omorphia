@@ -1,4 +1,4 @@
-import { define, h, uid, emit, floatEl, showFloat, hideFloat, closeFloatChildren, place, whileOpen, inheritTheme, morphSurface } from '../core.js';
+import { define, h, uid, emit, floatEl, showFloat, hideFloat, closeFloatChildren, place, whileOpen, inheritTheme, morphSurface } from '../core/index.js';
 
 /** <ui-popover placement="bottom-start"><ui-button slot="trigger">Open</ui-button> …content… </ui-popover>
  *  Methods: show(), hide(), toggle(). Property: open. Events: ui-open, ui-close. */

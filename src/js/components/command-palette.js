@@ -1,4 +1,4 @@
-import { define, h, uid, emit, fuzzy, highlight, isMac } from '../core.js';
+import { define, h, uid, emit, fuzzy, highlight, isMac } from '../core/index.js';
 import { icon } from '../icons.js';
 
 const registry = new Map();

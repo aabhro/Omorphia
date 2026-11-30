@@ -1,4 +1,4 @@
-import { define, h } from '../core.js';
+import { define, h } from '../core/index.js';
 import { icon } from '../icons.js';
 
 export class UIMenuItem extends HTMLElement {

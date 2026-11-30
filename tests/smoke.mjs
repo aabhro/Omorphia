@@ -249,7 +249,7 @@ await t('custom select, multi-select, and combobox keep natural popup sizing and
   const advancedCss = readFileSync('src/css/advanced.css', 'utf8');
   const comboCss = readFileSync('src/css/advanced-components.css', 'utf8');
   const overlayCss = readFileSync('src/css/containers.css', 'utf8');
-  const showcaseCss = readFileSync('showcase/browser.css', 'utf8');
+  const showcaseCss = readFileSync('showcase/component-browser.css', 'utf8');
   assert.match(advancedCss, /\.ui-popover-panel:has\(> \.ui-select-panel\).*padding:5px/);
   assert.match(comboCss, /\.ui-combobox-panel\{width:100%;[^}]*padding:0/);
   assert.match(overlayCss, /\.ui-popover-panel\{[^}]*background:var\(--ui-overlay\)[^}]*border:0/);
@@ -697,7 +697,7 @@ await t('page fade utility keeps its offsets and non-interactive behavior', () =
   assert.match(overlays, /pointer-events:none/);
   assert.match(overlays, /--ui-page-fade-height,144px/);
   const html = readFileSync('index.html', 'utf8');
-  const browser = readFileSync('showcase/browser.css', 'utf8');
+  const browser = readFileSync('showcase/component-browser.css', 'utf8');
   assert.match(html, /<div class="browser-shell">/);
   assert.doesNotMatch(html, /<ui-split-panel\b/, 'the page shell has no adjustable divider');
   assert.match(browser, /height:\s*100dvh/, 'the component browser fills the viewport');
@@ -706,7 +706,7 @@ await t('page fade utility keeps its offsets and non-interactive behavior', () =
   assert.match(build, /'advanced', 'advanced-components', 'overlays'/);
 });
 await t('fullscreen browser respects reduced motion and keeps native scrolling', () => {
-  const showcase = readFileSync('showcase/browser.css', 'utf8');
+  const showcase = readFileSync('showcase/component-browser.css', 'utf8');
   const floating = readFileSync('src/js/core/floating.js', 'utf8');
   assert.match(showcase, /prefers-reduced-motion:\s*reduce/);
   assert.match(showcase, /height:\s*100dvh/);

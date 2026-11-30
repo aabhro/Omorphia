@@ -1,4 +1,4 @@
-import { define, h, uid, emit, bool } from '../core.js';
+import { define, h, uid, emit, bool } from '../core/index.js';
 
 const valueOf = (el, name, fallback = '') => el.getAttribute(name) ?? fallback;
 const truth = (el, name) => bool(el, name);

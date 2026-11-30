@@ -4,7 +4,7 @@ import { webcrypto } from 'node:crypto';
 import { TextEncoder } from 'node:util';
 import { readFileSync } from 'node:fs';
 
-const authStyles = readFileSync('src/js/authentication/styles/authentication.css', 'utf8');
+const authStyles = readFileSync('src/css/authentication.css', 'utf8');
 
 const dom = new JSDOM('<!doctype html><html data-ui-theme="dark"><body></body></html>', { runScripts: 'outside-only', pretendToBeVisual: true, url: 'https://app.example.test/' });
 const w = dom.window;

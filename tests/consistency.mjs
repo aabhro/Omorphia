@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { readFileSync, readdirSync } from 'node:fs';
+import { readFileSync, readdirSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
 
 const read = (path) => readFileSync(path, 'utf8');
@@ -51,9 +51,25 @@ const agents = read('AGENTS.md');
 assert.ok(agents.includes('52 registered custom elements'), 'agent instructions match the component inventory');
 assert.ok(!agents.includes('47 registered custom elements'), 'stale component count is removed');
 
+assert.ok(read('src/js/core/index.js').includes("from './dom.js'"), 'shared utilities use the core directory entry point');
+assert.ok(!existsSync('src/js/core.js'), 'the ambiguous root core barrel is removed');
+assert.ok(existsSync('src/css/authentication.css'), 'authentication styles live with the CSS source');
+assert.ok(!existsSync('src/js/authentication/styles/authentication.css'), 'the JavaScript tree contains no stylesheet');
+assert.ok(existsSync('showcase/component-browser.js') && existsSync('showcase/component-browser.css'), 'component browser assets use explicit names');
+
+assert.doesNotMatch(source, /from ['"](?:\.\.\/|\.\/)core\.js['"]/, 'source modules use the core directory entry point');
+assert.ok(!existsSync('showcase/browser.js') && !existsSync('showcase/browser.css'), 'old component-browser filenames are removed');
+const showcasePage = read('index.html');
+assert.ok(showcasePage.includes('showcase/component-browser.js') && showcasePage.includes('showcase/component-browser.css'), 'the showcase loads the renamed browser assets');
+assert.ok(!showcasePage.includes('showcase/browser.'), 'the showcase has no references to the old browser filenames');
+const smokeTests = read('tests/smoke.mjs');
+assert.ok(smokeTests.includes('showcase/component-browser.css'), 'smoke tests use the renamed browser stylesheet');
+assert.ok(!smokeTests.includes('showcase/browser.'), 'smoke tests have no stale browser paths');
+
 const buildScript = read('scripts/build.mjs');
 assert.ok(buildScript.includes("sourceModules('src/js/components')"), 'component entry points are discovered recursively');
 assert.ok(buildScript.includes("sourceModules('src/js/authentication')"), 'authentication entry points are discovered recursively');
+assert.ok(buildScript.includes("src/css/authentication.css"), 'the build reads authentication styles from the CSS source tree');
 
 const workflow = read('.github/workflows/ci.yml');
 assert.ok(workflow.includes('Commit current CDN files'), 'main-branch CI publishes regenerated distribution files');

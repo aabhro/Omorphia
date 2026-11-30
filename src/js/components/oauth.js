@@ -1,4 +1,4 @@
-import { define, emit, h, bool } from '../core.js';
+import { define, emit, h, bool } from '../core/index.js';
 
 const PROVIDERS = {
   google: { name: 'Google', logo: 'google', mode: 'google', scope: 'openid email profile', uxMode: 'popup' },

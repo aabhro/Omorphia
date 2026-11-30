@@ -1,4 +1,4 @@
-import { h, showFloat, hideFloat } from '../core.js';
+import { h, showFloat, hideFloat } from '../core/index.js';
 import { icon } from '../icons.js';
 import { config } from '../config.js';
 
