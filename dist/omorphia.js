@@ -5198,12 +5198,13 @@ var Omorphia = (() => {
       if (!this.table) return;
       this.syncControls();
       this.columnOptions.replaceChildren(...this.columns.map((column) => {
-        const label = h("label", { class: "ui-table-column-option" });
-        const checkbox = h("input", { id: uid("ui-table-column"), type: "checkbox", checked: this._visible.has(column.key), "aria-label": "Show " + (column.label || column.key) });
-        checkbox.checked = this._visible.has(column.key);
-        checkbox.addEventListener("change", () => this.setColumnVisible(column.key, checkbox.checked));
-        label.append(checkbox, h("span", { text: column.label || column.key }));
-        return label;
+        const checkbox = h("ui-checkbox", {
+          class: "ui-table-column-option",
+          checked: this._visible.has(column.key),
+          label: column.label || column.key
+        });
+        checkbox.addEventListener("ui-change", (event) => this.setColumnVisible(column.key, event.detail.checked));
+        return checkbox;
       }));
       const columns = this.columns.filter((column) => this._visible.has(column.key));
       const headCells = [];
@@ -5236,10 +5237,13 @@ var Omorphia = (() => {
       } else visibleRows.forEach(({ row, index }) => {
         const cells = [];
         if (bool(this, "selectable")) {
-          const checkbox = h("input", { id: uid("ui-table-row"), type: "checkbox", "aria-label": "Select row " + (index + 1) });
-          checkbox.checked = this._selected.has(index);
-          checkbox.addEventListener("change", () => {
-            checkbox.checked ? this._selected.add(index) : this._selected.delete(index);
+          const checkbox = h("ui-checkbox", {
+            class: "ui-table-row-checkbox",
+            checked: this._selected.has(index),
+            label: "Select row " + (index + 1)
+          });
+          checkbox.addEventListener("ui-change", (event) => {
+            event.detail.checked ? this._selected.add(index) : this._selected.delete(index);
             emit(this, "ui-selection-change", { rows: this.selectedRows });
           });
           cells.push(h("td", { class: "ui-table-select-cell" }, checkbox));
