@@ -1,6 +1,7 @@
 import { build, transform } from 'esbuild';
 import { readFileSync, writeFileSync, mkdirSync, rmSync, readdirSync } from 'node:fs';
 import { createHash } from 'node:crypto';
+import { join } from 'node:path';
 
 const pkg = JSON.parse(readFileSync('package.json', 'utf8'));
 const banner = `/*! Omorphia v${pkg.version} | MIT | https://github.com/aabhro/Omorphia */`;
@@ -24,30 +25,18 @@ for (const min of [false, true]) {
   await build({ ...common, entryPoints: ['src/js/index.js'], format: 'iife', globalName: 'Omorphia', outfile: `dist/omorphia${suffix}.js`, minify: min });
   await build({ ...common, entryPoints: ['src/js/index.js'], format: 'esm', outfile: `dist/omorphia.esm${suffix}.js`, minify: min });
 }
-const components = readdirSync('src/js/components').sort().map(file => `src/js/components/${file}`);
-const authModules = [
-  'src/js/authentication/shared.js',
-  'src/js/authentication/controls.js',
-  'src/js/authentication/inputs/password-input.js',
-  'src/js/authentication/inputs/email-input.js',
-  'src/js/authentication/inputs/username-input.js',
-  'src/js/authentication/inputs/otp-input.js',
-  'src/js/authentication/methods/oauth.js',
-  'src/js/authentication/methods/passkey.js',
-  'src/js/authentication/methods/magic-link.js',
-  'src/js/authentication/methods/totp.js',
-  'src/js/authentication/methods/recovery-codes.js',
-  'src/js/authentication/security/password-strength.js',
-  'src/js/authentication/security/session-manager.js',
-  'src/js/authentication/security/device-manager.js',
-  'src/js/authentication/security/login-history.js',
-  'src/js/authentication/flows/login.js',
-  'src/js/authentication/flows/signup.js',
-  'src/js/authentication/flows/password-reset.js',
-  'src/js/authentication/flows/email-verification.js',
-  'src/js/authentication/flows/account-recovery.js',
-  'src/js/authentication/flows/two-factor.js'
-];
+function sourceModules(directory) {
+  return readdirSync(directory, { withFileTypes: true })
+    .flatMap((entry) => {
+      const path = join(directory, entry.name);
+      return entry.isDirectory() ? sourceModules(path) : [path];
+    })
+    .filter((path) => path.endsWith('.js'))
+    .sort();
+}
+
+const components = sourceModules('src/js/components');
+const authModules = sourceModules('src/js/authentication');
 await build({ ...common, entryPoints: [...components, ...authModules, 'src/js/icons.js'], format: 'esm', splitting: true, outdir: 'dist/esm', chunkNames: 'chunks/[name]-[hash]', minify: true });
 const sri = {};
 for (const file of ['omorphia.min.css', 'omorphia.min.js', 'omorphia.esm.min.js']) sri[file] = 'sha384-' + createHash('sha384').update(readFileSync(`dist/${file}`)).digest('base64');
