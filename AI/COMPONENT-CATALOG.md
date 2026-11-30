@@ -43,8 +43,8 @@ For every task that creates or changes interface markup:
 | --- | --- | --- |
 | <code>&lt;ui-button&gt;</code> | Buttons and button states | [button.js](../src/js/components/button.js) |
 | <code>&lt;ui-oauth-button&gt;</code> | Configurable OAuth provider sign-in action | [oauth.js](../src/js/components/oauth.js) |
-| <code>&lt;ui-auth-password&gt;</code> | Password field with show/hide control | [password-input.js](../src/js/authentication/inputs/password-input.js) |
-| <code>&lt;ui-auth-email&gt;</code> | Email field with email autocomplete | [email-input.js](../src/js/authentication/inputs/email-input.js) |
+| <code>&lt;ui-auth-password&gt;</code> | Password strength, requirements, reveal and secure generation | [controls.js](../src/js/authentication/controls.js) |
+| <code>&lt;ui-auth-email&gt;</code> | Email validation and domain typo correction | [controls.js](../src/js/authentication/controls.js) |
 | <code>&lt;ui-auth-username&gt;</code> | Live username validation and optional availability checking | [controls.js](../src/js/authentication/controls.js) |
 | <code>&lt;ui-auth-passkey&gt;</code> | WebAuthn passkey registration and sign-in control | [controls.js](../src/js/authentication/controls.js) |
 | <code>&lt;ui-auth-verification&gt;</code> | OTP verification flow with submit and resend states | [controls.js](../src/js/authentication/controls.js) |
