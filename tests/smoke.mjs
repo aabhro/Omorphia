@@ -338,8 +338,6 @@ await t('custom time picker supports 12-hour mode and hidden form value', () => 
   assert.equal(picker.hiddenValue.name, '', 'invalid time values are excluded from form submission');
   picker.setAttribute('value', '14:30');
   picker.setAttribute('step', '7.5');
-  picker.setAttribute('step', '5');
-  picker.setAttribute('step', '5');
   picker.dial.getBoundingClientRect = () => ({ left: 0, top: 0, width: 232, height: 232 });
   picker.setDialPart('minute');
   picker.pickDialAt(70.5, 194.8, 'minute');
