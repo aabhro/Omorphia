@@ -137,10 +137,10 @@ export interface AuthTransportOptions { fetch?: typeof fetch; signal?: AbortSign
 export interface AuthRequestOptions extends AuthTransportOptions { url: string; }
 export interface AuthFlowOptions extends AuthRequestOptions { onSuccess?: (result: unknown) => void | Promise<void>; onError?: (error: Error) => void | Promise<void>; }
 export class UIAuthPassword extends HTMLElement { value: string; disabled: boolean; setVisible(visible: boolean): void; generatePassword(): void; focus(options?: FocusOptions): void; checkValidity(): boolean; reportValidity(): boolean; }
-export class UIAuthEmail extends HTMLElement { value: string; focus(options?: FocusOptions): void; checkValidity(): boolean; reportValidity(): boolean; }
-export class UIAuthUsername extends HTMLElement { value: string; focus(options?: FocusOptions): void; checkAvailability(): Promise<void>; checkValidity(): boolean; reportValidity(): boolean; }
-export class UIAuthPasskey extends HTMLElement { run(): Promise<void>; }
-export class UIAuthVerification extends HTMLElement { value: string; focus(options?: FocusOptions): void; submit(): Promise<void>; sendAgain(): Promise<void>; }
+export class UIAuthEmail extends HTMLElement { value: string; disabled: boolean; focus(options?: FocusOptions): void; checkValidity(): boolean; reportValidity(): boolean; }
+export class UIAuthUsername extends HTMLElement { value: string; disabled: boolean; focus(options?: FocusOptions): void; checkAvailability(): Promise<void>; checkValidity(): boolean; reportValidity(): boolean; }
+export class UIAuthPasskey extends HTMLElement { disabled: boolean; run(): Promise<void>; }
+export class UIAuthVerification extends HTMLElement { value: string; disabled: boolean; focus(options?: FocusOptions): void; submit(): Promise<void>; sendAgain(): Promise<void>; }
 export { UIOtpInput as UIAuthOtpInput };
 export interface PasskeyOptions extends AuthTransportOptions { optionsUrl: string; verifyUrl: string; }
 export const passkey: { supported(): boolean; register(options: PasskeyOptions): Promise<unknown>; authenticate(options: PasskeyOptions): Promise<unknown>; };
