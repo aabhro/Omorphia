@@ -36,8 +36,8 @@ await new Promise((resolve) => setTimeout(resolve, 80));
 const window = dom.window;
 const document = window.document;
 const source = readFileSync('index.html', 'utf8');
-const browserScript = readFileSync('showcase/browser.js', 'utf8');
-const browserStyles = readFileSync('showcase/browser.css', 'utf8');
+const browserScript = readFileSync('showcase/component-browser.js', 'utf8');
+const browserStyles = readFileSync('showcase/component-browser.css', 'utf8');
 
 assert.match(document.title, /Omorphia/);
 assert.ok(document.querySelector('.browser-shell'), 'the fullscreen shell renders');
