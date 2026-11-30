@@ -54,8 +54,8 @@ ui-auth-password[disabled],ui-auth-email[disabled],ui-auth-username[disabled]{op
 .ui-auth-passkey-copy small{color:var(--ui-text-faint);font-size:var(--ui-text-xs)}
 .ui-auth-passkey-arrow{margin-left:auto;color:var(--ui-text-faint)}
 ui-auth-verification{display:grid;gap:10px;width:100%;min-width:0}
-ui-auth-verification .ui-otp-group{justify-content:space-between;gap:8px}
-ui-auth-verification .ui-otp-cell{width:clamp(36px,8vw,48px);height:48px;border-radius:var(--ui-radius);font-size:20px}
+ui-auth-verification .ui-otp-group{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:clamp(5px,1.5vw,8px);width:fit-content;max-width:100%;margin-inline:auto}
+ui-auth-verification .ui-otp-cell{box-sizing:border-box;flex:0 0 clamp(36px,8vw,48px);width:clamp(36px,8vw,48px);height:48px;border-radius:var(--ui-radius);font-size:20px}
 ui-auth-verification .ui-auth-status{margin:0}
 @media(max-width:440px){.ui-auth-rules{grid-template-columns:1fr}}
 @media(prefers-reduced-motion:reduce){.ui-auth-control,.ui-auth-meter span,.ui-auth-passkey-button{transition:none}}
