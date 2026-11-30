@@ -121,7 +121,7 @@ assert.equal(table.columns.length, 3, 'data table receives column definitions');
 
 index.select('ui-tree-view');
 const tree = document.querySelector('.component-page ui-tree-view');
-assert.equal(tree.visibleNodes().length, 4, 'the tree preview renders a hierarchy');
+assert.equal(tree.visibleNodes().length, 5, 'the tree preview renders a hierarchy');
 assert.doesNotMatch(tree.root.textContent, /\b(?:null|undefined)\b/i, 'the tree preview has no null text');
 
 index.select('ui-split-panel');
