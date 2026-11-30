@@ -58,6 +58,7 @@
       ['ui-auth-verification', 'Segmented one-time code verification with automatic submit and resend cooldown.', '<ui-auth-verification challenge-id="demo-challenge"></ui-auth-verification>'],
       ['ui-otp-input', 'Standalone segmented one-time code input with paste and keyboard navigation.', '<ui-otp-input label="Verification code" length="6"></ui-otp-input>'],
       ['ui-oauth-button', 'Configurable OAuth sign-in button with provider logos and authorization-code flows.', '<div class="ui-stack ui-gap-2"><ui-oauth-button provider="google" logo="google">Continue with Google</ui-oauth-button><ui-oauth-button provider="discord" logo="discord">Continue with Discord</ui-oauth-button><ui-oauth-button provider="github" logo="github">Continue with GitHub</ui-oauth-button></div>'],
+      ['Sign-up form', 'A composed account-creation form built from the authentication controls, with local validation and no fake backend success.', '<div class="auth-signup-demo" id="auth-signup-form"><header class="auth-signup-heading"><p class="ui-small ui-muted">CREATE AN ACCOUNT</p><h2>Create your account</h2><p class="ui-small ui-muted">A practical example combining email, username and password controls.</p></header><div class="auth-signup-fields"><ui-auth-email id="auth-signup-email" label="Email address" placeholder="you@example.com" required></ui-auth-email><ui-auth-username id="auth-signup-username" label="Username" placeholder="Choose a username" minlength="3" maxlength="24"></ui-auth-username><ui-auth-password id="auth-signup-password" label="Password" placeholder="Create a strong password" autocomplete="new-password" minlength="12" required></ui-auth-password></div><ui-button id="auth-signup-validate" variant="primary" block>Validate details</ui-button><p class="auth-signup-status" id="auth-signup-status" aria-live="polite">Complete the fields to validate the form locally.</p><p class="auth-signup-note">This preview does not create an account or send your details. Connect your own signup endpoint to finish the flow.</p></div>'],
       ['Authentication toolkit', 'Interactive password strength, TOTP, recovery-code and passkey capability demos, plus backend flow integration examples.', '<div class="auth-demo ui-stack ui-gap-4"><section class="auth-demo-section"><h3>Password strength</h3><ui-auth-password id="auth-strength-password" autocomplete="new-password" placeholder="Try a password"></ui-auth-password><p class="ui-small ui-muted" id="auth-strength-result" aria-live="polite">Strength and requirements update as you type.</p></section><section class="auth-demo-section"><h3>Authenticator codes (TOTP)</h3><p class="ui-small ui-muted">Generate a local demo secret and a time-based code. No secret is sent anywhere.</p><div class="auth-actions"><ui-button id="auth-totp-create" variant="subtle">Generate secret</ui-button><ui-button id="auth-totp-code" variant="subtle" disabled>Generate code</ui-button></div><ui-input id="auth-totp-secret" label="Base32 secret" readonly placeholder="Generate a secret first"></ui-input><ui-input id="auth-totp-output" label="Current code" readonly placeholder="6-digit code"></ui-input><ui-input id="auth-totp-verify" label="Verify a code" placeholder="Enter a 6-digit code" inputmode="numeric"></ui-input><ui-button id="auth-totp-check" variant="subtle" disabled>Verify code</ui-button><p class="ui-small ui-muted" id="auth-totp-result" aria-live="polite">Codes rotate every 30 seconds.</p></section><section class="auth-demo-section"><h3>Recovery codes</h3><p class="ui-small ui-muted">Generate one-time recovery codes and SHA-256 hashes for a backend integration example.</p><ui-button id="auth-recovery-generate" variant="subtle">Generate 8 recovery codes</ui-button><pre id="auth-recovery-output" class="auth-output" aria-live="polite">Codes will appear here. Treat generated codes as secrets.</pre></section><section class="auth-demo-section"><h3>Passkey support</h3><p class="ui-small ui-muted" id="auth-passkey-support" aria-live="polite">Checking browser support…</p></section><section class="auth-demo-section"><h3>Backend-connected flows</h3><p class="ui-small ui-muted">Login, signup, password reset, email verification, magic links, account recovery, second-factor verification, sessions, devices and login history are endpoint-driven. Configure your own HTTPS endpoints and server-side verification.</p><pre class="auth-output"><code>const login = new Omorphia.LoginFlow({ url: "/api/auth/login" });&#10;await login.submit({ identifier, password, remember: true });&#10;&#10;const signup = new Omorphia.SignupFlow({ url: "/api/auth/signup" });&#10;await signup.submit({ email, username, password });&#10;&#10;await Omorphia.requestMagicLink(email, { url: "/api/auth/magic-link" });&#10;await Omorphia.requestPasswordReset(email, { url: "/api/auth/password-reset" });&#10;await Omorphia.sendVerificationEmail(email, { url: "/api/auth/verify-email" });&#10;&#10;const sessions = new Omorphia.SessionManager({&#10;  listUrl: "/api/sessions",&#10;  revokeUrl: "/api/sessions/revoke",&#10;  revokeOthersUrl: "/api/sessions/revoke-others"&#10;});&#10;await sessions.list();</code></pre><p class="ui-small ui-muted">The demo intentionally does not send credentials or call placeholder endpoints. Your backend must validate credentials, challenges, TOTP, recovery-code use and session permissions.</p></section></div>']
     ]],
     ['Data and status', [
@@ -199,6 +200,36 @@
         ? 'WebAuthn is available in this browser. Registration and sign-in require your own challenge and verification endpoints.'
         : 'WebAuthn is unavailable in this browser or current context.';
     }
+    if (by('#auth-signup-form')) {
+      const email = by('#auth-signup-email');
+      const username = by('#auth-signup-username');
+      const password = by('#auth-signup-password');
+      const status = by('#auth-signup-status');
+      const validate = () => {
+        const emailValid = !!email.value && email.checkValidity();
+        const usernameValid = /^[A-Za-z0-9_-]{3,24}$/.test(username.value);
+        const passwordValid = !!password.value && password.checkValidity();
+
+        if (!emailValid) email.reportValidity();
+        else if (!usernameValid) username.focus();
+        else if (!passwordValid) password.reportValidity();
+
+        const valid = emailValid && usernameValid && passwordValid;
+        status.dataset.state = valid ? 'success' : 'error';
+        status.textContent = valid
+          ? 'All fields pass local validation. Connect your signup endpoint to create the account.'
+          : 'Check the email address, username format and password requirements, then try again.';
+      };
+
+      by('#auth-signup-validate').addEventListener('click', validate);
+      for (const field of [email, username, password]) {
+        field.addEventListener('ui-input', () => {
+          status.dataset.state = '';
+          status.textContent = 'Details changed. Validate them again when you are ready.';
+        });
+      }
+    }
+
     if (by('#tour')) by('#tour').steps = [
       { selector: '#t1', title: 'First target', description: 'The tour highlights an existing element.' },
       { selector: '#t2', title: 'Second target', description: 'Then moves to the next one.' }
