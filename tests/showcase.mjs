@@ -72,7 +72,7 @@ const sourceTags = ['ui-input', 'ui-textarea', 'ui-checkbox', 'ui-radio', 'ui-sw
   'ui-accordion', 'ui-accordion-item', 'ui-sidebar', 'ui-sidebar-item', 'ui-search',
   'ui-command-palette', 'ui-command', 'ui-tour', 'ui-data-table', 'ui-tree-view',
   'ui-split-panel', 'ui-stepper', 'ui-step', 'ui-timeline', 'ui-timeline-item',
-  'ui-skeleton', 'ui-empty-state'];
+  'ui-skeleton', 'ui-empty-state', 'ui-auth-password', 'ui-auth-email', 'ui-auth-username'];
 for (const tag of sourceTags) assert.ok(window.customElements.get(tag), tag + ' is registered');
 
 assert.doesNotMatch(source, /<(?:button|input|textarea|select|option|details)\b/i, 'the page uses Omorphia controls');
