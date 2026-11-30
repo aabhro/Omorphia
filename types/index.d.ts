@@ -133,7 +133,7 @@ declare global {
  }
 }
 
-export interface AuthRequestOptions { url: string; fetch?: typeof fetch; signal?: AbortSignal; credentials?: RequestCredentials; headers?: Record<string,string>; }
+export interface AuthTransportOptions { fetch?: typeof fetch; signal?: AbortSignal; credentials?: RequestCredentials; headers?: Record<string,string>; }\nexport interface AuthRequestOptions extends AuthTransportOptions { url: string; }
 export interface AuthFlowOptions extends AuthRequestOptions { onSuccess?: (result: unknown) => void | Promise<void>; onError?: (error: Error) => void | Promise<void>; }
 export class UIAuthPassword extends HTMLElement { value: string; disabled: boolean; setVisible(visible: boolean): void; focus(options?: FocusOptions): void; checkValidity(): boolean; reportValidity(): boolean; }
 export class UIAuthEmail extends HTMLElement { value: string; focus(options?: FocusOptions): void; checkValidity(): boolean; reportValidity(): boolean; }
@@ -155,8 +155,8 @@ export function prepareRecoveryCodes(options?: { count?: number; bytes?: number 
 export interface PasswordStrengthResult { score: number; maxScore: number; valid: boolean; level: 'weak'|'fair'|'good'|'strong'; checks: Record<string,boolean>; }
 export function assessPasswordStrength(password: string, options?: { minLength?: number }): PasswordStrengthResult;
 export const passwordStrength: typeof assessPasswordStrength;
-export class SessionManager { constructor(options: AuthRequestOptions & { listUrl: string; revokeUrl: string; revokeOthersUrl: string }); list(options?: object): Promise<unknown>; revoke(sessionId: string): Promise<unknown>; revokeOthers(currentSessionId?: string): Promise<unknown>; }
-export class DeviceManager { constructor(options: AuthRequestOptions & { listUrl: string; trustUrl: string; revokeUrl: string }); list(): Promise<unknown>; trust(deviceId: string, trusted?: boolean): Promise<unknown>; revoke(deviceId: string): Promise<unknown>; }
+export class SessionManager { constructor(options: AuthTransportOptions & { listUrl: string; revokeUrl: string; revokeOthersUrl: string }); list(options?: object): Promise<unknown>; revoke(sessionId: string): Promise<unknown>; revokeOthers(currentSessionId?: string): Promise<unknown>; }
+export class DeviceManager { constructor(options: AuthTransportOptions & { listUrl: string; trustUrl: string; revokeUrl: string }); list(): Promise<unknown>; trust(deviceId: string, trusted?: boolean): Promise<unknown>; revoke(deviceId: string): Promise<unknown>; }
 export class LoginHistory { constructor(options: AuthRequestOptions); list(options?: { cursor?: string|null; limit?: number }): Promise<unknown>; }
 export class LoginFlow extends EventTarget { constructor(options: AuthFlowOptions); state: string; submit(data: { identifier: string; password: string; remember?: boolean }): Promise<unknown>; }
 export class SignupFlow extends EventTarget { constructor(options: AuthFlowOptions); state: string; submit(data: { email: string; username?: string; password: string; profile?: Record<string,unknown> }): Promise<unknown>; }
