@@ -623,7 +623,7 @@ await t('nested floating surfaces inherit and refresh scoped themes', () => {
   outer.hide();
   scope.remove();
 });
-await t('page bottom fade supports content offsets and keeps pointer input clear', () => {
+await t('page fade utility keeps its offsets and non-interactive behavior', () => {
   const overlays = readFileSync('src/css/overlays.css', 'utf8');
   assert.match(overlays, /\.ui-page-fade/);
   assert.match(overlays, /position:fixed/);
@@ -631,23 +631,21 @@ await t('page bottom fade supports content offsets and keeps pointer input clear
   assert.match(overlays, /linear-gradient\(to bottom,transparent 0%,var\(--ui-bg\) 100%\)/);
   assert.match(overlays, /pointer-events:none/);
   assert.match(overlays, /--ui-page-fade-height,144px/);
-  const showcase = readFileSync('showcase/showcase.css', 'utf8');
   const html = readFileSync('index.html', 'utf8');
-  assert.match(showcase, /--ui-page-fade-left:\s*var\(--ui-sidebar-width\)/);
-  assert.match(showcase, /ui-sidebar\[collapsed\] \+ \.main\s*\{[^}]*--ui-page-fade-left:\s*var\(--ui-sidebar-collapsed-width\)/);
-  assert.match(showcase, /--ui-page-fade-left:\s*0px/);
-  assert.match(html, /<div class="main">[\s\S]*?<div class="ui-page-fade" aria-hidden="true"><\/div>/);
-  assert.doesNotMatch(html, /<\/div>\s*<div class="ui-page-fade" aria-hidden="true"><\/div>\s*<ui-command-palette/);
+  const browser = readFileSync('showcase/browser.css', 'utf8');
+  assert.match(html, /<div class="browser-shell">/);
+  assert.doesNotMatch(html, /<ui-split-panel\b/, 'the page shell has no adjustable divider');
+  assert.match(browser, /height:\s*100dvh/, 'the component browser fills the viewport');
+  assert.match(browser, /grid-template-columns:\s*var\(--browser-sidebar\)/, 'the sidebar has a fixed width');
   const build = readFileSync('scripts/build.mjs', 'utf8');
   assert.match(build, /'advanced', 'advanced-components', 'overlays'/);
 });
-await t('showcase avoids scroll-time blur and continuously running demo effects', () => {
-  const showcase = readFileSync('showcase/showcase.css', 'utf8');
+await t('fullscreen browser respects reduced motion and keeps native scrolling', () => {
+  const showcase = readFileSync('showcase/browser.css', 'utf8');
   const floating = readFileSync('src/js/core/floating.js', 'utf8');
-  assert.match(showcase, /scroll-behavior:\s*auto/);
-  assert.doesNotMatch(showcase, /\.topbar[^}]*backdrop-filter/);
-  assert.match(showcase, /contain:\s*layout style/);
-  assert.match(showcase, /\.fx-grid \.ui-edge--animated::before\s*\{\s*animation-play-state:\s*paused/);
+  assert.match(showcase, /prefers-reduced-motion:\s*reduce/);
+  assert.match(showcase, /height:\s*100dvh/);
+  assert.doesNotMatch(showcase, /backdrop-filter/);
   assert.match(floating, /requestAnimationFrame\(\(\) => \{ frame = 0; reposition\(\); \}\)/);
   assert.match(floating, /passive:\s*true/);
 });
