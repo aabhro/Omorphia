@@ -21,8 +21,17 @@ var Omorphia = (() => {
   // src/js/index.js
   var index_exports = {};
   __export(index_exports, {
+    DeviceManager: () => DeviceManager,
+    LoginFlow: () => LoginFlow,
+    LoginHistory: () => LoginHistory,
+    SessionManager: () => SessionManager,
+    SignupFlow: () => SignupFlow,
     UIAccordion: () => UIAccordion,
     UIAccordionItem: () => UIAccordionItem,
+    UIAuthEmail: () => UIAuthEmail,
+    UIAuthOtpInput: () => UIOtpInput,
+    UIAuthPassword: () => UIAuthPassword,
+    UIAuthUsername: () => UIAuthUsername,
     UIButton: () => UIButton,
     UICheckbox: () => UICheckbox,
     UIColorPicker: () => UIColorPicker,
@@ -66,16 +75,39 @@ var Omorphia = (() => {
     UITooltip: () => UITooltip,
     UITour: () => UITour,
     UITreeView: () => UITreeView,
+    assessPasswordStrength: () => assessPasswordStrength,
     commands: () => commands,
+    completeAccountRecovery: () => completeAccountRecovery,
     config: () => config2,
     confirm: () => confirm,
+    confirmPasswordReset: () => confirmPasswordReset,
+    consumeMagicLink: () => consumeMagicLink,
+    createTotpSecret: () => createTotpSecret,
+    decodeBase32: () => decodeBase32,
+    disableSecondFactor: () => disableSecondFactor,
+    encodeBase32: () => encodeBase32,
+    generateRecoveryCodes: () => generateRecoveryCodes,
+    generateTotp: () => generateTotp,
+    hashRecoveryCode: () => hashRecoveryCode,
     icon: () => icon,
     iconConfig: () => config,
     icons: () => icons,
     oauth: () => oauth,
+    passkey: () => passkey,
+    passwordStrength: () => passwordStrength,
+    prepareRecoveryCodes: () => prepareRecoveryCodes,
+    requestMagicLink: () => requestMagicLink,
+    requestPasswordReset: () => requestPasswordReset,
+    resendSecondFactor: () => resendSecondFactor,
+    sendVerificationEmail: () => sendVerificationEmail,
     shortcutLabel: () => shortcutLabel,
+    startAccountRecovery: () => startAccountRecovery,
     theme: () => theme,
     toast: () => toast,
+    totpUri: () => totpUri,
+    verifyEmail: () => verifyEmail,
+    verifySecondFactor: () => verifySecondFactor,
+    verifyTotp: () => verifyTotp,
     version: () => version
   });
 
@@ -873,26 +905,26 @@ var Omorphia = (() => {
     }
     const scope = config3.scope || PROVIDERS.google.scope;
     const uxMode = config3.uxMode || "popup";
-    const options = { client_id: String(config3.clientId), scope, ux_mode: uxMode };
+    const options2 = { client_id: String(config3.clientId), scope, ux_mode: uxMode };
     if (uxMode === "redirect") {
       if (!config3.redirectUri) throw new Error("Google redirect mode requires redirectUri.");
       if (!config3.state) throw new Error("Google redirect mode requires a server-created, single-use state value.");
-      options.redirect_uri = validateHttpsUrl(config3.redirectUri, "redirectUri").href;
-      options.state = String(config3.state);
+      options2.redirect_uri = validateHttpsUrl(config3.redirectUri, "redirectUri").href;
+      options2.state = String(config3.state);
       const request = {
         provider,
         mode: uxMode,
-        state: options.state,
-        redirectUri: options.redirect_uri,
+        state: options2.state,
+        redirectUri: options2.redirect_uri,
         scope
       };
       if (source) emit(source, "ui-oauth-start", request);
-      gis.accounts.oauth2.initCodeClient(options).requestCode();
+      gis.accounts.oauth2.initCodeClient(options2).requestCode();
       return request;
     }
     if (uxMode !== "popup") throw new Error('Google uxMode must be "popup" or "redirect".');
     return new Promise((resolve2, reject) => {
-      options.callback = async (response) => {
+      options2.callback = async (response) => {
         if (!response || response.error || !response.code) {
           const error = new Error(response?.error_description || response?.error || "Google did not return an authorization code.");
           emitOAuthError(source, provider, error);
@@ -909,14 +941,14 @@ var Omorphia = (() => {
           reject(error);
         }
       };
-      options.error_callback = (response) => {
+      options2.error_callback = (response) => {
         const error = new Error(response?.message || response?.type || "Google sign-in was interrupted.");
         emitOAuthError(source, provider, error);
         reject(error);
       };
       if (source) emit(source, "ui-oauth-start", { provider, mode: "google-popup", scope });
       try {
-        gis.accounts.oauth2.initCodeClient(options).requestCode();
+        gis.accounts.oauth2.initCodeClient(options2).requestCode();
       } catch (error) {
         reject(error);
       }
@@ -1972,12 +2004,12 @@ var Omorphia = (() => {
       this.setActive(Math.min(this.active, this.view.length - 1));
     }
     setActive(index, scroll = true) {
-      const options = [...this.list.querySelectorAll(".ui-option")];
-      if (!options.length) return;
-      this.active = Math.max(0, Math.min(index, options.length - 1));
-      options.forEach((option, i) => option.setAttribute("aria-selected", String(i === this.active)));
-      this.input.setAttribute("aria-activedescendant", options[this.active].id);
-      if (scroll) options[this.active].scrollIntoView({ block: "nearest" });
+      const options2 = [...this.list.querySelectorAll(".ui-option")];
+      if (!options2.length) return;
+      this.active = Math.max(0, Math.min(index, options2.length - 1));
+      options2.forEach((option, i) => option.setAttribute("aria-selected", String(i === this.active)));
+      this.input.setAttribute("aria-activedescendant", options2[this.active].id);
+      if (scroll) options2[this.active].scrollIntoView({ block: "nearest" });
     }
     key(event) {
       const count = this.view.length;
@@ -2534,8 +2566,8 @@ var Omorphia = (() => {
     set disabled(value) {
       this.toggleAttribute("disabled", !!value);
     }
-    focus(options) {
-      this.input?.focus(options);
+    focus(options2) {
+      this.input?.focus(options2);
     }
     select() {
       this.input?.select();
@@ -2613,8 +2645,8 @@ var Omorphia = (() => {
     set disabled(value) {
       this.toggleAttribute("disabled", !!value);
     }
-    focus(options) {
-      this.textarea?.focus(options);
+    focus(options2) {
+      this.textarea?.focus(options2);
     }
     checkValidity() {
       return this.textarea?.checkValidity() ?? true;
@@ -2710,8 +2742,8 @@ var Omorphia = (() => {
       emit(this, "ui-input", { checked: this.checked, value: valueOf(this, "value", "on") });
       emit(this, "ui-change", { checked: this.checked, value: valueOf(this, "value", "on") });
     }
-    focus(options) {
-      this.control?.focus(options);
+    focus(options2) {
+      this.control?.focus(options2);
     }
   };
   var UICheckbox = class extends UIChoice {
@@ -2829,8 +2861,8 @@ var Omorphia = (() => {
     set disabled(value) {
       this.toggleAttribute("disabled", !!value);
     }
-    focus(options) {
-      this.track?.focus(options);
+    focus(options2) {
+      this.track?.focus(options2);
     }
   };
   define("ui-range", UIRange);
@@ -3014,8 +3046,8 @@ var Omorphia = (() => {
         this.trigger.focus();
       }
     }
-    focus(options) {
-      this.trigger?.focus(options);
+    focus(options2) {
+      this.trigger?.focus(options2);
     }
     formResetCallback() {
       this.value = this.getAttribute("value") || "";
@@ -3161,8 +3193,8 @@ var Omorphia = (() => {
     get date() {
       return parseDate(this.value);
     }
-    focus(options) {
-      this.trigger?.focus(options);
+    focus(options2) {
+      this.trigger?.focus(options2);
     }
     get open() {
       return !!this.popoverElement?.open;
@@ -3440,8 +3472,8 @@ var Omorphia = (() => {
     set disabled(value) {
       this.toggleAttribute("disabled", !!value);
     }
-    focus(options) {
-      this.input?.focus(options);
+    focus(options2) {
+      this.input?.focus(options2);
     }
     get open() {
       return !!this.popoverElement?.open;
@@ -3919,8 +3951,8 @@ var Omorphia = (() => {
         target.trigger.focus();
       }
     }
-    focus(options) {
-      this.trigger?.focus(options);
+    focus(options2) {
+      this.trigger?.focus(options2);
     }
     show() {
       if (!this.open && !this.disabled) this.toggle();
@@ -4219,8 +4251,8 @@ var Omorphia = (() => {
     hide() {
       this.popoverElement?.hide();
     }
-    focus(options) {
-      this.trigger?.focus(options);
+    focus(options2) {
+      this.trigger?.focus(options2);
     }
     setColor(value, notify = true) {
       const normalized = normalizeColor(value);
@@ -4614,19 +4646,19 @@ var Omorphia = (() => {
       }
     }
     onListKey(event) {
-      const options = [...this.list.querySelectorAll("button:not(:disabled)")];
-      if (!options.length) return;
-      const current = options.indexOf(this.ownerDocument.activeElement);
+      const options2 = [...this.list.querySelectorAll("button:not(:disabled)")];
+      if (!options2.length) return;
+      const current = options2.indexOf(this.ownerDocument.activeElement);
       if (event.key === "ArrowDown" || event.key === "ArrowUp") {
         event.preventDefault();
         const direction = event.key === "ArrowDown" ? 1 : -1;
-        options[(current + direction + options.length) % options.length]?.focus();
+        options2[(current + direction + options2.length) % options2.length]?.focus();
       } else if (event.key === "Home") {
         event.preventDefault();
-        options[0].focus();
+        options2[0].focus();
       } else if (event.key === "End") {
         event.preventDefault();
-        options.at(-1).focus();
+        options2.at(-1).focus();
       } else if (event.key === "Escape") {
         event.preventDefault();
         this.close();
@@ -4654,8 +4686,8 @@ var Omorphia = (() => {
     close() {
       this.popoverElement?.hide();
     }
-    focus(options) {
-      this.input?.focus(options);
+    focus(options2) {
+      this.input?.focus(options2);
     }
     disconnectedCallback() {
       this._controller?.abort();
@@ -4802,8 +4834,8 @@ var Omorphia = (() => {
       this.hiddenValue.name = this.disabled ? "" : valueAttr(this, "name");
       this.hiddenValue.value = preserveInput && this.input.value === "" ? "" : String(this.value);
     }
-    focus(options) {
-      this.input?.focus(options);
+    focus(options2) {
+      this.input?.focus(options2);
     }
     checkValidity() {
       if (this.input) return this.input.checkValidity();
@@ -4921,8 +4953,8 @@ var Omorphia = (() => {
       this.hiddenValue.name = this.disabled ? "" : valueAttr(this, "name");
       this.hiddenValue.value = this.value;
     }
-    focus(options) {
-      (this.inputs || [])[0]?.focus(options);
+    focus(options2) {
+      (this.inputs || [])[0]?.focus(options2);
     }
   };
   define("ui-otp-input", UIOtpInput);
@@ -5046,8 +5078,8 @@ var Omorphia = (() => {
     get disabled() {
       return bool(this, "disabled");
     }
-    focus(options) {
-      this.editor?.focus(options);
+    focus(options2) {
+      this.editor?.focus(options2);
     }
     sync(notify) {
       if (!this.editor) return;
@@ -5442,8 +5474,8 @@ var Omorphia = (() => {
       const first = this.root.querySelector('[role="treeitem"]');
       if (first && !this.root.querySelector('[role="treeitem"][tabindex="0"]')) first.tabIndex = 0;
     }
-    focus(options) {
-      this.root?.querySelector('[role="treeitem"]')?.focus(options);
+    focus(options2) {
+      this.root?.querySelector('[role="treeitem"]')?.focus(options2);
     }
   };
   define("ui-tree-view", UITreeView);
@@ -6069,6 +6101,437 @@ var Omorphia = (() => {
     }
   };
   define("ui-tour", UITour);
+
+  // src/js/authentication/inputs/password-input.js
+  var UIAuthPassword = class extends HTMLElement {
+    static get observedAttributes() {
+      return ["name", "label", "placeholder", "autocomplete", "required", "disabled", "readonly", "minlength", "maxlength"];
+    }
+    connectedCallback() {
+      if (this.field) return;
+      const attrs = { type: "password", name: this.getAttribute("name") || "password", label: this.getAttribute("label") || "Password", placeholder: this.getAttribute("placeholder") || "Enter password", autocomplete: this.getAttribute("autocomplete") || "current-password" };
+      for (const a of ["required", "disabled", "readonly", "minlength", "maxlength"]) if (this.hasAttribute(a)) attrs[a] = this.getAttribute(a) || "";
+      this.field = h("ui-input", attrs);
+      this.toggle = h("ui-button", { type: "button", variant: "subtle", size: "sm", icon: "eye", label: "Show password" });
+      this.toggle.addEventListener("click", () => this.setVisible(this.field.getAttribute("type") !== "text"));
+      this.field.addEventListener("ui-input", (e) => emit(this, "ui-input", { value: e.detail?.value ?? this.value, input: this }));
+      this.field.addEventListener("ui-change", (e) => emit(this, "ui-change", { value: e.detail?.value ?? this.value, input: this }));
+      this.append(h("span", { class: "ui-auth-password-field" }, this.field, this.toggle));
+    }
+    attributeChangedCallback(name, oldValue, value) {
+      if (!this.field || oldValue === value) return;
+      if (value == null) this.field.removeAttribute(name);
+      else this.field.setAttribute(name, value);
+    }
+    get value() {
+      return this.field?.value ?? "";
+    }
+    set value(v) {
+      if (this.field) this.field.value = String(v ?? "");
+    }
+    get disabled() {
+      return bool(this, "disabled");
+    }
+    set disabled(v) {
+      this.toggleAttribute("disabled", !!v);
+      if (this.field) this.field.disabled = !!v;
+      if (this.toggle) this.toggle.disabled = !!v;
+    }
+    setVisible(visible) {
+      if (!this.field) return;
+      this.field.setAttribute("type", visible ? "text" : "password");
+      this.toggle.setAttribute("icon", visible ? "eye-off" : "eye");
+      this.toggle.setAttribute("label", visible ? "Hide password" : "Show password");
+      this.toggle.setAttribute("aria-pressed", String(!!visible));
+    }
+    focus(options2) {
+      this.field?.focus(options2);
+    }
+    checkValidity() {
+      return this.field?.checkValidity?.() ?? true;
+    }
+    reportValidity() {
+      return this.field?.reportValidity?.() ?? true;
+    }
+  };
+  define("ui-auth-password", UIAuthPassword);
+
+  // src/js/authentication/inputs/email-input.js
+  var UIAuthEmail = class extends HTMLElement {
+    static get observedAttributes() {
+      return ["name", "label", "placeholder", "autocomplete", "required", "disabled", "readonly"];
+    }
+    connectedCallback() {
+      if (this.field) return;
+      this.field = h("ui-input", { type: "email", name: this.getAttribute("name") || "email", label: this.getAttribute("label") || "Email address", placeholder: this.getAttribute("placeholder") || "you@example.com", autocomplete: this.getAttribute("autocomplete") || "email" });
+      for (const a of ["required", "disabled", "readonly"]) if (this.hasAttribute(a)) this.field.setAttribute(a, "");
+      this.field.addEventListener("ui-input", (e) => emit(this, "ui-input", { value: e.detail?.value ?? this.value }));
+      this.field.addEventListener("ui-change", (e) => emit(this, "ui-change", { value: e.detail?.value ?? this.value }));
+      this.append(this.field);
+    }
+    attributeChangedCallback(name, oldValue, value) {
+      if (!this.field || oldValue === value) return;
+      if (value == null) this.field.removeAttribute(name);
+      else this.field.setAttribute(name, value);
+    }
+    get value() {
+      return this.field?.value ?? "";
+    }
+    set value(v) {
+      if (this.field) this.field.value = String(v ?? "");
+    }
+    focus(o) {
+      this.field?.focus(o);
+    }
+    checkValidity() {
+      return this.field?.checkValidity?.() ?? true;
+    }
+    reportValidity() {
+      return this.field?.reportValidity?.() ?? true;
+    }
+  };
+  define("ui-auth-email", UIAuthEmail);
+
+  // src/js/authentication/inputs/username-input.js
+  var UIAuthUsername = class extends HTMLElement {
+    static get observedAttributes() {
+      return ["name", "label", "placeholder", "autocomplete", "required", "disabled", "readonly", "minlength", "maxlength"];
+    }
+    connectedCallback() {
+      if (this.field) return;
+      this.field = h("ui-input", { type: "text", name: this.getAttribute("name") || "username", label: this.getAttribute("label") || "Username", placeholder: this.getAttribute("placeholder") || "Choose a username", autocomplete: this.getAttribute("autocomplete") || "username", maxlength: this.getAttribute("maxlength") || "32" });
+      for (const a of ["required", "disabled", "readonly", "minlength"]) if (this.hasAttribute(a)) this.field.setAttribute(a, this.getAttribute(a) || "");
+      this.field.addEventListener("ui-input", (e) => emit(this, "ui-input", { value: e.detail?.value ?? this.value }));
+      this.field.addEventListener("ui-change", (e) => emit(this, "ui-change", { value: e.detail?.value ?? this.value }));
+      this.append(this.field);
+    }
+    attributeChangedCallback(name, oldValue, value) {
+      if (!this.field || oldValue === value) return;
+      if (value == null) this.field.removeAttribute(name);
+      else this.field.setAttribute(name, value);
+    }
+    get value() {
+      return this.field?.value ?? "";
+    }
+    set value(v) {
+      if (this.field) this.field.value = String(v ?? "");
+    }
+    focus(o) {
+      this.field?.focus(o);
+    }
+    checkValidity() {
+      return this.field?.checkValidity?.() ?? true;
+    }
+    reportValidity() {
+      return this.field?.reportValidity?.() ?? true;
+    }
+  };
+  define("ui-auth-username", UIAuthUsername);
+
+  // src/js/authentication/shared.js
+  var AUTH_EVENTS = Object.freeze({ start: "ui-auth-start", success: "ui-auth-success", error: "ui-auth-error", cancel: "ui-auth-cancel" });
+  function authError(message, code = "auth_error") {
+    const error = new Error(message);
+    error.name = "AuthenticationError";
+    error.code = code;
+    return error;
+  }
+  function dispatchAuth(target, type, detail = {}) {
+    if (target?.dispatchEvent) emit(target, type, detail);
+  }
+  function requireEndpoint(url) {
+    if (typeof url !== "string" || !url.trim()) throw new TypeError("A backend endpoint URL is required.");
+    const parsed = new URL(url, globalThis.location?.href || "https://localhost/");
+    if (globalThis.location && parsed.origin !== location.origin && parsed.protocol !== "https:") throw new TypeError("Cross-origin authentication endpoints must use HTTPS.");
+    return parsed.href;
+  }
+  async function postJSON(url, body = {}, options2 = {}) {
+    const fetcher = options2.fetch || globalThis.fetch;
+    if (typeof fetcher !== "function") throw authError("Fetch is unavailable.", "fetch_unavailable");
+    const response = await fetcher(requireEndpoint(url), { method: "POST", credentials: options2.credentials || "same-origin", headers: { Accept: "application/json", "Content-Type": "application/json", ...options2.headers }, body: JSON.stringify(body), signal: options2.signal });
+    let data = null;
+    if (response.headers?.get?.("content-type")?.includes("json")) data = await response.json();
+    if (!response.ok) throw authError(data?.message || `Authentication request failed (${response.status}).`, data?.code || "request_failed");
+    return data;
+  }
+  function secureRandom(length = 32) {
+    if (!globalThis.crypto?.getRandomValues) throw authError("A secure browser context is required.", "crypto_unavailable");
+    return crypto.getRandomValues(new Uint8Array(length));
+  }
+  function base64url(bytes) {
+    let binary = "";
+    for (const byte of bytes) binary += String.fromCharCode(byte);
+    return btoa(binary).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/g, "");
+  }
+  function fromBase64url(value) {
+    const normalized = String(value).replace(/-/g, "+").replace(/_/g, "/");
+    const binary = atob(normalized + "=".repeat((4 - normalized.length % 4) % 4));
+    return Uint8Array.from(binary, (c) => c.charCodeAt(0));
+  }
+
+  // src/js/authentication/methods/passkey.js
+  var encode = (v) => v ? base64url(v instanceof Uint8Array ? v : new Uint8Array(v)) : v;
+  function serialize(c) {
+    const r = c.response, common2 = { clientDataJSON: encode(r.clientDataJSON) };
+    const response = r.attestationObject ? { ...common2, attestationObject: encode(r.attestationObject), transports: r.getTransports?.() || [] } : { ...common2, authenticatorData: encode(r.authenticatorData), signature: encode(r.signature), userHandle: encode(r.userHandle) };
+    return { id: c.id, rawId: encode(c.rawId), type: c.type, authenticatorAttachment: c.authenticatorAttachment, response, clientExtensionResults: c.getClientExtensionResults?.() || {} };
+  }
+  function options(o, create = false) {
+    return { ...o, challenge: fromBase64url(o.challenge), ...create ? { user: { ...o.user, id: fromBase64url(o.user.id) }, excludeCredentials: (o.excludeCredentials || []).map((x) => ({ ...x, id: fromBase64url(x.id) })) } : { allowCredentials: (o.allowCredentials || []).map((x) => ({ ...x, id: fromBase64url(x.id) })) } };
+  }
+  function supported() {
+    return !!globalThis.PublicKeyCredential && !!globalThis.navigator?.credentials;
+  }
+  var passkey = Object.freeze({ supported, async register({ optionsUrl, verifyUrl, fetch: fetch2, signal } = {}) {
+    if (!supported()) throw authError("Passkeys are not supported in this browser.", "unsupported");
+    const data = await postJSON(optionsUrl, {}, { fetch: fetch2, signal });
+    const credential = await navigator.credentials.create({ publicKey: options(data.publicKey || data, true), signal });
+    if (!credential) throw authError("Passkey registration was cancelled.", "cancelled");
+    return postJSON(verifyUrl, { credential: serialize(credential) }, { fetch: fetch2, signal });
+  }, async authenticate({ optionsUrl, verifyUrl, fetch: fetch2, signal } = {}) {
+    if (!supported()) throw authError("Passkeys are not supported in this browser.", "unsupported");
+    const data = await postJSON(optionsUrl, {}, { fetch: fetch2, signal });
+    const credential = await navigator.credentials.get({ publicKey: options(data.publicKey || data), signal });
+    if (!credential) throw authError("Passkey sign-in was cancelled.", "cancelled");
+    return postJSON(verifyUrl, { credential: serialize(credential) }, { fetch: fetch2, signal });
+  } });
+
+  // src/js/authentication/methods/magic-link.js
+  function requestMagicLink(email, { url, fetch: fetch2, signal, redirectTo } = {}) {
+    if (!email || !String(email).includes("@")) throw new TypeError("A valid email address is required.");
+    return postJSON(url, { email: String(email).trim(), ...redirectTo ? { redirectTo } : {} }, { fetch: fetch2, signal });
+  }
+  function consumeMagicLink({ url = globalThis.location?.href, exchangeUrl, fetch: fetch2, signal, parameter = "token", cleanUrl = true } = {}) {
+    if (!url) throw new TypeError("A callback URL is required.");
+    const parsed = new URL(url, globalThis.location?.href || "https://localhost/");
+    const token = parsed.searchParams.get(parameter);
+    if (!token) throw new Error("The sign-in link is missing its token.");
+    if (cleanUrl && globalThis.location && parsed.origin === location.origin) {
+      parsed.searchParams.delete(parameter);
+      history.replaceState(history.state, "", parsed.pathname + parsed.search + parsed.hash);
+    }
+    return postJSON(exchangeUrl, { token }, { fetch: fetch2, signal });
+  }
+
+  // src/js/authentication/methods/totp.js
+  var alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZ234567";
+  function encodeBase32(bytes) {
+    let bits = 0, value = 0, out = "";
+    for (const byte of bytes) {
+      value = value << 8 | byte;
+      bits += 8;
+      while (bits >= 5) {
+        out += alphabet[value >>> bits - 5 & 31];
+        bits -= 5;
+      }
+    }
+    if (bits) out += alphabet[value << 5 - bits & 31];
+    return out;
+  }
+  function decodeBase32(input) {
+    let bits = 0, value = 0, out = [];
+    for (const char of String(input).toUpperCase().replace(/[=\s-]/g, "")) {
+      const n = alphabet.indexOf(char);
+      if (n < 0) throw new TypeError("Invalid base32 secret.");
+      value = value << 5 | n;
+      bits += 5;
+      if (bits >= 8) {
+        out.push(value >>> bits - 8 & 255);
+        bits -= 8;
+      }
+    }
+    return new Uint8Array(out);
+  }
+  function createTotpSecret(bytes = 20) {
+    return encodeBase32(secureRandom(bytes));
+  }
+  function totpUri({ secret, account, issuer = "Omorphia", digits = 6, period = 30, algorithm = "SHA1" } = {}) {
+    if (!secret || !account) throw new TypeError("A secret and account label are required.");
+    const q = new URLSearchParams({ secret, issuer, algorithm, digits: String(digits), period: String(period) });
+    return `otpauth://totp/${encodeURIComponent(issuer)}:${encodeURIComponent(account)}?${q}`;
+  }
+  async function generateTotp(secret, { timestamp = Date.now(), digits = 6, period = 30, algorithm = "SHA-1" } = {}) {
+    if (![6, 7, 8].includes(digits) || !Number.isInteger(period) || period < 1) throw new RangeError("Invalid TOTP configuration.");
+    const key = await crypto.subtle.importKey("raw", decodeBase32(secret), { name: "HMAC", hash: algorithm }, false, ["sign"]);
+    const msg = new Uint8Array(8);
+    new DataView(msg.buffer).setBigUint64(0, BigInt(Math.floor(timestamp / 1e3 / period)));
+    const hash = new Uint8Array(await crypto.subtle.sign("HMAC", key, msg));
+    const offset = hash[hash.length - 1] & 15;
+    const binary = (hash[offset] & 127) << 24 | hash[offset + 1] << 16 | hash[offset + 2] << 8 | hash[offset + 3];
+    return String(binary % 10 ** digits).padStart(digits, "0");
+  }
+  async function verifyTotp(secret, token, { timestamp = Date.now(), window: window2 = 1, ...options2 } = {}) {
+    if (!/^\d{6,8}$/.test(String(token))) return false;
+    for (let drift = -window2; drift <= window2; drift++) if (await generateTotp(secret, { ...options2, timestamp: timestamp + drift * (options2.period || 30) * 1e3 }) === String(token)) return true;
+    return false;
+  }
+
+  // src/js/authentication/methods/recovery-codes.js
+  function generateRecoveryCodes({ count = 10, bytes = 9 } = {}) {
+    if (!Number.isInteger(count) || count < 1 || count > 100) throw new RangeError("Count must be 1\u2013100.");
+    if (!Number.isInteger(bytes) || bytes < 6 || bytes > 32) throw new RangeError("Entropy must be 6\u201332 bytes.");
+    return Array.from({ length: count }, () => base64url(secureRandom(bytes)).toUpperCase().match(/.{1,4}/g).join("-"));
+  }
+  async function hashRecoveryCode(code) {
+    const value = String(code ?? "").replace(/[^a-z0-9]/gi, "").toUpperCase();
+    if (!value) throw new TypeError("A recovery code is required.");
+    const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(value));
+    return [...new Uint8Array(digest)].map((x) => x.toString(16).padStart(2, "0")).join("");
+  }
+  async function prepareRecoveryCodes(options2) {
+    const codes = generateRecoveryCodes(options2);
+    return { codes, hashes: await Promise.all(codes.map(hashRecoveryCode)) };
+  }
+
+  // src/js/authentication/security/password-strength.js
+  var common = /* @__PURE__ */ new Set(["password", "password1", "12345678", "qwerty123", "letmein", "admin123", "welcome123"]);
+  function assessPasswordStrength(password, { minLength = 12 } = {}) {
+    const value = String(password ?? "");
+    const checks = { length: [...value].length >= minLength, lowercase: /[a-z]/.test(value), uppercase: /[A-Z]/.test(value), number: /\d/.test(value), symbol: /[^A-Za-z0-9]/.test(value), notCommon: !common.has(value.toLowerCase()), notRepeated: !/^(.)\1+$/.test(value) };
+    const score = Object.values(checks).filter(Boolean).length;
+    return { score, maxScore: 7, checks, valid: Object.values(checks).every(Boolean), level: score <= 2 ? "weak" : score <= 4 ? "fair" : score <= 6 ? "good" : "strong" };
+  }
+  var passwordStrength = assessPasswordStrength;
+
+  // src/js/authentication/security/session-manager.js
+  var SessionManager = class {
+    constructor({ listUrl, revokeUrl, revokeOthersUrl, fetch: fetch2, signal } = {}) {
+      Object.assign(this, { listUrl, revokeUrl, revokeOthersUrl, fetch: fetch2, signal });
+    }
+    list(options2 = {}) {
+      return postJSON(this.listUrl, options2, this);
+    }
+    revoke(sessionId) {
+      if (!sessionId) throw new TypeError("A session ID is required.");
+      return postJSON(this.revokeUrl, { sessionId }, this);
+    }
+    revokeOthers(currentSessionId) {
+      return postJSON(this.revokeOthersUrl, { except: currentSessionId || null }, this);
+    }
+  };
+
+  // src/js/authentication/security/device-manager.js
+  var DeviceManager = class {
+    constructor({ listUrl, trustUrl, revokeUrl, fetch: fetch2, signal } = {}) {
+      Object.assign(this, { listUrl, trustUrl, revokeUrl, fetch: fetch2, signal });
+    }
+    list() {
+      return postJSON(this.listUrl, {}, this);
+    }
+    trust(deviceId, trusted = true) {
+      if (!deviceId) throw new TypeError("A device ID is required.");
+      return postJSON(this.trustUrl, { deviceId, trusted: !!trusted }, this);
+    }
+    revoke(deviceId) {
+      if (!deviceId) throw new TypeError("A device ID is required.");
+      return postJSON(this.revokeUrl, { deviceId }, this);
+    }
+  };
+
+  // src/js/authentication/security/login-history.js
+  var LoginHistory = class {
+    constructor({ url, fetch: fetch2, signal } = {}) {
+      Object.assign(this, { url, fetch: fetch2, signal });
+    }
+    list({ cursor = null, limit = 20 } = {}) {
+      return postJSON(this.url, { cursor, limit: Math.max(1, Math.min(100, Number(limit) || 20)) }, this);
+    }
+  };
+
+  // src/js/authentication/flows/login.js
+  var LoginFlow = class extends EventTarget {
+    constructor({ url, fetch: fetch2, signal, onSuccess, onError } = {}) {
+      super();
+      Object.assign(this, { url, fetch: fetch2, signal, onSuccess, onError });
+      this.state = "idle";
+    }
+    async submit({ identifier, password, remember = false } = {}) {
+      if (!identifier || !password) throw new TypeError("Identifier and password are required.");
+      this.state = "submitting";
+      dispatchAuth(this, AUTH_EVENTS.start, { flow: "login" });
+      try {
+        const result = await postJSON(this.url, { identifier, password, remember: !!remember }, this);
+        this.state = result?.requiresTwoFactor ? "challenge" : "complete";
+        dispatchAuth(this, AUTH_EVENTS.success, { flow: "login", result });
+        await this.onSuccess?.(result);
+        return result;
+      } catch (error) {
+        this.state = "error";
+        dispatchAuth(this, AUTH_EVENTS.error, { flow: "login", error });
+        await this.onError?.(error);
+        throw error;
+      }
+    }
+  };
+
+  // src/js/authentication/flows/signup.js
+  var SignupFlow = class extends EventTarget {
+    constructor({ url, fetch: fetch2, signal, onSuccess, onError } = {}) {
+      super();
+      Object.assign(this, { url, fetch: fetch2, signal, onSuccess, onError });
+      this.state = "idle";
+    }
+    async submit({ email, username, password, profile = {} } = {}) {
+      if (!email || !password) throw new TypeError("Email and password are required.");
+      this.state = "submitting";
+      dispatchAuth(this, AUTH_EVENTS.start, { flow: "signup" });
+      try {
+        const result = await postJSON(this.url, { email, username, password, profile }, this);
+        this.state = result?.requiresEmailVerification ? "verification" : "complete";
+        dispatchAuth(this, AUTH_EVENTS.success, { flow: "signup", result });
+        await this.onSuccess?.(result);
+        return result;
+      } catch (error) {
+        this.state = "error";
+        dispatchAuth(this, AUTH_EVENTS.error, { flow: "signup", error });
+        await this.onError?.(error);
+        throw error;
+      }
+    }
+  };
+
+  // src/js/authentication/flows/password-reset.js
+  function requestPasswordReset(email, { url, fetch: fetch2, signal } = {}) {
+    if (!email) throw new TypeError("Email is required.");
+    return postJSON(url, { email: String(email).trim() }, { fetch: fetch2, signal });
+  }
+  function confirmPasswordReset({ token, password }, { url, fetch: fetch2, signal } = {}) {
+    if (!token || !password) throw new TypeError("Reset token and new password are required.");
+    return postJSON(url, { token, password }, { fetch: fetch2, signal });
+  }
+
+  // src/js/authentication/flows/email-verification.js
+  function sendVerificationEmail({ url, fetch: fetch2, signal } = {}) {
+    return postJSON(url, {}, { fetch: fetch2, signal });
+  }
+  function verifyEmail(token, { url, fetch: fetch2, signal } = {}) {
+    if (!token) throw new TypeError("Verification token is required.");
+    return postJSON(url, { token }, { fetch: fetch2, signal });
+  }
+
+  // src/js/authentication/flows/account-recovery.js
+  function startAccountRecovery({ identifier, method = "email" } = {}, { url, fetch: fetch2, signal } = {}) {
+    if (!identifier) throw new TypeError("Account identifier is required.");
+    return postJSON(url, { identifier, method }, { fetch: fetch2, signal });
+  }
+  function completeAccountRecovery({ token, proof } = {}, { url, fetch: fetch2, signal } = {}) {
+    if (!token || !proof) throw new TypeError("Recovery token and proof are required.");
+    return postJSON(url, { token, proof }, { fetch: fetch2, signal });
+  }
+
+  // src/js/authentication/flows/two-factor.js
+  function verifySecondFactor({ challengeId, code, method = "totp" } = {}, { url, fetch: fetch2, signal } = {}) {
+    if (!challengeId || !code) throw new TypeError("Challenge ID and verification code are required.");
+    return postJSON(url, { challengeId, code, method }, { fetch: fetch2, signal });
+  }
+  function resendSecondFactor({ challengeId, method = "email" } = {}, { url, fetch: fetch2, signal } = {}) {
+    if (!challengeId) throw new TypeError("Challenge ID is required.");
+    return postJSON(url, { challengeId, method }, { fetch: fetch2, signal });
+  }
+  function disableSecondFactor({ password, code } = {}, { url, fetch: fetch2, signal } = {}) {
+    if (!password || !code) throw new TypeError("Password and verification code are required.");
+    return postJSON(url, { password, code }, { fetch: fetch2, signal });
+  }
 
   // src/js/index.js
   var version = true ? "1.4.0" : "dev";

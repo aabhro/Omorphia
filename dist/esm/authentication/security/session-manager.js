@@ -1,0 +1,2 @@
+/*! Omorphia v1.4.0 | MIT | https://github.com/aabhro/Omorphia */
+import{e as t}from"../../chunks/chunk-UPRI6ETL.js";import"../../chunks/chunk-AWNZNTNK.js";var e=class{constructor({listUrl:r,revokeUrl:s,revokeOthersUrl:i,fetch:o,signal:h}={}){Object.assign(this,{listUrl:r,revokeUrl:s,revokeOthersUrl:i,fetch:o,signal:h})}list(r={}){return t(this.listUrl,r,this)}revoke(r){if(!r)throw new TypeError("A session ID is required.");return t(this.revokeUrl,{sessionId:r},this)}revokeOthers(r){return t(this.revokeOthersUrl,{except:r||null},this)}};export{e as SessionManager};
