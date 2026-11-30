@@ -29,6 +29,24 @@ try{
  assert.ok(geometry.left>=0&&geometry.top>=0&&geometry.left+geometry.width<=1440&&geometry.top+geometry.height<=1000);
  await page.screenshot({path:resolve(output,'date-picker-open.png'),fullPage:true,animations:'disabled'});
  await page.locator('[data-ui-floating-layer] [data-date="2026-11-21"]').click();assert.equal(await date.evaluate(el=>el.open),false);
+ const time=page.locator('#time-demo');await time.evaluate(el=>el.show());
+ const timeDial=page.locator('[data-ui-floating-layer] .ui-time-dial').last();
+ await timeDial.waitFor({state:'visible'});
+ const timeBox=await timeDial.boundingBox();assert.ok(timeBox&&timeBox.width>180&&Math.abs(timeBox.width-timeBox.height)<1,'analog dial is circular and fits the desktop viewport');
+ await page.screenshot({path:resolve(output,'analog-time-picker-open.png'),fullPage:true,animations:'disabled'});
+ await page.mouse.click(timeBox.x+timeBox.width/2,timeBox.y+25);
+ assert.equal(await time.evaluate(el=>el._dialPart),'minute','selecting an hour advances to the minute face');
+ const minuteBox=await timeDial.boundingBox();
+ await page.mouse.move(minuteBox.x+minuteBox.width*.88,minuteBox.y+minuteBox.height/2);
+ await page.mouse.down();
+ await page.mouse.move(minuteBox.x+minuteBox.width*.12,minuteBox.y+minuteBox.height/2,{steps:4});
+ await page.mouse.up();
+ assert.equal(await time.evaluate(el=>el.value),'12:45','dragging the analog minute hand selects 45 minutes');
+ await page.locator('#time-demo .ui-time-input').fill('9:15 AM');
+ await page.locator('#time-demo .ui-time-input').press('Enter');
+ assert.equal(await time.evaluate(el=>el.value),'09:15','the same control still accepts typed 12-hour values');
+ assert.equal(await time.evaluate(el=>el.hiddenValue.value),'09:15','typed time updates its form value');
+
  await page.waitForFunction(()=>!!document.querySelector('#nested-popover-outer')?.panel&&!!document.querySelector('#nested-popover-inner')?.panel);
  await page.locator('#nested-popover-outer').evaluate(el=>{el.show();document.querySelector('#nested-popover-inner').show();});
  const nested=await page.locator('#nested-popover-inner').evaluate(el=>({parent:!!el.panel._uiFloatParent,z:Number(el.panel.style.zIndex),rect:el.panel.getBoundingClientRect().toJSON()}));
@@ -68,6 +86,14 @@ try{
  await page.screenshot({path:resolve(output,'guided-tour-open.png'),fullPage:true,animations:'disabled'});await tour.evaluate(el=>el.end());
  const mobile=await browser.newPage({viewport:{width:390,height:844},deviceScaleFactor:1,reducedMotion:'reduce'});mobile.on('pageerror',e=>errors.push(e.message));
  await mobile.goto('http://127.0.0.1:'+address.port+'/index.html',{waitUntil:'domcontentloaded'});await mobile.waitForFunction(()=>document.querySelector('#data-table-demo')?.data?.length===6);
+ await mobile.locator('#pickers').scrollIntoViewIfNeeded();
+ const mobileTime=mobile.locator('#time-demo');await mobileTime.evaluate(el=>el.show());
+ const mobileDial=mobile.locator('[data-ui-floating-layer] .ui-time-dial').last();await mobileDial.waitFor({state:'visible'});
+ const mobileDialBox=await mobileDial.boundingBox();
+ assert.ok(mobileDialBox&&mobileDialBox.width<=390-32&&mobileDialBox.x>=0&&mobileDialBox.x+mobileDialBox.width<=390,'analog dial fits the mobile viewport');
+ await mobile.screenshot({path:resolve(output,'analog-time-picker-mobile.png'),fullPage:true,animations:'disabled'});
+ await mobileTime.evaluate(el=>el.hide());
+
  const mobileReference=mobile.locator('#main-reference');await mobileReference.scrollIntoViewIfNeeded();
  const mobileReferenceMetrics=await mobileReference.evaluate(el=>{const box=el.querySelector('.main-reference-card').getBoundingClientRect(),codes=[...el.querySelectorAll('.main-reference-code')].map(node=>{const r=node.getBoundingClientRect();return{left:r.left,right:r.right,width:r.width,scrollWidth:node.scrollWidth,clientWidth:node.clientWidth};});return{viewport:document.documentElement.clientWidth,page:document.documentElement.scrollWidth,left:box.left,right:box.right,codes,copyRight:el.querySelector('#main-reference-copy').getBoundingClientRect().right,state:el.dataset.threeState};});
  assert.ok(mobileReferenceMetrics.page<=mobileReferenceMetrics.viewport+1,'main reference does not cause mobile page overflow');
