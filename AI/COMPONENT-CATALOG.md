@@ -37,12 +37,14 @@ For every task that creates or changes interface markup:
 
 ## 2. Actual custom elements
 
-**These 50 names are registered by the current source.** Do not add names to this list from memory.
+**These 52 names are registered by the current source.** Do not add names to this list from memory.
 
 | Exact element | Use it for | Implementation |
 | --- | --- | --- |
 | <code>&lt;ui-button&gt;</code> | Buttons and button states | [button.js](../src/js/components/button.js) |
-| <code>&lt;ui-oauth-button&gt;</code> | Configurable OAuth provider sign-in action | [oauth.js](../src/js/components/oauth.js) |\n| <code>&lt;ui-auth-password&gt;</code> | Password field with show/hide control | [password-input.js](../src/js/authentication/inputs/password-input.js) |\n| <code>&lt;ui-auth-email&gt;</code> | Email field with email autocomplete | [email-input.js](../src/js/authentication/inputs/email-input.js) |\n| <code>&lt;ui-auth-username&gt;</code> | Username field with username autocomplete | [username-input.js](../src/js/authentication/inputs/username-input.js) |
+| <code>&lt;ui-oauth-button&gt;</code> | Configurable OAuth provider sign-in action | [oauth.js](../src/js/components/oauth.js) |\n| <code>&lt;ui-auth-password&gt;</code> | Password field with show/hide control | [password-input.js](../src/js/authentication/inputs/password-input.js) |\n| <code>&lt;ui-auth-email&gt;</code> | Email field with email autocomplete | [email-input.js](../src/js/authentication/inputs/email-input.js) |\n| <code>&lt;ui-auth-username&gt;</code> | Live username validation and optional availability checking | [controls.js](../src/js/authentication/controls.js) |
+| <code>&lt;ui-auth-passkey&gt;</code> | WebAuthn passkey registration and sign-in control | [controls.js](../src/js/authentication/controls.js) |
+| <code>&lt;ui-auth-verification&gt;</code> | OTP verification flow with submit and resend states | [controls.js](../src/js/authentication/controls.js) |
 | <code>&lt;ui-icon&gt;</code> | Lucide icons | [icons.js](../src/js/icons.js) |
 | <code>&lt;ui-tooltip&gt;</code> | Hover/focus tooltip | [tooltip.js](../src/js/components/tooltip.js) |
 | <code>&lt;ui-modal&gt;</code> | Dialog with body and footer | [modal.js](../src/js/components/modal.js) |
