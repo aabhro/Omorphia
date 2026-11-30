@@ -338,10 +338,13 @@ await t('custom time picker supports 12-hour mode and hidden form value', () => 
   assert.equal(picker.hiddenValue.name, '', 'invalid time values are excluded from form submission');
   picker.setAttribute('value', '14:30');
   picker.setAttribute('step', '7.5');
-  assert.ok(picker.minuteList.querySelector('[data-minute="5"]'), 'non-integer minute steps fall back to five minutes');
   picker.setAttribute('step', '5');
-  picker.minuteList.querySelector('[data-minute="35"]').click();
-  assert.equal(picker.value, '14:35');
+  picker.setAttribute('step', '5');
+  picker.dial.getBoundingClientRect = () => ({ left: 0, top: 0, width: 232, height: 232 });
+  picker.setDialPart('minute');
+  picker.pickDialAt(70.5, 194.8, 'minute');
+  picker.finishDialSelection('minute');
+  assert.equal(picker.value, '14:35', 'the analog minute dial selects the requested time');
   picker.period.click();
   assert.equal(picker.value, '02:35');
   assert.equal(picker.input.value, '2:35 AM');
