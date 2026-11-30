@@ -1,4 +1,4 @@
-import { define, h, emit, uid } from '../core.js';
+import { define, h, emit, uid } from '../core/index.js';
 import { pad, isoDate, parseDate, dateLabel, yearMonth, weekStartOf, shiftMonth, isDateWithinBounds, clampDateToBounds } from '../core/date.js';
 import { parseTime, defaultTime, parseTypedTime as parseTimeText, normalizeTimeStep } from '../core/time.js';
 
