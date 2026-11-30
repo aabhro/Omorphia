@@ -3,118 +3,163 @@ import { createServer } from 'node:http';
 import { existsSync, mkdirSync, readFileSync } from 'node:fs';
 import { extname, resolve, sep } from 'node:path';
 import assert from 'node:assert/strict';
-const root=resolve(process.cwd()),output=resolve(root,'test-results/visual');mkdirSync(output,{recursive:true});
-const mime={'.html':'text/html','.js':'text/javascript','.css':'text/css','.svg':'image/svg+xml','.json':'application/json','.webp':'image/webp','.png':'image/png'};
-const server=createServer((req,res)=>{let pathname;try{pathname=decodeURIComponent(new URL(req.url,'http://localhost').pathname);}catch{res.writeHead(400).end();return;}
- const file=resolve(root,'.'+pathname);if(file!==root&&!file.startsWith(root+sep)){res.writeHead(403).end();return;}if(!existsSync(file)){res.writeHead(404).end();return;}
- res.writeHead(200,{'content-type':mime[extname(file)]||'application/octet-stream'});res.end(readFileSync(file));});
-await new Promise(resolvePromise=>server.listen(0,'127.0.0.1',resolvePromise));
-const address=server.address(),browser=await chromium.launch({headless:true,args:['--no-sandbox']}),errors=[];
-try{
- const page=await browser.newPage({viewport:{width:1440,height:1000},deviceScaleFactor:1,reducedMotion:'reduce'});page.on('pageerror',e=>errors.push(e.message));
- await page.goto('http://127.0.0.1:'+address.port+'/index.html',{waitUntil:'domcontentloaded'});
- await page.waitForSelector('#date-demo');await page.waitForFunction(()=>!!document.querySelector('#date-demo')?.popoverElement?.panel);
- await page.waitForFunction(()=>document.querySelector('#data-table-demo')?.data?.length===6);
- const mainReference=page.locator('#main-reference');assert.ok(await mainReference.isVisible(),'the main CDN reference is visible in the hero');
- await page.waitForFunction(()=>document.querySelector('#main-reference')?.dataset.threeState!=='pending',null,{timeout:12000});
- const referenceMetrics=await mainReference.evaluate(el=>{const box=el.querySelector('.main-reference-card').getBoundingClientRect(),codes=[...el.querySelectorAll('.main-reference-code')].map(node=>{const r=node.getBoundingClientRect();return{left:r.left,right:r.right,width:r.width,scrollWidth:node.scrollWidth,clientWidth:node.clientWidth};});return{left:box.left,right:box.right,top:box.top,bottom:box.bottom,width:box.width,state:el.dataset.threeState,codes,links:el.querySelectorAll('.main-reference-open').length};});
- assert.ok(referenceMetrics.width>0&&referenceMetrics.left>=0&&referenceMetrics.right<=1440&&referenceMetrics.bottom<=1000&&referenceMetrics.links===2,'the floating reference card fits desktop and links both CDN assets');
- assert.ok(['ready','fallback'].includes(referenceMetrics.state),'the 3D module either renders or leaves the static fallback active');
 
- assert.ok(referenceMetrics.codes.every(code=>code.width>0&&code.right<=1440&&code.scrollWidth<=code.clientWidth+1),'reference code lines fit without clipping on desktop');
- await page.screenshot({path:resolve(output,'showcase-dark.png'),fullPage:true,animations:'disabled'});
- const date=page.locator('#date-demo');await date.evaluate(el=>el.show());
- const geometry=await date.evaluate(el=>{const panel=el.popoverElement.panel,r=panel.getBoundingClientRect(),style=getComputedStyle(panel);return{position:style.position,pointerEvents:style.pointerEvents,width:r.width,height:r.height,left:r.left,top:r.top};});
- assert.equal(geometry.position,'fixed');assert.equal(geometry.pointerEvents,'auto');assert.ok(geometry.width>0&&geometry.height>0);
- assert.ok(geometry.left>=0&&geometry.top>=0&&geometry.left+geometry.width<=1440&&geometry.top+geometry.height<=1000);
- await page.screenshot({path:resolve(output,'date-picker-open.png'),fullPage:true,animations:'disabled'});
- await page.locator('[data-ui-floating-layer] [data-date="2026-11-21"]').click();assert.equal(await date.evaluate(el=>el.open),false);
- const time=page.locator('#time-demo');await time.evaluate(el=>el.show());
- const timeDial=page.locator('[data-ui-floating-layer] .ui-time-dial').last();
- await timeDial.waitFor({state:'visible'});
- const timeBox=await timeDial.boundingBox();assert.ok(timeBox&&timeBox.width>180&&Math.abs(timeBox.width-timeBox.height)<1,'analog dial is circular and fits the desktop viewport');
- await page.screenshot({path:resolve(output,'analog-time-picker-open.png'),fullPage:true,animations:'disabled'});
- await page.mouse.click(timeBox.x+timeBox.width/2,timeBox.y+25);
- assert.equal(await time.evaluate(el=>el._dialPart),'minute','selecting an hour advances to the minute face');
- const minuteBox=await timeDial.boundingBox();
- await page.mouse.move(minuteBox.x+minuteBox.width*.88,minuteBox.y+minuteBox.height/2);
- await page.mouse.down();
- await page.mouse.move(minuteBox.x+minuteBox.width*.12,minuteBox.y+minuteBox.height/2,{steps:4});
- await page.mouse.up();
- assert.equal(await time.evaluate(el=>el.value),'12:45','dragging the analog minute hand selects 45 minutes');
- await page.locator('#time-demo .ui-time-input').fill('9:15 AM');
- await page.locator('#time-demo .ui-time-input').press('Enter');
- assert.equal(await time.evaluate(el=>el.value),'09:15','the same control still accepts typed 12-hour values');
- assert.equal(await time.evaluate(el=>el.hiddenValue.value),'09:15','typed time updates its form value');
+const root = resolve(process.cwd());
+const output = resolve(root, 'test-results/visual');
+mkdirSync(output, { recursive: true });
+const mime = {
+  '.html': 'text/html',
+  '.js': 'text/javascript',
+  '.css': 'text/css',
+  '.svg': 'image/svg+xml',
+  '.json': 'application/json'
+};
+const server = createServer((request, response) => {
+  let pathname;
+  try {
+    pathname = decodeURIComponent(new URL(request.url, 'http://localhost').pathname);
+  } catch {
+    response.writeHead(400).end();
+    return;
+  }
+  const file = resolve(root, '.' + pathname);
+  if (file !== root && !file.startsWith(root + sep)) {
+    response.writeHead(403).end();
+    return;
+  }
+  if (!existsSync(file)) {
+    response.writeHead(404).end();
+    return;
+  }
+  response.writeHead(200, { 'content-type': mime[extname(file)] || 'application/octet-stream' });
+  response.end(readFileSync(file));
+});
+await new Promise((resolvePromise) => server.listen(0, '127.0.0.1', resolvePromise));
 
- await page.waitForFunction(()=>!!document.querySelector('#nested-popover-outer')?.panel&&!!document.querySelector('#nested-popover-inner')?.panel);
- await page.locator('#nested-popover-outer').evaluate(el=>{el.show();document.querySelector('#nested-popover-inner').show();});
- const nested=await page.locator('#nested-popover-inner').evaluate(el=>({parent:!!el.panel._uiFloatParent,z:Number(el.panel.style.zIndex),rect:el.panel.getBoundingClientRect().toJSON()}));
- assert.ok(nested.parent&&nested.z>0&&nested.rect.width>0&&nested.rect.height>0);
- await page.screenshot({path:resolve(output,'nested-popovers-open.png'),fullPage:true,animations:'disabled'});
- await page.locator('#nested-popover-outer').evaluate(el=>el.hide());await page.waitForFunction(()=>document.querySelectorAll('[data-ui-floating-layer] .ui-float[data-open]').length===0);
- await page.locator('html').evaluate(el=>el.setAttribute('data-ui-theme','light'));await page.screenshot({path:resolve(output,'showcase-light.png'),fullPage:true,animations:'disabled'});
- assert.equal(await page.locator('#data-table-demo').evaluate(el=>el.data.length),6);
- assert.ok(await page.locator('#tree-view-demo [data-tree-id]').count()>=6);
- assert.equal(await page.locator('#multi-select-demo').evaluate(el=>el.multiple),true);
- assert.equal(await page.locator('#stepper-demo').evaluate(el=>el.steps.length),3);
- await page.locator('#advanced-library').scrollIntoViewIfNeeded();await page.screenshot({path:resolve(output,'advanced-components.png'),fullPage:true,animations:'disabled'});
- const color=page.locator('#color-picker-demo');await color.evaluate(el=>el.show());assert.equal(await color.evaluate(el=>el.popoverElement.open),true);
- const previewState=await color.evaluate(el=>({value:el.swatch.style.getPropertyValue('--ui-color-preview'),image:getComputedStyle(el.swatch).backgroundImage}));
- assert.equal(previewState.value,'#b58bbf','the opaque preview uses the selected swatch color');assert.ok(previewState.image.includes('linear-gradient'));assert.ok(previewState.image.includes('conic-gradient'));
- await color.evaluate(el=>el.setColor('#b58bbf80'));const alphaPreview=await color.evaluate(el=>el.swatch.style.getPropertyValue('--ui-color-preview'));
- assert.ok(alphaPreview.startsWith('rgba('),'transparency reveals the checkerboard beneath the selected color');
- await color.evaluate(el=>el.setColor('#b58bbf'));
- const hueWheel=page.locator('.ui-color-hue-wheel'),svField=page.locator('.ui-color-saturation');
- assert.ok(await hueWheel.isVisible(),'the circular hue ring is visible');
- assert.ok(await svField.isVisible(),'the saturation and brightness field is visible');
- const wheelSize=await page.locator('.ui-color-wheel').boundingBox();
- assert.ok(wheelSize&&wheelSize.width>=190&&Math.abs(wheelSize.width-wheelSize.height)<1,'the picker presents a compact circular wheel');
- await page.screenshot({path:resolve(output,'advanced-color-picker-open.png'),fullPage:true,animations:'disabled'});
- const ringBox=await hueWheel.boundingBox();
- await page.mouse.click(ringBox.x+ringBox.width/2,ringBox.y+8);
- assert.equal(await hueWheel.getAttribute('aria-valuenow'),'0','the top of the hue ring selects red');
- const fieldBox=await svField.boundingBox();
- await page.mouse.click(fieldBox.x+fieldBox.width-2,fieldBox.y+2);
- assert.ok(Number(await svField.getAttribute('aria-valuenow'))>=95,'the saturation field responds to pointer selection');
- assert.match(await color.evaluate(el=>el.value),/^#f[0-9a-f]{5,7}$/i,'wheel interaction updates the public hex value');
- await color.evaluate(el=>el.hide());
- const tour=page.locator('#tour-demo');await tour.evaluate(el=>el.start());assert.equal(await tour.evaluate(el=>el.open),true);
- assert.equal(await tour.evaluate(el=>el.layer.parentElement===document.body),true,'guided tour UI is portalled out of layout-contained demo wrappers');
- const tourLayer=page.locator('body > .ui-tour-layer');assert.ok(await tourLayer.isVisible());
- assert.ok(await tourLayer.locator('.ui-tour-panel').isVisible());
- await page.screenshot({path:resolve(output,'guided-tour-open.png'),fullPage:true,animations:'disabled'});await tour.evaluate(el=>el.end());
- const mobile=await browser.newPage({viewport:{width:390,height:844},deviceScaleFactor:1,reducedMotion:'reduce'});mobile.on('pageerror',e=>errors.push(e.message));
- await mobile.goto('http://127.0.0.1:'+address.port+'/index.html',{waitUntil:'domcontentloaded'});await mobile.waitForFunction(()=>document.querySelector('#data-table-demo')?.data?.length===6);
- await mobile.locator('#pickers').scrollIntoViewIfNeeded();
- const mobileTime=mobile.locator('#time-demo');await mobileTime.evaluate(el=>el.show());
- const mobileDial=mobile.locator('[data-ui-floating-layer] .ui-time-dial').last();await mobileDial.waitFor({state:'visible'});
- const mobileDialBox=await mobileDial.boundingBox();
- assert.ok(mobileDialBox&&mobileDialBox.width<=390-32&&mobileDialBox.x>=0&&mobileDialBox.x+mobileDialBox.width<=390,'analog dial fits the mobile viewport');
- await mobile.screenshot({path:resolve(output,'analog-time-picker-mobile.png'),fullPage:true,animations:'disabled'});
- await mobileTime.evaluate(el=>el.hide());
+const address = server.address();
+const browser = await chromium.launch({ headless: true, args: ['--no-sandbox'] });
+const errors = [];
 
- const mobileReference=mobile.locator('#main-reference');await mobileReference.scrollIntoViewIfNeeded();
- const mobileReferenceMetrics=await mobileReference.evaluate(el=>{const box=el.querySelector('.main-reference-card').getBoundingClientRect(),codes=[...el.querySelectorAll('.main-reference-code')].map(node=>{const r=node.getBoundingClientRect();return{left:r.left,right:r.right,width:r.width,scrollWidth:node.scrollWidth,clientWidth:node.clientWidth};});return{viewport:document.documentElement.clientWidth,page:document.documentElement.scrollWidth,left:box.left,right:box.right,codes,copyRight:el.querySelector('#main-reference-copy').getBoundingClientRect().right,state:el.dataset.threeState};});
- assert.ok(mobileReferenceMetrics.page<=mobileReferenceMetrics.viewport+1,'main reference does not cause mobile page overflow');
- assert.ok(mobileReferenceMetrics.left>=0&&mobileReferenceMetrics.right<=mobileReferenceMetrics.viewport+1,'main reference stays inside the mobile viewport');
- assert.ok(mobileReferenceMetrics.codes.every(code=>code.width>0&&code.right<=mobileReferenceMetrics.viewport+1&&code.scrollWidth<=code.clientWidth+1),'CDN URLs wrap cleanly on mobile');
- assert.ok(mobileReferenceMetrics.copyRight<=mobileReferenceMetrics.viewport+1,'copy action stays visible on mobile');
- await mobile.screenshot({path:resolve(output,'main-reference-mobile.png'),fullPage:true,animations:'disabled'});
- await mobile.locator('#advanced-library').scrollIntoViewIfNeeded();const width=await mobile.evaluate(()=>({viewport:document.documentElement.clientWidth,page:document.documentElement.scrollWidth}));
- assert.ok(width.page<=width.viewport+1,'advanced showcase must not cause page overflow: '+JSON.stringify(width));
- const colorDemo=mobile.locator('.demo').filter({has:mobile.locator('#color-picker-demo')});
- const codePanel=colorDemo.locator('ui-accordion.demo-code');await codePanel.locator('.ui-accordion-trigger').click();
- const codeMetrics=await codePanel.evaluate(el=>{const pre=el.querySelector('pre'),toolbar=el.querySelector('.demo-code-toolbar'),root=el.getBoundingClientRect(),code=pre.getBoundingClientRect(),copy=toolbar.getBoundingClientRect();return{viewport:document.documentElement.clientWidth,page:document.documentElement.scrollWidth,rootRight:root.right,codeLeft:code.left,codeRight:code.right,scrollWidth:pre.scrollWidth,clientWidth:pre.clientWidth,overflow:getComputedStyle(pre).overflowX,toolbarRight:copy.right,toolbarBottom:copy.bottom,codeTop:code.top};});
- assert.ok(codeMetrics.page<=codeMetrics.viewport+1,'opening example code does not widen the page');
- assert.ok(codeMetrics.rootRight<=codeMetrics.viewport+1&&codeMetrics.codeLeft>=0&&codeMetrics.codeRight<=codeMetrics.viewport+1,'code frame remains inside the viewport: '+JSON.stringify(codeMetrics));
- assert.equal(codeMetrics.overflow,'auto');assert.ok(codeMetrics.scrollWidth>codeMetrics.clientWidth,'long example lines scroll inside the code panel');
- assert.ok(codeMetrics.toolbarRight<=codeMetrics.viewport+1&&codeMetrics.toolbarBottom<=codeMetrics.codeTop+1,'Copy action sits in its own visible toolbar above the code');
- await mobile.screenshot({path:resolve(output,'example-code-mobile.png'),fullPage:true,animations:'disabled'});
- const mobileColor=mobile.locator('#color-picker-demo');await mobileColor.evaluate(el=>el.show());
- const mobileWheel=await mobile.locator('.ui-color-wheel').boundingBox();
- assert.ok(mobileWheel&&mobileWheel.width<=mobile.viewportSize().width-32,'color wheel fits a narrow viewport');
- await mobileColor.evaluate(el=>el.hide());
- await mobile.screenshot({path:resolve(output,'advanced-components-mobile.png'),fullPage:true,animations:'disabled'});
- assert.deepEqual(errors,[]);console.log('Playwright visual regression checks passed. Screenshots saved to test-results/visual/.');
-}finally{await browser.close();await new Promise(resolvePromise=>server.close(resolvePromise));}
+try {
+  const page = await browser.newPage({
+    viewport: { width: 1440, height: 960 },
+    deviceScaleFactor: 1,
+    reducedMotion: 'reduce'
+  });
+  page.on('pageerror', (error) => errors.push(error.message));
+
+  await page.goto('http://127.0.0.1:' + address.port + '/index.html', { waitUntil: 'domcontentloaded' });
+  await page.waitForSelector('.landing');
+  await page.waitForFunction(() => document.querySelector('#idx')?.data?.length >= 5);
+
+  const desktop = await page.evaluate(() => {
+    const shell = document.querySelector('.browser-shell').getBoundingClientRect();
+    const sidebar = document.querySelector('#sidebar').getBoundingClientRect();
+    const stage = document.querySelector('#stage').getBoundingClientRect();
+    return {
+      viewport: { width: innerWidth, height: innerHeight },
+      shell: { x: shell.x, y: shell.y, width: shell.width, height: shell.height },
+      sidebar: { x: sidebar.x, width: sidebar.width, height: sidebar.height },
+      stage: { x: stage.x, width: stage.width, height: stage.height },
+      pageWidth: document.documentElement.scrollWidth
+    };
+  });
+  assert.equal(desktop.shell.width, 1440);
+  assert.equal(desktop.shell.height, 960);
+  assert.equal(desktop.sidebar.width, 264);
+  assert.equal(desktop.stage.x, 264);
+  assert.equal(desktop.sidebar.height, 960);
+  assert.equal(desktop.stage.height, 960);
+  assert.ok(desktop.pageWidth <= desktop.viewport.width, 'desktop layout has no horizontal overflow');
+
+  const logo = page.locator('.brand img');
+  assert.ok(await logo.isVisible(), 'the actual repository logo is visible');
+  assert.equal(await logo.getAttribute('src'), './assets/logo.svg');
+  assert.ok(await page.locator('.landing').getByText('A small, considered foundation for browser interfaces.').isVisible());
+  assert.equal(await page.locator('ui-split-panel').count(), 0, 'the page shell has no adjustable divider');
+  assert.doesNotMatch(await page.locator('#idx').innerText(), /\b(?:null|undefined)\b/i, 'the data tree has no null labels');
+
+  await page.screenshot({ path: resolve(output, 'browser-home-dark.png'), fullPage: true, animations: 'disabled' });
+
+  await page.locator('#idx').evaluate((tree) => tree.select('ui-input'));
+  await page.waitForSelector('.component-page h1');
+  assert.equal(await page.locator('.component-page h1').innerText(), 'ui-input');
+  assert.ok(await page.locator('.component-page ui-input').isVisible());
+  await page.screenshot({ path: resolve(output, 'component-preview-dark.png'), fullPage: true, animations: 'disabled' });
+
+  await page.locator('#idx').evaluate((tree) => tree.select('ui-date-picker'));
+  const date = page.locator('.component-page ui-date-picker');
+  await date.evaluate((element) => element.show());
+  await page.waitForFunction(() => document.querySelector('.component-page ui-date-picker')?.open === true);
+  const dateGeometry = await date.evaluate((element) => {
+    const rect = element.popoverElement.panel.getBoundingClientRect();
+    return { x: rect.x, y: rect.y, width: rect.width, height: rect.height };
+  });
+  assert.ok(dateGeometry.width > 0 && dateGeometry.height > 0, 'date picker opens a visible calendar');
+  assert.ok(dateGeometry.x >= 0 && dateGeometry.x + dateGeometry.width <= 1440, 'date picker stays inside the viewport');
+  await date.evaluate((element) => element.hide());
+
+  await page.locator('#idx').evaluate((tree) => tree.select('ui-time-picker'));
+  const time = page.locator('.component-page ui-time-picker');
+  await time.evaluate((element) => element.show());
+  const dial = page.locator('[data-ui-floating-layer] .ui-time-dial').last();
+  await dial.waitFor({ state: 'visible' });
+  const dialBox = await dial.boundingBox();
+  assert.ok(dialBox && dialBox.width > 180 && Math.abs(dialBox.width - dialBox.height) < 1, 'analog dial is circular and fits desktop');
+  await page.screenshot({ path: resolve(output, 'analog-time-picker-desktop.png'), fullPage: true, animations: 'disabled' });
+  await time.evaluate((element) => element.hide());
+
+  await page.locator('#idx').evaluate((tree) => tree.select('ui-tree-view'));
+  const componentTree = page.locator('.component-page ui-tree-view');
+  assert.equal(await componentTree.evaluate((element) => element.visibleNodes().length), 5);
+  assert.doesNotMatch(await componentTree.innerText(), /\b(?:null|undefined)\b/i);
+
+  await page.locator('#idx').evaluate((tree) => tree.select('ui-split-panel'));
+  assert.equal(await page.locator('.component-page ui-split-panel').count(), 1, 'the split-panel component remains in the catalogue');
+  assert.equal(await page.locator('.browser-shell > ui-split-panel').count(), 0, 'the app shell remains fixed');
+
+  await page.locator('ui-button[icon="sun"]').first().click();
+  await page.waitForFunction(() => document.documentElement.getAttribute('data-ui-theme') === 'light');
+  await page.screenshot({ path: resolve(output, 'browser-light.png'), fullPage: true, animations: 'disabled' });
+
+  const mobile = await browser.newPage({
+    viewport: { width: 390, height: 844 },
+    deviceScaleFactor: 1,
+    reducedMotion: 'reduce'
+  });
+  mobile.on('pageerror', (error) => errors.push(error.message));
+  await mobile.goto('http://127.0.0.1:' + address.port + '/index.html', { waitUntil: 'domcontentloaded' });
+  await mobile.waitForSelector('.landing');
+  await mobile.waitForFunction(() => document.querySelector('#idx')?.data?.length >= 5);
+
+  const mobileInitial = await mobile.evaluate(() => ({
+    viewport: document.documentElement.clientWidth,
+    page: document.documentElement.scrollWidth,
+    sidebarOpen: document.querySelector('#sidebar').classList.contains('is-open'),
+    stage: document.querySelector('#stage').getBoundingClientRect().toJSON()
+  }));
+  assert.ok(mobileInitial.page <= mobileInitial.viewport + 1, 'mobile welcome page has no horizontal overflow');
+  assert.equal(mobileInitial.sidebarOpen, false, 'mobile navigation starts closed');
+  assert.equal(mobileInitial.stage.width, 390, 'the stage fills the mobile width');
+  await mobile.screenshot({ path: resolve(output, 'browser-home-mobile.png'), fullPage: true, animations: 'disabled' });
+
+  await mobile.locator('#mobile-menu').click();
+  assert.equal(await mobile.locator('#sidebar').evaluate((element) => element.classList.contains('is-open')), true);
+  await mobile.screenshot({ path: resolve(output, 'browser-navigation-mobile.png'), fullPage: true, animations: 'disabled' });
+  await mobile.locator('#idx').evaluate((tree) => tree.select('ui-input'));
+  await mobile.waitForSelector('.component-page h1');
+  assert.equal(await mobile.locator('#sidebar').evaluate((element) => element.classList.contains('is-open')), false, 'selecting a component closes mobile navigation');
+  const mobilePageWidth = await mobile.evaluate(() => document.documentElement.scrollWidth);
+  assert.ok(mobilePageWidth <= 391, 'component preview has no mobile horizontal overflow');
+  await mobile.screenshot({ path: resolve(output, 'component-preview-mobile.png'), fullPage: true, animations: 'disabled' });
+
+  await mobile.locator('#mobile-menu').click();
+  await mobile.locator('#mobile-overlay').click();
+  assert.equal(await mobile.locator('#sidebar').evaluate((element) => element.classList.contains('is-open')), false, 'backdrop closes mobile navigation');
+
+  assert.deepEqual(errors, [], 'no uncaught browser errors');
+  console.log('Playwright visual checks passed. Screenshots saved to test-results/visual/.');
+} finally {
+  await browser.close();
+  await new Promise((resolvePromise) => server.close(resolvePromise));
+}
