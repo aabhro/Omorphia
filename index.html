@@ -3,551 +3,60 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Omorphia · Component showcase</title>
-  <meta name="description" content="A dependency-free UI library with native custom elements and restrained directional border illumination.">
+  <meta name="color-scheme" content="dark light">
+  <title>Omorphia · Components</title>
+  <meta name="description" content="A dependency-free UI library built with native web components.">
   <meta name="theme-color" content="#0a0a0a">
-  <meta property="og:type" content="website">
-  <meta property="og:title" content="Omorphia · Component showcase">
-  <meta property="og:description" content="A dependency-free UI library with native custom elements and restrained directional border illumination.">
-  <link rel="icon" href="./favicon.svg" type="image/svg+xml">
-  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <meta property="og:title" content="Omorphia · Components">
+  <meta property="og:description" content="Explore the Omorphia component library.">
+  <link rel="icon" href="./assets/logo.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&display=swap">
-  <!-- The same two entry points developers use. Swap ./dist for https://cdn.jsdelivr.net/gh/aabhro/Omorphia@v1.4.0/dist to load from the CDN. -->
   <link rel="stylesheet" href="./dist/omorphia.min.css">
-  <link rel="stylesheet" href="./showcase/showcase.css">
-  <script type="importmap">
-    {
-      "imports": {
-        "three": "https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js",
-        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/"
-      }
-    }
-  </script>
+  <link rel="stylesheet" href="./showcase/browser.css">
 </head>
 <body class="ui-root">
-<div class="shell">
-  <ui-sidebar id="nav" heading="Omorphia" collapsible label="Showcase sections">
-    <ui-sidebar-item icon="type" href="#type">Typography</ui-sidebar-item>
-    <ui-sidebar-item icon="palette" href="#buttons">Buttons</ui-sidebar-item>
-    <ui-sidebar-item icon="pencil" href="#inputs">Inputs</ui-sidebar-item>
-    <ui-sidebar-item icon="menu" href="#navigation">Navigation</ui-sidebar-item>
-    <ui-sidebar-item icon="bell" href="#feedback">Feedback</ui-sidebar-item>
-    <ui-sidebar-item icon="layers" href="#containers">Containers</ui-sidebar-item>
-    <ui-sidebar-item icon="command">Advanced
-      <ui-sidebar-item href="#palette">Command palette</ui-sidebar-item>
-      <ui-sidebar-item href="#search">Search</ui-sidebar-item>
-      <ui-sidebar-item href="#sidemenu">Side menu</ui-sidebar-item>
-      <ui-sidebar-item href="#advanced-library">New components</ui-sidebar-item>
-    </ui-sidebar-item>
-    <ui-sidebar-item icon="sparkles" href="#effects">Effects</ui-sidebar-item>
-  </ui-sidebar>
+  <div class="browser-shell">
+    <aside class="sidebar" id="sidebar" aria-label="Component navigation">
+      <a class="brand" id="home" href="./" aria-label="Omorphia home">
+        <img src="./assets/logo.svg" alt="">
+        <span>Omorphia</span>
+      </a>
+      <ui-input id="filter" type="search" icon="search" placeholder="Filter components" label="Filter components" clearable></ui-input>
+      <ui-tree-view id="idx" label="Components" selectable></ui-tree-view>
+      <p id="tree-empty" hidden>No matching components.</p>
+      <div class="side-foot">
+        <ui-popover placement="top-start">
+          <ui-button slot="trigger" variant="subtle" icon="palette" label="Page accent color"></ui-button>
+          <div class="accent-content">
+            <ui-color-picker id="accent" label="Accent" value="#f5f5f5" presets="#f5f5f5,#a3a3a3,#737373,#d4d4d4"></ui-color-picker>
+            <ui-button id="accent-reset" variant="subtle" size="sm">Reset accent</ui-button>
+          </div>
+        </ui-popover>
+        <ui-tooltip content="Switch between light and dark" placement="top">
+          <ui-button variant="subtle" icon="sun" label="Toggle theme" onclick="Omorphia.theme.toggle()"></ui-button>
+        </ui-tooltip>
+        <ui-tooltip content="Open the GitHub repository" placement="top">
+          <ui-button variant="subtle" icon="external-link" label="GitHub repository" onclick="window.open('https://github.com/aabhro/Omorphia','_blank','noopener')"></ui-button>
+        </ui-tooltip>
+      </div>
+    </aside>
 
-  <div class="main">
-    <div class="topbar">
-      <ui-button class="menu-btn" variant="subtle" icon="menu" label="Open navigation" data-ui-toggle="#nav"></ui-button>
-      <span class="grow"></span>
-      <ui-button icon="search" onclick="document.querySelector('ui-command-palette').open()"><span class="cmd-label">Search</span> <span class="ui-kbd" data-ui-shortcut>Ctrl + Shift + K</span></ui-button>
-      <ui-tooltip content="Toggle light / dark" placement="bottom"><ui-button variant="subtle" icon="sun" label="Toggle theme" onclick="Omorphia.theme.toggle()"></ui-button></ui-tooltip>
-      <ui-button variant="subtle" icon="external-link" onclick="window.open('https://github.com/aabhro/Omorphia','_blank','noopener')">GitHub</ui-button>
+    <div class="mobile-overlay" id="mobile-overlay" hidden></div>
+    <div class="mobilebar">
+      <ui-button id="mobile-menu" variant="subtle" icon="menu" label="Open component navigation" aria-controls="sidebar" aria-expanded="false"></ui-button>
     </div>
-
-    <header class="hero">
-      <div class="hero-copy">
-        <h1 class="ui-display">Interfaces shaped by light.</h1>
-        <p>Omorphia is a dependency-free UI library for websites. Use one stylesheet, one script, and native custom elements. Directional illumination adds a restrained highlight without turning every surface into an outline.</p>
-      </div>
-      <section class="main-reference" id="main-reference" aria-label="Omorphia CDN installation" data-three-state="pending">
-        <div class="main-reference-stage" id="main-reference-stage">
-          <article class="main-reference-card ui-edge ui-edge--soft" id="main-reference-card" aria-labelledby="main-reference-title">
-            <div class="main-reference-extrusion" aria-hidden="true"></div>
-            <div class="main-reference-card-head">
-              <div class="main-reference-heading">
-                <p class="main-reference-label">Main reference · CDN</p>
-                <h2 class="main-reference-title" id="main-reference-title">One stylesheet. One script.</h2>
-              </div>
-              <ui-button id="main-reference-copy" variant="subtle" size="sm" icon="copy">Copy both</ui-button>
-            </div>
-            <p class="main-reference-description">Add both files to your page to get started.</p>
-            <div class="main-reference-files" role="group" aria-label="Omorphia CDN files">
-              <section class="main-reference-file" aria-labelledby="main-reference-css-label">
-                <div class="main-reference-file-head">
-                  <div class="main-reference-file-name"><strong id="main-reference-css-label">Stylesheet</strong><span>CSS</span></div>
-                  <a class="main-reference-open" href="https://cdn.jsdelivr.net/gh/aabhro/Omorphia@v1.4.0/dist/omorphia.min.css" target="_blank" rel="noopener noreferrer" aria-label="Open the Omorphia stylesheet on jsDelivr">Open file <ui-icon name="external-link" size="13"></ui-icon></a>
-                </div>
-                <pre class="main-reference-code"><code data-reference-code="css">&lt;link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/aabhro/Omorphia@v1.4.0/dist/omorphia.min.css"&gt;</code></pre>
-              </section>
-              <section class="main-reference-file" aria-labelledby="main-reference-js-label">
-                <div class="main-reference-file-head">
-                  <div class="main-reference-file-name"><strong id="main-reference-js-label">Script</strong><span>JavaScript</span></div>
-                  <a class="main-reference-open" href="https://cdn.jsdelivr.net/gh/aabhro/Omorphia@v1.4.0/dist/omorphia.min.js" target="_blank" rel="noopener noreferrer" aria-label="Open the Omorphia JavaScript bundle on jsDelivr">Open file <ui-icon name="external-link" size="13"></ui-icon></a>
-                </div>
-                <pre class="main-reference-code"><code data-reference-code="js">&lt;script src="https://cdn.jsdelivr.net/gh/aabhro/Omorphia@v1.4.0/dist/omorphia.min.js"&gt;&lt;/script&gt;</code></pre>
-              </section>
-            </div>
-          </article>
-        </div>
-      </section>
-    </header>
-
-    <section class="block" id="type">
-      <header><h2 class="ui-h1">Typography</h2><p>One sans-serif stack at every size. Nothing below 12px, and no monospace outside code blocks.</p></header>
-      <div class="demo"><div class="demo-title">Scale</div><template>
-        <div class="ui-stack ui-gap-3">
-          <p class="ui-display">Display 36</p>
-          <p class="ui-h1">Heading 1 · 26</p>
-          <p class="ui-h2">Heading 2 · 20</p>
-          <p class="ui-h3">Heading 3 · 16</p>
-          <p class="ui-body">Body text at 14px with a comfortable 1.6 line height for reading long passages in interface copy.</p>
-          <p class="ui-small ui-muted">Small and muted, for descriptions and metadata · 13px.</p>
-          <p class="ui-caption ui-faint">Caption · 12px, still a proportional font.</p>
-          <p class="ui-body">Press <span class="ui-kbd">Ctrl</span> <span class="ui-kbd">K</span> · <a class="ui-link" href="#type">a link</a> · <span class="ui-code">inline code</span></p>
-        </div></template></div>
-    </section>
-
-    <section class="block" id="buttons">
-      <header><h2 class="ui-h1">Buttons</h2><p>Use the <span class="ui-code">&lt;ui-button&gt;</span> element, or put the <span class="ui-code">ui-btn</span> classes on a native button.</p></header>
-      <div class="demo"><div class="demo-title">Variants</div><template>
-        <ui-button variant="primary">Save changes</ui-button>
-        <ui-button variant="secondary">Cancel</ui-button>
-        <ui-button variant="subtle">Skip for now</ui-button>
-        <ui-button variant="destructive" icon="trash-2">Delete project</ui-button></template></div>
-      <div class="demo"><div class="demo-title">Sizes, icons and states</div><template>
-        <ui-button size="sm" variant="primary">Small</ui-button>
-        <ui-button variant="primary">Medium</ui-button>
-        <ui-button size="lg" variant="primary">Large</ui-button>
-        <ui-button icon="download">Download</ui-button>
-        <ui-button icon-end="arrow-right">Continue</ui-button>
-        <ui-button icon="plus" label="Add item"></ui-button>
-        <ui-button variant="subtle" icon="ellipsis" label="More options"></ui-button>
-        <ui-button variant="primary" loading>Saving</ui-button>
-        <ui-button disabled>Unavailable</ui-button></template></div>
-      <div class="demo"><div class="demo-title">Native markup, no JavaScript</div><template>
-          <ui-button variant="primary">Primary</ui-button>
-          <ui-button variant="secondary" size="sm">Secondary</ui-button>
-          <span class="ui-btn-group">
-            <ui-button size="sm">Day</ui-button>
-            <ui-button size="sm">Week</ui-button>
-            <ui-button size="sm">Month</ui-button>
-          </span>
-        </template></div>
-    </section>
-
-    <section class="block" id="inputs">
-      <header><h2 class="ui-h1">Inputs</h2><p>Text-like controls use a wrapper so the illumination can follow its shape; focus sharpens the edge without changing its shape.</p></header>
-      <div class="cols">
-        <div class="demo" data-layout="stack"><div class="demo-title">Text, search, textarea, select</div><template>
-          <div class="ui-field">
-            <span class="ui-label">Project name</span>
-            <ui-input id="i-name" name="project-name" icon="folder" placeholder="Untitled project" label="Project name"></ui-input>
-            <p class="ui-hint">Shown on invoices and in the sidebar.</p>
-          </div>
-          <div class="ui-field">
-            <span class="ui-label">Search</span>
-            <ui-input id="i-q" name="project-search" type="search" icon="search" placeholder="Search projects" label="Search projects"></ui-input>
-          </div>
-          <div class="ui-field">
-            <span class="ui-label">Notes</span>
-            <ui-textarea id="i-t" name="project-notes" rows="3" maxlength="180" placeholder="Anything the team should know" label="Project notes"></ui-textarea>
-          </div>
-          <div class="ui-field">
-            <span class="ui-label">Region</span>
-            <ui-select id="i-s" name="region" searchable placeholder="Choose a region" label="Region">
-              <ui-option value="fra" description="Europe" icon="globe">Europe (Frankfurt)</ui-option>
-              <ui-option value="iad" description="North America" icon="globe">US East (Virginia)</ui-option>
-              <ui-option value="sin" description="Asia Pacific" icon="globe">Asia Pacific (Singapore)</ui-option>
-            </ui-select>
-          </div>
-        </template></div>
-        <div class="demo" data-layout="stack"><div class="demo-title">Choices, switches, range</div><template>
-          <ui-checkbox id="choice-deploys" name="updates" value="deploys" label="Email me about deploys" checked></ui-checkbox>
-          <ui-checkbox id="choice-weekly" name="updates" value="weekly" label="Weekly summary"></ui-checkbox>
-          <div class="ui-stack ui-gap-2" role="group" aria-label="Plan">
-            <ui-radio id="choice-starter" name="plan" value="starter" label="Starter" checked></ui-radio>
-            <ui-radio id="choice-team" name="plan" value="team" label="Team"></ui-radio>
-          </div>
-          <ui-switch name="auto-deploy" value="yes" label="Auto-deploy main" checked></ui-switch>
-          <ui-switch name="preview-builds" value="yes" label="Preview builds (plan upgrade)" disabled></ui-switch>
-          <div class="ui-field">
-            <span class="ui-label">Concurrency <output class="ui-muted" id="range-out">40</output></span>
-            <ui-range id="range-demo" name="concurrency" label="Concurrency" min="0" max="100" value="40"></ui-range>
-          </div>
-        </template></div>
-      </div>
-      <div class="demo"><div class="demo-title">Validation states (try an invalid email)</div><template>
-          <form class="fx-validate ui-row" style="align-items:flex-start" novalidate>
-            <div class="ui-field" style="width:300px">
-              <span class="ui-label">Email</span>
-              <ui-input id="v-mail" name="validation-email" type="email" icon="mail" placeholder="you@company.com" label="Email"></ui-input>
-              <p class="ui-hint" id="v-help">We only use this for receipts.</p>
-              <p class="ui-error-text" id="v-err">Enter an email like name@company.com.</p>
-              <p class="ui-success-text">Looks good.</p>
-            </div>
-            <ui-button type="submit" variant="primary" style="margin-top:22px">Validate</ui-button>
-          </form>
-        </template></div>
-    </section>
-
-    <section class="block" id="navigation">
-      <header><h2 class="ui-h1">Navigation</h2></header>
-      <div class="demo"><div class="demo-title">Breadcrumbs and links</div><template>
-        <ol class="ui-crumbs" aria-label="Breadcrumb"><li class="ui-crumb"><a href="#navigation">Projects</a></li><li class="ui-crumb"><a href="#navigation">Atlas</a></li><li class="ui-crumb"><span aria-current="page">Settings</span></li></ol>
-        <nav class="ui-nav" aria-label="Sections"><a class="ui-nav-link" href="#navigation" aria-current="page"><ui-icon name="house"></ui-icon>Overview</a><a class="ui-nav-link" href="#navigation"><ui-icon name="chart-column"></ui-icon>Analytics</a><a class="ui-nav-link" href="#navigation"><ui-icon name="settings"></ui-icon>Settings</a></nav></template></div>
-      <div class="demo"><div class="demo-title">Tabs</div><template>
-        <ui-tabs value="overview" style="width:100%">
-          <ui-tab label="Overview" value="overview" icon="layers"><p class="ui-body ui-muted">Arrow keys, Home and End move between tabs.</p></ui-tab>
-          <ui-tab label="Activity" value="activity" icon="clock"><p class="ui-body ui-muted">Panels are the <span class="ui-code">ui-tab</span> elements themselves.</p></ui-tab>
-          <ui-tab label="Billing" value="billing" icon="lock" disabled>Hidden</ui-tab>
-        </ui-tabs></template></div>
-      <div class="demo"><div class="demo-title">Pagination</div><template>
-        <ui-pagination id="pg" total="24" page="6"></ui-pagination><span class="ui-small ui-muted" id="pg-out" aria-live="polite">Page 6</span></template></div>
-      <div class="demo"><div class="demo-title">Dropdown menu</div><template>
-          <ui-dropdown id="actions-menu" placement="bottom-start">
-            <ui-button slot="trigger" icon-end="chevron-down">Actions</ui-button>
-            <div class="ui-menu-label">Project</div>
-            <ui-menu-item value="rename" icon="pencil" shortcut="R" label="Rename"></ui-menu-item>
-            <ui-menu-item value="duplicate" icon="copy" label="Duplicate"></ui-menu-item>
-            <ui-menu-item value="share" icon="link" label="Share (disabled)" disabled></ui-menu-item>
-            <ui-menu-item value="delete" icon="trash-2" label="Delete" destructive></ui-menu-item>
-          </ui-dropdown>
-        </template></div>
-    </section>
-
-    <section class="block" id="feedback">
-      <header><h2 class="ui-h1">Feedback and information</h2></header>
-      <div class="demo"><div class="demo-title">Tooltips</div><template>
-          <ui-tooltip content="Copy to clipboard"><ui-button icon="copy">Copy</ui-button></ui-tooltip>
-          <ui-tooltip content="Appears below" placement="bottom"><ui-button variant="subtle" icon="info" label="Info"></ui-button></ui-tooltip>
-          <ui-tooltip content="Also on keyboard focus" placement="right"><ui-button variant="secondary">Focus me</ui-button></ui-tooltip>
-        </template></div>
-      <div class="demo"><div class="demo-title">Toast notifications</div><template>
-        <ui-button onclick="Omorphia.toast({ title: 'Changes saved', description: 'Atlas is up to date.', variant: 'success' })">Success</ui-button>
-        <ui-button onclick="Omorphia.toast({ title: 'Deploy failed', description: 'Build exited with code 1.', variant: 'danger', duration: 8000 })">Error</ui-button>
-        <ui-button onclick="Omorphia.toast({ title: 'Project archived', variant: 'info', action: { label: 'Undo', onClick: () => Omorphia.toast('Restored') } })">With action</ui-button>
-        <ui-button onclick="Omorphia.toast({ title: 'Storage almost full', variant: 'warning', duration: 0 })">Sticky</ui-button></template></div>
-      <div class="demo" data-layout="stack"><div class="demo-title">Alerts</div><template>
-        <div class="ui-alert ui-alert--info" role="status"><ui-icon name="info"></ui-icon><div><p class="ui-alert-title">Scheduled maintenance</p><p class="ui-alert-desc">Saturday 02:00–03:00 UTC. Deploys will queue.</p></div></div>
-        <div class="ui-alert ui-alert--success" role="status"><ui-icon name="circle-check"></ui-icon><div><p class="ui-alert-title">Domain verified</p></div></div>
-        <div class="ui-alert ui-alert--warning" role="alert"><ui-icon name="triangle-alert"></ui-icon><div><p class="ui-alert-title">Token expires in 3 days</p><p class="ui-alert-desc">Rotate it under Settings to avoid failed builds.</p></div></div>
-        <div class="ui-alert ui-alert--danger" role="alert"><ui-icon name="circle-x"></ui-icon><div><p class="ui-alert-title">Payment declined</p><p class="ui-alert-desc">Update your card to keep your team's projects online.</p></div></div></template></div>
-      <div class="demo"><div class="demo-title">Badges and status</div><template>
-        <span class="ui-badge">Draft</span><span class="ui-badge ui-badge--accent">New</span><span class="ui-badge ui-badge--success"><ui-icon name="check"></ui-icon>Passing</span><span class="ui-badge ui-badge--warning">Review</span><span class="ui-badge ui-badge--danger">Failed</span><span class="ui-badge ui-badge--info">Beta</span>
-        <span class="ui-status ui-status--online">Operational</span><span class="ui-status ui-status--away">Degraded</span><span class="ui-status ui-status--busy">Outage</span><span class="ui-status ui-status--online ui-status--live">Live</span></template></div>
-      <div class="demo" data-layout="stack"><div class="demo-title">Progress, spinner, skeleton</div><template>
-        <div class="ui-progress" role="progressbar" aria-label="Upload" aria-valuenow="64" aria-valuemin="0" aria-valuemax="100" style="--value:64"><div class="ui-progress-bar"></div></div>
-        <div class="ui-progress ui-progress--indeterminate" role="progressbar" aria-label="Loading"><div class="ui-progress-bar"></div></div>
-        <div class="ui-row"><span class="ui-spinner" role="status" aria-label="Loading"></span><span class="ui-small ui-muted">Syncing…</span></div>
-        <div class="ui-row ui-row--nowrap"><span class="ui-skeleton ui-skeleton--circle"></span><div class="ui-grow ui-stack ui-gap-2"><span class="ui-skeleton ui-skeleton--title"></span><span class="ui-skeleton"></span><span class="ui-skeleton" style="width:80%"></span></div></div></template></div>
-    </section>
-
-    <section class="block" id="containers">
-      <header><h2 class="ui-h1">Containers and layout</h2></header>
-      <div class="cols">
-        <div class="demo"><div class="demo-title">Cards and avatars</div><template>
-          <article class="ui-card" style="width:100%">
-            <header class="ui-card-header"><span class="ui-avatar" data-status="online">AL</span><div><h3 class="ui-card-title">Ada Lovelace</h3><p class="ui-card-desc">Platform engineering</p></div></header>
-            <div class="ui-card-body ui-small ui-muted">Maintains the build pipeline and reviews infrastructure changes.</div>
-            <footer class="ui-card-footer"><ui-button size="sm" variant="primary">Message</ui-button><ui-button size="sm" variant="subtle">Profile</ui-button></footer>
-          </article>
-          <div class="ui-avatar-group"><span class="ui-avatar ui-avatar--sm">GH</span><span class="ui-avatar ui-avatar--sm">AT</span><span class="ui-avatar ui-avatar--sm">MH</span><span class="ui-avatar ui-avatar--sm">+4</span></div></template></div>
-        <div class="demo" data-layout="stack"><div class="demo-title">Stack, row, divider, collapsible</div><template>
-          <div class="ui-row"><span class="ui-badge">One</span><span class="ui-divider ui-divider--vertical"></span><span class="ui-badge">Two</span></div>
-          <div class="ui-divider">or</div>
-          <ui-accordion>
-            <ui-accordion-item heading="What is included?" value="included" open>Native custom elements, reusable motion, accessible controls, and the neutral theme are included.</ui-accordion-item>
-            <ui-accordion-item heading="Can I theme it?" value="theme">Yes. Colours, spacing, radii, and durations are CSS variables.</ui-accordion-item>
-          </ui-accordion>
-        </template></div>
-      </div>
-      <div class="demo"><div class="demo-title">Modal and popover</div><template>
-          <ui-modal id="invite-modal" heading="Invite teammates">
-            They'll get an email with a link to join Atlas. Press Escape or click outside to dismiss.
-            <div class="ui-field" style="margin-top:16px">
-              <span class="ui-label">Email address</span>
-              <ui-input id="inv" name="invite-email" type="email" icon="mail" placeholder="name@company.com" label="Invite email"></ui-input>
-            </div>
-            <div slot="footer">
-              <ui-button variant="subtle" onclick="this.closest('ui-modal').close()">Cancel</ui-button>
-              <ui-button variant="primary" icon="send" onclick="this.closest('ui-modal').close('sent'); Omorphia.toast({title:'Invitation sent', variant:'success'})">Send invite</ui-button>
-            </div>
-          </ui-modal>
-          <ui-button variant="primary" onclick="document.getElementById('invite-modal').show()">Invite teammates</ui-button>
-          <ui-button variant="destructive" onclick="Omorphia.confirm({ title: 'Delete project?', message: 'This permanently removes Atlas and its deploy history.', confirmLabel: 'Delete project', destructive: true }).then(ok => Omorphia.toast({ title: ok ? 'Project deleted' : 'Kept the project', variant: ok ? 'danger' : 'info' }))">Confirm dialog</ui-button>
-          <ui-popover placement="bottom-start">
-            <ui-button slot="trigger" icon="settings">Display options</ui-button>
-            <div class="ui-stack ui-gap-3 demo-popover-content">
-              <p class="ui-h3">Display</p>
-              <ui-switch name="compact" label="Compact rows" checked></ui-switch>
-              <ui-switch name="show-ids" label="Show IDs"></ui-switch>
-            </div>
-          </ui-popover>
-          <div class="demo-nested-floats">
-            <p class="ui-small ui-muted">Nested popover test</p>
-            <ui-popover id="nested-popover-outer" placement="bottom-start">
-              <ui-button slot="trigger" variant="secondary" icon="layers">Open layered panel</ui-button>
-              <div class="demo-popover-content">
-                <p class="ui-h3">Workspace options</p>
-                <p class="ui-small ui-muted">This panel stays open while a child panel is active.</p>
-                <ui-switch name="dense-layout" label="Dense layout"></ui-switch>
-                <ui-popover id="nested-popover-inner" placement="right-start">
-                  <ui-button slot="trigger" size="sm" variant="subtle" icon-end="chevron-right">More options</ui-button>
-                  <div class="demo-popover-content demo-popover-content--nested">
-                    <p class="ui-h3">Advanced options</p>
-                    <ui-checkbox name="confirm-delete" label="Confirm destructive actions" checked></ui-checkbox>
-                    <ui-switch name="show-preview" label="Show preview"></ui-switch>
-                  </div>
-                </ui-popover>
-              </div>
-            </ui-popover>
-          </div>
-        </template></div>
-    </section>
-
-    <section class="block" id="advanced">
-      <header><h2 class="ui-h1">Advanced components</h2><p>Custom controls and floating surfaces that share Omorphia's keyboard, motion, and theme systems.</p></header>
-      <div class="demo" id="palette"><div class="demo-title">Command palette · Ctrl + Shift + K / ⌘ + Shift + K</div><template>
-        <ui-button icon="command" onclick="document.querySelector('ui-command-palette').open()">Open command palette</ui-button>
-        <span class="ui-small ui-muted">Or press <span class="ui-kbd">Ctrl</span> <span class="ui-kbd">Shift</span> <span class="ui-kbd">K</span> anywhere on this page. Try “theme”, “btn” or a typo.</span>
-        <script type="text/plain">
-          Omorphia.commands.register([
-            { id: 'new', label: 'New project', group: 'Actions', icon: 'plus', shortcut: 'N', onSelect: () => createProject() },
-            { id: 'docs', label: 'Open documentation', group: 'Links', icon: 'book-open', href: '/docs' },
-          ]);
-        </script></template></div>
-      <div class="cols" id="search">
-        <div class="demo" data-layout="stack"><div class="demo-title">Local data + suggestions</div><template>
-          <ui-search id="search-local" autocomplete placeholder="Search fruit…"></ui-search>
-          <p class="ui-hint">Focus the empty field for suggestions. ↑ ↓ Enter, Esc to close, Esc again to clear.</p></template></div>
-        <div class="demo" data-layout="stack"><div class="demo-title">Async source, loading and empty states</div><template>
-          <ui-search id="search-async" autocomplete placeholder="Search remote (700 ms)…"></ui-search>
-          <p class="ui-hint">Type “zzz” for the empty state. Stale requests are aborted.</p></template></div>
-        <div class="demo" data-layout="stack"><div class="demo-title">Custom suggestion rendering</div><template>
-          <ui-search id="search-custom" autocomplete min-chars="1" placeholder="Find a teammate…"></ui-search></template></div>
-      </div>
-      
-      <div class="demo" id="pickers" data-layout="stack"><div class="demo-title">Date and time pickers</div><template>
-        <div class="picker-demo-frame" id="picker-clip-stage">
-          <div class="picker-demo-unit">
-            <span class="picker-demo-label">Deployment date</span>
-            <ui-date-picker id="date-demo" name="deployment-date" value="2026-11-20" min="2026-01-01" max="2027-12-31" week-start="1" placement="bottom-start" label="Deployment date"></ui-date-picker>
-            <div class="picker-demo-readout"><span>Selected date</span><output id="date-demo-output">2026-11-20</output></div>
-          </div>
-          <div class="picker-demo-unit">
-            <span class="picker-demo-label">Basic time picker</span>
-            <ui-time-picker id="time-demo" name="maintenance-time" value="14:30" format="12h" step="5" placement="bottom-end" label="Basic time picker"></ui-time-picker>
-            <div class="picker-demo-readout"><span>Selected time</span><output id="time-demo-output">2:30 PM</output></div>
-          </div>
-        </div>
-        <p class="ui-hint picker-demo-hint">The controls sit inside a clipped frame on purpose. Open either picker to see its panel escape the frame and stay above nearby content. Choose a time by clicking or dragging around the analog dial, or type it directly. The date picker supports arrow keys, Home, End, Page Up and Page Down.</p>
-      </template></div>
-      <div class="demo" id="drawer-demo"><div class="demo-title">Drawer · four edges, three sizes</div><template>
-        <ui-button variant="secondary" icon="panel-left" onclick="document.getElementById('settings-drawer').show()">Open settings drawer</ui-button>
-        <ui-drawer id="settings-drawer" heading="Project settings" placement="right" size="md">
-          <p class="ui-body">A custom off-canvas surface with a focus trap, scroll lock, Escape handling, and focus restoration.</p>
-          <div class="ui-field">
-            <span class="ui-label">Project name</span>
-            <ui-input name="drawer-project" label="Project name" value="Atlas"></ui-input>
-          </div>
-          <div slot="footer">
-            <ui-button variant="subtle" onclick="document.getElementById('settings-drawer').close('cancel')">Cancel</ui-button>
-            <ui-button variant="primary" onclick="document.getElementById('settings-drawer').close('save'); Omorphia.toast({title:'Settings saved',variant:'success'})">Save changes</ui-button>
-          </div>
-        </ui-drawer>
-      </template></div>
-
-      <div class="demo" id="sidemenu"><div class="demo-title">Side menu · collapsible, nested, responsive</div><template>
-        <div style="display:flex;width:100%;height:360px;background:var(--ui-bg-inset);border-radius:var(--ui-radius-lg);padding:8px;gap:8px;overflow:hidden">
-          <ui-sidebar collapsible breakpoint="1" heading="Workspace" width="230px" style="position:static;height:100%;--ui-sidebar-radius:12px">
-            <ui-sidebar-item icon="house" href="#sidemenu" active>Dashboard</ui-sidebar-item>
-            <ui-sidebar-item icon="folder" expanded>Projects
-              <ui-sidebar-item href="#sidemenu">Atlas</ui-sidebar-item>
-              <ui-sidebar-item href="#sidemenu">Meridian</ui-sidebar-item>
-            </ui-sidebar-item>
-            <ui-sidebar-item icon="users" href="#sidemenu">Team</ui-sidebar-item>
-            <ui-sidebar-item icon="settings" href="#sidemenu">Settings</ui-sidebar-item>
-          </ui-sidebar>
-          <div class="ui-grow ui-small ui-muted" style="padding:16px">Use ↑ ↓ to move, → ← to expand or collapse groups, and the Collapse button to shrink to icons. The page sidebar switches to an off-canvas drawer below 768px.</div>
-        </div></template></div>
-    </section>
-
-
-    <section class="block" id="advanced-library">
-      <header><h2 class="ui-h1">Advanced component set</h2><p>Configurable, theme-aware controls for files, data, workflows, and rich interaction. Every example below is a registered Omorphia element.</p></header>
-      <div class="demo" data-layout="stack"><div class="demo-title">Guided tour</div><template>
-        <ui-tour id="tour-demo"></ui-tour>
-        <ui-button variant="secondary" onclick="document.getElementById('tour-demo').start()">Start guided tour</ui-button>
-        <p class="ui-hint">Tour steps target existing elements and can be advanced by keyboard or buttons.</p>
-      </template></div>
-      <div class="cols">
-        <div class="demo" data-layout="stack"><div class="demo-title">File upload</div><template>
-          <ui-file-upload id="file-upload-demo" name="attachments" accept=".pdf,image/*" multiple max-files="4" max-size="5242880" label="Drop files here" hint="PDF or image files · up to 5 MB each"></ui-file-upload>
-        </template></div>
-        <div class="demo" data-layout="stack"><div class="demo-title">Advanced color picker</div><template>
-          <ui-color-picker id="color-picker-demo" name="brand-color" label="Brand color" value="#b58bbf" alpha></ui-color-picker>
-          <p class="ui-hint" id="color-picker-output">Choose a hue on the wheel, fine-tune saturation and brightness, then set opacity or enter a hex value.</p>
-        </template></div>
-        <div class="demo" data-layout="stack"><div class="demo-title">Searchable combobox</div><template>
-          <ui-combobox id="combobox-demo" name="environment" label="Environment" placeholder="Search environments…" min-chars="1" allow-create></ui-combobox>
-          <p class="ui-hint">Local suggestions, optional async source, and user-created values.</p>
-        </template></div>
-        <div class="demo" data-layout="stack"><div class="demo-title">Grouped multi-select</div><template>
-          <ui-multi-select id="multi-select-demo" name="members" label="Team members" placeholder="Choose teammates">
-            <ui-option value="ada" group="Engineering">Ada Lovelace</ui-option>
-            <ui-option value="alan" group="Engineering">Alan Turing</ui-option>
-            <ui-option value="grace" group="Research">Grace Hopper</ui-option>
-            <ui-option value="margaret" group="Research">Margaret Hamilton</ui-option>
-          </ui-multi-select>
-          <p class="ui-hint">Selected items appear as removable chips.</p>
-        </template></div>
-        <div class="demo" data-layout="stack"><div class="demo-title">Number input</div><template>
-          <ui-number-input id="number-demo" name="quantity" label="Quantity" value="2" min="0" max="25" step="0.25" precision="2"></ui-number-input>
-          <p class="ui-hint">Steppers, bounds, keyboard editing, and decimal precision.</p>
-        </template></div>
-        <div class="demo" data-layout="stack"><div class="demo-title">OTP verification</div><template>
-          <ui-otp-input id="otp-demo" name="verification-code" label="Verification code" length="6" autocomplete="one-time-code"></ui-otp-input>
-          <p class="ui-hint">Paste a complete code or enter each digit. Arrow keys and Backspace move between segments.</p>
-        </template></div>
-      </div>
-      <div class="demo" data-layout="stack"><div class="demo-title">Rich text editor</div><template>
-        <ui-rich-text-editor id="rich-editor-demo" name="description" label="Description" placeholder="Write a formatted description…" value="&lt;p&gt;Use the toolbar or keyboard shortcuts to &lt;strong&gt;format text&lt;/strong&gt;.&lt;/p&gt;"></ui-rich-text-editor>
-      </template></div>
-      <div class="demo" data-layout="stack"><div class="demo-title">Sortable data table</div><template>
-        <ui-data-table id="data-table-demo" page-size="3" selectable sortable filterable label="Project data"></ui-data-table>
-      </template></div>
-      <div class="cols">
-        <div class="demo" data-layout="stack"><div class="demo-title">Tree view</div><template>
-          <ui-tree-view id="tree-view-demo" label="Project files" selectable multiple drag-drop></ui-tree-view>
-          <p class="ui-hint">Use arrow keys to navigate. Drag a row onto a folder to move it.</p>
-        </template></div>
-        <div class="demo" data-layout="stack"><div class="demo-title">Resizable split panel</div><template>
-          <ui-split-panel id="split-panel-demo" direction="horizontal" sizes="42,58" min-size="24" max-size="76" storage-key="showcase-split" style="height:190px">
-            <div slot="start" class="ui-split-sample"><strong>Navigation</strong><p class="ui-small ui-muted">Projects<br>Documents<br>Settings</p></div>
-            <div slot="end" class="ui-split-sample"><strong>Details</strong><p class="ui-small ui-muted">Drag the divider or use the arrow keys to resize both panes.</p></div>
-          </ui-split-panel>
-        </template></div>
-      </div>
-      <div class="demo" data-layout="stack"><div class="demo-title">Multi-stage stepper</div><template>
-        <ui-stepper id="stepper-demo" linear>
-          <ui-step label="Details" value="details"><p class="ui-body">Enter the basic project details.</p><ui-input label="Project name" value="Atlas"></ui-input></ui-step>
-          <ui-step label="Review" value="review"><p class="ui-body">Review the project settings before continuing.</p><ui-checkbox label="I have reviewed these details" checked></ui-checkbox></ui-step>
-          <ui-step label="Complete" value="complete"><p class="ui-body">The setup is ready to finish.</p></ui-step>
-        </ui-stepper>
-      </template></div>
-      <div class="cols">
-        <div class="demo" data-layout="stack"><div class="demo-title">Timeline</div><template>
-          <ui-timeline>
-            <ui-timeline-item title="Workspace created" time="09:30" status="complete" icon="check">The project workspace was created.</ui-timeline-item>
-            <ui-timeline-item title="Build running" time="10:15" status="current" icon="loader">Dependencies are being installed.</ui-timeline-item>
-            <ui-timeline-item title="Deployment" time="Pending">Waiting for the build to finish.</ui-timeline-item>
-          </ui-timeline>
-        </template></div>
-        <div class="demo" data-layout="stack"><div class="demo-title">Rating</div><template>
-          <ui-rating id="rating-demo" name="product-rating" label="Rate this experience" value="3.5" max="5" allow-half show-value></ui-rating>
-          <p class="ui-hint">Supports whole and half-star values, read-only state, and keyboard adjustment.</p>
-        </template></div>
-      </div>
-      <div class="cols">
-        <div class="demo" data-layout="stack"><div class="demo-title">Skeleton loading</div><template>
-          <ui-skeleton variant="text" lines="3" width="100%" height="10px"></ui-skeleton>
-          <ui-skeleton variant="avatar" width="44px" height="44px"></ui-skeleton>
-          <ui-skeleton variant="image" width="100%" height="90px"></ui-skeleton>
-        </template></div>
-        <div class="demo" data-layout="stack"><div class="demo-title">Empty state</div><template>
-          <ui-empty-state icon="folder-open" title="No projects yet" description="Create a project to start organizing your work.">
-            <ui-button variant="secondary" size="sm" icon="plus">Create project</ui-button>
-          </ui-empty-state>
-        </template></div>
-      </div>
-    </section>
-
-    <section class="block" id="effects">
-      <header><h2 class="ui-h1">Effects and overlays</h2><p>Directional edge illumination, page bottom fades and backdrop layers. Overlay effects follow the active theme and never block pointer input.</p></header>
-      <div class="demo" data-layout="stack"><div class="demo-title">Live configuration</div><template>
-          <div class="fx-config">
-            <div class="fx-config-preview">
-              <div class="fx-stage" id="fx-stage"><div class="fx-box ui-edge">Omorphia illumination</div></div>
-              <div class="fx-actions">
-                <div class="ui-btn-group fx-presets" role="group" aria-label="Illumination presets">
-                  <ui-button size="sm" data-fx-preset="quiet" aria-pressed="false">Quiet</ui-button>
-                  <ui-button size="sm" data-fx-preset="balanced" aria-pressed="true">Balanced</ui-button>
-                  <ui-button size="sm" data-fx-preset="bright" aria-pressed="false">Bright</ui-button>
-                </div>
-                <div class="ui-btn-group">
-                  <ui-button size="sm" variant="subtle" data-fx-reset>Reset</ui-button>
-                  <ui-button id="fx-copy" size="sm" variant="secondary" icon="copy">Copy CSS</ui-button>
-                </div>
-              </div>
-              <p class="fx-status" id="fx-status" role="status" aria-live="polite">Balanced preset · ready to customize.</p>
-              <pre class="fx-code" id="fx-css-output">.your-surface {
-            --ui-edge-tl-alpha: .5;
-            --ui-edge-br-alpha: .14;
-            --ui-edge-tl-reach: 52%;
-            --ui-edge-br-reach: 42%;
-            --ui-edge-base-alpha: .05;
-            --ui-edge-width: 1px;
-            --ui-edge-intensity: 1;
-            --ui-edge-hover-boost: 1.45;
-            border-radius: 14px;
-          }</pre>
-            </div>
-            <div class="fx-config-controls">
-              <fieldset class="fx-control-group">
-                <legend>Light direction</legend>
-                <label class="ctl">Top-left strength <ui-range min="0" max="1" step="0.05" value="0.5" data-fx="--ui-edge-tl-alpha" label="Top-left strength"></ui-range><output></output></label>
-                <label class="ctl">Bottom-right strength <ui-range min="0" max="0.4" step="0.01" value="0.14" data-fx="--ui-edge-br-alpha" label="Bottom-right strength"></ui-range><output></output></label>
-                <label class="ctl">Top-left reach <ui-range min="5" max="100" value="52" data-fx="--ui-edge-tl-reach" data-unit="%" label="Top-left reach"></ui-range><output></output></label>
-                <label class="ctl">Bottom-right reach <ui-range min="5" max="100" value="42" data-fx="--ui-edge-br-reach" data-unit="%" label="Bottom-right reach"></ui-range><output></output></label>
-              </fieldset>
-              <fieldset class="fx-control-group">
-                <legend>Surface detail</legend>
-                <label class="ctl">Base edge <ui-range min="0" max="0.3" step="0.01" value="0.05" data-fx="--ui-edge-base-alpha" label="Base edge"></ui-range><output></output></label>
-                <label class="ctl">Edge width <ui-range min="1" max="3" step="0.25" value="1" data-fx="--ui-edge-width" data-unit="px" label="Edge width"></ui-range><output></output></label>
-                <label class="ctl">Intensity <ui-range min="0.5" max="2" step="0.05" value="1" data-fx="--ui-edge-intensity" label="Intensity"></ui-range><output></output></label>
-                <label class="ctl">Hover boost <ui-range min="1" max="2" step="0.05" value="1.45" data-fx="--ui-edge-hover-boost" label="Hover boost"></ui-range><output></output></label>
-                <label class="ctl">Corner radius <ui-range min="0" max="32" value="14" data-fx="--fx-radius" data-unit="px" label="Corner radius"></ui-range><output></output></label>
-              </fieldset>
-            </div>
-          </div>
-        </template></div>
-      <div class="demo"><div class="demo-title">Applied to any surface, with utilities</div><template>
-        <div class="fx-grid" style="width:100%">
-          <div class="ui-edge ui-edge--soft" style="border-radius:12px">.ui-edge--soft</div>
-          <div class="ui-edge" style="border-radius:12px">.ui-edge</div>
-          <div class="ui-edge ui-edge--strong" style="border-radius:12px">.ui-edge--strong</div>
-          <div class="ui-edge ui-edge--accent ui-edge--strong" style="border-radius:12px">.ui-edge--accent</div>
-          <div class="ui-edge ui-edge--animated" style="border-radius:12px">.ui-edge--animated</div>
-          <div class="ui-edge" style="border-radius:42px">Pill radius</div>
-          <div class="ui-edge" style="border-radius:2px">Sharp radius</div>
-          <div class="ui-edge" style="border-radius:12px 40px 12px 40px">Mixed radii</div>
-        </div></template></div>
-      <div class="demo"><div class="demo-title">Theming with CSS variables</div><template>
-        <div class="ui-row">
-          <ui-button variant="primary" onclick="Omorphia.theme.set('light')">Light</ui-button>
-          <ui-button onclick="Omorphia.theme.set('dark')">Dark</ui-button>
-          <ui-button onclick="Omorphia.theme.set('auto')">Match system</ui-button>
-          <ui-button variant="subtle" onclick="['--ui-accent','--ui-accent-hover','--ui-accent-contrast'].forEach(v => document.documentElement.style.removeProperty(v))">Neutral accents</ui-button>
-        </div></template></div>
-      <div class="demo" id="overlay-effects"><div class="demo-title">Page bottom fade</div><template>
-        <div class="overlay-effect-preview">
-          <div class="overlay-effect-preview-content">
-            <strong>A main-content fade</strong>
-            <p>The gradient stays within the main content area and fades the page into its current background without covering the sidebar.</p>
-            <span></span><span></span><span></span><span></span><span></span><span></span>
-          </div>
-          <div class="ui-page-fade" aria-hidden="true"></div>
-        </div>
-        <p class="ui-hint">Place one <code>.ui-page-fade</code> inside the content region it should cover. Set <code>--ui-page-fade-left</code> when the fade needs to start after a fixed sidebar.</p>
-      </template></div>
-    </section>
-    <div class="ui-page-fade" aria-hidden="true"></div>
+    <main class="stage" id="stage" tabindex="-1" aria-live="polite"></main>
   </div>
-</div>
 
-<ui-command-palette hotkey="mod+shift+k" placeholder="Search sections and actions…">
-  <ui-command label="Open the invite dialog" group="Actions" icon="send" description="Demonstrates a declarative command" onselect="document.getElementById('invite-modal').show()"></ui-command>
-</ui-command-palette>
+  <ui-command-palette>
+    <ui-command label="Go to Omorphia home" group="Navigation" icon="house" onselect="document.getElementById('home').click()"></ui-command>
+    <ui-command label="Toggle light / dark theme" group="Actions" icon="sun" onselect="Omorphia.theme.toggle()"></ui-command>
+    <ui-command label="Open the GitHub repository" group="Links" icon="external-link" href="https://github.com/aabhro/Omorphia" target="_blank"></ui-command>
+  </ui-command-palette>
 
-<script src="./dist/omorphia.min.js"></script>
-<script src="./showcase/showcase.js"></script>
-<script type="module" src="./showcase/main-reference-3d.js"></script>
+  <script src="./dist/omorphia.min.js"></script>
+  <script src="./showcase/browser.js"></script>
 </body>
 </html>

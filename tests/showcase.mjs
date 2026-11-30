@@ -1,207 +1,157 @@
-// Loads the real showcase page (index.html + dist + showcase.js) and checks that every demo renders and nothing throws.
+// Integration checks for the fullscreen component browser.
 import { JSDOM, VirtualConsole } from 'jsdom';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-const errs = []; const clipboardWrites = []; const vc = new VirtualConsole(); vc.on('jsdomError', (e) => { if (!/stylesheet|fonts\.g|Could not load link/i.test(e.message)) errs.push(e.message); }); vc.on('error', (e) => errs.push(String(e))); vc.on('warn', (e) => errs.push(String(e)));
-const dom = await JSDOM.fromFile('index.html', { runScripts: 'dangerously', resources: 'usable', pretendToBeVisual: true, virtualConsole: vc, beforeParse(w) { w.Element.prototype.scrollIntoView = () => {}; w.fetch = async () => ({ ok: false }); w.navigator.clipboard = { writeText: async (value) => { clipboardWrites.push(value); } }; } });
-await new Promise((r) => dom.window.addEventListener('load', r)); await new Promise((r) => setTimeout(r, 300));
-const d = dom.window.document;
-const demos = [...d.querySelectorAll('.demo')];
-assert.ok(demos.length >= 25, `demos: ${demos.length}`);
-assert.equal(d.querySelectorAll('.demo template').length, 0, 'every demo template was rendered');
-assert.ok([...d.querySelectorAll('.demo-code pre')].every((p) => p.textContent.trim().length > 10), 'code panels populated');
-for (const s of ['type', 'buttons', 'inputs', 'navigation', 'feedback', 'containers', 'advanced', 'effects']) assert.ok(d.getElementById(s), s);
-const sourceHtml = readFileSync('index.html', 'utf8');
-assert.doesNotMatch(sourceHtml, /<(?:button|input|textarea|select|option|details)\b/i, 'showcase authors custom controls, not raw native widgets');
-for (const name of ['ui-input', 'ui-textarea', 'ui-checkbox', 'ui-radio', 'ui-switch', 'ui-range', 'ui-option', 'ui-select', 'ui-date-picker', 'ui-time-picker', 'ui-menu-item', 'ui-drawer', 'ui-accordion', 'ui-accordion-item', 'ui-color-picker', 'ui-file-upload', 'ui-combobox', 'ui-multi-select', 'ui-number-input', 'ui-otp-input', 'ui-rich-text-editor', 'ui-data-table', 'ui-tree-view', 'ui-split-panel', 'ui-stepper', 'ui-step', 'ui-timeline', 'ui-timeline-item', 'ui-rating', 'ui-skeleton', 'ui-empty-state', 'ui-tour']) {
-  assert.ok(dom.window.customElements.get(name), name + ' is registered');
-}
-assert.ok(d.querySelector('#i-name')?.matches('ui-input'), 'text fields use the custom input');
-assert.ok(d.querySelector('#i-t')?.matches('ui-textarea'), 'notes use the custom textarea');
-assert.ok(d.querySelector('#i-s')?.matches('ui-select'), 'selects use the custom select');
-assert.ok(d.querySelectorAll('ui-date-picker').length >= 1, 'date picker demo renders');
-assert.ok(d.querySelectorAll('ui-time-picker').length >= 1, 'time picker demo renders');
-assert.ok(d.querySelector('#settings-drawer')?.matches('ui-drawer'), 'drawer demo renders');
-assert.ok(d.querySelectorAll('ui-accordion ui-accordion-item').length >= 2, 'accordion demo renders');
-const codePanels = [...d.querySelectorAll('ui-accordion.demo-code')];
-assert.ok(codePanels.length >= 25 && codePanels.every((panel) => panel.firstElementChild?.matches('ui-accordion-item')), 'example code disclosures use the accordion component');
-assert.ok(codePanels.every((panel) => panel.querySelector('.demo-code-body') && panel.querySelector('.demo-code-toolbar .copy[aria-label="Copy example code"]') && panel.querySelector('pre[tabindex="0"][aria-label="Example code"]')), 'copy actions stay outside keyboard-scrollable code blocks');
-assert.equal(d.querySelector('#settings-drawer').hidden, true, 'drawer starts closed');
-const deployChoice = d.querySelector('#choice-deploys');
-const weeklyChoice = d.querySelector('#choice-weekly');
-const starterChoice = d.querySelector('#choice-starter');
-const teamChoice = d.querySelector('#choice-team');
-assert.ok(deployChoice && weeklyChoice && starterChoice && teamChoice, 'the choice demo renders every option');
-deployChoice.control.click();
-assert.equal(deployChoice.checked, false, 'the checked deploy checkbox toggles off');
-weeklyChoice.text.click();
-assert.equal(weeklyChoice.checked, true, 'the weekly summary label toggles its checkbox');
-teamChoice.control.click();
-assert.equal(teamChoice.checked, true, 'the Team radio selects');
-assert.equal(starterChoice.checked, false, 'the Starter radio deselects');
-const datePicker = d.querySelector('#date-demo');
-assert.equal(datePicker.value, '2026-11-20');
-assert.equal(datePicker.days.children.length, 42, 'calendar renders a six-week grid');
+
+const errors = [];
+const clipboardWrites = [];
+const virtualConsole = new VirtualConsole();
+virtualConsole.on('jsdomError', (error) => {
+  if (!/stylesheet|fonts\.g|Could not load link/i.test(error.message)) errors.push(error.message);
+});
+virtualConsole.on('error', (error) => errors.push(String(error)));
+virtualConsole.on('warn', (error) => errors.push(String(error)));
+
+const dom = await JSDOM.fromFile('index.html', {
+  runScripts: 'dangerously',
+  resources: 'usable',
+  pretendToBeVisual: true,
+  virtualConsole,
+  beforeParse(window) {
+    window.Element.prototype.scrollIntoView = () => {};
+    window.fetch = async () => ({ ok: false });
+    window.matchMedia = window.matchMedia || (() => ({
+      matches: false,
+      addEventListener() {},
+      removeEventListener() {}
+    }));
+    window.navigator.clipboard = {
+      writeText: async (value) => { clipboardWrites.push(value); }
+    };
+  }
+});
+await new Promise((resolve) => dom.window.addEventListener('load', resolve));
+await new Promise((resolve) => setTimeout(resolve, 80));
+
+const window = dom.window;
+const document = window.document;
+const source = readFileSync('index.html', 'utf8');
+const browserScript = readFileSync('showcase/browser.js', 'utf8');
+const browserStyles = readFileSync('showcase/browser.css', 'utf8');
+
+assert.match(document.title, /Omorphia/);
+assert.ok(document.querySelector('.browser-shell'), 'the fullscreen shell renders');
+assert.ok(document.querySelector('#sidebar'), 'the component navigation renders');
+assert.ok(document.querySelector('#stage'), 'the main stage renders');
+assert.equal(document.querySelectorAll('ui-split-panel').length, 0, 'the page layout has no adjustable divider');
+assert.doesNotMatch(source, /<ui-split-panel\b/i, 'the page shell does not use a split panel');
+assert.match(browserStyles, /height:\s*100dvh/, 'the browser fills the viewport');
+assert.match(browserStyles, /grid-template-columns:\s*var\(--browser-sidebar\)\s+minmax\(0,\s*1fr\)/, 'the page uses a fixed sidebar and flexible main stage');
+assert.match(source, /assets\/logo\.svg/, 'the repository logo is used');
+assert.ok(document.querySelector('.brand img[src="./assets/logo.svg"]'), 'the sidebar shows the Omorphia logo');
+
+const welcome = document.querySelector('.landing');
+assert.ok(welcome, 'the welcome page is the initial view');
+assert.match(welcome.textContent, /Omorphia/);
+assert.match(welcome.textContent, /dependency-free UI library/i);
+assert.ok(welcome.querySelector('ui-button#browse'), 'the welcome page links to the component index');
+assert.equal(document.querySelectorAll('.component-page').length, 0, 'no component is selected on first load');
+
+const index = document.querySelector('#idx');
+assert.ok(index.data.length >= 5, 'component categories are loaded');
+assert.ok(index.visibleNodes().length >= 35, 'the component tree is populated');
+assert.equal(index.value.length, 0, 'the component tree starts without a selection');
+assert.doesNotMatch(index.root.textContent, /\b(?:null|undefined)\b/i, 'the navigation tree contains no null labels');
+
+const sourceTags = ['ui-input', 'ui-textarea', 'ui-checkbox', 'ui-radio', 'ui-switch', 'ui-range',
+  'ui-number-input', 'ui-otp-input', 'ui-rating', 'ui-rich-text-editor', 'ui-file-upload',
+  'ui-color-picker', 'ui-select', 'ui-multi-select', 'ui-combobox', 'ui-date-picker',
+  'ui-time-picker', 'ui-button', 'ui-icon', 'ui-tooltip', 'ui-modal', 'ui-popover',
+  'ui-dropdown', 'ui-menu-item', 'ui-drawer', 'ui-tabs', 'ui-tab', 'ui-pagination',
+  'ui-accordion', 'ui-accordion-item', 'ui-sidebar', 'ui-sidebar-item', 'ui-search',
+  'ui-command-palette', 'ui-command', 'ui-tour', 'ui-data-table', 'ui-tree-view',
+  'ui-split-panel', 'ui-stepper', 'ui-step', 'ui-timeline', 'ui-timeline-item',
+  'ui-skeleton', 'ui-empty-state'];
+for (const tag of sourceTags) assert.ok(window.customElements.get(tag), tag + ' is registered');
+
+assert.doesNotMatch(source, /<(?:button|input|textarea|select|option|details)\b/i, 'the page uses Omorphia controls');
+assert.match(source, /showcase\/browser\.js/);
+assert.match(source, /showcase\/browser\.css/);
+assert.doesNotMatch(browserScript, /id=["']split["']/, 'the app shell contains no draggable split divider');
+
+index.select('ui-input');
+assert.equal(document.querySelector('.component-page h1')?.textContent, 'ui-input');
+assert.ok(document.querySelector('.component-page ui-input'), 'the selected component preview mounts');
+assert.ok(document.querySelector('.component-page pre')?.textContent.includes('<ui-input'), 'its markup is shown');
+assert.ok(document.querySelector('#copy'), 'the markup copy action renders');
+document.querySelector('#copy').click();
+await new Promise((resolve) => setTimeout(resolve, 0));
+assert.ok(clipboardWrites.at(-1)?.includes('<ui-input'), 'copy writes the component markup');
+
+index.select('ui-combobox');
+assert.equal(document.querySelector('#combo').data.length, 3, 'combobox receives example options');
+index.select('ui-search');
+assert.equal(document.querySelector('#search').data.length, 5, 'search receives local suggestions');
+
+index.select('ui-date-picker');
+const datePicker = document.querySelector('.component-page ui-date-picker');
+assert.equal(datePicker.value, '2026-11-30');
 datePicker.show();
-assert.equal(datePicker.open, true, 'the showcase date trigger opens its calendar');
-assert.equal(dom.window.getComputedStyle(datePicker.popoverElement.panel).position, 'fixed', 'floating picker panel is positioned without relying on native popover support');
-assert.equal(dom.window.getComputedStyle(datePicker.popoverElement.panel).pointerEvents, 'auto', 'floating picker panel accepts pointer interaction inside its non-interactive layer');
-const floatingLayer = d.querySelector('[data-ui-floating-layer]');
-assert.ok(floatingLayer, 'floating panels use the shared viewport layer');
-assert.equal(datePicker.popoverElement.panel.parentElement, floatingLayer, 'date calendar escapes the clipped preview frame');
-datePicker.days.querySelector('[data-date="2026-11-21"]').click();
-assert.equal(datePicker.value, '2026-11-21', 'the showcase date picker changes its value');
-assert.equal(d.getElementById('date-demo-output').textContent, '2026-11-21', 'the showcase readout follows the selected date');
-assert.equal(datePicker.open, false, 'selecting a date closes the calendar');
-datePicker.trigger.click();
-assert.equal(datePicker.open, true, 'the date picker trigger also opens the calendar');
+assert.equal(datePicker.open, true, 'date picker opens from its trigger');
 datePicker.hide();
-assert.equal(datePicker.open, false, 'the date picker host can close its own calendar');
-const timePicker = d.querySelector('#time-demo');
+assert.equal(datePicker.open, false, 'date picker closes on request');
+
+index.select('ui-time-picker');
+const timePicker = document.querySelector('.component-page ui-time-picker');
 assert.equal(timePicker.value, '14:30');
 assert.equal(timePicker.input.value, '2:30 PM');
-assert.equal(timePicker.input.getAttribute('aria-label'), 'Basic time picker');
 timePicker.input.value = '3:45 PM';
-timePicker.input.dispatchEvent(new dom.window.Event('input', { bubbles: true }));
-timePicker.input.dispatchEvent(new dom.window.Event('change', { bubbles: true }));
-assert.equal(timePicker.value, '15:45', 'the showcase time field accepts typed values');
-assert.equal(timePicker.input.value, '3:45 PM', 'the showcase preserves typed display format');
+timePicker.input.dispatchEvent(new window.Event('input', { bubbles: true }));
+timePicker.input.dispatchEvent(new window.Event('change', { bubbles: true }));
+assert.equal(timePicker.value, '15:45', 'time picker accepts typed values');
 timePicker.value = '14:30';
 timePicker.show();
-assert.equal(timePicker.open, true, 'the showcase time trigger opens its panel');
-assert.equal(timePicker.popoverElement.panel.parentElement, floatingLayer, 'time panel escapes the clipped preview frame');
-timePicker.setDialPart('minute');
-timePicker.dial.getBoundingClientRect = () => ({ left: 0, top: 0, width: 232, height: 232 });
-timePicker.pickDialAt(70.5, 194.8, 'minute');
-timePicker.finishDialSelection('minute');
-assert.equal(timePicker.value, '14:35', 'the showcase analog dial changes its value');
-assert.equal(d.getElementById('time-demo-output').textContent, '2:35 PM', 'the showcase readout follows the selected time');
+assert.equal(timePicker.open, true, 'time picker opens its analog dial');
 timePicker.hide();
-assert.equal(timePicker.open, false, 'the showcase time panel closes on request');
-timePicker.trigger.click();
-assert.equal(timePicker.open, true, 'the time picker trigger opens the panel');
-timePicker.toggle();
-assert.equal(timePicker.open, false, 'the time picker host toggles its own panel closed');
-const outerPopover = d.querySelector('#nested-popover-outer');
-const innerPopover = d.querySelector('#nested-popover-inner');
-outerPopover.show();
-innerPopover.show();
-assert.equal(outerPopover.open, true);
-assert.equal(innerPopover.open, true);
-assert.equal(innerPopover.panel.parentElement, floatingLayer, 'nested popovers share the viewport layer');
-assert.ok(Number(innerPopover.panel.style.zIndex) > Number(outerPopover.panel.style.zIndex), 'the nested surface stacks above its parent');
-innerPopover.panel.dispatchEvent(new dom.window.Event('pointerdown', { bubbles: true }));
-assert.equal(outerPopover.open, true, 'interacting with a child panel does not dismiss its parent');
-assert.equal(innerPopover.open, true, 'interacting inside the child panel leaves it open');
-innerPopover.hide();
-outerPopover.hide();
-assert.ok(d.querySelectorAll('ui-menu-item').length >= 3, 'dropdown examples use custom menu items');
-const advancedNames = ['color-picker-demo','file-upload-demo','combobox-demo','multi-select-demo','number-demo','otp-demo','rich-editor-demo','data-table-demo','tree-view-demo','split-panel-demo','stepper-demo','rating-demo','tour-demo'];
-for (const id of advancedNames) assert.ok(d.getElementById(id), id + ' advanced example renders');
-assert.ok(d.getElementById('color-picker-demo').querySelector('.ui-color-wheel'), 'advanced color picker renders its hue wheel');
-assert.equal(d.getElementById('data-table-demo').data.length, 6, 'data table gets example rows');
-assert.equal(d.getElementById('tree-view-demo').visibleNodes().length, 6, 'tree renders expanded hierarchy');
 
-const tour = d.getElementById('tour-demo');
-assert.equal(tour.steps.length, 3, 'tour has three walkthrough steps');
-assert.ok((tour.compareDocumentPosition(d.getElementById('color-picker-demo')) & dom.window.Node.DOCUMENT_POSITION_FOLLOWING) !== 0, 'tour launch appears before the first target');
-for (const step of tour.steps) assert.ok(d.querySelector(step.selector), 'tour target exists: ' + step.selector);
-assert.equal(d.getElementById('multi-select-demo').multiple, true, 'multi-select enables multiple values');
-assert.equal(d.getElementById('stepper-demo').steps.length, 3, 'stepper has three stages');
-const missing = [...d.querySelectorAll('ui-icon')].filter((i) => !i.querySelector('svg')).map((i) => i.getAttribute('name'));
-assert.deepEqual(missing, [], 'all icons render from the bundle: ' + missing);
-assert.ok(d.querySelector('#search-local').data.length > 10); assert.ok(d.getElementById('actions-menu').panel);
-assert.ok(d.querySelector('[data-fx-preset="balanced"]'), 'live configuration presets render');
-assert.ok(d.getElementById('fx-copy'), 'live configuration copy action renders');
-assert.equal(d.querySelectorAll('#overlay-effects .overlay-effect-preview').length, 1, 'one page fade preview renders');
-assert.ok(d.querySelector('#overlay-effects .ui-page-fade'), 'the preview overlays the full sample page');
-assert.equal(d.querySelectorAll('.main > .ui-page-fade').length, 1, 'one fade is attached to the main content, not the sidebar');
-const fadeStyles = readFileSync('showcase/showcase.css', 'utf8');
-assert.match(fadeStyles, /\.main \{[^}]*--ui-page-fade-left:\s*var\(--ui-sidebar-width\)/, 'expanded sidebar offsets the fade');
-assert.match(fadeStyles, /ui-sidebar\[collapsed\] \+ \.main \{[^}]*--ui-page-fade-left:\s*var\(--ui-sidebar-collapsed-width\)/, 'collapsed sidebar updates the fade offset');
-assert.match(fadeStyles, /@media \(max-width: 767px\) \{[\s\S]*?--ui-page-fade-left:\s*0px/, 'mobile layout restores a full-width content fade');
-const showcaseStyles = readFileSync('showcase/showcase.css', 'utf8');
-const popoverStyleStart = showcaseStyles.indexOf('.ui-popover-panel {');
-const popoverStyleEnd = showcaseStyles.indexOf('}', popoverStyleStart);
-assert.ok(popoverStyleStart >= 0, 'showcase popover layout rule exists');
-assert.doesNotMatch(showcaseStyles.slice(popoverStyleStart, popoverStyleEnd), /background\s*:|color\s*:/, 'showcase layered panels inherit the active theme');
-assert.ok((d.querySelector('link[rel="icon"]')?.getAttribute('href') || '').endsWith('favicon.svg'));
-assert.match(d.title, /Omorphia/);
-const mainReference = d.getElementById('main-reference');
-const mainReferenceCard = d.getElementById('main-reference-card');
-assert.ok(mainReferenceCard?.classList.contains('ui-edge') && mainReferenceCard.classList.contains('ui-edge--soft'), 'the floating CDN card uses Omorphia edge illumination');
-assert.ok(d.getElementById('main-reference-stage'), 'the reference card has a dedicated 3D stage');
-const threeImportMap = JSON.parse(d.querySelector('script[type="importmap"]')?.textContent || '{}');
-assert.equal(threeImportMap.imports?.three, 'https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js', 'Three.js is pinned to a stable version');
-assert.ok(sourceHtml.includes('./showcase/main-reference-3d.js'), 'the showcase loads its progressive 3D enhancement');
-const referenceShowcaseCss = readFileSync('showcase/showcase.css', 'utf8');
-assert.match(referenceShowcaseCss, /user-select:\s*text\s*!important/, 'the real DOM card remains selectable after CSS3DRenderer mounts it');
-const referenceSurfaceStyles = referenceShowcaseCss.slice(referenceShowcaseCss.indexOf('.main-reference-stage::before'), referenceShowcaseCss.indexOf('.main-reference-card-head'));
-assert.match(referenceSurfaceStyles, /background:\s*#050505/, 'the dark reference face uses a pure near-black surface');
-assert.match(referenceSurfaceStyles, /#0b0b0b 0%, #030303 48%, #000000/, 'the card extrusion stays black through its depth');
-assert.doesNotMatch(referenceSurfaceStyles, /#262626|#171717|rgb\(245 245 245 \/ \.075\)|rgb\(255 255 255 \/ \.018\)/, 'the floating card avoids grey surfaces and pale sheen');
-assert.match(referenceSurfaceStyles, /html\[data-ui-theme="light"\]/, 'the card face still adapts to the light theme');
-const referenceModule = readFileSync('showcase/main-reference-3d.js', 'utf8');
-assert.match(referenceModule, /import\("three\/addons\/renderers\/CSS3DRenderer\.js"\)/, 'the card uses Three.js CSS3DRenderer');
-assert.match(referenceModule, /Promise\.race/, 'a stalled CDN request falls back without blocking the showcase');
-assert.doesNotMatch(referenceModule, /setAttribute\(["']aria-hidden["']/, 'the 3D renderer does not hide interactive content from assistive technology');
-const referenceCss = mainReference.querySelector('[data-reference-code="css"]')?.textContent.trim();
-const referenceJs = mainReference.querySelector('[data-reference-code="js"]')?.textContent.trim();
-assert.equal(referenceCss, '<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/aabhro/Omorphia@v1.4.0/dist/omorphia.min.css">');
-assert.equal(referenceJs, '<script src="https://cdn.jsdelivr.net/gh/aabhro/Omorphia@v1.4.0/dist/omorphia.min.js"></script>');
-assert.equal(mainReference.querySelectorAll('.main-reference-open').length, 2, 'both CDN files can be opened directly');
-mainReference.querySelector('#main-reference-copy').click();
-await new Promise((resolve) => setTimeout(resolve, 0));
-assert.equal(clipboardWrites.at(-1), referenceCss + '\n' + referenceJs, 'Copy both writes the exact two-line reference');
-const packageVersion = JSON.parse(readFileSync('package.json', 'utf8')).version;
-assert.ok(d.body.innerHTML.includes(`@v${packageVersion}/dist/omorphia.min.js`), 'showcase CDN example matches the package version');
-assert.ok(d.getElementById('fx-css-output')?.textContent.includes('--ui-edge-tl-alpha'), 'live configuration emits CSS');
-const showcaseCss = readFileSync('showcase/showcase.css', 'utf8');
-for (const selector of ['.demo-code pre {', '.fx-code {']) {
-  const start = showcaseCss.indexOf(selector);
-  const rule = showcaseCss.slice(start, showcaseCss.indexOf('}', start));
-  assert.ok(start >= 0 && rule.includes('background: var(--ui-bg-inset)'), selector + ' follows the active theme');
-}
-const palette = d.querySelector('ui-command-palette');
-assert.ok(palette, 'command palette host exists');
-assert.equal(palette.dialog.parentElement, d.body, 'command dialog lives outside its display:none host');
-const notes = d.getElementById('i-t');
-assert.ok(notes, 'Notes textarea is present in the demo');
-assert.equal(dom.window.getComputedStyle(notes.frame).borderRadius, '0px', 'Notes textarea frame has square corners');
-const displaySwitch = d.querySelector('ui-popover ui-switch');
-assert.ok(displaySwitch, 'popover contains a live switch');
-assert.equal(dom.window.getComputedStyle(displaySwitch.control).width, '38px', 'switch reserves the full track width');
-assert.equal(dom.window.getComputedStyle(displaySwitch).width, '100%', 'popover switch uses the available panel width');
-const initialSwitchState = displaySwitch.checked;
-displaySwitch.querySelector('.ui-choice-label').click();
-assert.equal(displaySwitch.checked, !initialSwitchState, 'popover switch label remains independently clickable');
-let targetHandlerReached = false;
-notes.addEventListener('keydown', (event) => { targetHandlerReached = true; event.stopPropagation(); });
-notes.focus();
-const shortcut = new dom.window.KeyboardEvent('keydown', { key: 'k', code: 'KeyK', ctrlKey: true, shiftKey: true, bubbles: true, cancelable: true });
-notes.dispatchEvent(shortcut);
-assert.ok(palette.isOpen, 'Ctrl+Shift+K opens the command palette from the Notes demo field');
-assert.ok(shortcut.defaultPrevented, 'Ctrl+K is prevented from triggering browser UI');
-assert.equal(targetHandlerReached, false, 'the capture shortcut is handled before focused controls');
-for (const field of d.querySelectorAll('input, textarea, select')) assert.ok(field.id || field.name, `internal form control has an id or name: ${field.outerHTML}`);
-for (const control of d.querySelectorAll('ui-input, ui-textarea, ui-select, ui-date-picker, ui-time-picker, ui-range, ui-checkbox, ui-radio, ui-switch')) assert.ok(control.id || control.getAttribute('name') || control.getAttribute('label'), `custom control is identifiable: ${control.outerHTML.slice(0, 180)}`);
-palette.close();
-let outsideClicks = 0;
-const outside = d.createElement('button');
-outside.type = 'button';
-outside.textContent = 'Interaction check';
-outside.addEventListener('click', () => outsideClicks++);
-d.body.append(outside);
-outside.click();
-assert.equal(outsideClicks, 1, 'page controls remain interactive after closing the palette');
-outside.remove();
-const openTrigger = d.querySelector('.topbar ui-button[icon="search"]');
-assert.ok(openTrigger, 'showcase command palette trigger exists');
-openTrigger.click();
-assert.ok(palette.isOpen, 'the visible showcase button opens the command palette');
-assert.equal(palette.dialog.parentElement, d.body, 'button-opened dialog is portalled to the document body');
-palette.close();
-palette.open(); assert.ok(d.querySelectorAll('.ui-command .ui-option').length >= 11, 'palette lists commands');
-assert.deepEqual(errs, [], 'console clean');
-console.log(`showcase OK — ${demos.length} demos, ${d.querySelectorAll('ui-icon svg').length} icons rendered`);
-process.exit(0);
+index.select('ui-data-table');
+const table = document.querySelector('.component-page ui-data-table');
+assert.equal(table.data.length, 5, 'data table receives sample rows');
+assert.equal(table.columns.length, 3, 'data table receives column definitions');
+
+index.select('ui-tree-view');
+const tree = document.querySelector('.component-page ui-tree-view');
+assert.equal(tree.visibleNodes().length, 5, 'the tree preview renders a hierarchy');
+assert.doesNotMatch(tree.root.textContent, /\b(?:null|undefined)\b/i, 'the tree preview has no null text');
+
+index.select('ui-split-panel');
+assert.equal(document.querySelectorAll('.component-page ui-split-panel').length, 1, 'the resizable component remains in the catalogue');
+assert.equal(document.querySelectorAll('.browser-shell > ui-split-panel').length, 0, 'the page layout stays fixed');
+
+index.select('ui-tour');
+const tour = document.querySelector('.component-page ui-tour');
+assert.equal(tour.steps.length, 2, 'tour receives both walkthrough steps');
+assert.ok(document.querySelector('#t1') && document.querySelector('#t2'), 'tour targets exist');
+
+const missingIcons = [...document.querySelectorAll('ui-icon')]
+  .filter((icon) => !icon.querySelector('svg'))
+  .map((icon) => icon.getAttribute('name'));
+assert.deepEqual(missingIcons, [], 'all rendered icons exist in the bundle');
+
+const sidebar = document.querySelector('#sidebar');
+const mobileMenu = document.querySelector('#mobile-menu');
+mobileMenu.click();
+assert.ok(sidebar.classList.contains('is-open'), 'mobile navigation opens');
+assert.equal(mobileMenu.getAttribute('aria-expanded'), 'true');
+document.querySelector('#mobile-overlay').click();
+assert.ok(!sidebar.classList.contains('is-open'), 'mobile navigation closes from the backdrop');
+assert.equal(mobileMenu.getAttribute('aria-expanded'), 'false');
+
+const palette = document.querySelector('ui-command-palette');
+assert.ok(palette, 'the command palette remains available');
+palette.open();
+assert.ok(palette.isOpen, 'the command palette opens');
+
+assert.deepEqual(errors, [], 'the page reports no console or runtime errors');
+console.log('Showcase checks passed: fullscreen layout, welcome page, component browser, tree data, and navigation.');
+window.close();

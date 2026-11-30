@@ -162,6 +162,18 @@ await test('tree view expands, selects, and prevents invalid reparenting',()=>{
  assert.equal(el.move('child','target'),true);assert.equal(el.find('child').parent.id,'target');assert.equal(el.move('target','child'),false);
  assert.ok(el.expanded.includes('target'));el.toggle('target');assert.ok(!el.expanded.includes('target'));
 });
+await test('tree view normalizes null rows, IDs, and labels',()=>{
+ const el=mount('<ui-tree-view selectable></ui-tree-view>').querySelector('ui-tree-view');
+ el.data=[null,{id:null,label:null,name:'Workspace',children:[null,{id:'null',label:'null',title:'notes.md'},{id:'empty'}]}];
+ el.expanded=['tree-root-2'];
+ assert.deepEqual(Array.from(el.visibleNodes(),({node})=>node.id),['tree-root-2','tree-root-2-2','empty']);
+ assert.deepEqual(Array.from(el.visibleNodes(),({node})=>node.label),['Workspace','notes.md','empty']);
+ assert.doesNotMatch(el.root.textContent, /\b(?:null|undefined)\b/i);
+ assert.equal(el.find('tree-root-2-2').node.label,'notes.md');
+ el.data=[{id:'counted',label:'Files',count:3},{id:'no-count',label:'Empty'}];
+ assert.equal(el.root.querySelector('.ui-tree-count')?.textContent,'3','real count values still render');
+ assert.doesNotMatch(el.root.textContent, /\b(?:null|undefined)\b/i);
+});
 await test('split panel supports bounded pointer and keyboard sizing with persistence',()=>{
  const el=mount('<ui-split-panel direction="horizontal" sizes="40,60" storage-key="test-panel"><div slot="start">Left</div><div slot="end">Right</div></ui-split-panel>').querySelector('ui-split-panel');
  assert.equal(el.ratio,40);el.ratio=65;assert.equal(el.start.style.flexBasis,'65%');el.persist();assert.equal(w.localStorage.getItem('omorphia:split:test-panel'),'65');
