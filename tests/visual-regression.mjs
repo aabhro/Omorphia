@@ -88,6 +88,35 @@ try {
   assert.ok(await page.locator('.component-page ui-input').isVisible());
   await page.screenshot({ path: resolve(output, 'component-preview-dark.png'), fullPage: true, animations: 'disabled' });
 
+  await page.locator('#idx').evaluate((tree) => tree.select('ui-oauth-button'));
+  await page.waitForFunction(() => document.querySelector('.component-page ui-oauth-button .ui-btn-label'));
+  const oauthButton = page.locator('.component-page ui-oauth-button').first();
+  const oauthLayout = await oauthButton.evaluate((element) => {
+    const button = element.querySelector('.ui-btn');
+    const wrapper = element.querySelector('.ui-btn-label');
+    const logo = element.querySelector('.ui-oauth-logo');
+    const label = element.querySelector('.ui-oauth-label');
+    const logoRect = logo.getBoundingClientRect();
+    const labelRect = label.getBoundingClientRect();
+    return {
+      wrapperDisplay: getComputedStyle(wrapper).display,
+      logoGap: labelRect.left - logoRect.right,
+      radius: getComputedStyle(button).borderTopLeftRadius,
+      logoFilter: getComputedStyle(logo).filter
+    };
+  });
+  assert.equal(oauthLayout.wrapperDisplay, 'flex', 'OAuth icon and label use a shared flex layout');
+  assert.ok(oauthLayout.logoGap >= 8, 'OAuth logos have clear spacing before their labels');
+  assert.equal(oauthLayout.radius, '0px', 'OAuth buttons use square corners');
+  assert.ok(oauthLayout.logoFilter.includes('invert(1)'), 'OAuth logos are monochrome white in dark mode');
+  await page.screenshot({ path: resolve(output, 'oauth-buttons-dark.png'), fullPage: true, animations: 'disabled' });
+
+  await oauthButton.evaluate((element) => element.parentElement.setAttribute('data-ui-theme', 'light'));
+  const lightLogoFilter = await oauthButton.locator('.ui-oauth-logo').evaluate((logo) => getComputedStyle(logo).filter);
+  assert.ok(lightLogoFilter.includes('brightness(0)'), 'OAuth logos switch to black in light mode');
+  assert.ok(!lightLogoFilter.includes('invert(1)'), 'light-mode logos are not inverted to white');
+  await oauthButton.evaluate((element) => element.parentElement.removeAttribute('data-ui-theme'));
+
   await page.locator('#idx').evaluate((tree) => tree.select('ui-date-picker'));
   const date = page.locator('.component-page ui-date-picker');
   await date.evaluate((element) => element.show());

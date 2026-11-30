@@ -2,8 +2,11 @@
 ui-oauth-button{display:inline-flex;vertical-align:middle;max-width:100%}
 ui-oauth-button[block]{display:flex;width:100%}
 ui-oauth-button[block]>ui-button{width:100%}
-ui-oauth-button .ui-btn{gap:10px}
-.ui-oauth-logo{display:block;width:17px;height:17px;flex:0 0 17px;object-fit:contain}
+ui-oauth-button .ui-oauth-control .ui-btn{gap:0;border-radius:0;color:var(--ui-text)}
+ui-oauth-button .ui-btn-label{display:flex;align-items:center;justify-content:center;gap:10px;min-width:0}
+.ui-oauth-logo{display:block;width:18px;height:18px;flex:0 0 18px;object-fit:contain;filter:grayscale(1) brightness(0) invert(1)}
+[data-ui-theme="light"] ui-oauth-button .ui-oauth-logo{filter:grayscale(1) brightness(0)}
+@media(prefers-color-scheme:light){[data-ui-theme="auto"] ui-oauth-button .ui-oauth-logo{filter:grayscale(1) brightness(0)}}
 .ui-oauth-logo[hidden]{display:none}
-.ui-oauth-label{min-width:0}
+.ui-oauth-label{display:block;min-width:0}
 @media(prefers-reduced-motion:reduce){ui-oauth-button .ui-btn{transition:none}}
