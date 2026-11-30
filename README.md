@@ -25,39 +25,15 @@
     <a href="#theming"><img src="assets/icons/palette.svg" width="14" height="14" alt=""> Theming</a>
     &nbsp;·&nbsp;
     <a href="#repository-map"><img src="assets/icons/terminal.svg" width="14" height="14" alt=""> Repository</a>
-    &nbsp;·&nbsp;
-    <a href="#quick-copy-ai-prompt">AI prompt</a>
   </p>
 </div>
 
 
 ---
 
-<h2 align="center" id="quick-copy-ai-prompt">AI agent prompt</h2>
+<h2 align="center" id="ai-agent-instructions">AI agent instructions</h2>
 
-> [!IMPORTANT]
-> **Use the canonical prompt, not a separate shortened instruction set.** The complete structured JSON prompt lives in [`AI/AGENT-PROMPT.md`](AI/AGENT-PROMPT.md). Copy that file in full into your AI coding agent.
-
-**Omorphia repository:** https://github.com/aabhro/Omorphia
-
-Before acting, read [`AGENTS.md`](AGENTS.md), [`AI/AGENT-PROMPT.md`](AI/AGENT-PROMPT.md), and [`AI/COMPONENT-CATALOG.md`](AI/COMPONENT-CATALOG.md) in full. The prompt also requires the full [Modernimal Stylesheet](https://github.com/aabhro/Stylesheets/blob/main/Styles/Modernimal%20Stylesheet.md), inspection of [`Components/Modernimal.html`](https://github.com/aabhro/Stylesheets/blob/main/Components/Modernimal.html), and the motion references [`motion/SKILL.md`](https://github.com/aabhro/Stylesheets/blob/main/motion/SKILL.md) and [`motion/catalog.md`](https://github.com/aabhro/Stylesheets/blob/main/motion/catalog.md), alongside the rest of the motion source files.
-
-~~~text
-You are my product designer and engineering agent. I am building or improving a UI with Omorphia.
-
-Omorphia repository: https://github.com/aabhro/Omorphia
-
-Before taking action, read and follow the complete canonical JSON prompt:
-https://raw.githubusercontent.com/aabhro/Omorphia/main/AI/AGENT-PROMPT.md
-
-Read AGENTS.md and AI/COMPONENT-CATALOG.md in full. Also read the full Modernimal Stylesheet, inspect Components/Modernimal.html, and read motion/README.md, motion/SKILL.md, motion/catalog.md, motion/tokens.css, motion/patterns.css, and motion/motion.js. Check motion/demo.html when needed.
-
-COMPONENT-FIRST RULE (NON-NEGOTIABLE): Map every interactive requirement to an exact catalogued Omorphia custom element. Inspect its implementation in src/js/, its styles in src/css/, and its working usage in index.html. Do not guess tag names, attributes, methods, events, or slots. If no component matches, label the gap NO BUILT-IN COMPONENT and get approval before proposing custom UI.
-
-Do not skip its pre-coding gates, component-first rules, design approval requirements, or final verification and reporting requirements.
-~~~ 
-
-For the verified element inventory, see [`AI/COMPONENT-CATALOG.md`](AI/COMPONENT-CATALOG.md). Repository-wide instructions are in [`AGENTS.md`](AGENTS.md).
+AI-assisted work should follow the repository's canonical instructions. Read [`AGENTS.md`](AGENTS.md), [`AI/AGENT-PROMPT.md`](AI/AGENT-PROMPT.md), and [`AI/COMPONENT-CATALOG.md`](AI/COMPONENT-CATALOG.md) before making changes. The catalog is the verified component inventory. Do not rely on copied or shortened prompt text.
 
 <h2 align="center" id="overview"><img src="assets/icons/info.svg" width="18" height="18" alt="">&nbsp; Overview</h2>
 
@@ -625,12 +601,24 @@ Targets current Chrome, Edge, Safari 16.4+, and Firefox. Omorphia uses custom el
 ~~~bash
 git clone https://github.com/aabhro/Omorphia.git
 cd Omorphia
-npm install
-npm run build
+npm ci
 npm test
 ~~~
 
 The build regenerates the committed CDN bundles and integrity manifest. Source CSS is in <code>src/css/</code>, component logic is in <code>src/js/</code>, and showcase-specific wiring is in <code>showcase/</code>.
+
+The test command runs the build first, then the unit, component, showcase, type-declaration, and repository-consistency checks. After checks pass on <code>main</code>, CI commits refreshed files to <code>dist/</code> for CDN delivery.
+
+For the optional browser visual and TypeScript checks, install their tools locally:
+
+~~~bash
+npm install --no-save --package-lock=false playwright@1.56.1 typescript@5.9.3
+npx playwright install chromium
+npm run test:types
+npm run test:visual
+~~~
+
+Playwright and TypeScript are CI-only tooling. They are not runtime dependencies and are not required for the standard <code>npm ci</code> and <code>npm test</code> workflow.
 
 </details>
 

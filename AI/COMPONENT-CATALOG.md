@@ -90,7 +90,7 @@ For every task that creates or changes interface markup:
 | <code>&lt;ui-drawer&gt;</code> | Off-canvas drawer/sheet | [drawer.js](../src/js/components/drawer.js) |
 | <code>&lt;ui-accordion&gt;</code> + <code>&lt;ui-accordion-item&gt;</code> | Animated disclosure sections | [accordion.js](../src/js/components/accordion.js) |
 
-There are 50 registered element names when paired elements are counted individually. The auth OTP module re-exports the existing ui-otp-input element rather than registering a duplicate. `ui-command` is a declarative child of `ui-command-palette`; `ui-option` is an option definition consumed by `ui-select`. They are registered custom elements, not standalone controls.
+There are 52 registered element names in this inventory. The auth OTP module re-exports the existing ui-otp-input element rather than registering a duplicate. `ui-command` is a declarative child of `ui-command-palette`; `ui-option` is an option definition consumed by `ui-select`. They are registered custom elements, not standalone controls.
 
 ### Buttons and icons
 

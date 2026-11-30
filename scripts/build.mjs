@@ -1,6 +1,7 @@
 import { build, transform } from 'esbuild';
 import { readFileSync, writeFileSync, mkdirSync, rmSync, readdirSync } from 'node:fs';
 import { createHash } from 'node:crypto';
+import { join } from 'node:path';
 
 const pkg = JSON.parse(readFileSync('package.json', 'utf8'));
 const banner = `/*! Omorphia v${pkg.version} | MIT | https://github.com/aabhro/Omorphia */`;
@@ -24,8 +25,19 @@ for (const min of [false, true]) {
   await build({ ...common, entryPoints: ['src/js/index.js'], format: 'iife', globalName: 'Omorphia', outfile: `dist/omorphia${suffix}.js`, minify: min });
   await build({ ...common, entryPoints: ['src/js/index.js'], format: 'esm', outfile: `dist/omorphia.esm${suffix}.js`, minify: min });
 }
-const components = readdirSync('src/js/components').sort().map(file => `src/js/components/${file}`);
-const authModules = [
+function sourceModules(directory) {
+  return readdirSync(directory, { withFileTypes: true })
+    .flatMap((entry) => {
+      const path = join(directory, entry.name);
+      return entry.isDirectory() ? sourceModules(path) : [path];
+    })
+    .filter((path) => path.endsWith('.js'))
+    .sort();
+}
+
+const components = sourceModules('src/js/components');
+const discoveredAuthModules = sourceModules('src/js/authentication');
+const authOrder = [
   'src/js/authentication/shared.js',
   'src/js/authentication/controls.js',
   'src/js/authentication/inputs/password-input.js',
@@ -47,6 +59,10 @@ const authModules = [
   'src/js/authentication/flows/email-verification.js',
   'src/js/authentication/flows/account-recovery.js',
   'src/js/authentication/flows/two-factor.js'
+];
+const authModules = [
+  ...authOrder.filter((path) => discoveredAuthModules.includes(path)),
+  ...discoveredAuthModules.filter((path) => !authOrder.includes(path))
 ];
 await build({ ...common, entryPoints: [...components, ...authModules, 'src/js/icons.js'], format: 'esm', splitting: true, outdir: 'dist/esm', chunkNames: 'chunks/[name]-[hash]', minify: true });
 const sri = {};

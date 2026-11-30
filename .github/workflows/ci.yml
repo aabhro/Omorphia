@@ -14,7 +14,6 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci
-      - run: npm run build
       - run: npm test
       - run: node tests/browser.mjs
       - name: Install Playwright for visual regression checks
@@ -45,7 +44,6 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci
-      - run: npm run build
       - run: npm test
       - name: Commit current CDN files
         run: |
