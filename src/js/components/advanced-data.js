@@ -3,6 +3,28 @@ import { define, h, uid, emit, bool } from '../core.js';
 const attr = (el, key, fallback = '') => el.getAttribute(key) ?? fallback;
 const hiddenField = (name, value = '') => h('input', { type: 'hidden', id: uid('ui-data-value'), name: name || '', value: String(value ?? '') });
 const clamp = (value, min, max) => Math.min(max, Math.max(min, Number.isFinite(Number(value)) ? Number(value) : min));
+const isTreeText = (value) => (
+  (typeof value === 'string' && value.trim() !== '' && !/^(null|undefined)$/i.test(value.trim())) ||
+  (typeof value === 'number' && Number.isFinite(value))
+);
+const normalizeTreeNodes = (nodes, parentPath = 'root', ancestors = new WeakSet()) => {
+  if (!Array.isArray(nodes)) return [];
+  return nodes.flatMap((source, index) => {
+    if (!source || typeof source !== 'object' || Array.isArray(source) || ancestors.has(source)) return [];
+    ancestors.add(source);
+    const path = parentPath + '-' + (index + 1);
+    const suppliedId = isTreeText(source.id) ? String(source.id).trim() : '';
+    const id = suppliedId && suppliedId.toLowerCase() !== 'null' && suppliedId.toLowerCase() !== 'undefined'
+      ? suppliedId
+      : 'tree-' + path;
+    const labelValue = [source.label, source.name, source.title, source.value].find(isTreeText);
+    const label = labelValue === undefined ? id : String(labelValue).trim();
+    const children = normalizeTreeNodes(source.children, path, ancestors);
+    ancestors.delete(source);
+    const { children: ignoredChildren, ...fields } = source;
+    return [{ ...fields, id, label, children }];
+  });
+};
 
 export class UIDataTable extends HTMLElement {
   static observedAttributes = ['page-size', 'page', 'sortable', 'filterable', 'selectable', 'empty-label'];
@@ -180,7 +202,7 @@ export class UITreeView extends HTMLElement {
   }
   attributeChangedCallback() { if (this.root) this.render(); }
   get data() { return this._data || []; }
-  set data(value) { this._data = Array.isArray(value) ? value : []; this.render(); }
+  set data(value) { this._data = normalizeTreeNodes(value); this.render(); }
   get expanded() { return [...(this._expanded || [])]; }
   set expanded(value) { this._expanded = Array.isArray(value) ? value.map(String) : []; this.render(); }
   get value() { return [...(this._value || [])]; }
