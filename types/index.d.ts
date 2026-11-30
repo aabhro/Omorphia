@@ -139,10 +139,10 @@ export class UIAuthPassword extends HTMLElement { value: string; disabled: boole
 export class UIAuthEmail extends HTMLElement { value: string; focus(options?: FocusOptions): void; checkValidity(): boolean; reportValidity(): boolean; }
 export class UIAuthUsername extends HTMLElement { value: string; focus(options?: FocusOptions): void; checkValidity(): boolean; reportValidity(): boolean; }
 export { UIOtpInput as UIAuthOtpInput };
-export interface PasskeyOptions extends AuthRequestOptions { optionsUrl: string; verifyUrl: string; }
+export interface PasskeyOptions extends AuthTransportOptions { optionsUrl: string; verifyUrl: string; }
 export const passkey: { supported(): boolean; register(options: PasskeyOptions): Promise<unknown>; authenticate(options: PasskeyOptions): Promise<unknown>; };
 export function requestMagicLink(email: string, options: AuthRequestOptions & { redirectTo?: string }): Promise<unknown>;
-export function consumeMagicLink(options: AuthRequestOptions & { exchangeUrl: string; url?: string; parameter?: string; cleanUrl?: boolean }): Promise<unknown>;
+export function consumeMagicLink(options: AuthTransportOptions & { exchangeUrl: string; url?: string; parameter?: string; cleanUrl?: boolean }): Promise<unknown>;
 export function encodeBase32(bytes: Uint8Array): string;
 export function decodeBase32(secret: string): Uint8Array;
 export function createTotpSecret(bytes?: number): string;
