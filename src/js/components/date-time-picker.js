@@ -565,7 +565,7 @@ export class UITimePicker extends HTMLElement {
     } else return;
     event.preventDefault();
     if (part === 'hour') this._time.hour = (this._time.hour + next + 24) % 24;
-    else this._time.minute = (this._time.minute + next + 60) % 60;
+    else this._time.minute = ((this._time.minute + next) % 60 + 60) % 60;
     this._invalidValue = false;
     this.sync();
     this.focusDial();
