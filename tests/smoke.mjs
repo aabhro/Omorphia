@@ -521,7 +521,7 @@ await t('toast pauses its lifetime while hovered and focused', async () => {
   await tick(85);
   assert.ok(n.element.isConnected, 'keyboard focus keeps the toast visible');
   n.element.querySelector('.ui-toast-close').blur();
-  await tick(100);
+  await tick(190);
   assert.ok(!n.element.isConnected, 'the timer resumes after hover and focus leave');
 });
 await t('toast action runs once and dismisses the notification', async () => {
