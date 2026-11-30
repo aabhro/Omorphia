@@ -217,9 +217,9 @@ await t('custom range supports keyboard input, bounds, and form values', () => {
   range.track.dispatchEvent(new w.KeyboardEvent('keydown', { key: 'ArrowUp', bubbles: true, cancelable: true }));
   assert.equal(range.value, 10, 'range value is clamped to its maximum');
 });
-await t('custom select supports single, searchable, and multiple selection', () => {
-  const c = mount('<ui-select id="region" name="region" value="sin" searchable placeholder="Choose region"><ui-option value="fra" description="Europe">Frankfurt</ui-option><ui-option value="iad">Virginia</ui-option><ui-option value="sin">Singapore</ui-option></ui-select><ui-select id="topics" name="topics" multiple value="a,b"><ui-option value="a">Alpha</ui-option><ui-option value="b">Beta</ui-option><ui-option value="c">Gamma</ui-option></ui-select>');
-  const single = c.querySelector('#region'), multi = c.querySelector('#topics');
+await t('custom select, multi-select, and combobox keep natural popup sizing and selection states', async () => {
+  const c = mount('<ui-select id="region" name="region" value="sin" searchable placeholder="Choose region"><ui-option value="fra" description="Europe">Frankfurt</ui-option><ui-option value="iad">Virginia</ui-option><ui-option value="sin">Singapore</ui-option></ui-select><ui-select id="topics" name="topics" multiple value="a,b"><ui-option value="a">Alpha</ui-option><ui-option value="b">Beta</ui-option><ui-option value="c" description="A new topic">Gamma</ui-option></ui-select><ui-combobox id="combo" min-chars="1" placeholder="Search cities"></ui-combobox>');
+  const single = c.querySelector('#region'), multi = c.querySelector('#topics'), combo = c.querySelector('#combo');
   assert.equal(single.value, 'sin');
   assert.equal(single.selectedOptions[0].label, 'Singapore');
   assert.equal(single.formFields.querySelector('input').name, 'region');
@@ -231,9 +231,33 @@ await t('custom select supports single, searchable, and multiple selection', () 
   multi.choose(multi.options[2]);
   assert.deepEqual(Array.from(multi.value), ['a', 'b', 'c']);
   assert.equal(multi.formFields.querySelectorAll('input').length, 3);
+  assert.equal(multi.list.querySelector('.ui-select-option-desc')?.textContent, 'A new topic');
+
+  single.trigger.getBoundingClientRect = () => ({ left: 20, right: 296, top: 10, bottom: 50, width: 276, height: 40 });
   single.popoverElement.show();
   assert.equal(single.popoverElement.open, true);
+  assert.equal(single.popoverElement.panel.style.width, '276px', 'single-select popup matches the trigger width');
   single.popoverElement.hide();
+
+  combo.trigger.getBoundingClientRect = () => ({ left: 20, right: 324, top: 70, bottom: 110, width: 304, height: 40 });
+  combo.data = [{ value: 'new-york', label: 'New York', description: 'New York, USA' }, { value: 'new-delhi', label: 'New Delhi', description: 'India' }];
+  combo.value = 'new-york';
+  await combo.search('new');
+  assert.equal(combo.popoverElement.open, true, 'combobox suggestions open as a floating list');
+  assert.equal(combo.popoverElement.panel.style.width, '304px', 'combobox popup matches the input width');
+  assert.equal(combo.input.getAttribute('aria-expanded'), 'true', 'combobox keeps expanded state in sync');
+  assert.equal(combo.list.querySelector('[role="option"]').getAttribute('aria-selected'), 'true', 'combobox marks its selected value');
+  assert.ok(combo.list.querySelector('.ui-combobox-option-check'), 'combobox uses a quiet trailing selected mark');
+  combo.close();
+
+  const advancedCss = readFileSync('src/css/advanced.css', 'utf8');
+  const comboCss = readFileSync('src/css/advanced-components.css', 'utf8');
+  const overlayCss = readFileSync('src/css/containers.css', 'utf8');
+  const showcaseCss = readFileSync('showcase/browser.css', 'utf8');
+  assert.match(advancedCss, /\.ui-popover-panel:has\(> \.ui-select-panel\).*padding:5px/);
+  assert.match(comboCss, /\.ui-combobox-panel\{width:100%;[^}]*padding:0/);
+  assert.match(overlayCss, /\.ui-popover-panel\{[^}]*background:var\(--ui-overlay\)[^}]*border:0/);
+  assert.match(showcaseCss, /\.demo > :is\(ui-select, ui-multi-select, ui-combobox\) \{ flex: 0 1 340px;/);
 });
 await t('custom date picker handles calendar selection, limits, navigation and focus', () => {
   const c = mount('<ui-date-picker id="date" name="release" value="2026-11-20" min="2026-11-10" max="2026-12-05" week-start="1"></ui-date-picker>');
