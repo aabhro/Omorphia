@@ -57,6 +57,15 @@ assert.ok(existsSync('src/css/authentication.css'), 'authentication styles live 
 assert.ok(!existsSync('src/js/authentication/styles/authentication.css'), 'the JavaScript tree contains no stylesheet');
 assert.ok(existsSync('showcase/component-browser.js') && existsSync('showcase/component-browser.css'), 'component browser assets use explicit names');
 
+assert.doesNotMatch(source, /from ['\"](?:\\.\\.\\/|\\.\\/)core\\.js['\"]/, 'source modules use the core directory entry point');
+assert.ok(!existsSync('showcase/browser.js') && !existsSync('showcase/browser.css'), 'old component-browser filenames are removed');
+const showcasePage = read('index.html');
+assert.ok(showcasePage.includes('showcase/component-browser.js') && showcasePage.includes('showcase/component-browser.css'), 'the showcase loads the renamed browser assets');
+assert.ok(!showcasePage.includes('showcase/browser.'), 'the showcase has no references to the old browser filenames');
+const smokeTests = read('tests/smoke.mjs');
+assert.ok(smokeTests.includes('showcase/component-browser.css'), 'smoke tests use the renamed browser stylesheet');
+assert.ok(!smokeTests.includes('showcase/browser.'), 'smoke tests have no stale browser paths');
+
 const buildScript = read('scripts/build.mjs');
 assert.ok(buildScript.includes("sourceModules('src/js/components')"), 'component entry points are discovered recursively');
 assert.ok(buildScript.includes("sourceModules('src/js/authentication')"), 'authentication entry points are discovered recursively');
