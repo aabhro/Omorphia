@@ -27,6 +27,7 @@ for (const min of [false, true]) {
 const components = readdirSync('src/js/components').sort().map(file => `src/js/components/${file}`);
 const authModules = [
   'src/js/authentication/shared.js',
+  'src/js/authentication/controls.js',
   'src/js/authentication/inputs/password-input.js',
   'src/js/authentication/inputs/email-input.js',
   'src/js/authentication/inputs/username-input.js',
