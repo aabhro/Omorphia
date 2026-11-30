@@ -37,11 +37,12 @@ For every task that creates or changes interface markup:
 
 ## 2. Actual custom elements
 
-**These 46 names are registered by the current source.** Do not add names to this list from memory.
+**These 47 names are registered by the current source.** Do not add names to this list from memory.
 
 | Exact element | Use it for | Implementation |
 | --- | --- | --- |
 | <code>&lt;ui-button&gt;</code> | Buttons and button states | [button.js](../src/js/components/button.js) |
+| <code>&lt;ui-oauth-button&gt;</code> | Configurable OAuth provider sign-in action | [oauth.js](../src/js/components/oauth.js) |
 | <code>&lt;ui-icon&gt;</code> | Lucide icons | [icons.js](../src/js/icons.js) |
 | <code>&lt;ui-tooltip&gt;</code> | Hover/focus tooltip | [tooltip.js](../src/js/components/tooltip.js) |
 | <code>&lt;ui-modal&gt;</code> | Dialog with body and footer | [modal.js](../src/js/components/modal.js) |
@@ -84,7 +85,7 @@ For every task that creates or changes interface markup:
 | <code>&lt;ui-drawer&gt;</code> | Off-canvas drawer/sheet | [drawer.js](../src/js/components/drawer.js) |
 | <code>&lt;ui-accordion&gt;</code> + <code>&lt;ui-accordion-item&gt;</code> | Animated disclosure sections | [accordion.js](../src/js/components/accordion.js) |
 
-There are 46 registered element names when paired elements are counted individually. `ui-command` is a declarative child of `ui-command-palette`; `ui-option` is an option definition consumed by `ui-select`. They are registered custom elements, not standalone controls.
+There are 47 registered element names when paired elements are counted individually. `ui-command` is a declarative child of `ui-command-palette`; `ui-option` is an option definition consumed by `ui-select`. They are registered custom elements, not standalone controls.
 
 ### Buttons and icons
 
@@ -106,6 +107,23 @@ Verified attributes:
 The element exposes `loading` and `disabled` properties, plus `focus()` and `click()` methods. An icon-only button must have a label. Use <code>&lt;ui-button&gt;</code> for new UI. Native buttons inside a custom component are implementation details, not markup to reproduce in an app.
 
 Use `<ui-icon name="search"></ui-icon>`. Supported attributes are `name`, `size`, `stroke`, and `label`. A `label` gives it an image role and accessible name; without it, the icon is hidden from assistive technology. The icon registry exposes `has`, `register`, `registerAll`, and `load`. Bundled names and aliases live in [`icon-data.js`](../src/js/icon-data.js). Check that file instead of guessing that an icon is bundled.
+
+### OAuth sign-in
+
+Use <code>&lt;ui-oauth-button&gt;</code> for provider authorization actions. It composes the existing <code>&lt;ui-button&gt;</code> and loads the requested provider mark from the Simple Icons CDN. The <code>logo</code> slug is independent of the <code>provider</code> key.
+
+~~~html
+<ui-oauth-button provider="google" logo="google">Continue with Google</ui-oauth-button>
+<ui-oauth-button provider="discord" logo="discord" block>Continue with Discord</ui-oauth-button>
+~~~
+
+Attributes: `provider`, `logo`, `variant`, `size`, `block`, `disabled`, `client-id`, `redirect-uri`, `scope`, `authorization-url`, `mode`, `exchange-url`, and `ux-mode`. Methods/properties: `start()`, `provider`, and `disabled`. Events: `ui-oauth-start`, `ui-oauth-code`, `ui-oauth-success`, and `ui-oauth-error`.
+
+`Omorphia.oauth.configure()` accepts either a provider map or one provider/config pair. Built-in presets are Google (Google Identity Services authorization-code client), Discord (authorization code + PKCE), and GitHub (authorization code + PKCE). Configure any additional provider with `clientId`, `authorizationUrl`, `redirectUri`, `scope`, and optional `authorizationParams`.
+
+The helper methods are `get()`, `buildAuthorizationUrl()`, `start()`, `consumeCallback()`, and `exchangeCallback()`. PKCE uses S256, generates a random state/verifier, stores the verifier in session storage for ten minutes, and rejects a callback whose state does not match. The callback route must share the app's origin so it can recover the verifier.
+
+Set `exchangeUrl` to POST the authorization code and relevant verifier/state data to your own backend. That backend exchanges the code with the provider and creates the application session. Never put OAuth client secrets in browser configuration. Without `exchangeUrl`, handle the returned code in your own callback/event listener. An optional `onCode(detail)` callback can handle the returned code without an exchange endpoint. Custom authorization servers must accept PKCE S256.
 
 ### Custom input and textarea
 
@@ -367,6 +385,7 @@ These are APIs, not standalone UI custom elements.
 | `Omorphia.commands.register(commands)` | Register command palette actions. | [command-palette.js](../src/js/components/command-palette.js) |
 | `Omorphia.theme.get/set/toggle()` | Read/change dark, light, and auto theme. | [index.js](../src/js/index.js) |
 | `Omorphia.icons` | Check/register/load Lucide icons. | [icons.js](../src/js/icons.js) |
+| `Omorphia.oauth` | Configure providers, start auth-code flows, validate callbacks, and optionally POST codes to your backend. | [oauth.js](../src/js/components/oauth.js) |
 | `Omorphia.version` | Read the bundled version. | [index.js](../src/js/index.js) |
 
 Toast variants: `success`, `danger`, `error`, `warning`, `info`, and `neutral`. Default duration is 5000 ms; `duration: 0` keeps it open until dismissed.
