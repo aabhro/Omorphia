@@ -1,4 +1,4 @@
-import { define, h, uid, emit, bool } from '../core.js';
+import { define, h, uid, emit, bool } from '../core/index.js';
 import { UISelect, matchPopoverWidth } from './select.js';
 
 const valueAttr = (el, key, fallback = '') => el.getAttribute(key) ?? fallback;
