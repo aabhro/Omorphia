@@ -1,4 +1,4 @@
-import { define, h, emit, uid, bool, place } from '../core.js';
+import { define, h, emit, uid, bool, place } from '../core/index.js';
 
 export function matchPopoverWidth(popover, anchor, minWidth = 232, maxWidth = 380) {
   popover.reposition = () => {
