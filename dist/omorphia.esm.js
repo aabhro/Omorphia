@@ -2682,32 +2682,77 @@ var UITimePicker = class extends HTMLElement {
     if (this.popoverElement) return;
     this._time = parseTime(this.getAttribute("value")) || defaultTime();
     this._invalidValue = !!this.getAttribute("value") && !parseTime(this.getAttribute("value"));
-    this.input = h("input", { class: "ui-time-input", id: uid("ui-time-input"), type: "text", inputmode: "text", autocomplete: "off", spellcheck: "false", "aria-label": this.getAttribute("label") || "Time", placeholder: this.getAttribute("placeholder") || (this.is12Hour ? "h:mm AM" : "HH:mm") });
-    this.trigger = h("button", { class: "ui-time-trigger", type: "button", "aria-haspopup": "dialog", "aria-label": "Open time options" }, h("ui-icon", { name: "clock" }));
+    this._dialPart = "hour";
+    this._dialDragCleanup = null;
+    this._dialPointerId = null;
+    this._skipDialClick = false;
+    this.input = h("input", {
+      class: "ui-time-input",
+      id: uid("ui-time-input"),
+      type: "text",
+      inputmode: "text",
+      autocomplete: "off",
+      spellcheck: "false",
+      "aria-label": this.getAttribute("label") || "Time",
+      placeholder: this.getAttribute("placeholder") || (this.is12Hour ? "h:mm AM" : "HH:mm")
+    });
+    this.trigger = h("button", {
+      class: "ui-time-trigger",
+      type: "button",
+      "aria-haspopup": "dialog",
+      "aria-label": "Open time options"
+    }, h("ui-icon", { name: "clock" }));
     this.field = h("div", { class: "ui-time-field", slot: "trigger" }, this.input, this.trigger);
     this.popoverElement = h("ui-popover", { placement: this.getAttribute("placement") || "bottom-start" }, this.field);
     this.panel = h("div", { class: "ui-time-panel", role: "dialog", "aria-label": "Choose time" });
-    this.columns = h("div", { class: "ui-time-columns" });
-    this.hourList = h("div", { class: "ui-time-list", role: "listbox", "aria-label": "Hours" });
-    this.minuteList = h("div", { class: "ui-time-list", role: "listbox", "aria-label": "Minutes" });
-    this.period = h("button", { class: "ui-time-period", type: "button", hidden: true });
-    this.columns.append(this.hourList, h("span", { class: "ui-time-separator", text: ":" }), this.minuteList, this.period);
-    this.panel.append(h("div", { class: "ui-time-title", text: "Select a time" }), this.columns);
+    this.display = h("div", { class: "ui-time-display", role: "group", "aria-label": "Selected time" });
+    this.hourButton = h("button", {
+      class: "ui-time-part",
+      type: "button",
+      "aria-label": "Select hours",
+      "aria-pressed": "true"
+    });
+    this.separator = h("span", { class: "ui-time-separator", text: ":" });
+    this.minuteButton = h("button", {
+      class: "ui-time-part",
+      type: "button",
+      "aria-label": "Select minutes",
+      "aria-pressed": "false"
+    });
+    this.period = h("button", {
+      class: "ui-time-period",
+      type: "button",
+      "aria-label": "Toggle AM or PM",
+      hidden: true
+    });
+    this.display.append(this.hourButton, this.separator, this.minuteButton, this.period);
+    this.dialTitle = h("div", { class: "ui-time-title", text: "Choose hour" });
+    this.dial = h("div", {
+      class: "ui-time-dial",
+      role: "slider",
+      tabindex: "0",
+      "aria-label": "Hours",
+      "aria-roledescription": "analog clock face",
+      "aria-valuemin": "0",
+      "aria-valuemax": "23",
+      "aria-valuenow": String(this._time.hour)
+    });
+    this.hand = h("span", { class: "ui-time-dial-hand", "aria-hidden": "true" });
+    this.center = h("span", { class: "ui-time-dial-center", "aria-hidden": "true" });
+    this.numbers = h("div", { class: "ui-time-dial-numbers", "aria-hidden": "true" });
+    this.dial.append(this.hand, this.center, this.numbers);
+    this.panel.append(this.display, this.dialTitle, this.dial);
     this.popoverElement.append(this.panel);
-    this.hourList.addEventListener("click", (event) => {
-      const item = event.target.closest("[data-hour]");
-      if (item) this.setPart("hour", Number(item.dataset.hour));
-    });
-    this.minuteList.addEventListener("click", (event) => {
-      const item = event.target.closest("[data-minute]");
-      if (item) this.setPart("minute", Number(item.dataset.minute));
-    });
-    this.hourList.addEventListener("keydown", (event) => this.onListKey(event));
-    this.minuteList.addEventListener("keydown", (event) => this.onListKey(event));
+    this.hourButton.addEventListener("click", () => this.setDialPart("hour"));
+    this.minuteButton.addEventListener("click", () => this.setDialPart("minute"));
     this.period.addEventListener("click", () => {
+      if (this.disabled) return;
       this._time.hour = (this._time.hour + 12) % 24;
-      this.commit("period");
+      this.commit("hour");
     });
+    this.dial.addEventListener("pointerdown", (event) => this.beginDialPointer(event));
+    this.dial.addEventListener("click", (event) => this.onDialClick(event));
+    this.dial.addEventListener("keydown", (event) => this.onDialKey(event));
     this.input.addEventListener("click", (event) => {
       event.stopPropagation();
       this.popoverElement.show();
@@ -2722,23 +2767,33 @@ var UITimePicker = class extends HTMLElement {
       } else if (event.key === "ArrowDown") {
         event.preventDefault();
         this.popoverElement.show();
-        this.focusTime();
+        this.focusDial();
       }
     });
     this.popoverElement.addEventListener("ui-open", () => {
-      if (this.ownerDocument.activeElement !== this.input) this.focusTime();
+      if (this.ownerDocument.activeElement !== this.input) this.focusDial();
     });
-    this.hiddenValue = h("input", { type: "hidden", id: uid("ui-time-value"), name: this.getAttribute("name") || "", value: this.value });
+    this.hiddenValue = h("input", {
+      type: "hidden",
+      id: uid("ui-time-value"),
+      name: this.getAttribute("name") || "",
+      value: this.value
+    });
     this.hiddenValue.hidden = true;
     this.replaceChildren(this.popoverElement, this.hiddenValue);
     this.sync();
   }
-  attributeChangedCallback() {
+  disconnectedCallback() {
+    this._dialDragCleanup?.();
+  }
+  attributeChangedCallback(name, _oldValue, newValue) {
     if (!this.popoverElement) return;
-    const parsed = parseTime(this.getAttribute("value"));
-    this._invalidValue = !!this.getAttribute("value") && !parsed;
-    if (parsed) this._time = parsed;
-    else if (!this._invalidValue) this._time = defaultTime();
+    if (name === "value") {
+      const parsed = parseTime(newValue);
+      this._invalidValue = !!newValue && !parsed;
+      if (parsed) this._time = parsed;
+      else if (!this._invalidValue) this._time = defaultTime();
+    }
     this.sync();
   }
   get value() {
@@ -2779,34 +2834,227 @@ var UITimePicker = class extends HTMLElement {
     return this.getAttribute("format") === "12h";
   }
   sync() {
-    if (this.hasAttribute("value")) {
-      const parsed = parseTime(this.getAttribute("value"));
-      this._invalidValue = !!this.getAttribute("value") && !parsed;
-      if (parsed) this._time = parsed;
-    }
+    const hour = this._time.hour;
+    const displayHour = this.is12Hour ? (hour + 11) % 12 + 1 : hour;
+    this.input.placeholder = this.getAttribute("placeholder") || (this.is12Hour ? "h:mm AM" : "HH:mm");
+    this.input.setAttribute("aria-label", this.getAttribute("label") || "Time");
+    this.input.disabled = this.disabled;
+    this.input.setAttribute("aria-invalid", String(!!this._invalidValue));
+    this.input.value = this._invalidValue ? this.getAttribute("value") || "" : (this.is12Hour ? String(displayHour) : pad(displayHour)) + ":" + pad(this._time.minute) + (this.is12Hour ? hour < 12 ? " AM" : " PM" : "");
     this.trigger.disabled = this.disabled;
     this.trigger.setAttribute("aria-disabled", String(this.disabled));
     this.trigger.setAttribute("aria-expanded", String(this.popoverElement.open));
-    this.input.disabled = this.disabled;
-    this.input.setAttribute("aria-invalid", String(!!this._invalidValue));
-    const hour = this._time.hour, displayHour = this.is12Hour ? (hour + 11) % 12 + 1 : hour;
-    this.input.value = this._invalidValue ? this.getAttribute("value") || "" : (this.is12Hour ? String(displayHour) : pad(displayHour)) + ":" + pad(this._time.minute) + (this.is12Hour ? hour < 12 ? " AM" : " PM" : "");
+    this.hourButton.textContent = this.is12Hour ? String(displayHour) : pad(displayHour);
+    this.minuteButton.textContent = pad(this._time.minute);
+    this.hourButton.disabled = this.disabled;
+    this.minuteButton.disabled = this.disabled;
+    this.hourButton.setAttribute("aria-pressed", String(this._dialPart === "hour"));
+    this.minuteButton.setAttribute("aria-pressed", String(this._dialPart === "minute"));
     this.period.hidden = !this.is12Hour;
+    this.period.disabled = this.disabled;
     this.period.textContent = hour < 12 ? "AM" : "PM";
     this.hiddenValue.name = this.disabled || this._invalidValue ? "" : this.getAttribute("name") || "";
     this.hiddenValue.value = this.value;
-    this.renderOptions();
+    this.renderDial();
   }
-  renderOptions() {
-    const hour = this._time.hour, displayHour = this.is12Hour ? (hour + 11) % 12 + 1 : hour;
-    const step = normalizeTimeStep(this.getAttribute("step"));
-    const hours = this.is12Hour ? Array.from({ length: 12 }, (_, i) => i + 1) : Array.from({ length: 24 }, (_, i) => i);
-    this.hourList.replaceChildren(...hours.map((n) => h("button", { class: "ui-time-option", type: "button", role: "option", "data-hour": String(this.is12Hour ? n % 12 : n), "aria-selected": String(displayHour === n), tabindex: displayHour === n ? "0" : "-1" }, this.is12Hour ? String(n) : pad(n))));
-    const minutes = [];
-    for (let n = 0; n < 60; n += step) minutes.push(n);
-    if (!minutes.includes(this._time.minute)) minutes.push(this._time.minute);
-    minutes.sort((a, b) => a - b);
-    this.minuteList.replaceChildren(...minutes.map((n) => h("button", { class: "ui-time-option", type: "button", role: "option", "data-minute": String(n), "aria-selected": String(this._time.minute === n), tabindex: this._time.minute === n ? "0" : "-1" }, pad(n))));
+  renderDial() {
+    if (!this.dial) return;
+    const part = this._dialPart;
+    const hour = this._time.hour;
+    const hour12 = (hour + 11) % 12 + 1;
+    const minute = this._time.minute;
+    const size = this.dial.clientWidth || 232;
+    const center = size / 2;
+    const outerRadius = center - 25;
+    const innerRadius = outerRadius * 0.62;
+    this.dialTitle.textContent = part === "hour" ? "Choose hour" : "Choose minute";
+    this.dial.setAttribute("aria-label", part === "hour" ? "Hours" : "Minutes");
+    this.dial.setAttribute("aria-disabled", String(this.disabled));
+    this.dial.tabIndex = this.disabled ? -1 : 0;
+    this.dial.setAttribute("aria-valuemin", part === "hour" ? this.is12Hour ? "1" : "0" : "0");
+    this.dial.setAttribute("aria-valuemax", part === "hour" ? this.is12Hour ? "12" : "23" : "59");
+    this.dial.setAttribute("aria-valuenow", String(part === "hour" ? this.is12Hour ? hour12 : hour : minute));
+    this.dial.setAttribute("aria-valuetext", part === "hour" ? this.is12Hour ? String(hour12) + (hour < 12 ? " AM" : " PM") : pad(hour) : pad(minute) + " minutes");
+    this.dial.classList.toggle("is-24-hour", !this.is12Hour);
+    this.dial.classList.toggle("is-minute", part === "minute");
+    const labels = [];
+    const addLabel = (text, radius, angle, ring, selected) => {
+      const label = h("span", {
+        class: "ui-time-dial-label ui-time-dial-label--" + ring + (selected ? " is-selected" : ""),
+        text
+      });
+      label.style.left = center + Math.sin(angle) * radius + "px";
+      label.style.top = center - Math.cos(angle) * radius + "px";
+      labels.push(label);
+    };
+    let handAngle = 0;
+    let handRadius = outerRadius;
+    if (part === "hour") {
+      const hourIndex = hour % 12;
+      handAngle = hourIndex * Math.PI / 6;
+      const inner = !this.is12Hour && (hour === 0 || hour > 12);
+      handRadius = inner ? innerRadius : outerRadius;
+      for (let index = 0; index < 12; index++) {
+        const angle = index * Math.PI / 6;
+        const outerHour = index === 0 ? 12 : index;
+        const outerSelected = !inner && hour12 === outerHour;
+        addLabel(this.is12Hour ? String(outerHour) : pad(outerHour), outerRadius, angle, "outer", outerSelected);
+        if (!this.is12Hour) {
+          const innerHour = index === 0 ? 0 : index + 12;
+          const innerSelected = inner && hour === innerHour;
+          addLabel(pad(innerHour), innerRadius, angle, "inner", innerSelected);
+        }
+      }
+    } else {
+      handAngle = minute * Math.PI / 30;
+      for (let value = 0; value < 60; value += 5) {
+        const angle = value * Math.PI / 30;
+        addLabel(pad(value), outerRadius, angle, "minute", value === minute);
+      }
+    }
+    this.numbers.replaceChildren(...labels);
+    this.hand.style.height = handRadius + "px";
+    this.hand.style.transform = "translate(-50%, -100%) rotate(" + handAngle * 180 / Math.PI + "deg)";
+  }
+  setDialPart(part) {
+    if (this.disabled || part !== "hour" && part !== "minute") return;
+    this._dialPart = part;
+    this.sync();
+    this.focusDial();
+  }
+  focusDial() {
+    if (!this.disabled) this.dial?.focus({ preventScroll: true });
+  }
+  pickDialAt(clientX, clientY, part = this._dialPart) {
+    if (this.disabled || !Number.isFinite(clientX) || !Number.isFinite(clientY)) return false;
+    const rect = this.dial.getBoundingClientRect();
+    const size = rect.width || 232;
+    const center = size / 2;
+    const dx = clientX - rect.left - center;
+    const dy = clientY - rect.top - center;
+    const radius = Math.hypot(dx, dy);
+    const angle = (Math.atan2(dx, -dy) * 180 / Math.PI + 360) % 360;
+    if (part === "hour") {
+      const index = Math.round(angle / 30) % 12;
+      if (this.is12Hour) {
+        const selected = index === 0 ? 12 : index;
+        this._time.hour = selected % 12 + (this._time.hour >= 12 ? 12 : 0);
+      } else {
+        const inner = radius < size * 0.32;
+        this._time.hour = inner ? index === 0 ? 0 : index + 12 : index === 0 ? 12 : index;
+      }
+    } else {
+      const step = normalizeTimeStep(this.getAttribute("step"));
+      const rawMinute = Math.round(angle / 6) % 60;
+      const snapped = Math.round(rawMinute / step) * step;
+      this._time.minute = snapped >= 60 ? 0 : snapped;
+    }
+    this._invalidValue = false;
+    this.sync();
+    return true;
+  }
+  beginDialPointer(event) {
+    if (this.disabled || event.button !== void 0 && event.button !== 0 || this._dialDragCleanup) return;
+    event.preventDefault();
+    const part = this._dialPart;
+    this._dialDragPart = part;
+    this._dialStartTime = { hour: this._time.hour, minute: this._time.minute };
+    this._dialPointerId = Number.isFinite(event.pointerId) ? event.pointerId : null;
+    this._skipDialClick = true;
+    this.pickDialAt(event.clientX, event.clientY, part);
+    const doc = this.ownerDocument;
+    const matchesPointer = (moveEvent) => this._dialPointerId === null || moveEvent.pointerId === this._dialPointerId;
+    const move = (moveEvent) => {
+      if (!matchesPointer(moveEvent)) return;
+      moveEvent.preventDefault();
+      this.pickDialAt(moveEvent.clientX, moveEvent.clientY, part);
+    };
+    const finish = (upEvent) => {
+      if (!matchesPointer(upEvent)) return;
+      this.pickDialAt(upEvent.clientX, upEvent.clientY, part);
+      cleanup();
+      this.finishDialSelection(part);
+      setTimeout(() => {
+        this._skipDialClick = false;
+      }, 0);
+    };
+    const cancel = (cancelEvent) => {
+      if (!matchesPointer(cancelEvent)) return;
+      cleanup();
+      this._time = this._dialStartTime || this._time;
+      this._invalidValue = false;
+      this.sync();
+      this._skipDialClick = false;
+    };
+    const cleanup = () => {
+      doc.removeEventListener("pointermove", move);
+      doc.removeEventListener("pointerup", finish);
+      doc.removeEventListener("pointercancel", cancel);
+      this._dialDragCleanup = null;
+      this._dialPointerId = null;
+      this._dialDragPart = null;
+      this._dialStartTime = null;
+    };
+    this._dialDragCleanup = cleanup;
+    doc.addEventListener("pointermove", move);
+    doc.addEventListener("pointerup", finish);
+    doc.addEventListener("pointercancel", cancel);
+  }
+  onDialClick(event) {
+    if (this._skipDialClick) {
+      this._skipDialClick = false;
+      return;
+    }
+    if (this.pickDialAt(event.clientX, event.clientY, this._dialPart)) {
+      this.finishDialSelection(this._dialPart);
+    }
+  }
+  finishDialSelection(part) {
+    if (part === "hour") {
+      this._dialPart = "minute";
+      this.sync();
+      this.focusDial();
+    } else {
+      this.commit("minute");
+    }
+  }
+  onDialKey(event) {
+    if (this.disabled) return;
+    const part = this._dialPart;
+    if (event.key === "Enter" || event.key === " ") {
+      event.preventDefault();
+      this.finishDialSelection(part);
+      return;
+    }
+    const step = part === "hour" ? 1 : normalizeTimeStep(this.getAttribute("step"));
+    let next;
+    if (event.key === "ArrowRight" || event.key === "ArrowUp") next = step;
+    else if (event.key === "ArrowLeft" || event.key === "ArrowDown") next = -step;
+    else if (event.key === "PageUp") next = step * 5;
+    else if (event.key === "PageDown") next = -step * 5;
+    else if (event.key === "Home") {
+      if (part === "hour") this._time.hour = 0;
+      else this._time.minute = 0;
+      this._invalidValue = false;
+      this.sync();
+      this.focusDial();
+      event.preventDefault();
+      return;
+    } else if (event.key === "End") {
+      if (part === "hour") this._time.hour = 23;
+      else this._time.minute = 60 - normalizeTimeStep(this.getAttribute("step"));
+      this._invalidValue = false;
+      this.sync();
+      this.focusDial();
+      event.preventDefault();
+      return;
+    } else return;
+    event.preventDefault();
+    if (part === "hour") this._time.hour = (this._time.hour + next + 24) % 24;
+    else this._time.minute = ((this._time.minute + next) % 60 + 60) % 60;
+    this._invalidValue = false;
+    this.sync();
+    this.focusDial();
   }
   parseTypedTime(raw) {
     return parseTypedTime(raw);
@@ -2824,7 +3072,7 @@ var UITimePicker = class extends HTMLElement {
     this._time = parsed;
     this.hiddenValue.name = this.disabled ? "" : this.getAttribute("name") || "";
     this.hiddenValue.value = this.value;
-    this.renderOptions();
+    this.renderDial();
     emit(this, "ui-input", { value: this.value });
   }
   commitTypedInput() {
@@ -2841,53 +3089,13 @@ var UITimePicker = class extends HTMLElement {
     emit(this, "ui-input", { value: this.value });
     emit(this, "ui-change", { value: this.value });
   }
-  scrollOptionIntoView(list, item) {
-    if (!list || !item) return;
-    const listRect = list.getBoundingClientRect(), itemRect = item.getBoundingClientRect();
-    if (itemRect.top < listRect.top) list.scrollTop -= listRect.top - itemRect.top;
-    else if (itemRect.bottom > listRect.bottom) list.scrollTop += itemRect.bottom - listRect.bottom;
-  }
-  onListKey(event) {
-    const rows = [...event.currentTarget.querySelectorAll("button")];
-    const at = rows.indexOf(event.target);
-    let next = null;
-    if (event.key === "ArrowDown") next = rows[(at + 1) % rows.length];
-    else if (event.key === "ArrowUp") next = rows[(at - 1 + rows.length) % rows.length];
-    else if (event.key === "Home") next = rows[0];
-    else if (event.key === "End") next = rows.at(-1);
-    if (next) {
-      event.preventDefault();
-      next.focus({ preventScroll: true });
-      this.scrollOptionIntoView(event.currentTarget, next);
-    } else if ((event.key === "Enter" || event.key === " ") && rows[at]) {
-      event.preventDefault();
-      rows[at].click();
-    }
-  }
-  setPart(part, value) {
-    if (part === "hour") {
-      if (this.is12Hour) {
-        const pm = this._time.hour >= 12;
-        this._time.hour = value % 12 + (pm ? 12 : 0);
-      } else this._time.hour = value;
-    } else this._time.minute = value;
-    this.commit(part);
-  }
-  commit(focusPart = "hour") {
+  commit() {
     this._invalidValue = false;
     this.setAttribute("value", this.value);
     this.sync();
-    this.focusTime(focusPart);
+    this.focusDial();
     emit(this, "ui-input", { value: this.value });
     emit(this, "ui-change", { value: this.value });
-  }
-  focusTime(part = "hour") {
-    const hour = this.hourList.querySelector('[aria-selected="true"]');
-    const minute = this.minuteList.querySelector('[aria-selected="true"]');
-    const target = part === "minute" ? minute : hour;
-    target?.focus?.({ preventScroll: true });
-    this.scrollOptionIntoView(this.hourList, hour);
-    this.scrollOptionIntoView(this.minuteList, minute);
   }
 };
 define("ui-time-picker", UITimePicker);

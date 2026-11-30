@@ -488,14 +488,27 @@ ui-option{display:none}
 .ui-calendar-footer{display:flex;justify-content:space-between;gap:8px;margin-top:9px;padding-top:8px}
 .ui-calendar-text-action{padding:5px 2px;border:0;background:transparent;color:var(--ui-overlay-text-muted);font:500 var(--ui-text-sm)/1.2 var(--ui-font);cursor:pointer}
 .ui-calendar-text-action:hover{color:var(--ui-overlay-text)}
-.ui-time-title{padding:3px 4px 12px;color:var(--ui-overlay-text-faint);font:500 var(--ui-text-xs)/1.3 var(--ui-font);text-transform:uppercase;letter-spacing:.04em}
-.ui-time-columns{display:flex;align-items:stretch;justify-content:center;gap:7px}
-.ui-time-list{display:flex;flex:1;flex-direction:column;gap:3px;min-height:0;max-height:min(220px,max(44px,calc(var(--ui-float-available-height,420px) - 72px)));overflow:auto;scrollbar-width:thin;scroll-snap-type:y proximity;padding:4px 2px}
-.ui-time-option{display:grid;place-items:center;min-height:34px;padding:0 5px;border:0;border-radius:6px;background:transparent;color:var(--ui-overlay-text-muted);font:var(--ui-text-md)/1 var(--ui-font);cursor:pointer;scroll-snap-align:center}
-.ui-time-option:hover,.ui-time-option:focus-visible{outline:0;background:var(--ui-overlay-hover);color:var(--ui-overlay-text)}
-.ui-time-option[aria-selected="true"]{background:var(--ui-overlay-text);color:var(--ui-overlay);font-weight:600}
+.ui-time-title{padding:2px 4px 10px;color:var(--ui-overlay-text-faint);font:500 var(--ui-text-xs)/1.3 var(--ui-font);text-align:center;text-transform:uppercase;letter-spacing:.04em}
+.ui-time-display{display:flex;align-items:center;justify-content:center;gap:5px;padding:3px 0 11px}
+.ui-time-part{display:grid;place-items:center;min-width:54px;height:44px;padding:0 7px;border:0;border-radius:6px;background:var(--ui-overlay-hover);color:var(--ui-overlay-text-muted);font:600 24px/1 var(--ui-font);font-variant-numeric:tabular-nums;cursor:pointer;transition:background-color var(--ui-duration-fast) var(--ui-ease),color var(--ui-duration-fast) var(--ui-ease)}
+.ui-time-part[aria-pressed="true"]{background:var(--ui-overlay-selected);color:var(--ui-overlay-text)}
+.ui-time-part:hover:not(:disabled){color:var(--ui-overlay-text)}
+.ui-time-part:disabled{opacity:.42;cursor:not-allowed}
 .ui-time-separator{align-self:center;color:var(--ui-overlay-text-faint);font-size:var(--ui-text-lg)}
-.ui-time-period{align-self:center;min-height:34px;padding:0 9px;border:0;border-radius:6px;background:var(--ui-overlay-selected);color:var(--ui-overlay-text);font:500 var(--ui-text-sm)/1 var(--ui-font);cursor:pointer}
+.ui-time-period{align-self:center;min-height:34px;margin-left:3px;padding:0 9px;border:0;border-radius:6px;background:var(--ui-overlay-selected);color:var(--ui-overlay-text);font:500 var(--ui-text-sm)/1 var(--ui-font);cursor:pointer}
+.ui-time-period:disabled{opacity:.42;cursor:not-allowed}
+.ui-time-dial{position:relative;width:min(232px,calc(100vw - 80px));aspect-ratio:1;margin:0 auto;border-radius:50%;background:var(--ui-overlay-hover);touch-action:none;user-select:none;cursor:pointer;outline:0}
+.ui-time-dial:focus-visible{box-shadow:inset 0 0 0 1px var(--ui-overlay-selected-border)}
+.ui-time-dial[aria-disabled="true"]{opacity:.45;cursor:not-allowed}
+.ui-time-dial-hand{position:absolute;left:50%;top:50%;z-index:1;width:2px;border-radius:99px;background:var(--ui-overlay-text);transform-origin:50% 100%;transition:transform var(--ui-duration-fast) var(--ui-ease)}
+.ui-time-dial-hand::after{content:"";position:absolute;top:-13px;left:50%;width:26px;height:26px;transform:translateX(-50%);border-radius:50%;background:var(--ui-overlay-text)}
+.ui-time-dial-center{position:absolute;top:50%;left:50%;z-index:3;width:7px;height:7px;transform:translate(-50%,-50%);border-radius:50%;background:var(--ui-overlay)}
+.ui-time-dial-numbers{position:absolute;inset:0;z-index:2;pointer-events:none}
+.ui-time-dial-label{position:absolute;display:grid;place-items:center;width:32px;height:32px;transform:translate(-50%,-50%);border-radius:50%;color:var(--ui-overlay-text-muted);font:var(--ui-text-sm)/1 var(--ui-font);font-variant-numeric:tabular-nums}
+.ui-time-dial-label--inner{width:28px;height:28px;color:var(--ui-overlay-text-faint);font-size:var(--ui-text-xs)}
+.ui-time-dial-label--minute{font-size:var(--ui-text-xs)}
+.ui-time-dial-label.is-selected{color:var(--ui-overlay);font-weight:650}
+@media(prefers-reduced-motion:reduce){.ui-time-part,.ui-time-dial-hand{transition:none}}
 
 /* Advanced input, data, layout, and workflow components. All colors resolve through the active Omorphia theme. */
 
