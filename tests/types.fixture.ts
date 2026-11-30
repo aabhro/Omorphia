@@ -80,3 +80,37 @@ void oauth.consumeCallback();
 void oauth.exchangeCallback();
 void oauthButton.start();
 void providerOptions;
+
+import {
+  UIAuthPassword, UIAuthEmail, UIAuthUsername, UIAuthOtpInput, passkey,
+  requestMagicLink, consumeMagicLink, createTotpSecret, totpUri, generateTotp,
+  verifyTotp, generateRecoveryCodes, hashRecoveryCode, prepareRecoveryCodes,
+  assessPasswordStrength, SessionManager, DeviceManager, LoginHistory, LoginFlow,
+  SignupFlow, requestPasswordReset, confirmPasswordReset, sendVerificationEmail,
+  verifyEmail, startAccountRecovery, completeAccountRecovery, verifySecondFactor,
+  resendSecondFactor, disableSecondFactor
+} from '../types';
+const authPassword: UIAuthPassword = document.createElement('ui-auth-password');
+authPassword.value = 'secret'; authPassword.setVisible(false); authPassword.focus();
+const authEmail: UIAuthEmail = document.createElement('ui-auth-email'); authEmail.value = 'a@example.test';
+const authUsername: UIAuthUsername = document.createElement('ui-auth-username'); authUsername.value = 'user';
+const authOtp: UIAuthOtpInput = document.createElement('ui-otp-input'); authOtp.value = '123456';
+passkey.supported(); void requestMagicLink('a@example.test', { url: '/api/magic' });
+void consumeMagicLink({ exchangeUrl: '/api/magic/consume' });
+const secret = createTotpSecret(); totpUri({ secret, account: 'a@example.test' });
+void generateTotp(secret); void verifyTotp(secret, '123456');
+const recovery = generateRecoveryCodes(); void hashRecoveryCode(recovery[0]); void prepareRecoveryCodes();
+assessPasswordStrength('a-longer-secret');
+new SessionManager({ url: '/unused', listUrl: '/sessions', revokeUrl: '/revoke', revokeOthersUrl: '/others' });
+new DeviceManager({ url: '/unused', listUrl: '/devices', trustUrl: '/trust', revokeUrl: '/device' });
+new LoginHistory({ url: '/history' });
+new LoginFlow({ url: '/login' }); new SignupFlow({ url: '/signup' });
+void requestPasswordReset('a@example.test', { url: '/reset' });
+void confirmPasswordReset({ token: 'token', password: 'secret' }, { url: '/reset/confirm' });
+void sendVerificationEmail({ url: '/verify/send' }); void verifyEmail('token', { url: '/verify' });
+void startAccountRecovery({ identifier: 'a@example.test' }, { url: '/recover' });
+void completeAccountRecovery({ token: 'token', proof: 'proof' }, { url: '/recover/complete' });
+void verifySecondFactor({ challengeId: 'challenge', code: '123456' }, { url: '/2fa' });
+void resendSecondFactor({ challengeId: 'challenge' }, { url: '/2fa/resend' });
+void disableSecondFactor({ password: 'secret', code: '123456' }, { url: '/2fa/disable' });
+void authPassword; void authEmail; void authUsername; void authOtp;
