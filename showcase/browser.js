@@ -91,13 +91,14 @@
   function showHome() {
     current = null;
     index.value = [];
-    stage.innerHTML = '<section class="landing"><img class="landing-mark" src="./assets/logo.svg" alt="Omorphia"><h1>Omorphia</h1><p>A small, considered foundation for browser interfaces.</p><p class="landing-description">Omorphia is a dependency-free UI library built with native web components. Add one stylesheet and one script to use its controls, overlays and data components.</p><ui-button id="browse" variant="subtle" icon-end="arrow-down">Browse components</ui-button></section>';
+    stage.innerHTML = '<section class="landing"><img class="landing-mark" src="./assets/logo.svg" alt="Omorphia"><h1>Omorphia</h1><p>A small, considered foundation for browser interfaces.</p><p class="landing-description">Omorphia is a dependency-free UI library built with native web components. Add one stylesheet and one script to use its controls, overlays and data components.</p><ui-button id="browse" variant="subtle" icon-end="arrow-down">View components</ui-button></section>';
     stage.scrollTop = 0;
     document.title = 'Omorphia · Components';
     try { history.replaceState(null, '', location.pathname + location.search); } catch {}
     $('#browse').addEventListener('click', () => {
-      index.expanded = nodes.map((node) => node.id);
-      index.focus();
+      filter.value = '';
+      draw(nodes, null);
+      if (flat[0]) show(flat[0].id);
       if (matchMedia('(max-width: 760px)').matches) setMobileOpen(true);
     });
   }
