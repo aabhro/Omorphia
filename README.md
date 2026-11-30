@@ -601,12 +601,24 @@ Targets current Chrome, Edge, Safari 16.4+, and Firefox. Omorphia uses custom el
 ~~~bash
 git clone https://github.com/aabhro/Omorphia.git
 cd Omorphia
-npm install
-npm run build
+npm ci
 npm test
 ~~~
 
 The build regenerates the committed CDN bundles and integrity manifest. Source CSS is in <code>src/css/</code>, component logic is in <code>src/js/</code>, and showcase-specific wiring is in <code>showcase/</code>.
+
+The test command runs the build first, then the unit, component, showcase, type-declaration, and repository-consistency checks. CI also verifies that the committed <code>dist/</code> files match the generated output.
+
+For the optional browser visual and TypeScript checks, install their tools locally:
+
+~~~bash
+npm install --no-save --package-lock=false playwright@1.56.1 typescript@5.9.3
+npx playwright install chromium
+npm run test:types
+npm run test:visual
+~~~
+
+Playwright and TypeScript are CI-only tooling. They are not runtime dependencies and are not required for the standard <code>npm ci</code> and <code>npm test</code> workflow.
 
 </details>
 
