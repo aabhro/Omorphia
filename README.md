@@ -670,12 +670,18 @@ npm run test:visual
 
 ```html
 <ui-auth-email required></ui-auth-email>
-<ui-auth-username minlength="3"></ui-auth-username>
+<ui-auth-username minlength="3" availability-url="/api/usernames/check"></ui-auth-username>
 <ui-auth-password autocomplete="new-password" required></ui-auth-password>
+<ui-auth-passkey action="authenticate"
+  options-url="/api/passkeys/options"
+  verify-url="/api/passkeys/verify"></ui-auth-passkey>
+<ui-auth-verification challenge-id="challenge-id"
+  verify-url="/api/2fa/verify"
+  resend-url="/api/2fa/resend"></ui-auth-verification>
 <ui-otp-input length="6"></ui-otp-input>
 ```
 
-The three ui-auth fields compose the existing ui-input and emit bubbling ui-input and ui-change events with a value. They expose value and focus(). Password adds setVisible(boolean). OTP reuses the existing segmented ui-otp-input.
+The authentication elements are purpose-built controls rather than wrappers around ui-input. Password includes live strength analysis, a seven-rule checklist, reveal/hide and secure generation. Email validates addresses and suggests corrections for common domain typos. Username supports live format checks and optional server-side availability checks. Passkey provides WebAuthn registration and sign-in controls. Verification combines segmented OTP entry with endpoint-backed verification and resend cooldown. These flows require your own server endpoints for credential verification and challenge handling.
 
 ### Methods
 

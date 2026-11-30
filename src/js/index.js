@@ -20,9 +20,7 @@ import { UIAccordion, UIAccordionItem } from './components/accordion.js';
 import { UIMenuItem } from './components/menu-item.js';
 import { UIColorPicker, UIFileUpload, UICombobox, UIMultiSelect, UINumberInput, UIOtpInput, UIRichTextEditor } from './components/advanced-inputs.js';
 import { UIDataTable, UITreeView, UISplitPanel, UIStepper, UIStep, UITimeline, UITimelineItem, UIRating, UISkeleton, UIEmptyState, UITour } from './components/advanced-data.js';
-import { UIAuthPassword } from './authentication/inputs/password-input.js';
-import { UIAuthEmail } from './authentication/inputs/email-input.js';
-import { UIAuthUsername } from './authentication/inputs/username-input.js';
+import { UIAuthPassword, UIAuthEmail, UIAuthUsername, UIAuthPasskey, UIAuthVerification } from './authentication/controls.js';
 import { UIAuthOtpInput } from './authentication/inputs/otp-input.js';
 import { passkey } from './authentication/methods/passkey.js';
 import { requestMagicLink, consumeMagicLink } from './authentication/methods/magic-link.js';
@@ -47,7 +45,7 @@ export const theme = {
 };
 export {
   config, toast, confirm, commands, icons, icon, iconConfig, oauth, UIOAuthButton, UIButton, UITooltip, UIModal, UIPopover, UIDropdown, UITabs, UITab, UIPagination, UICommandPalette, shortcutLabel, UISearch, UISidebar, UISidebarItem, UIInput, UITextarea, UICheckbox, UIRadio, UISwitch, UIRange, UIOption, UISelect, UIDatePicker, UITimePicker, UIDrawer, UIAccordion, UIAccordionItem, UIMenuItem, UIColorPicker, UIFileUpload, UICombobox, UIMultiSelect, UINumberInput, UIOtpInput, UIRichTextEditor, UIDataTable, UITreeView, UISplitPanel, UIStepper, UIStep, UITimeline, UITimelineItem, UIRating, UISkeleton, UIEmptyState, UITour,
-  UIAuthPassword, UIAuthEmail, UIAuthUsername, UIAuthOtpInput, passkey, requestMagicLink, consumeMagicLink,
+  UIAuthPassword, UIAuthEmail, UIAuthUsername, UIAuthPasskey, UIAuthVerification, UIAuthOtpInput, passkey, requestMagicLink, consumeMagicLink,
   createTotpSecret, encodeBase32, decodeBase32, totpUri, generateTotp, verifyTotp, generateRecoveryCodes, hashRecoveryCode, prepareRecoveryCodes,
   assessPasswordStrength, passwordStrength, SessionManager, DeviceManager, LoginHistory, LoginFlow, SignupFlow,
   requestPasswordReset, confirmPasswordReset, sendVerificationEmail, verifyEmail, startAccountRecovery, completeAccountRecovery,

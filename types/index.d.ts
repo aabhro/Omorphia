@@ -136,9 +136,11 @@ declare global {
 export interface AuthTransportOptions { fetch?: typeof fetch; signal?: AbortSignal; credentials?: RequestCredentials; headers?: Record<string,string>; }
 export interface AuthRequestOptions extends AuthTransportOptions { url: string; }
 export interface AuthFlowOptions extends AuthRequestOptions { onSuccess?: (result: unknown) => void | Promise<void>; onError?: (error: Error) => void | Promise<void>; }
-export class UIAuthPassword extends HTMLElement { value: string; disabled: boolean; setVisible(visible: boolean): void; focus(options?: FocusOptions): void; checkValidity(): boolean; reportValidity(): boolean; }
-export class UIAuthEmail extends HTMLElement { value: string; focus(options?: FocusOptions): void; checkValidity(): boolean; reportValidity(): boolean; }
-export class UIAuthUsername extends HTMLElement { value: string; focus(options?: FocusOptions): void; checkValidity(): boolean; reportValidity(): boolean; }
+export class UIAuthPassword extends HTMLElement { value: string; disabled: boolean; setVisible(visible: boolean): void; generatePassword(): void; focus(options?: FocusOptions): void; checkValidity(): boolean; reportValidity(): boolean; }
+export class UIAuthEmail extends HTMLElement { value: string; disabled: boolean; focus(options?: FocusOptions): void; checkValidity(): boolean; reportValidity(): boolean; }
+export class UIAuthUsername extends HTMLElement { value: string; disabled: boolean; focus(options?: FocusOptions): void; checkAvailability(): Promise<void>; checkValidity(): boolean; reportValidity(): boolean; }
+export class UIAuthPasskey extends HTMLElement { disabled: boolean; run(): Promise<void>; }
+export class UIAuthVerification extends HTMLElement { value: string; disabled: boolean; focus(options?: FocusOptions): void; submit(): Promise<void>; sendAgain(): Promise<void>; }
 export { UIOtpInput as UIAuthOtpInput };
 export interface PasskeyOptions extends AuthTransportOptions { optionsUrl: string; verifyUrl: string; }
 export const passkey: { supported(): boolean; register(options: PasskeyOptions): Promise<unknown>; authenticate(options: PasskeyOptions): Promise<unknown>; };
@@ -170,4 +172,4 @@ export function completeAccountRecovery(data: { token: string; proof: string }, 
 export function verifySecondFactor(data: { challengeId: string; code: string; method?: string }, options: AuthRequestOptions): Promise<unknown>;
 export function resendSecondFactor(data: { challengeId: string; method?: string }, options: AuthRequestOptions): Promise<unknown>;
 export function disableSecondFactor(data: { password: string; code: string }, options: AuthRequestOptions): Promise<unknown>;
-declare global { interface HTMLElementTagNameMap { 'ui-auth-password': UIAuthPassword; 'ui-auth-email': UIAuthEmail; 'ui-auth-username': UIAuthUsername; } }
+declare global { interface HTMLElementTagNameMap { 'ui-auth-password': UIAuthPassword; 'ui-auth-email': UIAuthEmail; 'ui-auth-username': UIAuthUsername; 'ui-auth-passkey': UIAuthPasskey; 'ui-auth-verification': UIAuthVerification; } }
