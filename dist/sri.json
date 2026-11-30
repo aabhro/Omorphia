@@ -2,8 +2,8 @@
   "name": "Omorphia",
   "version": "1.4.0",
   "files": {
-    "omorphia.min.css": "sha384-YIYyF1YTBcmQs2k1RIbGQQ1vgzQW/x3pG2J04j9AKj1Hy7+ANnmHEt1vOFGtrSty",
-    "omorphia.min.js": "sha384-ujnjdFz6CjH3MHq31sPZaK/goRwhu2QYuzNdXATJq/xjeqLGGUKLREwAp03wGDYk",
-    "omorphia.esm.min.js": "sha384-A+kFYhSAz2hUH2Cf1Xe7ttlSMLk9R7rq08B6QrS2mbmR8A38fwDN8vDoH9VyUmtq"
+    "omorphia.min.css": "sha384-rTYbuPJimnJq8dmvR0FBBzfHfiYoY3U/qzW4xXp0U5b1oHqweza08zn13/H/dl5q",
+    "omorphia.min.js": "sha384-a6KcymMGpxoTuMuP+sZJHbaCQpHctLFrfnzQ/fB81O1rIvxehrMaa+0HQ3zJiuc1",
+    "omorphia.esm.min.js": "sha384-YOag5rfWDZRq1ybXeQO40jvGdctegUSYXfTqknLSyIyAEVOo9OT/R6nKerhwkvRH"
   }
 }

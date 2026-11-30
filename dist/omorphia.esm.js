@@ -2726,7 +2726,6 @@ var UITimePicker = class extends HTMLElement {
       hidden: true
     });
     this.display.append(this.hourButton, this.separator, this.minuteButton, this.period);
-    this.dialTitle = h("div", { class: "ui-time-title", text: "Choose hour" });
     this.dial = h("div", {
       class: "ui-time-dial",
       role: "slider",
@@ -2741,7 +2740,7 @@ var UITimePicker = class extends HTMLElement {
     this.center = h("span", { class: "ui-time-dial-center", "aria-hidden": "true" });
     this.numbers = h("div", { class: "ui-time-dial-numbers", "aria-hidden": "true" });
     this.dial.append(this.hand, this.center, this.numbers);
-    this.panel.append(this.display, this.dialTitle, this.dial);
+    this.panel.append(this.display, this.dial);
     this.popoverElement.append(this.panel);
     this.hourButton.addEventListener("click", () => this.setDialPart("hour"));
     this.minuteButton.addEventListener("click", () => this.setDialPart("minute"));
@@ -2867,7 +2866,6 @@ var UITimePicker = class extends HTMLElement {
     const center = size / 2;
     const outerRadius = center - 25;
     const innerRadius = outerRadius * 0.62;
-    this.dialTitle.textContent = part === "hour" ? "Choose hour" : "Choose minute";
     this.dial.setAttribute("aria-label", part === "hour" ? "Hours" : "Minutes");
     this.dial.setAttribute("aria-disabled", String(this.disabled));
     this.dial.tabIndex = this.disabled ? -1 : 0;
