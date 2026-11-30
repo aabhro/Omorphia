@@ -199,3 +199,15 @@ html[data-theme="light"] .landing-mark { filter: invert(1); }
 @media (prefers-reduced-motion: reduce) {
   .sidebar { transition: none; }
 }
+
+.auth-demo { width: 100%; align-items: stretch; gap: 26px; }
+.auth-demo-section { display: grid; gap: 10px; min-width: 0; padding-bottom: 22px; border-bottom: 1px solid var(--ui-border); }
+.auth-demo-section:last-child { padding-bottom: 0; border-bottom: 0; }
+.auth-demo-section h3 { margin: 0; color: var(--ui-text); font-size: 15px; font-weight: 550; letter-spacing: -.02em; }
+.auth-demo-section > p { margin: 0; max-width: 68ch; }
+.auth-demo-section > ui-auth-password, .auth-demo-section > ui-input { width: 100%; }
+.auth-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.auth-meter { height: 3px; overflow: hidden; background: var(--ui-bg-inset); }
+.auth-meter span { display: block; width: 0; height: 100%; background: var(--ui-text); transition: width 160ms ease; }
+.auth-output { box-sizing: border-box; width: 100%; max-height: 260px; margin: 0; padding: 12px 14px; overflow: auto; background: var(--ui-bg-inset); color: var(--ui-text-muted); font: 12px/1.7 var(--ui-font-mono); white-space: pre-wrap; overflow-wrap: anywhere; border-radius: 5px; }
+.auth-demo-section ui-button { justify-self: start; }
