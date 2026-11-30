@@ -1,4 +1,4 @@
-import { define, h, uid, floatEl, showFloat, hideFloat, place, inheritTheme } from '../core.js';
+import { define, h, uid, floatEl, showFloat, hideFloat, place, inheritTheme } from '../core/index.js';
 
 /** <ui-tooltip content="Text" placement="top" delay="250">…target…</ui-tooltip> */
 export class UITooltip extends HTMLElement {
