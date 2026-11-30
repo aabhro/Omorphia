@@ -196,14 +196,15 @@ export function inheritTheme(from, to) {
 }
 
 /* Position a floating surface against the viewport, flipping only when the requested side lacks room. */
-export function place(anchor, floating, { placement = 'bottom', offset = 8, matchWidth = false } = {}) {
+export function place(anchor, floating, { placement = 'bottom', offset = 8, matchWidth = false, width = null } = {}) {
   if (!anchor || !floating) return;
   const a = anchor.getBoundingClientRect();
   const vw = Math.max(1, document.documentElement.clientWidth || window.innerWidth);
   const vh = Math.max(1, document.documentElement.clientHeight || window.innerHeight);
   const pad = 8;
-  floating.style.minWidth = matchWidth ? `${a.width}px` : '';
-  floating.style.width = matchWidth ? `${a.width}px` : '';
+  const targetWidth = width != null && Number.isFinite(Number(width)) ? Math.max(0, Number(width)) : (matchWidth ? a.width : null);
+  floating.style.minWidth = targetWidth == null ? '' : `${targetWidth}px`;
+  floating.style.width = targetWidth == null ? '' : `${targetWidth}px`;
   floating.style.maxWidth = `${Math.max(120, vw - pad * 2)}px`;
   // Native popovers default to inset: 0; clear all four edges before assigning viewport coordinates.
   floating.style.inset = 'auto';

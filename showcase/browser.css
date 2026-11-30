@@ -132,6 +132,7 @@ html[data-theme="light"] .landing-mark { filter: invert(1); }
 .demo > :is(ui-input, ui-textarea, ui-select, ui-combobox, ui-multi-select, ui-number-input, ui-rich-text-editor, ui-data-table, ui-tree-view, ui-stepper, ui-timeline, ui-split-panel, ui-accordion, ui-tabs, ui-file-upload, ui-search, .frame) {
   flex: 1 1 100%;
 }
+.demo > :is(ui-select, ui-multi-select, ui-combobox) { flex: 0 1 340px; width: min(100%, 340px); }
 .frame { position: relative; height: 190px; overflow: hidden; }
 .split-sample { height: 100%; padding: 13px; box-sizing: border-box; color: var(--ui-text-muted); font-size: 13px; }
 .bar {

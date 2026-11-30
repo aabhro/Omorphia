@@ -1,4 +1,20 @@
-import { define, h, emit, uid, bool } from '../core.js';
+import { define, h, emit, uid, bool, place } from '../core.js';
+
+export function matchPopoverWidth(popover, anchor, minWidth = 232, maxWidth = 380) {
+  popover.reposition = () => {
+    if (!popover.panel) return;
+    const view = anchor.ownerDocument.defaultView;
+    const available = Math.max(160, (view?.innerWidth || 1024) - 24);
+    const minimum = Math.min(minWidth, available);
+    const anchorWidth = anchor.getBoundingClientRect().width || 0;
+    const width = Math.min(available, maxWidth, Math.max(minimum, anchorWidth));
+    place(anchor, popover.panel, {
+      placement: popover.getAttribute('placement') || 'bottom-start',
+      offset: 6,
+      width: Math.round(width)
+    });
+  };
+}
 
 export class UIOption extends HTMLElement {
   static observedAttributes = ['value', 'label', 'description', 'disabled', 'selected', 'icon'];
@@ -22,6 +38,7 @@ export class UISelect extends HTMLElement {
     trigger.append(this.valueLabel, h('ui-icon', { class: 'ui-select-chevron', name: 'chevron-down' }));
     this.popoverElement = h('ui-popover', { placement: this.getAttribute('placement') || 'bottom-start' }, trigger);
     this.panelContent = h('div', { class: 'ui-select-panel', role: 'presentation' });
+    matchPopoverWidth(this.popoverElement, trigger);
     if (bool(this, 'searchable')) {
       this.search = h('ui-input', { class: 'ui-select-search', placeholder: 'Search options…', label: 'Filter options', 'aria-label': 'Filter options' });
       this.search.addEventListener('ui-input', () => this.filter(this.search.value));
