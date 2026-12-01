@@ -348,7 +348,7 @@ await test('tour portals its spotlight to the viewport and restores target state
 await test('shortcut parser, formatter and binding cover platform modifiers and cleanup',()=>{
  assert.deepEqual(O.parseShortcut('Control+Shift+K').key,'k');
  assert.equal(O.formatShortcut('mod+shift+k',{isMac:false}),'Ctrl Shift K');
- assert.deepEqual(O.formatShortcutParts('meta+alt+left',{isMac:true}),['⌘','⌥','←']);
+ assert.equal(Array.from(O.formatShortcutParts('meta+alt+left',{isMac:true})).join('|'),'⌘|⌥|←');
  const target=new w.EventTarget();let count=0;
  const off=O.bindShortcut(target,'ctrl+shift+k',()=>count++,{isMac:false});
  const event=new w.KeyboardEvent('keydown',{key:'k',code:'KeyK',ctrlKey:true,shiftKey:true,cancelable:true});
@@ -511,7 +511,7 @@ await test('Kanban validates identities, moves cards and exposes keyboard move c
  const drop=new w.Event('drop',{bubbles:true,cancelable:true});
  Object.defineProperty(drop,'dataTransfer',{value:{getData:()=> 'a'}});
  before.dispatchEvent(drop);
- assert.deepEqual(board.data[0].items.map((item)=>item.id),['b','a','c'],'drop before a later sibling accounts for the removed source index');
+ assert.deepEqual(Array.from(board.data[0].items, (item)=>item.id),['b','a','c'],'drop before a later sibling accounts for the removed source index');
  board.remove();
 });
 
