@@ -100,14 +100,25 @@ export class UIDataTable extends HTMLElement {
     });
     if (this._sort) {
       const column = this.columns.find((item) => item.key === this._sort.key);
+      const direction = this._sort.direction === 'desc' ? -1 : 1;
+      const valueFor = (row) => column?.sortValue ? column.sortValue(row) : row?.[this._sort.key];
+      const compare = (left, right) => {
+        if (left === right) return 0;
+        if (left == null) return 1;
+        if (right == null) return -1;
+        if (left instanceof Date || right instanceof Date) {
+          const a = left instanceof Date ? left.getTime() : new Date(left).getTime();
+          const b = right instanceof Date ? right.getTime() : new Date(right).getTime();
+          if (Number.isFinite(a) && Number.isFinite(b)) return a - b;
+        }
+        if (typeof left === 'number' && typeof right === 'number') return left - right;
+        if (typeof left === 'boolean' && typeof right === 'boolean') return Number(left) - Number(right);
+        return String(left).localeCompare(String(right), undefined, { numeric: true, sensitivity: 'base' });
+      };
       rows.sort((a, b) => {
-        const left = a.row?.[this._sort.key], right = b.row?.[this._sort.key];
-        const result = typeof left === 'number' && typeof right === 'number'
-          ? left - right
-          : String(left ?? '').localeCompare(String(right ?? ''), undefined, { numeric: true, sensitivity: 'base' });
-        return this._sort.direction === 'desc' ? -result : result;
+        const result = compare(valueFor(a.row), valueFor(b.row));
+        return result ? result * direction : a.index - b.index;
       });
-      if (column?.sortValue) rows.sort((a, b) => (column.sortValue(a.row) - column.sortValue(b.row)) * (this._sort.direction === 'desc' ? -1 : 1));
     }
     return rows;
   }
