@@ -111,6 +111,26 @@ try {
   assert.equal(copyDark.live, 'polite', 'copy feedback has a polite live region');
   await page.screenshot({ path: resolve(output, 'copy-button-dark.png'), fullPage: true, animations: 'disabled' });
 
+  await page.locator('#idx').evaluate((tree) => tree.select('ui-progress-ring'));
+  const progress = page.locator('.component-page ui-progress-ring');
+  await progress.waitFor({ state: 'visible' });
+  assert.equal(await progress.getAttribute('role'), 'progressbar');
+  assert.ok(await progress.locator('.ui-progress-ring__track').evaluate((element) => getComputedStyle(element).backgroundImage.includes('conic-gradient')));
+  await page.screenshot({ path: resolve(output, 'progress-ring-dark.png'), fullPage: true, animations: 'disabled' });
+
+  await page.locator('#idx').evaluate((tree) => tree.select('ui-sparkline'));
+  const sparkline = page.locator('.component-page ui-sparkline');
+  assert.ok((await sparkline.locator('polyline').getAttribute('points')).split(' ').length >= 5);
+  await page.screenshot({ path: resolve(output, 'sparkline-dark.png'), fullPage: true, animations: 'disabled' });
+
+  await page.locator('#idx').evaluate((tree) => tree.select('ui-stat-card'));
+  assert.ok(await page.locator('.component-page .ui-stat-card__value').isVisible());
+  await page.screenshot({ path: resolve(output, 'stat-card-dark.png'), fullPage: true, animations: 'disabled' });
+
+  await page.locator('#idx').evaluate((tree) => tree.select('ui-breadcrumbs'));
+  assert.equal(await page.locator('.component-page ui-breadcrumbs [aria-current="page"]').count(), 1);
+  await page.screenshot({ path: resolve(output, 'breadcrumbs-dark.png'), fullPage: true, animations: 'disabled' });
+
   await page.locator('#idx').evaluate((tree) => tree.select('ui-oauth-button'));
   await page.waitForFunction(() => document.querySelector('.component-page ui-oauth-button .ui-btn-label'));
   const oauthButton = page.locator('.component-page ui-oauth-button').first();
@@ -182,6 +202,18 @@ try {
   assert.notEqual(copyLight.color, copyDark.color, 'copy button text adapts to the light theme');
   assert.equal(copyLight.background, 'rgba(0, 0, 0, 0)', 'copy button remains transparent in the light theme');
   await page.screenshot({ path: resolve(output, 'copy-button-light.png'), fullPage: true, animations: 'disabled' });
+
+  await page.locator('#idx').evaluate((tree) => tree.select('ui-progress-ring'));
+  const progressLight = await page.locator('.component-page ui-progress-ring').evaluate((element) => ({
+    text: getComputedStyle(element).color,
+    track: getComputedStyle(element.querySelector('.ui-progress-ring__track')).backgroundImage
+  }));
+  assert.notEqual(progressLight.text, copyDark.color, 'progress ring adapts its foreground to the light theme');
+  assert.ok(progressLight.track.includes('conic-gradient'), 'progress ring retains its theme-aware track in light mode');
+  await page.screenshot({ path: resolve(output, 'progress-ring-light.png'), fullPage: true, animations: 'disabled' });
+
+  await page.locator('#idx').evaluate((tree) => tree.select('ui-breadcrumbs'));
+  await page.screenshot({ path: resolve(output, 'breadcrumbs-light.png'), fullPage: true, animations: 'disabled' });
 
   const mobile = await browser.newPage({
     viewport: { width: 390, height: 844 },
