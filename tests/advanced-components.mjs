@@ -535,7 +535,7 @@ await test('menubar restores roles and tabindex values after disconnect',()=>{
  const bar=root.querySelector('ui-menubar'),first=bar.querySelector('button');
  assert.equal(first.getAttribute('role'),'menuitem');
  bar.remove();
- assert.equal(first.getAttribute('role'),null);
+ assert.equal(first.getAttribute('role'),'link');
  assert.equal(first.getAttribute('tabindex'),'3');
  root.remove();
 });

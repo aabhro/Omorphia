@@ -429,7 +429,7 @@ export class UIKanban extends HTMLElement {
           ['right','Move to next column', columnIndex === columns.length - 1]
         ];
         for (const [action, label, disabled] of controls) {
-          actions.append(h('ui-button', { size: 'sm', variant: 'subtle', icon: ({ up:'arrow-up',down:'arrow-down',left:'arrow-left',right:'arrow-right' })[action], label, 'aria-label': label + ': ' + item.title, 'data-kanban-action': action, disabled }));
+          actions.append(h('ui-button', { size: 'sm', variant: 'subtle', icon: ({ up:'chevron-up',down:'chevron-down',left:'chevron-left',right:'chevron-right' })[action], label, 'aria-label': label + ': ' + item.title, 'data-kanban-action': action, disabled }));
         }
         card.append(actions);
         list.append(card);
