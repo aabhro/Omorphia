@@ -103,7 +103,7 @@ ui-radio .ui-choice-indicator{border-radius:50%}
 ui-checkbox .ui-choice-control[aria-checked="true"] .ui-choice-indicator::after{content:"";position:absolute;left:5px;top:2px;width:5px;height:9px;border:solid var(--ui-accent-contrast);border-width:0 1.7px 1.7px 0;transform:rotate(45deg)}
 ui-radio .ui-choice-control[aria-checked="true"] .ui-choice-indicator::after{content:"";position:absolute;inset:4px;border-radius:50%;background:var(--ui-accent-contrast)}
 .ui-choice-label{flex:1 1 auto;min-width:0;color:var(--ui-text);font:var(--ui-text-md)/1.4 var(--ui-font);overflow-wrap:anywhere;cursor:pointer}
-.ui-choice-control:focus-visible .ui-choice-indicator{outline:2px solid var(--ui-focus);outline-offset:3px}
+.ui-choice-control:focus-visible .ui-choice-indicator{outline:1px solid var(--ui-focus);outline-offset:2px}
 .ui-choice-control:disabled,.is-disabled{opacity:.45;cursor:not-allowed}
 ui-switch .ui-choice-control{flex:0 0 38px;width:38px;min-width:38px;height:22px}ui-switch .ui-choice-indicator{width:38px;min-width:38px;height:22px;border:0;border-radius:999px;background:var(--ui-surface-3)}
 ui-switch .ui-choice-control[aria-checked="true"] .ui-choice-indicator{background:var(--ui-accent)}
@@ -122,7 +122,7 @@ ui-range[disabled]{opacity:.4;pointer-events:none}
 
 /* Editable time field. The clock button and text field share one popover anchor. */
 .ui-time-field{display:flex;align-items:center;gap:6px;width:100%;min-width:180px;min-height:var(--ui-h-md);padding:0 7px 0 12px;border:1px solid var(--ui-control-border);border-radius:var(--ui-radius);background:transparent;transition:border-color var(--ui-duration) var(--ui-ease)}
-.ui-time-field:focus-within{border-color:var(--ui-text-muted)}
+.ui-time-field:focus-within{border-color:var(--ui-control-border-focus)}
 .ui-time-input{display:block;flex:1;min-width:0;width:100%;height:38px;padding:0;border:0;outline:0;background:transparent;color:var(--ui-text);font:var(--ui-text-md)/1.4 var(--ui-font);font-variant-numeric:tabular-nums}
 .ui-time-input::placeholder{color:var(--ui-text-faint);opacity:1}
 .ui-time-input[aria-invalid="true"]{color:var(--ui-danger)}
