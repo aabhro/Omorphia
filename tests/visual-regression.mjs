@@ -46,7 +46,7 @@ try {
     deviceScaleFactor: 1,
     reducedMotion: 'reduce'
   });
-  page.on('pageerror', (error) => errors.push(error.message));
+  page.on('pageerror', (error) => errors.push(error.stack || error.message));
 
   await page.goto('http://127.0.0.1:' + address.port + '/index.html', { waitUntil: 'domcontentloaded' });
   await page.waitForSelector('.landing');
@@ -283,7 +283,7 @@ try {
     deviceScaleFactor: 1,
     reducedMotion: 'reduce'
   });
-  mobile.on('pageerror', (error) => errors.push(error.message));
+  mobile.on('pageerror', (error) => errors.push(error.stack || error.message));
   await mobile.goto('http://127.0.0.1:' + address.port + '/index.html', { waitUntil: 'domcontentloaded' });
   await mobile.waitForSelector('.landing');
   await mobile.waitForFunction(() => document.querySelector('#idx')?.data?.length >= 5);
