@@ -93,6 +93,9 @@ export class UIMultiSelect extends UISelect { removeValue(value: string): void; 
 export class UINumberInput extends HTMLElement { value: number; readonly min: number; readonly max: number; readonly step: number; disabled: boolean; stepBy(direction: -1 | 1): void; focus(options?: FocusOptions): void; }
 export class UIOtpInput extends HTMLElement { value: string; readonly length: number; disabled: boolean; setValue(value: string, notify?: boolean): void; focus(options?: FocusOptions): void; }
 export class UIRichTextEditor extends HTMLElement { value: string; readonly textContentValue: string; get readonly(): boolean; getHTML(): string; setLink(url: string): boolean; exec(command: string, value?: string): boolean; focus(options?: FocusOptions): void; }
+export class UIProgressRing extends HTMLElement { value: number; max: number; }
+export class UISparkline extends HTMLElement { values: number[]; }
+export class UIStatCard extends HTMLElement { value: string; }
 export class UIDataTable<T = Record<string, unknown>> extends HTMLElement { data: T[]; columns: DataTableColumn<T>[]; readonly page: number; readonly pageSize: number; readonly selectedRows: T[]; go(page: number): void; setFilter(query: string): void; setColumnVisible(key: string, visible: boolean): void; }
 export class UITreeView extends HTMLElement { data: TreeNode[]; expanded: string[]; value: string[]; find(id: string): { node: TreeNode; parent: TreeNode | null; siblings: TreeNode[] } | null; toggle(id: string): void; select(id: string): void; move(sourceId: string, targetId: string): boolean; focus(options?: FocusOptions): void; }
 export class UISplitPanel extends HTMLElement { ratio: number; }
@@ -128,7 +131,7 @@ declare global {
   'ui-drawer':UIDrawer; 'ui-accordion':UIAccordion; 'ui-accordion-item':UIAccordionItem;
   'ui-color-picker':UIColorPicker; 'ui-file-upload':UIFileUpload; 'ui-combobox':UICombobox; 'ui-multi-select':UIMultiSelect;
   'ui-number-input':UINumberInput; 'ui-otp-input':UIOtpInput; 'ui-rich-text-editor':UIRichTextEditor;
-  'ui-data-table':UIDataTable; 'ui-tree-view':UITreeView; 'ui-split-panel':UISplitPanel; 'ui-stepper':UIStepper; 'ui-step':UIStep;
+  'ui-progress-ring':UIProgressRing; 'ui-sparkline':UISparkline; 'ui-stat-card':UIStatCard; 'ui-data-table':UIDataTable; 'ui-tree-view':UITreeView; 'ui-split-panel':UISplitPanel; 'ui-stepper':UIStepper; 'ui-step':UIStep;
   'ui-timeline':UITimeline; 'ui-timeline-item':UITimelineItem; 'ui-rating':UIRating; 'ui-skeleton':UISkeleton;
   'ui-empty-state':UIEmptyState; 'ui-tour':UITour;
  }
