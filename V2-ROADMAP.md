@@ -155,7 +155,7 @@ New components are proposals until their API and implementation pass review. Eac
 - [ ] Test reduced motion, high zoom, narrow viewports, touch input, and contrast.
 - [ ] Add automated accessibility checks and documented manual assistive-technology checks.
 - [ ] Test Chromium, Firefox, and WebKit for supported browser APIs.
-- [ ] Add regression tests for listener/timer/observer cleanup and interrupted transitions.
+- [x] Add shared lifecycle cleanup and focus primitives with listener/observer/abort and focus regression tests. Timer, animation-frame, and component-level adoption coverage remains in progress.
 - [ ] Add performance checks for startup, registration, bundle size, large data, and repeated mount/unmount.
 - [ ] Review authentication and rich-text security boundaries.
 
