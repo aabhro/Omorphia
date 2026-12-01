@@ -97,7 +97,8 @@ export class UICopyButton extends HTMLElement {
       if (this.status) this.status.textContent = this.getAttribute('copied-label') || 'Copied';
       emit(this, 'ui-copy', { value });
 
-      const requestedTimeout = Number(this.getAttribute('timeout'));
+      const timeoutValue = this.getAttribute('timeout');
+      const requestedTimeout = timeoutValue === null ? 1600 : Number(timeoutValue);
       const timeout = Number.isFinite(requestedTimeout) && requestedTimeout >= 0 ? requestedTimeout : 1600;
       this._timer = setTimeout(() => {
         this._timer = null;
