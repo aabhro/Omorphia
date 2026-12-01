@@ -52,7 +52,7 @@ await verification.submit();
 assert.equal(verification.status.dataset.state, 'warning', 'verification requires configured backend endpoints');
 assert.equal(verification.verify.hasAttribute('block'), false, 'verification action keeps its natural button width');
 const verificationButtonStyle = authStyles.split('ui-auth-verification > ui-button{')[1]?.split('}')[0] || '';
-assert.match(verificationButtonStyle, /justify-self:start/, 'verification button aligns to the start of its layout');
+assert.match(verificationButtonStyle, /justify-self:center/, 'verification button aligns to the center of its layout');
 assert.match(verificationButtonStyle, /width:max-content/, 'verification button does not stretch across the component');
 
 const verificationOtpLayout = authStyles.split('ui-auth-verification .ui-otp-group{')[1]?.split('}')[0] || '';
