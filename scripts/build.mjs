@@ -2,13 +2,14 @@ import { build, transform } from 'esbuild';
 import { readFileSync, writeFileSync, mkdirSync, rmSync, readdirSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { join } from 'node:path';
+import { gzipSync, brotliCompressSync } from 'node:zlib';
 
 const pkg = JSON.parse(readFileSync('package.json', 'utf8'));
 const banner = `/*! Omorphia v${pkg.version} | MIT | https://github.com/aabhro/Omorphia */`;
 rmSync('dist', { recursive: true, force: true });
 mkdirSync('dist/css', { recursive: true });
 const read = (file) => readFileSync(`src/css/${file}.css`, 'utf8');
-const order = ['tokens', 'base', 'button', 'forms', 'nav', 'feedback', 'containers', 'advanced', 'advanced-components', 'overlays', 'oauth'];
+const order = ['tokens', 'base', 'button', 'forms', 'nav', 'nav-components', 'feedback', 'containers', 'advanced', 'advanced-components', 'data-components', 'overlays', 'oauth'];
 const authenticationStyles = readFileSync('src/css/authentication.css', 'utf8');
 const all = [...order.map(read), authenticationStyles].join('\n');
 writeFileSync('dist/omorphia.css', `${banner}\n${all}`);
@@ -35,6 +36,7 @@ function sourceModules(directory) {
     .sort();
 }
 
+const coreModules = sourceModules('src/js/core');
 const components = sourceModules('src/js/components');
 const discoveredAuthModules = sourceModules('src/js/authentication');
 const authOrder = [
@@ -64,9 +66,23 @@ const authModules = [
   ...authOrder.filter((path) => discoveredAuthModules.includes(path)),
   ...discoveredAuthModules.filter((path) => !authOrder.includes(path))
 ];
-await build({ ...common, entryPoints: [...components, ...authModules, 'src/js/icons.js'], format: 'esm', splitting: true, outdir: 'dist/esm', chunkNames: 'chunks/[name]-[hash]', minify: true });
+await build({ ...common, entryPoints: [...coreModules, ...components, ...authModules, 'src/js/icons.js'], format: 'esm', splitting: true, outdir: 'dist/esm', chunkNames: 'chunks/[name]-[hash]', minify: true });
 const sri = {};
 for (const file of ['omorphia.min.css', 'omorphia.min.js', 'omorphia.esm.min.js']) sri[file] = 'sha384-' + createHash('sha384').update(readFileSync(`dist/${file}`)).digest('base64');
 writeFileSync('dist/sri.json', JSON.stringify({ name: 'Omorphia', version: pkg.version, files: sri }, null, 2) + '\n');
+const measure = (file) => {
+  const bytes = readFileSync(file);
+  return { bytes: bytes.length, gzip: gzipSync(bytes).length, brotli: brotliCompressSync(bytes).length };
+};
+const metrics = {
+  version: pkg.version,
+  files: {
+    css: measure('dist/omorphia.min.css'),
+    javascript: measure('dist/omorphia.min.js'),
+    module: measure('dist/omorphia.esm.min.js')
+  }
+};
+writeFileSync('dist/metrics.json', `${JSON.stringify(metrics, null, 2)}\n`);
 const kb = file => (readFileSync(file).length / 1024).toFixed(1) + ' kB';
 console.log(`built Omorphia v${pkg.version}  css ${kb('dist/omorphia.min.css')}  js ${kb('dist/omorphia.min.js')}`);
+

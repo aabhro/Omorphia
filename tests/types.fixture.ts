@@ -1,4 +1,4 @@
-import { theme, toast, confirm, commands, icon, shortcutLabel, UIDatePicker, UITimePicker, createLifecycleScope, getFocusable, focusFirst, restoreFocus } from '../types';
+import { theme, toast, confirm, commands, icon, shortcutLabel, UIDatePicker, UITimePicker, createLifecycleScope, getFocusable, focusFirst, restoreFocus, UIToolbar, UIContextMenu, UIMenubar, UINavigationMenu, UIShortcut, UIChart, UICalendar, UIKanban, parseShortcut, formatShortcut, bindShortcut } from '../types';
 
 const date: UIDatePicker = document.createElement('ui-date-picker');
 date.value = '2026-11-25';
@@ -126,3 +126,43 @@ const container = document.createElement('div');
 getFocusable(container);
 focusFirst(container);
 restoreFocus(document.createElement('button'));
+
+const toolbar: UIToolbar = document.createElement('ui-toolbar');
+const contextMenu: UIContextMenu = document.createElement('ui-context-menu');
+contextMenu.openAt(10, 20); contextMenu.hide();
+const menubar: UIMenubar = document.createElement('ui-menubar');
+const navigation: UINavigationMenu = document.createElement('ui-navigation-menu');
+navigation.items = [{ label: 'Home', href: '/' }, { label: 'Products', children: [{ label: 'One', href: '/one' }] }];
+const shortcut: UIShortcut = document.createElement('ui-shortcut'); shortcut.shortcut = 'mod+shift+k';
+const chart: UIChart = document.createElement('ui-chart');
+chart.type = 'line'; chart.data = [{ label: 'Jan', value: 12 }]; chart.series = [{ key: 'value', label: 'Value' }];
+const calendar: UICalendar = document.createElement('ui-calendar');
+calendar.value = '2026-11-20'; calendar.disabledDates = ['2026-11-21']; calendar.changeMonth(1);
+const kanban: UIKanban = document.createElement('ui-kanban');
+kanban.data = [{ id: 'todo', title: 'To do', items: [{ id: 'task', title: 'Task' }] }];
+kanban.moveCard('task', 'todo');
+const parsedShortcut = parseShortcut('mod+shift+k');
+formatShortcut('mod+shift+k');
+bindShortcut(window, 'mod+shift+k', () => {});
+void toolbar; void contextMenu; void menubar; void navigation; void shortcut; void chart; void calendar; void kanban; void parsedShortcut;
+
+import { bindShortcut as bindModuleShortcut } from '../types/core/keyboard';
+import { UIToolbar as ModularToolbar, UINavigationMenu as ModularNavigation } from '../types/components/navigation';
+import { UIButton as ModularButton } from '../types/components/button';
+import { UIChart as ModularChart, UICalendar as ModularCalendar, UIKanban as ModularKanban } from '../types/components/data-widgets';
+const modularToolbar: ModularToolbar = document.createElement('ui-toolbar');
+const modularButtonClass: typeof ModularButton = ModularButton;
+const modularNav: ModularNavigation = document.createElement('ui-navigation-menu');
+const modularChart: ModularChart = document.createElement('ui-chart');
+const modularCalendar: ModularCalendar = document.createElement('ui-calendar');
+const modularKanban: ModularKanban = document.createElement('ui-kanban');
+bindModuleShortcut(window, 'mod+shift+k', () => {});
+void modularButtonClass; void modularToolbar; void modularNav; void modularChart; void modularCalendar; void modularKanban;
+
+import { UIButton as PackageButton } from 'omorphia/components/button';
+import { UIChart as PackageChart } from 'omorphia/components/data-widgets';
+import 'omorphia/style';
+import 'omorphia/css/nav-components';
+const packageButton: PackageButton = document.createElement('ui-button');
+const packageChart: PackageChart = document.createElement('ui-chart');
+void packageButton; void packageChart;

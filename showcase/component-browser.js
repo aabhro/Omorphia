@@ -44,6 +44,11 @@
     ]],
     ['Navigation', [
       ['ui-breadcrumbs', 'Compact hierarchical navigation with a current-page announcement.', '<ui-breadcrumbs id="breadcrumbs-demo"></ui-breadcrumbs>'],
+      ['ui-toolbar', 'Roving-focus toolbar for related actions.', '<ui-toolbar label="Text formatting"><ui-button icon="bold" label="Bold"></ui-button><ui-button icon="italic" label="Italic"></ui-button><ui-button icon="underline" label="Underline"></ui-button></ui-toolbar>'],
+      ['ui-context-menu', 'Right-click or use Shift+F10 for a contextual action menu.', '<div class="ui-context-demo" id="context-target" tabindex="0">Right-click this surface or press Shift + F10</div><ui-context-menu id="context-menu-demo" for="#context-target"><ui-menu-item value="rename" label="Rename" icon="pencil"></ui-menu-item><ui-menu-item value="duplicate" label="Duplicate" icon="copy"></ui-menu-item><ui-menu-item value="delete" label="Delete" icon="trash-2" destructive></ui-menu-item></ui-context-menu>'],
+      ['ui-menubar', 'Application menu bar with keyboard navigation.', '<ui-menubar label="Application"><ui-dropdown><ui-button slot="trigger">File</ui-button><ui-menu-item value="new" label="New"></ui-menu-item><ui-menu-item value="open" label="Open"></ui-menu-item></ui-dropdown><ui-dropdown><ui-button slot="trigger">Edit</ui-button><ui-menu-item value="copy" label="Copy"></ui-menu-item><ui-menu-item value="paste" label="Paste"></ui-menu-item></ui-dropdown></ui-menubar>'],
+      ['ui-navigation-menu', 'Responsive navigation links with nested groups.', '<ui-navigation-menu id="navigation-menu-demo"></ui-navigation-menu>'],
+      ['ui-shortcut', 'Platform-aware keyboard shortcut display.', '<ui-shortcut shortcut="mod+shift+k"></ui-shortcut>'],
       ['ui-tabs / ui-tab', 'Tab navigation and panels.', '<ui-tabs value="a"><ui-tab label="First" value="a">First panel</ui-tab><ui-tab label="Second" value="b">Second panel</ui-tab><ui-tab label="Third" value="c">Third panel</ui-tab></ui-tabs>'],
       ['ui-pagination', 'Page navigation.', '<ui-pagination total="24" page="6"></ui-pagination>'],
       ['ui-accordion / ui-accordion-item', 'Animated disclosure sections.', '<ui-accordion><ui-accordion-item heading="First" open>First panel</ui-accordion-item><ui-accordion-item heading="Second">Second panel</ui-accordion-item></ui-accordion>'],
@@ -64,6 +69,9 @@
       ['Authentication toolkit', 'Interactive password strength, TOTP, recovery-code and passkey capability demos, plus backend flow integration examples.', '<div class="auth-demo ui-stack ui-gap-4"><section class="auth-demo-section"><h3>Password strength</h3><ui-auth-password id="auth-strength-password" autocomplete="new-password" placeholder="Try a password"></ui-auth-password><p class="ui-small ui-muted" id="auth-strength-result" aria-live="polite">Strength and requirements update as you type.</p></section><section class="auth-demo-section"><h3>Authenticator codes (TOTP)</h3><p class="ui-small ui-muted">Generate a local demo secret and a time-based code. No secret is sent anywhere.</p><div class="auth-actions"><ui-button id="auth-totp-create" variant="subtle">Generate secret</ui-button><ui-button id="auth-totp-code" variant="subtle" disabled>Generate code</ui-button></div><ui-input id="auth-totp-secret" label="Base32 secret" readonly placeholder="Generate a secret first"></ui-input><ui-input id="auth-totp-output" label="Current code" readonly placeholder="6-digit code"></ui-input><ui-input id="auth-totp-verify" label="Verify a code" placeholder="Enter a 6-digit code" inputmode="numeric"></ui-input><ui-button id="auth-totp-check" variant="subtle" disabled>Verify code</ui-button><p class="ui-small ui-muted" id="auth-totp-result" aria-live="polite">Codes rotate every 30 seconds.</p></section><section class="auth-demo-section"><h3>Recovery codes</h3><p class="ui-small ui-muted">Generate one-time recovery codes and SHA-256 hashes for a backend integration example.</p><ui-button id="auth-recovery-generate" variant="subtle">Generate 8 recovery codes</ui-button><pre id="auth-recovery-output" class="auth-output" aria-live="polite">Codes will appear here. Treat generated codes as secrets.</pre></section><section class="auth-demo-section"><h3>Passkey support</h3><p class="ui-small ui-muted" id="auth-passkey-support" aria-live="polite">Checking browser support…</p></section><section class="auth-demo-section"><h3>Backend-connected flows</h3><p class="ui-small ui-muted">Login, signup, password reset, email verification, magic links, account recovery, second-factor verification, sessions, devices and login history are endpoint-driven. Configure your own HTTPS endpoints and server-side verification.</p><pre class="auth-output"><code>const login = new Omorphia.LoginFlow({ url: "/api/auth/login" });&#10;await login.submit({ identifier, password, remember: true });&#10;&#10;const signup = new Omorphia.SignupFlow({ url: "/api/auth/signup" });&#10;await signup.submit({ email, username, password });&#10;&#10;await Omorphia.requestMagicLink(email, { url: "/api/auth/magic-link" });&#10;await Omorphia.requestPasswordReset(email, { url: "/api/auth/password-reset" });&#10;await Omorphia.sendVerificationEmail(email, { url: "/api/auth/verify-email" });&#10;&#10;const sessions = new Omorphia.SessionManager({&#10;  listUrl: "/api/sessions",&#10;  revokeUrl: "/api/sessions/revoke",&#10;  revokeOthersUrl: "/api/sessions/revoke-others"&#10;});&#10;await sessions.list();</code></pre><p class="ui-small ui-muted">The demo intentionally does not send credentials or call placeholder endpoints. Your backend must validate credentials, challenges, TOTP, recovery-code use and session permissions.</p></section></div>']
     ]],
     ['Data and status', [
+      ['ui-chart', 'Accessible SVG line, area, and bar charts with a tabular data alternative.', '<ui-chart id="chart-demo" label="Weekly activity" type="line"></ui-chart>'],
+      ['ui-calendar', 'Locale-aware date calendar with keyboard navigation and date bounds.', '<ui-calendar id="calendar-demo" label="Project calendar" value="2026-12-10" min="2026-12-01" max="2026-12-31"></ui-calendar>'],
+      ['ui-kanban', 'Task board with drag and keyboard card movement.', '<ui-kanban id="kanban-demo" label="Project tasks"></ui-kanban>'],
       ['ui-progress-ring', 'Accessible determinate progress indicator.', '<ui-progress-ring value="68" max="100" label="Upload progress" show-value></ui-progress-ring>'],
       ['ui-sparkline', 'Compact accessible trend line.', '<ui-sparkline id="sparkline-demo" label="Weekly activity"></ui-sparkline>'],
       ['ui-stat-card', 'Compact metric with optional context and trend.', '<ui-stat-card label="Active users" value="12,480" description="Compared with previous week" trend="up" trend-label="8.4%"></ui-stat-card>'],
@@ -134,6 +142,26 @@
     const by = (selector) => stage.querySelector(selector);
     if (by('#breadcrumbs-demo')) by('#breadcrumbs-demo').items = [{ label: 'Home', href: '#' }, { label: 'Library', href: '#' }, { label: 'Components', current: true }];
     if (by('#sparkline-demo')) by('#sparkline-demo').values = [12, 18, 15, 22, 19, 27, 25, 31];
+    if (by('#navigation-menu-demo')) by('#navigation-menu-demo').items = [
+      { label: 'Overview', href: '#overview', current: true },
+      { label: 'Projects', children: [{ label: 'Active', href: '#active' }, { label: 'Archived', href: '#archived' }] },
+      { label: 'Settings', href: '#settings' }
+    ];
+    if (by('#chart-demo')) {
+      by('#chart-demo').series = [{ key: 'visitors', label: 'Visitors' }, { key: 'signups', label: 'Signups' }];
+      by('#chart-demo').data = [
+        { label: 'Mon', visitors: 24, signups: 7 }, { label: 'Tue', visitors: 30, signups: 10 },
+        { label: 'Wed', visitors: 27, signups: 8 }, { label: 'Thu', visitors: 39, signups: 13 },
+        { label: 'Fri', visitors: 45, signups: 16 }, { label: 'Sat', visitors: 34, signups: 12 },
+        { label: 'Sun', visitors: 49, signups: 19 }
+      ];
+    }
+    if (by('#calendar-demo')) by('#calendar-demo').disabledDates = ['2026-12-12', '2026-12-19'];
+    if (by('#kanban-demo')) by('#kanban-demo').data = [
+      { id: 'backlog', title: 'Backlog', items: [{ id: 'audit', title: 'Audit components', description: 'Review keyboard and focus behavior' }, { id: 'docs', title: 'Update documentation' }] },
+      { id: 'progress', title: 'In progress', items: [{ id: 'calendar', title: 'Build calendar component' }] },
+      { id: 'done', title: 'Done', items: [{ id: 'tokens', title: 'Define semantic tokens' }] }
+    ];
     if (by('#combo')) by('#combo').data = [
       { value: 'a', label: 'Option A' },
       { value: 'b', label: 'Option B' },

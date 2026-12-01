@@ -1,0 +1,1 @@
+export { UISearch } from '../index';

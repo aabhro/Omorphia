@@ -133,6 +133,51 @@ try {
   assert.equal(await page.locator('.component-page ui-breadcrumbs [aria-current="page"]').count(), 1);
   await page.screenshot({ path: resolve(output, 'breadcrumbs-dark.png'), fullPage: true, animations: 'disabled' });
 
+
+  await page.locator('#idx').evaluate((tree) => tree.select('ui-toolbar'));
+  assert.equal(await page.locator('.component-page ui-toolbar').getAttribute('role'), 'toolbar');
+  await page.screenshot({ path: resolve(output, 'toolbar-dark.png'), fullPage: true, animations: 'disabled' });
+
+  await page.locator('#idx').evaluate((tree) => tree.select('ui-context-menu'));
+  const contextMenu = page.locator('.component-page ui-context-menu');
+  await contextMenu.evaluate((element) => element.openAt(360, 280, document.querySelector('#context-target')));
+  await page.waitForFunction(() => document.querySelector('.component-page ui-context-menu')?.open === true);
+  const contextSurface = await contextMenu.evaluate((element) => ({
+    background: getComputedStyle(element.panel).backgroundColor,
+    borderWidth: getComputedStyle(element.panel).borderWidth
+  }));
+  assert.equal(contextSurface.background, 'rgb(10, 10, 10)', 'context menu uses the opaque dark overlay token');
+  assert.equal(contextSurface.borderWidth, '0px', 'context menu has no visible border');
+  await page.screenshot({ path: resolve(output, 'context-menu-dark.png'), fullPage: true, animations: 'disabled' });
+  await contextMenu.evaluate((element) => element.hide());
+
+  await page.locator('#idx').evaluate((tree) => tree.select('ui-menubar'));
+  assert.equal(await page.locator('.component-page ui-menubar').getAttribute('role'), 'menubar');
+  await page.screenshot({ path: resolve(output, 'menubar-dark.png'), fullPage: true, animations: 'disabled' });
+
+  await page.locator('#idx').evaluate((tree) => tree.select('ui-navigation-menu'));
+  assert.equal(await page.locator('.component-page ui-navigation-menu nav a[href]').count(), 4);
+  await page.screenshot({ path: resolve(output, 'navigation-menu-dark.png'), fullPage: true, animations: 'disabled' });
+
+  await page.locator('#idx').evaluate((tree) => tree.select('ui-shortcut'));
+  assert.equal(await page.locator('.component-page ui-shortcut kbd').count(), 3);
+  await page.screenshot({ path: resolve(output, 'shortcut-dark.png'), fullPage: true, animations: 'disabled' });
+
+  await page.locator('#idx').evaluate((tree) => tree.select('ui-chart'));
+  assert.ok(await page.locator('.component-page ui-chart svg').isVisible());
+  assert.equal(await page.locator('.component-page ui-chart table tbody tr').count(), 7);
+  await page.screenshot({ path: resolve(output, 'chart-dark.png'), fullPage: true, animations: 'disabled' });
+
+  await page.locator('#idx').evaluate((tree) => tree.select('ui-calendar'));
+  assert.equal(await page.locator('.component-page ui-calendar [role="gridcell"]').count(), 42);
+  assert.equal(await page.locator('.component-page ui-calendar [data-date][tabindex="0"]').count(), 1);
+  await page.screenshot({ path: resolve(output, 'calendar-dark.png'), fullPage: true, animations: 'disabled' });
+
+  await page.locator('#idx').evaluate((tree) => tree.select('ui-kanban'));
+  assert.equal(await page.locator('.component-page ui-kanban .ui-kanban__column').count(), 3);
+  assert.equal(await page.locator('.component-page ui-kanban [data-card-id]').count(), 4);
+  await page.screenshot({ path: resolve(output, 'kanban-dark.png'), fullPage: true, animations: 'disabled' });
+
   await page.locator('#idx').evaluate((tree) => tree.select('ui-oauth-button'));
   await page.waitForFunction(() => document.querySelector('.component-page ui-oauth-button .ui-btn-label'));
   const oauthButton = page.locator('.component-page ui-oauth-button').first();
@@ -216,6 +261,22 @@ try {
 
   await page.locator('#idx').evaluate((tree) => tree.select('ui-breadcrumbs'));
   await page.screenshot({ path: resolve(output, 'breadcrumbs-light.png'), fullPage: true, animations: 'disabled' });
+
+
+  await page.locator('#idx').evaluate((tree) => tree.select('ui-chart'));
+  const lightChart = await page.locator('.component-page ui-chart .ui-chart__line').first().evaluate((element) => getComputedStyle(element).stroke);
+  assert.notEqual(lightChart, 'none', 'chart line remains visible in the light theme');
+  await page.screenshot({ path: resolve(output, 'chart-light.png'), fullPage: true, animations: 'disabled' });
+
+  await page.locator('#idx').evaluate((tree) => tree.select('ui-calendar'));
+  const lightCalendar = await page.locator('.component-page ui-calendar .ui-calendar__day.is-selected').evaluate((element) => getComputedStyle(element).backgroundColor);
+  assert.notEqual(lightCalendar, 'rgba(0, 0, 0, 0)', 'calendar selection has a visible theme-aware surface');
+  await page.screenshot({ path: resolve(output, 'calendar-light.png'), fullPage: true, animations: 'disabled' });
+
+  await page.locator('#idx').evaluate((tree) => tree.select('ui-kanban'));
+  const kanbanSurface = await page.locator('.component-page .ui-kanban__column').first().evaluate((element) => getComputedStyle(element).backgroundColor);
+  assert.notEqual(kanbanSurface, 'rgba(0, 0, 0, 0)', 'Kanban columns use a theme surface');
+  await page.screenshot({ path: resolve(output, 'kanban-light.png'), fullPage: true, animations: 'disabled' });
 
   const mobile = await browser.newPage({
     viewport: { width: 390, height: 844 },

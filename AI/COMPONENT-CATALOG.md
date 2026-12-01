@@ -37,7 +37,7 @@ For every task that creates or changes interface markup:
 
 ## 2. Actual custom elements
 
-**These 57 names are registered by the current source.** Do not add names to this list from memory.
+**These 65 names are registered by the current source.** Do not add names to this list from memory.
 
 | Exact element | Use it for | Implementation |
 | --- | --- | --- |
@@ -63,6 +63,14 @@ For every task that creates or changes interface markup:
 | <code>&lt;ui-otp-input&gt;</code> | Segmented verification code input | [advanced-inputs.js](../src/js/components/advanced-inputs.js) |
 | <code>&lt;ui-rich-text-editor&gt;</code> | Sanitized lightweight rich text editor | [advanced-inputs.js](../src/js/components/advanced-inputs.js) |
 | <code>&lt;ui-breadcrumbs&gt;</code> | Hierarchical navigation with current-page semantics | [breadcrumbs.js](../src/js/components/breadcrumbs.js) |
+| <code>&lt;ui-toolbar&gt;</code> | Grouped controls with roving keyboard focus | [navigation.js](../src/js/components/navigation.js) |
+| <code>&lt;ui-context-menu&gt;</code> | Pointer and keyboard context menu on a target | [navigation.js](../src/js/components/navigation.js) |
+| <code>&lt;ui-menubar&gt;</code> | Application menu bar with keyboard navigation | [navigation.js](../src/js/components/navigation.js) |
+| <code>&lt;ui-navigation-menu&gt;</code> | Safe links and nested navigation groups | [navigation.js](../src/js/components/navigation.js) |
+| <code>&lt;ui-shortcut&gt;</code> | Platform-aware keyboard shortcut display | [navigation.js](../src/js/components/navigation.js) |
+| <code>&lt;ui-chart&gt;</code> | Accessible SVG line, area, and bar chart with tabular data | [data-widgets.js](../src/js/components/data-widgets.js) |
+| <code>&lt;ui-calendar&gt;</code> | Locale-aware date grid with bounds and keyboard navigation | [data-widgets.js](../src/js/components/data-widgets.js) |
+| <code>&lt;ui-kanban&gt;</code> | Keyboard- and drag-operable task board | [data-widgets.js](../src/js/components/data-widgets.js) |
 | <code>&lt;ui-progress-ring&gt;</code> | Accessible determinate progress indicator | [data-visualization.js](../src/js/components/data-visualization.js) |
 | <code>&lt;ui-sparkline&gt;</code> | Compact accessible trend line | [data-visualization.js](../src/js/components/data-visualization.js) |
 | <code>&lt;ui-stat-card&gt;</code> | Metric, context, and optional trend | [data-visualization.js](../src/js/components/data-visualization.js) |
@@ -426,7 +434,7 @@ The following are **not** registered custom elements. Keep them as static semant
 | <code>&lt;ui-alert&gt;</code> / <code>&lt;ui-badge&gt;</code> / <code>&lt;ui-avatar&gt;</code> | Native semantic element with the corresponding static `.ui-*` class |
 | <code>&lt;ui-progress&gt;</code> / <code>&lt;ui-spinner&gt;</code> | Static element with the corresponding `.ui-*` class |
 | <code>&lt;ui-collapsible&gt;</code> | No custom element is registered. Use <code>&lt;ui-accordion&gt;</code> and <code>&lt;ui-accordion-item&gt;</code> instead. Do not use native <code>&lt;details&gt;</code> for new UI. |
-| <code>&lt;ui-table&gt;</code> / <code>&lt;ui-calendar&gt;</code> / <code>&lt;ui-chart&gt;</code> | No element is registered under these exact names. Use <code>&lt;ui-data-table&gt;</code> for tabular data. |
+| <code>&lt;ui-table&gt;</code> | No element is registered under this exact name. Use <code>&lt;ui-data-table&gt;</code> for tabular data. |
 
 **Never assume a class name creates a custom element.** Any `<ui-...>` element not present in Section 2 must be verified in the current source before use.
 

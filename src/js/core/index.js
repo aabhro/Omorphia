@@ -4,3 +4,4 @@ export * from './floating.js';
 export * from './timing.js';
 export * from './lifecycle.js';
 export * from './focus.js';
+export * from './keyboard.js';

@@ -109,6 +109,56 @@ export class UISkeleton extends HTMLElement {}
 export class UIEmptyState extends HTMLElement {}
 export class UITour extends HTMLElement { steps: TourStep[]; readonly open: boolean; start(index?: number): boolean; nextStep(): void; previous(): void; end(reason?: string): void; }
 
+export interface ShortcutOptions {
+  isMac?: boolean;
+  ignoreRepeat?: boolean;
+  allowInEditable?: boolean;
+  preventDefault?: boolean;
+  stopPropagation?: boolean;
+  capture?: boolean;
+  signal?: AbortSignal;
+  separator?: string;
+}
+export interface NavigationMenuItem {
+  label: string;
+  href?: string;
+  icon?: string;
+  current?: boolean;
+  disabled?: boolean;
+  children?: NavigationMenuItem[];
+}
+export interface ChartSeries { key: string; label?: string; }
+export interface ChartDatum { label?: string; x?: string | number; [key: string]: string | number | null | undefined; }
+export interface KanbanCard { id: string; title: string; description?: string; [key: string]: unknown; }
+export interface KanbanColumn { id: string; title: string; items: KanbanCard[]; [key: string]: unknown; }
+
+export function normalizeShortcutKey(value: string): string;
+export function parseShortcut(value: string): { key: string; modifiers: Set<string> } | null;
+export function matchesShortcut(event: KeyboardEvent, shortcut: string | { key: string; modifiers: Set<string> }, options?: ShortcutOptions): boolean;
+export function formatShortcutParts(value: string, options?: ShortcutOptions): string[];
+export function formatShortcut(value: string, options?: ShortcutOptions): string;
+export function bindShortcut(target: EventTarget, shortcut: string, callback: (event: KeyboardEvent) => void, options?: ShortcutOptions): () => void;
+
+export class UIToolbar extends HTMLElement {}
+export class UIContextMenu extends HTMLElement { readonly open: boolean; readonly items: HTMLElement[]; openAt(x: number, y: number, origin?: HTMLElement): boolean; hide(): void; }
+export class UIMenubar extends HTMLElement {}
+export class UINavigationMenu extends HTMLElement { items: NavigationMenuItem[]; }
+export class UIShortcut extends HTMLElement { shortcut: string; }
+export class UIChart extends HTMLElement { data: Array<ChartDatum | number>; series: ChartSeries[]; type: 'line' | 'bar' | 'area'; }
+export class UICalendar extends HTMLElement {
+  value: string;
+  viewDate: Date | string;
+  readonly min: string;
+  readonly max: string;
+  readonly weekStart: number;
+  readonly locale: string | undefined;
+  disabledDates: string[];
+  isDisabled(date: Date): boolean;
+  changeMonth(amount: number): void;
+  select(date: Date): boolean;
+}
+export class UIKanban extends HTMLElement { data: KanbanColumn[]; moveCard(cardId: string, targetColumnId: string, targetIndex?: number): boolean; }
+
 export interface LifecycleScope {
   readonly disposed: boolean;
   readonly size: number;
@@ -141,6 +191,8 @@ declare global {
  interface HTMLElementTagNameMap {
   'ui-oauth-button':UIOAuthButton; 'ui-button':UIButton; 'ui-copy-button':UICopyButton; 'ui-icon':HTMLElement; 'ui-tooltip':UITooltip; 'ui-modal':UIModal;
   'ui-popover':UIPopover; 'ui-dropdown':UIDropdown; 'ui-menu-item':UIMenuItem;
+  'ui-toolbar':UIToolbar; 'ui-context-menu':UIContextMenu; 'ui-menubar':UIMenubar; 'ui-navigation-menu':UINavigationMenu; 'ui-shortcut':UIShortcut;
+  'ui-chart':UIChart; 'ui-calendar':UICalendar; 'ui-kanban':UIKanban;
   'ui-tabs':UITabs; 'ui-tab':UITab; 'ui-pagination':UIPagination;
   'ui-command-palette':UICommandPalette; 'ui-command':HTMLElement; 'ui-search':UISearch;
   'ui-sidebar':UISidebar; 'ui-sidebar-item':UISidebarItem; 'ui-input':UIInput; 'ui-textarea':UITextarea;

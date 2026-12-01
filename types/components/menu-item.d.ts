@@ -1,0 +1,1 @@
+export { UIMenuItem } from '../index';

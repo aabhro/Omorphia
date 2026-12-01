@@ -69,18 +69,18 @@ The initial copy component added approximately 0.2 kB of CSS and 3.0 kB of JavaS
 
 ## Phase 2: component coverage
 
-Current v2 branch inventory: 57 registered custom elements. The three data display primitives (progress ring, sparkline, and stat card) are implemented and integrated. The remaining unchecked proposals are still release work.
+Current v2 branch inventory: 65 registered custom elements, including the completed navigation and data additions below. The three data display primitives (progress ring, sparkline, and stat card) are implemented and integrated. The remaining unchecked proposals are still release work.
 
 New components are proposals until their API and implementation pass review. Each item must be checked against existing elements first. Similar elements should be composed rather than duplicated.
 
 ### Navigation and command surfaces
 
-- [ ] Context menu
-- [ ] Menubar
-- [ ] Navigation menu
-- [ ] Toolbar
+- [x] Context menu
+- [x] Menubar
+- [x] Navigation menu
+- [x] Toolbar
 - [x] Breadcrumbs
-- [ ] Shortcut display / shortcut binding helper
+- [x] Shortcut display / shortcut binding helper
 - [ ] Dock-style navigation, only if a clear use case justifies a distinct component
 
 ### Data display and visualization
@@ -89,9 +89,9 @@ New components are proposals until their API and implementation pass review. Eac
 - [x] Sparkline
 - [x] Stat card
 - [x] Breadcrumbs
-- [ ] Chart primitives with accessible data alternatives
-- [ ] Calendar
-- [ ] Kanban board
+- [x] Chart primitives with accessible data alternatives
+- [x] Calendar
+- [x] Kanban board
 
 ### Files and media
 
@@ -134,7 +134,7 @@ New components are proposals until their API and implementation pass review. Eac
 
 ## Phase 3: design system
 
-- [ ] Audit and document semantic tokens for color, typography, spacing, sizing, radius, elevation, motion, and layering.
+- [ ] Audit and document semantic tokens for color, typography, spacing, sizing, radius, elevation, motion, and layering. New v2 widgets are token-backed and THEME-TOKENS.md documents the contract; the full legacy component audit remains open.
 - [ ] Ensure all components consume semantic tokens instead of hard-coded theme colors.
 - [ ] Support dark, light, auto, custom root themes, and scoped component themes.
 - [ ] Define component-level tokens only where a real customization need exists.
@@ -154,9 +154,9 @@ New components are proposals until their API and implementation pass review. Eac
 - [ ] Verify semantic form participation, constraint validation, reset, and disabled fieldset behavior where supported.
 - [ ] Test reduced motion, high zoom, narrow viewports, touch input, and contrast.
 - [ ] Add automated accessibility checks and documented manual assistive-technology checks.
-- [ ] Test Chromium, Firefox, and WebKit for supported browser APIs.
+- [x] Add automated Chromium, Firefox, and WebKit coverage for representative navigation/data interactions. Manual Safari, mobile, assistive-technology, and version-specific verification remains part of the release gate.
 - [x] Add shared lifecycle cleanup and focus primitives with listener, observer, timer, animation-frame, abort, and focus regression tests. The command palette's shared global hotkey listener now uses the lifecycle scope. Broader component adoption remains in progress.
-- [ ] Add performance checks for startup, registration, bundle size, large data, and repeated mount/unmount.
+- [ ] Add performance checks for startup, registration, bundle size, large data, and repeated mount/unmount. The build now records raw, gzip, and Brotli artifact sizes.
 - [ ] Review authentication and rich-text security boundaries.
 
 **Exit gate:** all blocking accessibility, functional, and cross-browser defects are resolved or explicitly documented as unsupported.
@@ -164,7 +164,7 @@ New components are proposals until their API and implementation pass review. Eac
 ## Phase 5: developer experience and distribution
 
 - [ ] Review and complete TypeScript declarations for all public elements and helpers.
-- [ ] Document classic global, complete ES module, modular ES module, and CSS-only usage.
+- [ ] Document classic global, complete ES module, modular ES module, and CSS-only usage. Modular core/component entry points and CSS export paths are added on the current branch.
 - [ ] Define stable package exports and supported CDN paths.
 - [ ] Keep framework integrations optional and separate from the core runtime.
 - [ ] Add practical examples for plain HTML/JavaScript and optional framework consumption.
@@ -180,7 +180,7 @@ New components are proposals until their API and implementation pass review. Eac
 - [ ] Add examples for composition and real application patterns.
 - [ ] Improve filtering and navigation without turning the showcase into a separate product.
 - [ ] Keep the showcase visually consistent with Omorphia and functional at mobile widths.
-- [ ] Add migration guidance and release notes.
+- [ ] Add migration guidance and release notes. A v2 migration guide, accessibility audit, theme reference, and performance notes are added; release notes remain pending until API freeze.
 - [ ] Remove stale paths, incorrect component names, outdated version strings, and contradictory examples.
 
 **Studio is explicitly out of scope.** The showcase remains documentation and a component reference.

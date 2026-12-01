@@ -1,0 +1,82 @@
+import { JSDOM } from 'jsdom';
+import { readFileSync } from 'node:fs';
+import assert from 'node:assert/strict';
+
+const dom = new JSDOM('<!doctype html><html data-ui-theme="dark"><body></body></html>', {
+  runScripts: 'outside-only', pretendToBeVisual: true, url: 'http://localhost/'
+});
+const { window } = dom, document = window.document;
+window.Element.prototype.scrollIntoView = () => {};
+window.eval(readFileSync('dist/omorphia.min.js', 'utf8'));
+
+const toolbar = document.createElement('ui-toolbar');
+toolbar.setAttribute('label', 'Formatting');
+toolbar.innerHTML = '<ui-button>Bold</ui-button><ui-button>Italic</ui-button>';
+document.body.append(toolbar);
+assert.equal(toolbar.getAttribute('role'), 'toolbar');
+assert.equal(toolbar.getAttribute('aria-label'), 'Formatting');
+assert.equal(toolbar.querySelectorAll('button[tabindex="0"]').length, 1);
+
+const target = document.createElement('div');
+target.id = 'context-accessibility-target';
+document.body.append(target);
+const context = document.createElement('ui-context-menu');
+context.setAttribute('for', '#context-accessibility-target');
+context.innerHTML = '<ui-menu-item label="Open"></ui-menu-item>';
+document.body.append(context);
+assert.equal(target.getAttribute('aria-haspopup'), 'menu');
+assert.equal(target.getAttribute('aria-controls'), context.panel.id);
+context.openAt(10, 10, target);
+assert.equal(context.panel.getAttribute('role'), 'menu');
+context.hide();
+
+const menubar = document.createElement('ui-menubar');
+menubar.setAttribute('label', 'Application');
+menubar.innerHTML = '<ui-button>File</ui-button><ui-button>Edit</ui-button>';
+document.body.append(menubar);
+assert.equal(menubar.getAttribute('role'), 'menubar');
+assert.equal(menubar.getAttribute('aria-label'), 'Application');
+
+const navigation = document.createElement('ui-navigation-menu');
+navigation.items = [{ label: 'Home', href: '/' }, { label: 'Projects', children: [{ label: 'Active', href: '/active' }] }];
+document.body.append(navigation);
+assert.equal(navigation.querySelector('nav')?.getAttribute('aria-label'), 'Primary navigation');
+assert.equal(navigation.querySelectorAll('ul').length, 2);
+assert.equal(navigation.querySelectorAll('a[href]').length, 1);
+assert.equal(navigation.querySelector('button')?.getAttribute('aria-expanded'), 'false');
+
+const shortcut = document.createElement('ui-shortcut');
+shortcut.shortcut = 'ctrl+shift+p';
+document.body.append(shortcut);
+assert.equal(shortcut.getAttribute('role'), 'img');
+assert.equal(shortcut.getAttribute('aria-label'), 'Ctrl Shift P');
+
+const chart = document.createElement('ui-chart');
+chart.setAttribute('label', 'Monthly revenue');
+chart.series = [{ key: 'value', label: 'Revenue' }];
+chart.data = [{ label: 'Jan', value: 10 }, { label: 'Feb', value: 12 }];
+document.body.append(chart);
+assert.equal(chart.getAttribute('role'), 'group');
+assert.equal(chart.querySelector('svg')?.getAttribute('role'), 'img');
+assert.equal(chart.querySelectorAll('.ui-chart__data tbody tr').length, 2);
+assert.equal(chart.querySelector('.ui-chart__data th[scope="col"]')?.textContent, 'Category');
+
+const calendar = document.createElement('ui-calendar');
+calendar.value = '2027-01-10';
+document.body.append(calendar);
+assert.equal(calendar.getAttribute('role'), 'group');
+assert.equal(calendar.querySelector('.ui-calendar__grid')?.getAttribute('role'), 'grid');
+assert.equal(calendar.querySelectorAll('[role="gridcell"]').length, 42);
+assert.equal(calendar.querySelectorAll('[data-date][tabindex="0"]').length, 1);
+
+const kanban = document.createElement('ui-kanban');
+kanban.data = [{ id: 'todo', title: 'To do', items: [{ id: 'task', title: 'Review' }] }];
+document.body.append(kanban);
+assert.equal(kanban.getAttribute('role'), 'region');
+assert.equal(kanban.querySelector('[role="list"]')?.getAttribute('aria-label'), 'To do');
+assert.equal(kanban.querySelector('[role="listitem"] h4')?.textContent, 'Review');
+assert.ok(kanban.querySelector('[data-kanban-action="right"]')?.getAttribute('aria-label')?.includes('Review'));
+
+for (const element of [toolbar, context, menubar, navigation, shortcut, chart, calendar, kanban]) element.remove();
+dom.window.close();
+console.log('Automated accessibility assertions passed for navigation and data widgets.');
