@@ -220,6 +220,16 @@ await test('data table filters, sorts, paginates, hides columns and selects rows
  const rowToggle=el.table.querySelector('tbody ui-checkbox');assert.ok(rowToggle,'row selection uses the custom checkbox');rowToggle.control.click();
  assert.equal(el.selectedRows.length,1);assert.equal(el.querySelectorAll('input[type=checkbox]').length,0);
 });
+await test('data table sorts custom values safely and keeps stable ties and nulls last',()=>{
+ const el=mount('<ui-data-table sortable></ui-data-table>').querySelector('ui-data-table');
+ el.columns=[{key:'label',label:'Label',sortValue:(row)=>row.sort}];
+ el.data=[{id:1,label:'Ten',sort:'item 10'},{id:2,label:'Two A',sort:'item 2'},{id:3,label:'Two B',sort:'item 2'},{id:4,label:'Missing',sort:null}];
+ el._sort={key:'label',direction:'asc'};el.render();
+ assert.deepEqual(el.filteredRows.map(({row})=>row.id),[2,3,1,4]);
+ el._sort={key:'label',direction:'desc'};el.render();
+ assert.deepEqual(el.filteredRows.map(({row})=>row.id),[1,2,3,4]);
+ el.remove();
+});
 await test('data table preserves selected rows by stable row key across data updates',()=>{
  const el=mount('<ui-data-table row-key="id" selectable page-size="5"></ui-data-table>').querySelector('ui-data-table');
  el.columns=[{key:'name',label:'Name'}];el.data=[{id:'a',name:'Alpha'},{id:'b',name:'Beta'}];
