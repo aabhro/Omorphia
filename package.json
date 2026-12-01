@@ -6,7 +6,7 @@
   "scripts": {
     "icons": "node scripts/gen-icons.mjs",
     "build": "node scripts/gen-icons.mjs && node scripts/build.mjs",
-    "test": "npm run build && node tests/utilities.mjs && node tests/smoke.mjs && node tests/advanced-components.mjs && node tests/oauth.mjs && node tests/authentication.mjs && node tests/showcase.mjs && node tests/types.mjs && node tests/consistency.mjs",
+    "test": "npm run build && node tests/utilities.mjs && node tests/smoke.mjs && node tests/advanced-components.mjs && node tests/oauth.mjs && node tests/authentication.mjs && node tests/showcase.mjs && node tests/types.mjs && node tests/consistency.mjs && node tests/package.mjs",
     "test:visual": "node tests/visual-regression.mjs",
     "test:types": "tsc --noEmit --strict --lib DOM,ES2022 --moduleResolution bundler --module esnext tests/types.fixture.ts",
     "test:a11y": "node tests/accessibility.mjs",
