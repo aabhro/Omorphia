@@ -97,6 +97,16 @@ CDN URLs remain version-pinned. Do not use an @v1.5.0 CDN URL expecting v2-only 
 - Tree nodes receive unique IDs when input data contains duplicates. Programmatic moves reject missing nodes, self/descendant moves, disabled sources, and disabled targets.
 - Client-side TOTP helpers validate Base32 encoding, supported digest algorithms, digit/period ranges, timestamp bounds, and a capped verification drift window. The application server remains responsible for one-time challenge consumption, replay prevention, rate limiting, and atomic recovery-code use.
 
+## TOTP API constraints and trust boundary
+
+The browser-side TOTP helpers accept RFC 4648 Base32 secrets with valid optional padding. `createTotpSecret(bytes)` accepts 10–64 random bytes. `generateTotp()` and `verifyTotp()` support 6–8 digits, periods from 1 to 3600 seconds, and SHA-1, SHA-256, or SHA-512. The timestamp option is Unix time in milliseconds. Verification accepts a bounded drift window of 0–10 adjacent time steps.
+
+These helpers generate or compare codes in the browser. They do not authenticate a user or prevent a code from being reused. The application server must verify the code, rate-limit attempts, prevent replay, and handle enrollment and recovery-code consumption. Do not treat a successful client-side comparison as an authenticated session.
+
+## Browser runtime and server rendering
+
+The JavaScript runtime is browser-only. It extends `HTMLElement`, registers custom elements during module evaluation, and uses browser document APIs. Do not import the full runtime in a server-rendering process. In SSR applications, keep the JavaScript import in a client-only entry or load it after the browser mounts. CSS can be included independently. Do not rely on server-rendered custom-element internals or assume Omorphia hydrates pre-rendered component DOM.
+
 ## Before adopting the v2 release
 
 1. Use the final v2 release tag, not the development branch.

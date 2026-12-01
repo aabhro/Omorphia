@@ -179,14 +179,14 @@ These may be reconsidered after v2 based on real usage, but they are not v2 rele
 - [ ] Define stable package exports and supported CDN paths.
 - [ ] Keep framework integrations optional and separate from the core runtime.
 - [ ] Add practical examples for plain HTML/JavaScript and optional framework consumption.
-- [ ] Document SSR boundaries and safe browser-only initialization.
+- [x] Document SSR boundaries and safe browser-only initialization. The custom-element JavaScript runtime is browser-only; CSS can be loaded independently.
 - [ ] Add development diagnostics only when they are opt-in and have no production cost.
 - [ ] Document browser support, bundle sizes, CSP requirements, and security boundaries.
 - [ ] Verify generated distribution files and SRI hashes from a clean install.
 
 ## Phase 6: documentation and showcase
 
-- [ ] Make the component catalog generated or mechanically checked against source and declarations.
+- [x] Mechanically check the component catalog against source registrations, public tag declarations, and the 65-element inventory in the repository consistency suite. Full property/event API parity remains part of the broader public API audit.
 - [ ] Provide a consistent page for each component: purpose, import, markup, properties, attributes, methods, events, slots, keyboard behavior, accessibility, themes, and examples.
 - [ ] Add examples for composition and real application patterns.
 - [ ] Improve filtering and navigation without turning the showcase into a separate product.
