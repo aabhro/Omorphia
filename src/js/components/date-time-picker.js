@@ -309,7 +309,8 @@ export class UITimePicker extends HTMLElement {
     this.sync();
   }
   disconnectedCallback() {
-    this._dialDragCleanup?.();
+    if (this._dialDragCancel) this._dialDragCancel({ pointerId: this._dialPointerId });
+    else this._dialDragCleanup?.();
   }
   attributeChangedCallback(name, _oldValue, newValue) {
     if (!this.popoverElement) return;
@@ -518,7 +519,9 @@ export class UITimePicker extends HTMLElement {
       this._dialStartTime = null;
       this._dialStartInvalid = null;
       this._dialStartDraft = null;
+      this._dialDragCancel = null;
     };
+    this._dialDragCancel = cancel;
     this._dialDragCleanup = cleanup;
     doc.addEventListener('pointermove', move);
     doc.addEventListener('pointerup', finish);

@@ -147,6 +147,20 @@ await test('time picker uses a draggable analog dial and keeps typed entry',()=>
  assert.equal(el.pickDialAt(210,116,'minute'),false,'disabled time pickers ignore dial input');
  el.remove();
 });
+await test('time picker restores its committed value when disconnected during a dial drag',()=>{
+ const el=mount('<ui-time-picker name="disconnect-time" value="09:20"></ui-time-picker>').querySelector('ui-time-picker');
+ el.dial.getBoundingClientRect=()=>({left:0,top:0,width:232,height:232});
+ el.dial.dispatchEvent(new w.MouseEvent('pointerdown',{clientX:210,clientY:116,button:0,bubbles:true,cancelable:true}));
+ d.dispatchEvent(new w.MouseEvent('pointermove',{clientX:22,clientY:116,bubbles:true,cancelable:true}));
+ assert.notEqual(el.value,'09:20','drag movement previews a new minute');
+ assert.equal(typeof el._dialDragCancel,'function');
+ el.remove();
+ assert.equal(el.value,'09:20','disconnect cancels the in-progress preview');
+ assert.equal(el._dialDragCleanup,null,'disconnect removes document pointer listeners');
+ assert.equal(el._dialDragCancel,null,'disconnect releases the cancellation callback');
+ d.dispatchEvent(new w.MouseEvent('pointerup',{clientX:22,clientY:116,bubbles:true,cancelable:true}));
+ assert.equal(el.value,'09:20','a late pointer release cannot commit a disconnected drag');
+});
 await test('24-hour time dial exposes inner midnight and evening hour rings',()=>{
  const el=mount('<ui-time-picker name="night" value="18:20" step="10"></ui-time-picker>').querySelector('ui-time-picker');
  assert.ok(el.dial.classList.contains('is-24-hour'));
