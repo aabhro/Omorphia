@@ -69,7 +69,7 @@ The initial copy component added approximately 0.2 kB of CSS and 3.0 kB of JavaS
 
 ## Phase 2: component coverage
 
-Current v2 branch inventory: 65 registered custom elements, including the completed navigation and data additions below. The three data display primitives (progress ring, sparkline, and stat card) are implemented and integrated. The remaining unchecked proposals are still release work.
+Current v2 branch inventory: 65 registered custom elements, including the completed navigation and data additions below. The three data display primitives (progress ring, sparkline, and stat card) are implemented and integrated. Remaining work focuses on existing components and release foundations, not expanding the component count.
 
 New components are proposals until their API and implementation pass review. Each item must be checked against existing elements first. Similar elements should be composed rather than duplicated.
 
@@ -113,6 +113,7 @@ The following proposals were removed because they add narrow or overlapping func
 - Command input: overlaps with search and the existing command palette.
 
 These may be reconsidered after v2 based on real usage, but they are not v2 release tasks.
+
 ### Existing component upgrades
 
 - [x] Data table: stable row identity and selection persistence across reorder/refresh.
