@@ -1,11 +1,29 @@
 /* Advanced input, data, layout, and workflow components. All colors resolve through the active Omorphia theme. */
 
+/* Compact data visualization. All surfaces and lines follow the active theme. */
+.ui-progress-ring{display:inline-flex;flex-direction:column;align-items:center;gap:7px;vertical-align:middle}
+.ui-progress-ring__track{position:relative;display:grid;place-items:center;width:var(--ui-progress-size,64px);height:var(--ui-progress-size,64px);border-radius:50%;background:conic-gradient(var(--ui-text) var(--ui-progress-value,0%),var(--ui-surface-3) 0)}
+.ui-progress-ring__track::before{content:"";position:absolute;inset:var(--ui-progress-thickness,6px);border-radius:50%;background:var(--ui-surface)}
+.ui-progress-ring__value{position:relative;z-index:1;color:var(--ui-text);font-size:var(--ui-text-xs);font-weight:600;font-variant-numeric:tabular-nums}
+.ui-progress-ring__label{color:var(--ui-text-muted);font-size:var(--ui-text-xs);text-align:center}
+.ui-sparkline{display:block;width:100%;min-width:48px;height:32px}
+.ui-sparkline__svg{display:block;width:100%;height:100%;overflow:visible}
+.ui-sparkline__line{stroke:var(--ui-text-muted);stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke}
+.ui-stat-card{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;min-width:0;padding:16px 0}
+.ui-stat-card__content{display:grid;gap:5px;min-width:0}
+.ui-stat-card__label{color:var(--ui-text-muted);font-size:var(--ui-text-sm)}
+.ui-stat-card__value{color:var(--ui-text);font-size:clamp(1.35rem,3vw,1.9rem);font-weight:600;line-height:1.15;letter-spacing:-.035em;font-variant-numeric:tabular-nums}
+.ui-stat-card__description{color:var(--ui-text-faint);font-size:var(--ui-text-xs)}
+.ui-stat-card__trend{flex:none;color:var(--ui-text-muted);font-size:var(--ui-text-xs);font-variant-numeric:tabular-nums}
+.ui-stat-card__trend[data-direction="up"]{color:var(--ui-success)}
+.ui-stat-card__trend[data-direction="down"]{color:var(--ui-danger)}
+
 ui-copy-button{display:inline-flex;vertical-align:middle;min-width:0;color:var(--ui-text);font-family:var(--ui-font)}
 ui-copy-button[hidden]{display:none}
 .ui-copy-button__control{gap:8px}
 
-ui-color-picker,ui-file-upload,ui-combobox,ui-multi-select,ui-number-input,ui-otp-input,ui-rich-text-editor,ui-data-table,ui-tree-view,ui-split-panel,ui-stepper,ui-timeline,ui-rating,ui-skeleton,ui-empty-state,ui-tour{display:block;min-width:0;color:var(--ui-text);font-family:var(--ui-font)}
-ui-color-picker[hidden],ui-file-upload[hidden],ui-combobox[hidden],ui-multi-select[hidden],ui-number-input[hidden],ui-otp-input[hidden],ui-rich-text-editor[hidden],ui-data-table[hidden],ui-tree-view[hidden],ui-split-panel[hidden],ui-stepper[hidden],ui-timeline[hidden],ui-rating[hidden],ui-skeleton[hidden],ui-empty-state[hidden],ui-tour[hidden]{display:none}
+ui-progress-ring,ui-sparkline,ui-stat-card,ui-color-picker,ui-file-upload,ui-combobox,ui-multi-select,ui-number-input,ui-otp-input,ui-rich-text-editor,ui-data-table,ui-tree-view,ui-split-panel,ui-stepper,ui-timeline,ui-rating,ui-skeleton,ui-empty-state,ui-tour{display:block;min-width:0;color:var(--ui-text);font-family:var(--ui-font)}
+ui-progress-ring[hidden],ui-sparkline[hidden],ui-stat-card[hidden],ui-color-picker[hidden],ui-file-upload[hidden],ui-combobox[hidden],ui-multi-select[hidden],ui-number-input[hidden],ui-otp-input[hidden],ui-rich-text-editor[hidden],ui-data-table[hidden],ui-tree-view[hidden],ui-split-panel[hidden],ui-stepper[hidden],ui-timeline[hidden],ui-rating[hidden],ui-skeleton[hidden],ui-empty-state[hidden],ui-tour[hidden]{display:none}
 
 /* Color picker */
 .ui-color-trigger{display:inline-flex;align-items:center;gap:10px;min-height:40px;padding:5px 12px 5px 6px;border:1px solid var(--ui-control-border);border-radius:var(--ui-radius);background:var(--ui-surface);color:var(--ui-text);font:var(--ui-text-sm)/1 var(--ui-font);cursor:pointer}
