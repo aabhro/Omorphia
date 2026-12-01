@@ -141,6 +141,11 @@ const parseISO = (value) => {
   const date = localDate(Number(match[1]), Number(match[2]) - 1, Number(match[3]));
   return date.getFullYear() === Number(match[1]) && date.getMonth() === Number(match[2]) - 1 && date.getDate() === Number(match[3]) ? date : null;
 };
+const isValidDate = (value) => {
+  if (!value || typeof value.getTime !== 'function') return false;
+  try { return Number.isFinite(value.getTime()) && typeof value.getFullYear === 'function' && typeof value.getMonth === 'function' && typeof value.getDate === 'function'; }
+  catch { return false; }
+};
 const iso = (date) => String(date.getFullYear()).padStart(4, '0') + '-' + String(date.getMonth() + 1).padStart(2, '0') + '-' + String(date.getDate()).padStart(2, '0');
 const monthShift = (date, amount) => {
   const year = date.getFullYear(), month = date.getMonth() + amount;
@@ -166,7 +171,7 @@ export class UICalendar extends HTMLElement {
   set value(value) { if (value == null || value === '') this.removeAttribute('value'); else if (parseISO(value)) this.setAttribute('value', String(value)); }
   get viewDate() { return this._viewDate ? new Date(this._viewDate) : new Date(); }
   set viewDate(value) {
-    const date = value instanceof Date ? value : parseISO(value);
+    const date = isValidDate(value) ? value : parseISO(value);
     if (!date || !Number.isFinite(date.getTime())) return;
     this._viewDate = new Date(date.getFullYear(), date.getMonth(), 1);
     this.render();
@@ -176,7 +181,7 @@ export class UICalendar extends HTMLElement {
   get weekStart() { return clamp(Math.floor(Number(this.getAttribute('week-start')) || 0), 0, 6); }
   get locale() { return this.getAttribute('locale') || undefined; }
   isDisabled(date) {
-    if (!(date instanceof Date) || !Number.isFinite(date.getTime())) return true;
+    if (!isValidDate(date)) return true;
     const key = iso(date);
     const min = parseISO(this.min), max = parseISO(this.max);
     return !!((min && key < iso(min)) || (max && key > iso(max)) || (this.disabledDates || []).includes(key));
