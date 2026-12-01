@@ -249,7 +249,9 @@ export class UICalendar extends HTMLElement {
       if (outside) day.classList.add('is-outside');
       if (key === todayKey) day.classList.add('is-today');
       if (current) day.classList.add('is-selected');
-      day.addEventListener('click', () => this.select(date));
+      day.addEventListener('click', () => {
+        if (this.select(date)) this._grid?.querySelector('[data-date="' + key + '"]')?.focus({ preventScroll: true });
+      });
       cells.push(h('div', { role: 'gridcell', 'aria-selected': String(!!current), 'aria-disabled': String(!!disabled) }, day));
     }
     if (!cells.some((cell) => cell.querySelector('.ui-calendar__day').tabIndex === 0)) {
@@ -279,7 +281,11 @@ export class UICalendar extends HTMLElement {
     else if (event.key === 'PageDown') next = monthShift(date, event.shiftKey ? 12 : 1);
     else if (event.key === 'Enter' || event.key === ' ') {
       event.preventDefault();
-      this.select(date);
+      if (this.select(date)) {
+        const selected = this._grid?.querySelector('[data-date="' + iso(date) + '"]');
+        this._grid?.querySelectorAll('[data-date]').forEach((button) => { button.tabIndex = button === selected ? 0 : -1; });
+        selected?.focus({ preventScroll: true });
+      }
       return;
     } else return;
     event.preventDefault();
