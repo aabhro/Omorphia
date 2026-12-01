@@ -13,7 +13,7 @@ export class UIDropdown extends UIPopover {}
 export class UIModal extends HTMLElement { open: boolean; show(): void; close(returnValue?: string): void; toggle(): void; }
 export class UICommandPalette extends HTMLElement { disabled: boolean; readonly isOpen: boolean; readonly commands: Command[]; open(): void; close(): void; toggle(): void; register(commands: Command|Command[]): () => void; all(): Command[]; filter(query: string): Array<{c:Command;ranges:number[][];score?:number}>; matches_hotkey(event: KeyboardEvent): boolean; }
 export class UIDatePicker extends HTMLElement { value: string; readonly date: Date|null; disabled: boolean; readonly open: boolean; show(): void; hide(): void; toggle(): void; isDisabled(date: Date): boolean; focus(options?: FocusOptions): void; }
-export class UITimePicker extends HTMLElement { value: string; disabled: boolean; readonly open: boolean; readonly is12Hour: boolean; show(): void; hide(): void; toggle(): void; focus(options?: FocusOptions): void; parseTypedTime(value: string): {hour:number;minute:number}|null; }
+export class UITimePicker extends HTMLElement { value: string; disabled: boolean; readonly open: boolean; readonly is12Hour: boolean; show(): void; hide(): void; toggle(): void; focus(options?: FocusOptions): void; checkValidity(): boolean; reportValidity(): boolean; parseTypedTime(value: string): {hour:number;minute:number}|null; commitTypedInput(): boolean; }
 export class UIButton extends HTMLElement {}
 export class UICopyButton extends HTMLElement { value: string; target: string; disabled: boolean; copy(): Promise<boolean>; }
 export class UITooltip extends HTMLElement {}

@@ -202,6 +202,7 @@ export class UITimePicker extends HTMLElement {
     if (this.popoverElement) return;
     this._time = parseTime(this.getAttribute('value')) || defaultTime();
     this._invalidValue = !!this.getAttribute('value') && !parseTime(this.getAttribute('value'));
+    this._typedDraft = null;
     this._dialPart = 'hour';
     this._dialDragCleanup = null;
     this._dialPointerId = null;
@@ -313,6 +314,7 @@ export class UITimePicker extends HTMLElement {
   attributeChangedCallback(name, _oldValue, newValue) {
     if (!this.popoverElement) return;
     if (name === 'value') {
+      this._typedDraft = null;
       const parsed = parseTime(newValue);
       this._invalidValue = !!newValue && !parsed;
       if (parsed) this._time = parsed;
@@ -328,6 +330,7 @@ export class UITimePicker extends HTMLElement {
   set value(value) {
     const raw = String(value ?? '');
     const parsed = parseTime(raw);
+    this._typedDraft = null;
     this._invalidValue = raw.trim() !== '' && !parsed;
     this._time = parsed || defaultTime();
     this.setAttribute('value', this._invalidValue ? raw : this.value);
@@ -349,7 +352,7 @@ export class UITimePicker extends HTMLElement {
     this.input.disabled = this.disabled;
     this.input.setAttribute('aria-invalid', String(!!this._invalidValue));
     this.input.value = this._invalidValue
-      ? (this.getAttribute('value') || '')
+      ? (this._typedDraft ?? this.getAttribute('value') ?? '')
       : (this.is12Hour ? String(displayHour) : pad(displayHour)) + ':' + pad(this._time.minute) + (this.is12Hour ? (hour < 12 ? ' AM' : ' PM') : '');
 
     this.trigger.disabled = this.disabled;
@@ -464,6 +467,7 @@ export class UITimePicker extends HTMLElement {
       this._time.minute = snapped >= 60 ? 0 : snapped;
     }
     this._invalidValue = false;
+    this._typedDraft = null;
     this.sync();
     return true;
   }
@@ -570,7 +574,8 @@ export class UITimePicker extends HTMLElement {
   }
   parseTypedTime(raw) { return parseTimeText(raw); }
   handleTypedInput() {
-    const parsed = this.parseTypedTime(this.input.value);
+    this._typedDraft = this.input.value;
+    const parsed = this.parseTypedTime(this._typedDraft);
     this.input.setAttribute('aria-invalid', String(!parsed));
     if (!parsed) {
       this._invalidValue = true;
@@ -585,21 +590,39 @@ export class UITimePicker extends HTMLElement {
     this.renderDial();
     emit(this, 'ui-input', { value: this.value });
   }
+  checkValidity() {
+    return !this._invalidValue;
+  }
+  reportValidity() {
+    if (this.checkValidity()) return true;
+    this.input?.setAttribute('aria-invalid', 'true');
+    this.input?.focus();
+    emit(this, 'ui-invalid', { value: this.input?.value || '', reason: 'bad-input' });
+    return false;
+  }
   commitTypedInput() {
-    const parsed = this.parseTypedTime(this.input.value);
+    const raw = this.input.value;
+    const parsed = this.parseTypedTime(raw);
     if (!parsed) {
-      this._invalidValue = false;
-      this.sync();
-      return;
+      this._typedDraft = raw;
+      this._invalidValue = true;
+      this.input.setAttribute('aria-invalid', 'true');
+      this.hiddenValue.value = '';
+      this.hiddenValue.name = '';
+      emit(this, 'ui-invalid', { value: raw, reason: 'bad-input' });
+      return false;
     }
+    this._typedDraft = null;
     this._invalidValue = false;
     this._time = parsed;
     this.setAttribute('value', this.value);
     this.sync();
     emit(this, 'ui-input', { value: this.value });
     emit(this, 'ui-change', { value: this.value });
+    return true;
   }
   commit() {
+    this._typedDraft = null;
     this._invalidValue = false;
     this.setAttribute('value', this.value);
     this.sync();

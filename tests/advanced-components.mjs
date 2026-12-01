@@ -112,6 +112,26 @@ await test('time picker uses a draggable analog dial and keeps typed entry',()=>
  assert.equal(changes,2);
  assert.equal(inputs,3);
 
+ let invalidDraft='';
+ el.addEventListener('ui-invalid',(event)=>{invalidDraft=event.detail.value;});
+ el.input.value='25:99';
+ el.input.dispatchEvent(new w.Event('input',{bubbles:true}));
+ el.input.dispatchEvent(new w.Event('change',{bubbles:true}));
+ assert.equal(invalidDraft,'25:99','invalid typed values are reported without being silently replaced');
+ assert.equal(el.input.value,'25:99','the invalid draft remains visible for correction');
+ assert.equal(el.input.getAttribute('aria-invalid'),'true');
+ assert.equal(el.value,'','invalid input never becomes the public value');
+ assert.equal(el.hiddenValue.value,'','invalid input is excluded from form submission');
+ assert.equal(el.hiddenValue.name,'','invalid input is not submitted under the configured field name');
+ assert.equal(el.checkValidity(),false);
+ assert.equal(el.reportValidity(),false);
+ el.input.value='8:35';
+ el.input.dispatchEvent(new w.Event('input',{bubbles:true}));
+ assert.equal(el.value,'08:35','a valid correction restores the canonical value');
+ assert.equal(el.checkValidity(),true);
+ el.input.dispatchEvent(new w.Event('change',{bubbles:true}));
+ assert.equal(el.getAttribute('value'),'08:35');
+
  el.dial.dispatchEvent(new w.KeyboardEvent('keydown',{key:'ArrowRight',bubbles:true,cancelable:true}));
  assert.equal(el.value,'07:20','keyboard arrows adjust the active minute by the configured step');
  el.dial.dispatchEvent(new w.KeyboardEvent('keydown',{key:'Enter',bubbles:true,cancelable:true}));
@@ -283,11 +303,47 @@ await test('tree view normalizes null rows, IDs, and labels',()=>{
  el.data=[{id:'counted',label:'Files',count:3},{id:'no-count',label:'Empty'}];
  assert.equal(el.root.querySelector('.ui-tree-count')?.textContent,'3','real count values still render');
  assert.doesNotMatch(el.root.textContent, /\b(?:null|undefined)\b/i);
+ el.data=[
+  {id:'duplicate',label:'First',children:[{id:'duplicate',label:'Nested'}]},
+  {id:'duplicate',label:'Second'}
+ ];
+ const ids=el.visibleNodes().map(({node})=>node.id);
+ assert.equal(new Set(ids).size,3,'duplicate external IDs are normalized to stable unique keys');
+ el.data=[
+  {id:'locked-source',label:'Locked source',disabled:true},
+  {id:'locked-target',label:'Locked target',disabled:true,children:[]},
+  {id:'available',label:'Available',children:[]}
+ ];
+ assert.equal(el.move('locked-source','available'),false,'disabled source nodes cannot be moved');
+ assert.equal(el.move('available','locked-target'),false,'nodes cannot be dropped onto disabled targets');
 });
 await test('split panel supports bounded pointer and keyboard sizing with persistence',()=>{
  const el=mount('<ui-split-panel direction="horizontal" sizes="40,60" storage-key="test-panel"><div slot="start">Left</div><div slot="end">Right</div></ui-split-panel>').querySelector('ui-split-panel');
  assert.equal(el.ratio,40);el.ratio=65;assert.equal(el.start.style.flexBasis,'65%');el.persist();assert.equal(w.localStorage.getItem('omorphia:split:test-panel'),'65');
  el.separator.dispatchEvent(new w.KeyboardEvent('keydown',{key:'ArrowLeft',bubbles:true,cancelable:true}));assert.equal(el.ratio,63);
+ el.getBoundingClientRect=()=>({left:0,top:0,width:100,height:100});
+ const pointer=(type,id,x,y)=>{const event=new w.Event(type,{bubbles:true,cancelable:true});Object.defineProperties(event,{pointerId:{value:id},clientX:{value:x},clientY:{value:y}});return event;};
+ w.localStorage.removeItem('omorphia:split:test-panel');
+ let changes=0;el.addEventListener('ui-change',()=>changes++);
+ el.startResize({button:0,pointerId:7,clientX:60,clientY:0,preventDefault(){}});
+ d.dispatchEvent(pointer('pointermove',8,90,0));
+ assert.equal(el.ratio,60,'pointer events from another pointer are ignored');
+ d.dispatchEvent(pointer('pointermove',7,75,0));
+ assert.equal(el.ratio,75);
+ d.dispatchEvent(pointer('pointercancel',7,75,0));
+ assert.equal(el.ratio,63,'cancelling a resize restores the original ratio');
+ assert.equal(w.localStorage.getItem('omorphia:split:test-panel'),null,'cancelled changes are not persisted');
+ assert.equal(changes,0,'cancelled changes do not emit a committed change');
+ el.startResize({button:0,pointerId:9,clientX:70,clientY:0,preventDefault(){}});
+ d.dispatchEvent(pointer('pointerup',9,72,0));
+ assert.equal(el.ratio,72);
+ assert.equal(w.localStorage.getItem('omorphia:split:test-panel'),'72');
+ assert.equal(changes,1);
+ el.startResize({button:0,pointerId:10,clientX:80,clientY:0,preventDefault(){}});
+ el.remove();
+ assert.equal(el._resizeCleanup,null,'disconnecting during a drag releases document listeners');
+ assert.equal(el.ratio,72,'disconnecting during a drag restores the last committed size');
+ assert.equal(changes,1);
 });
 await test('stepper validates and moves between stages',()=>{
  const el=mount('<ui-stepper linear><ui-step label="First" value="first"><ui-input name="title" value="Atlas"></ui-input></ui-step><ui-step label="Second" value="second">Review</ui-step></ui-stepper>').querySelector('ui-stepper');

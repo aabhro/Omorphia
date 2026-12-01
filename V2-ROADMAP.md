@@ -118,11 +118,14 @@ These may be reconsidered after v2 based on real usage, but they are not v2 rele
 
 - [x] Data table: stable row identity and selection persistence across reorder/refresh.
 - [ ] Data table: sorting/filtering edge cases, pagination, column resizing where justified, empty/loading/error states, keyboard interaction, and large-data performance.
-- [ ] Tree view: finish drag/drop constraints and large-tree behavior. Initial roving focus, arrow-key navigation, expansion/collapse, Home/End, activation, and multiselect semantics are implemented and tested.
+- [x] Tree view: reject disabled source/target moves, self moves, and descendant cycles. Normalize duplicate IDs while preserving keyboard navigation and selection semantics.
+- [ ] Tree view: benchmark large and deeply nested datasets before deciding whether virtualization or a documented size limit is justified.
 - [ ] Combobox and multi-select: async cancellation, creation, grouping, selected-value rendering, and popup geometry.
 - [ ] Rich text editor: editing semantics, selection preservation, sanitization boundaries, and keyboard behavior.
-- [ ] Date/time pickers: typed entry, boundary validation, locale behavior, keyboard navigation, and viewport collision handling.
-- [ ] Split panel: pointer cancellation, keyboard sizing, persistence, and responsive collapse.
+- [x] Time picker: preserve invalid typed drafts, expose validity helpers, and exclude invalid values from form submission. Dial and keyboard selection remain supported.
+- [ ] Date/time pickers: date/time boundary validation, locale behavior, date-picker keyboard coverage, and viewport collision handling.
+- [x] Split panel: pointer-specific resizing, cancellation rollback, disconnect cleanup, keyboard sizing, and persistence.
+- [ ] Split panel: responsive collapse behavior and narrow-viewport verification.
 - [ ] Command palette: registration lifecycle, shortcut handling, nested commands, and accessible announcements.
 - [ ] File upload: validation, drag/drop, keyboard access, and clear separation between local file selection and network upload.
 - [ ] Tour: missing targets, scrolling, viewport positioning, focus, and restoration.
@@ -163,7 +166,8 @@ These may be reconsidered after v2 based on real usage, but they are not v2 rele
 - [x] Add automated Chromium, Firefox, and WebKit coverage for representative navigation/data interactions. Manual Safari, mobile, assistive-technology, and version-specific verification remains part of the release gate.
 - [x] Add shared lifecycle cleanup and focus primitives with listener, observer, timer, animation-frame, abort, and focus regression tests. The command palette's shared global hotkey listener now uses the lifecycle scope. Broader component adoption remains in progress.
 - [x] Add performance checks for startup, widget registration, bundle size, large data, and repeated mount/unmount. The build records raw, gzip, and Brotli artifact sizes. Measurements are synthetic regression checks, not field-performance claims.
-- [ ] Review authentication and rich-text security boundaries.
+- [x] Harden client-side TOTP configuration and input validation: strict Base32 decoding, bounded verification drift, allowed algorithms, supported timestamp range, and recovery-code API constraints.
+- [ ] Review authentication and rich-text security boundaries, including backend replay prevention, atomic recovery-code consumption, WebAuthn challenge/origin verification, and rich-text editing/sanitization behavior.
 
 **Exit gate:** all blocking accessibility, functional, and cross-browser defects are resolved or explicitly documented as unsupported.
 
@@ -194,9 +198,9 @@ These may be reconsidered after v2 based on real usage, but they are not v2 rele
 ## Phase 7: authentication and security
 
 - [ ] Keep authentication helpers optional and separable from the standard component bundle where practical.
-- [ ] Review OAuth state and PKCE handling, callback validation, and error paths.
-- [ ] Review WebAuthn challenge and origin requirements.
-- [ ] Review TOTP enrollment, verification, recovery-code consumption, and rate-limit expectations.
+- [ ] Complete the OAuth state/PKCE threat review and callback error-path matrix. Existing state matching, expiry, one-time consumption, same-origin redirect, and S256 verifier handling are covered by automated tests.
+- [ ] Verify WebAuthn challenge, RP ID, origin, attestation, and user-verification policy on the application server.
+- [x] Harden browser-side TOTP generation/verification input bounds. Server-side replay prevention, recovery-code atomic consumption, enrollment policy, and rate limiting remain application-server responsibilities.
 - [ ] Document secure session establishment and HttpOnly cookie expectations.
 - [ ] Ensure all backend-sensitive operations are clearly delegated to the application server.
 - [ ] Test injected fetch implementations, abort behavior, and network failures.

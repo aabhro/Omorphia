@@ -7,19 +7,23 @@ const isTreeText = (value) => (
   (typeof value === 'string' && value.trim() !== '' && !/^(null|undefined)$/i.test(value.trim())) ||
   (typeof value === 'number' && Number.isFinite(value))
 );
-const normalizeTreeNodes = (nodes, parentPath = 'root', ancestors = new WeakSet()) => {
+const normalizeTreeNodes = (nodes, parentPath = 'root', ancestors = new WeakSet(), usedIds = new Set()) => {
   if (!Array.isArray(nodes)) return [];
   return nodes.flatMap((source, index) => {
     if (!source || typeof source !== 'object' || Array.isArray(source) || ancestors.has(source)) return [];
     ancestors.add(source);
     const path = parentPath + '-' + (index + 1);
     const suppliedId = isTreeText(source.id) ? String(source.id).trim() : '';
-    const id = suppliedId && suppliedId.toLowerCase() !== 'null' && suppliedId.toLowerCase() !== 'undefined'
+    const baseId = suppliedId && suppliedId.toLowerCase() !== 'null' && suppliedId.toLowerCase() !== 'undefined'
       ? suppliedId
       : 'tree-' + path;
+    let id = baseId;
+    let suffix = 2;
+    while (usedIds.has(id)) id = baseId + '-' + suffix++;
+    usedIds.add(id);
     const labelValue = [source.label, source.name, source.title, source.value].find(isTreeText);
     const label = labelValue === undefined ? id : String(labelValue).trim();
-    const children = normalizeTreeNodes(source.children, path, ancestors);
+    const children = normalizeTreeNodes(source.children, path, ancestors, usedIds);
     ancestors.delete(source);
     const { children: ignoredChildren, ...fields } = source;
     return [{ ...fields, id, label, children }];
@@ -286,7 +290,7 @@ export class UITreeView extends HTMLElement {
   move(sourceId, targetId) {
     if (!bool(this, 'drag-drop')) return false;
     const source = this.find(sourceId), target = this.find(targetId);
-    if (!source || !target || String(sourceId) === String(targetId)) return false;
+    if (!source || !target || source.node.disabled || target.node.disabled || String(sourceId) === String(targetId)) return false;
     const descendant = (node, id) => (node.children || []).some((child) => String(child.id) === String(id) || descendant(child, id));
     if (descendant(source.node, targetId)) return false;
     const at = source.siblings.indexOf(source.node);
@@ -405,6 +409,7 @@ export class UISplitPanel extends HTMLElement {
   static observedAttributes = ['direction', 'sizes', 'min-size', 'max-size', 'storage-key', 'disabled'];
   connectedCallback() {
     if (this.start) return;
+    this._resizeCleanup = null;
     const sizes = attr(this, 'sizes', '50,50').split(',').map(Number);
     this._ratio = clamp(sizes[0] || 50, this.minSize, this.maxSize);
     const key = attr(this, 'storage-key');
@@ -444,26 +449,52 @@ export class UISplitPanel extends HTMLElement {
     this.dataset.direction = this.vertical ? 'vertical' : 'horizontal';
   }
   startResize(event) {
-    if (bool(this, 'disabled') || event.button !== 0) return;
+    if (bool(this, 'disabled') || event.button !== 0 || this._resizeCleanup) return;
     event.preventDefault();
+    const doc = this.ownerDocument;
     const rect = this.getBoundingClientRect();
-    const update = (e) => {
+    const startRatio = this.ratio;
+    const pointerId = Number.isFinite(event.pointerId) ? event.pointerId : null;
+    const matchesPointer = (next) => pointerId === null || next.pointerId === pointerId;
+    const update = (next) => {
       const size = this.vertical ? rect.height : rect.width;
-      const pos = this.vertical ? e.clientY - rect.top : e.clientX - rect.left;
+      const pos = this.vertical ? next.clientY - rect.top : next.clientX - rect.left;
       if (size > 0) this.ratio = (pos / size) * 100;
     };
-    update(event);
-    const move = (e) => update(e);
-    const end = () => {
-      document.removeEventListener('pointermove', move);
-      document.removeEventListener('pointerup', end);
-      document.removeEventListener('pointercancel', end);
-      this.persist();
-      emit(this, 'ui-change', { ratio: this.ratio });
+    const cleanup = (result = 'cancel', finalEvent = null) => {
+      if (!this._resizeCleanup) return;
+      doc.removeEventListener('pointermove', move);
+      doc.removeEventListener('pointerup', finish);
+      doc.removeEventListener('pointercancel', cancel);
+      this._resizeCleanup = null;
+      if (result === 'commit') {
+        if (finalEvent) update(finalEvent);
+        this.persist();
+        emit(this, 'ui-change', { ratio: this.ratio });
+      } else {
+        this._ratio = startRatio;
+        this.sync();
+      }
     };
-    document.addEventListener('pointermove', move);
-    document.addEventListener('pointerup', end, { once: true });
-    document.addEventListener('pointercancel', end, { once: true });
+    const move = (next) => {
+      if (!matchesPointer(next)) return;
+      next.preventDefault?.();
+      update(next);
+    };
+    const finish = (next) => {
+      if (matchesPointer(next)) cleanup('commit', next);
+    };
+    const cancel = (next) => {
+      if (matchesPointer(next)) cleanup('cancel');
+    };
+    this._resizeCleanup = cleanup;
+    update(event);
+    doc.addEventListener('pointermove', move);
+    doc.addEventListener('pointerup', finish);
+    doc.addEventListener('pointercancel', cancel);
+  }
+  disconnectedCallback() {
+    this._resizeCleanup?.('cancel');
   }
   onKey(event) {
     if (bool(this, 'disabled')) return;
