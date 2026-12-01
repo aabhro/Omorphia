@@ -1,4 +1,6 @@
 import './icons.js';
+import { createLifecycleScope } from './core/lifecycle.js';
+import { getFocusable, focusFirst, restoreFocus } from './core/focus.js';
 import { icons, icon, config as iconConfig } from './icons.js';
 import { config } from './config.js';
 import { toast } from './components/toast.js';
@@ -47,7 +49,7 @@ export const theme = {
   toggle(el = document.documentElement) { theme.set(theme.get(el) === 'light' ? 'dark' : 'light', el); },
 };
 export {
-  config, toast, confirm, commands, icons, icon, iconConfig, oauth, UIOAuthButton, UIButton, UICopyButton, UITooltip, UIModal, UIPopover, UIDropdown, UITabs, UITab, UIPagination, UICommandPalette, shortcutLabel, UISearch, UISidebar, UISidebarItem, UIInput, UITextarea, UICheckbox, UIRadio, UISwitch, UIRange, UIOption, UISelect, UIDatePicker, UITimePicker, UIDrawer, UIAccordion, UIAccordionItem, UIMenuItem, UIColorPicker, UIFileUpload, UICombobox, UIMultiSelect, UINumberInput, UIOtpInput, UIRichTextEditor, UIBreadcrumbs, UIProgressRing, UISparkline, UIStatCard, UIDataTable, UITreeView, UISplitPanel, UIStepper, UIStep, UITimeline, UITimelineItem, UIRating, UISkeleton, UIEmptyState, UITour,
+  config, createLifecycleScope, getFocusable, focusFirst, restoreFocus, toast, confirm, commands, icons, icon, iconConfig, oauth, UIOAuthButton, UIButton, UICopyButton, UITooltip, UIModal, UIPopover, UIDropdown, UITabs, UITab, UIPagination, UICommandPalette, shortcutLabel, UISearch, UISidebar, UISidebarItem, UIInput, UITextarea, UICheckbox, UIRadio, UISwitch, UIRange, UIOption, UISelect, UIDatePicker, UITimePicker, UIDrawer, UIAccordion, UIAccordionItem, UIMenuItem, UIColorPicker, UIFileUpload, UICombobox, UIMultiSelect, UINumberInput, UIOtpInput, UIRichTextEditor, UIBreadcrumbs, UIProgressRing, UISparkline, UIStatCard, UIDataTable, UITreeView, UISplitPanel, UIStepper, UIStep, UITimeline, UITimelineItem, UIRating, UISkeleton, UIEmptyState, UITour,
   UIAuthPassword, UIAuthEmail, UIAuthUsername, UIAuthPasskey, UIAuthVerification, UIAuthOtpInput, passkey, requestMagicLink, consumeMagicLink,
   createTotpSecret, encodeBase32, decodeBase32, totpUri, generateTotp, verifyTotp, generateRecoveryCodes, hashRecoveryCode, prepareRecoveryCodes,
   assessPasswordStrength, passwordStrength, SessionManager, DeviceManager, LoginHistory, LoginFlow, SignupFlow,
