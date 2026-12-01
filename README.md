@@ -196,7 +196,7 @@ These elements are registered in the main JavaScript bundle and styled by the fu
 <ui-timeline><ui-timeline-item title="Created" time="09:30" status="complete">Workspace created.</ui-timeline-item></ui-timeline>
 ```
 
-Set table rows and columns with <code>.data</code> and <code>.columns</code>. The table supports filtering, sorting, pagination, column visibility, and row selection. Tree nodes are nested objects with <code>id</code>, <code>label</code>, and optional <code>children</code>. The tree supports expansion, keyboard navigation, selection, and drag/drop reparenting.
+Set table rows and columns with <code>.data</code> and <code>.columns</code>. The table supports filtering, sorting, pagination, column visibility, and row selection. A column may provide `sortValue(row)` to sort by a derived value. Sorting handles numbers, booleans, dates, and natural string order, preserves stable ties, and keeps null values last. Tree nodes are nested objects with <code>id</code>, <code>label</code>, and optional <code>children</code>. The tree supports expansion, keyboard navigation, selection, and drag/drop reparenting.
 
 The split panel supports pointer and keyboard resizing. A <code>storage-key</code> persists its ratio locally. The stepper supports linear progression and cancellable <code>ui-before-next</code> validation. Timeline items accept title, time, status, icon, and descriptive child content.
 
