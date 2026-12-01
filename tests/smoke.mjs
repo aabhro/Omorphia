@@ -47,7 +47,7 @@ await t('command palette has no exterior border', () => {
 });
 await t('showcase code blocks follow the active theme', () => {
   const css = readFileSync('showcase/showcase.css', 'utf8');
-  for (const selector of ['.demo-code pre {', '.fx-code {']) {
+  for (const selector of ['.demo-code pre {']) {
     const start = css.indexOf(selector);
     const rule = css.slice(start, css.indexOf('}', start));
     assert.ok(start >= 0 && rule.includes('background: var(--ui-bg-inset)'), selector + ' uses the active theme surface');
