@@ -327,7 +327,7 @@ export class UINavigationMenu extends HTMLElement {
     if (name === 'items') { this._items = null; this.render(); }
   }
   get items() {
-    if (Array.isArray(this._items)) return this._items.map((item) => ({ ...item }));
+    if (Array.isArray(this._items)) return [...this._items];
     try {
       const parsed = JSON.parse(this.getAttribute('items') || '[]');
       return Array.isArray(parsed) ? parsed : [];
