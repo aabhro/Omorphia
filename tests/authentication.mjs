@@ -74,11 +74,11 @@ assert.equal(await O.verifyTotp(secret, '94287082', { timestamp: 59000, digits: 
 assert.equal(await O.verifyTotp(secret, '000000', { timestamp: 59000, digits: 8, window: 0 }), false);
 assert.equal(await O.verifyTotp(secret, '9428708', { timestamp: 59000, digits: 8, window: 0 }), false, 'codes must match the configured digit count');
 assert.equal(await O.verifyTotp(secret, '94287082', { timestamp: 59000, digits: 8, window: 0 }), true);
-assert.equal(await O.verifyTotp(secret, '94287082', { timestamp: 59000, digits: 8, window: 11 }).catch(error => error instanceof RangeError), true, 'the verification drift window is bounded');
-assert.equal(await O.generateTotp('invalid-secret', { timestamp: 59000 }).catch(error => error instanceof TypeError), true, 'malformed secrets are rejected');
-assert.equal(await O.generateTotp(secret, { timestamp: -1 }).catch(error => error instanceof RangeError), true, 'negative timestamps are rejected');
-assert.throws(() => O.createTotpSecret(2), RangeError);
-assert.throws(() => O.totpUri({ secret, account: 'person@example.test', digits: 5 }), RangeError);
+assert.equal(await O.verifyTotp(secret, '94287082', { timestamp: 59000, digits: 8, window: 11 }).catch(error => error?.name === 'RangeError'), true, 'the verification drift window is bounded');
+assert.equal(await O.generateTotp('invalid-secret', { timestamp: 59000 }).catch(error => error?.name === 'TypeError'), true, 'malformed secrets are rejected');
+assert.equal(await O.generateTotp(secret, { timestamp: -1 }).catch(error => error?.name === 'RangeError'), true, 'negative timestamps are rejected');
+assert.throws(() => O.createTotpSecret(2), /between 10 and 64 random bytes/);
+assert.throws(() => O.totpUri({ secret, account: 'person@example.test', digits: 5 }), /digits must be 6, 7, or 8/);
 const generated = O.createTotpSecret();
 assert.match(generated, /^[A-Z2-7]+$/);
 assert.match(O.totpUri({ secret: generated, account: 'person@example.test' }), /^otpauth:\/\/totp\//);
