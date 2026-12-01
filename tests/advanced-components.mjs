@@ -14,7 +14,7 @@ await test('registers and exports all advanced elements',()=>{
 await test('breadcrumbs render safe links and announce the current page',()=>{
  const crumbs=d.createElement('ui-breadcrumbs');crumbs.items=[{label:'Home',href:'/'},{label:'Projects',href:'/projects'},{label:'Current project',href:'javascript:alert(1)'}];d.body.append(crumbs);
  assert.equal(crumbs.querySelectorAll('a').length,2);assert.equal(crumbs.querySelector('[aria-current="page"]').textContent,'Current project');
- assert.equal(crumbs.querySelectorAll('.ui-breadcrumbs__separator').length,2);crumbs.items=[];assert.equal(crumbs.hidden,true);crumbs.remove();
+ assert.equal(crumbs.querySelectorAll('.ui-breadcrumbs__separator').length,2);crumbs.items=[{label:'Home',href:'/'},{label:'Current',current:true},{label:'Later',href:'/later'}];assert.equal(crumbs.querySelectorAll('[aria-current="page"]').length,1);assert.equal(crumbs.querySelector('[aria-current="page"]').textContent,'Current');crumbs.items=[];assert.equal(crumbs.hidden,true);crumbs.remove();
 });
 await test('progress ring clamps values and exposes progress semantics',()=>{
  const ring=d.createElement('ui-progress-ring');ring.setAttribute('label','Upload');ring.setAttribute('show-value','');ring.value=120;ring.max=100;d.body.append(ring);
