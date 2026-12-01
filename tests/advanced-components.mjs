@@ -87,6 +87,12 @@ await test('time picker uses a draggable analog dial and keeps typed entry',()=>
  el.addEventListener('ui-input',()=>inputs++);
 
  el.show();
+ const originalTime=el.value;
+ el.dial.dispatchEvent(new w.MouseEvent('pointerdown',{clientX:210,clientY:116,button:0,bubbles:true,cancelable:true}));
+ d.dispatchEvent(new w.MouseEvent('pointermove',{clientX:22,clientY:116,bubbles:true,cancelable:true}));
+ assert.notEqual(el.value,originalTime,'pointer movement previews the pending time');
+ d.dispatchEvent(new w.MouseEvent('pointercancel',{clientX:22,clientY:116,bubbles:true,cancelable:true}));
+ assert.equal(el.value,originalTime,'pointer cancellation restores the prior time');
  el.dial.dispatchEvent(new w.MouseEvent('pointerdown',{clientX:116,clientY:20,button:0,bubbles:true,cancelable:true}));
  d.dispatchEvent(new w.MouseEvent('pointerup',{clientX:116,clientY:20,button:0,bubbles:true,cancelable:true}));
  assert.equal(el._time.hour,12,'the top outer marker selects noon while preserving PM');

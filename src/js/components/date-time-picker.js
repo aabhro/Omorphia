@@ -477,6 +477,8 @@ export class UITimePicker extends HTMLElement {
     const part = this._dialPart;
     this._dialDragPart = part;
     this._dialStartTime = { hour: this._time.hour, minute: this._time.minute };
+    this._dialStartInvalid = this._invalidValue;
+    this._dialStartDraft = this._typedDraft;
     this._dialPointerId = Number.isFinite(event.pointerId) ? event.pointerId : null;
     this._skipDialClick = true;
     this.pickDialAt(event.clientX, event.clientY, part);
@@ -496,9 +498,13 @@ export class UITimePicker extends HTMLElement {
     };
     const cancel = (cancelEvent) => {
       if (!matchesPointer(cancelEvent)) return;
+      const startTime = this._dialStartTime;
+      const startInvalid = this._dialStartInvalid;
+      const startDraft = this._dialStartDraft;
       cleanup();
-      this._time = this._dialStartTime || this._time;
-      this._invalidValue = false;
+      this._time = startTime || this._time;
+      this._invalidValue = !!startInvalid;
+      this._typedDraft = startDraft ?? null;
       this.sync();
       this._skipDialClick = false;
     };
@@ -510,6 +516,8 @@ export class UITimePicker extends HTMLElement {
       this._dialPointerId = null;
       this._dialDragPart = null;
       this._dialStartTime = null;
+      this._dialStartInvalid = null;
+      this._dialStartDraft = null;
     };
     this._dialDragCleanup = cleanup;
     doc.addEventListener('pointermove', move);
