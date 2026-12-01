@@ -472,6 +472,7 @@ await test('calendar safely handles observed attributes before its initial view 
  const calendar=d.createElement('ui-calendar');
  d.body.append(calendar);
  const viewDate=calendar._viewDate;
+ calendar.replaceChildren();
  calendar._viewDate=undefined;
  assert.doesNotThrow(()=>calendar.setAttribute('label','Calendar'));
  assert.equal(calendar.querySelector('.ui-calendar'),null,'an uninitialized calendar defers rendering');
