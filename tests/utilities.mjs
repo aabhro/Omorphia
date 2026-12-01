@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import {parseDate,isoDate,shiftMonth,isDateWithinBounds,clampDateToBounds} from '../src/js/core/date.js';
 import {createLifecycleScope} from '../src/js/core/lifecycle.js';
+import {emit} from '../src/js/core/dom.js';
 import {getFocusable,focusFirst,restoreFocus} from '../src/js/core/focus.js';
 import {JSDOM} from 'jsdom';
 import {parseTime,parseTypedTime,normalizeTimeStep,formatTime} from '../src/js/core/time.js';
@@ -8,6 +9,20 @@ assert.equal(parseDate('2026-02-29'),null);assert.equal(isoDate(parseDate('2024-
 assert.equal(isDateWithinBounds(parseDate('2026-11-10'),'2026-11-10','2026-11-20'),true);assert.equal(isDateWithinBounds(parseDate('2026-11-21'),'2026-11-10','2026-11-20'),false);assert.equal(isDateWithinBounds(parseDate('2026-11-15'),'2026-11-20','2026-11-10'),false);
 assert.equal(isoDate(clampDateToBounds(parseDate('2026-11-01'),'2026-11-10','2026-11-20')),'2026-11-10');assert.equal(clampDateToBounds(parseDate('2026-11-15'),'2026-11-20','2026-11-10'),null);
 assert.deepEqual(parseTime('23:59'),{hour:23,minute:59});assert.equal(parseTime('24:00'),null);assert.deepEqual(parseTypedTime('3:45 PM'),{hour:15,minute:45});assert.deepEqual(parseTypedTime('12:00 AM'),{hour:0,minute:0});assert.equal(parseTypedTime('13:00 PM'),null);assert.equal(normalizeTimeStep('7.5'),5);assert.equal(normalizeTimeStep('15'),15);assert.equal(formatTime({hour:0,minute:5},true),'12:05 AM');
+
+// Public events bubble through the composed tree and preserve their cancellation contract.
+const eventDom = new JSDOM('<main><div id="host"></div></main>');
+const eventHost = eventDom.window.document.querySelector('#host');
+let received = null;
+eventDom.window.document.querySelector('main').addEventListener('ui-change', (event) => { received = event; });
+const changeEvent = emit(eventHost, 'ui-change', { value: 'saved' }, true);
+assert.equal(changeEvent.bubbles, true);
+assert.equal(changeEvent.composed, true);
+assert.equal(changeEvent.cancelable, true);
+assert.deepEqual(received.detail, { value: 'saved' });
+received.preventDefault();
+assert.equal(changeEvent.defaultPrevented, true);
+eventDom.window.close();
 
 // Lifecycle cleanup owns every registered resource and is safe to clear repeatedly.
 const scope = createLifecycleScope();
