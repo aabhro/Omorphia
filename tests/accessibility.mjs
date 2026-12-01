@@ -6,6 +6,7 @@ const dom = new JSDOM('<!doctype html><html data-ui-theme="dark"><body></body></
   runScripts: 'outside-only', pretendToBeVisual: true, url: 'http://localhost/'
 });
 const { window } = dom, document = window.document;
+const tick = () => new Promise((resolve) => window.setTimeout(resolve, 0));
 window.Element.prototype.scrollIntoView = () => {};
 window.eval(readFileSync('dist/omorphia.min.js', 'utf8'));
 
@@ -48,6 +49,7 @@ const toolbar = document.createElement('ui-toolbar');
 toolbar.setAttribute('label', 'Formatting');
 toolbar.innerHTML = '<ui-button>Bold</ui-button><ui-button>Italic</ui-button>';
 document.body.append(toolbar);
+await tick();
 assert.equal(toolbar.getAttribute('role'), 'toolbar');
 assert.equal(toolbar.getAttribute('aria-label'), 'Formatting');
 assert.equal(toolbar.querySelectorAll('button[tabindex="0"]').length, 1);
