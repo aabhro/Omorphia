@@ -42,8 +42,10 @@ export class UIBreadcrumbs extends HTMLElement {
   sync() {
     if (!this.list) return;
     const items = this.items.filter((item) => item && typeof item === 'object' && String(item.label || '').trim());
+    const explicitCurrent = items.reduce((last, item, index) => item.current === true ? index : last, -1);
+    const currentIndex = explicitCurrent >= 0 ? explicitCurrent : items.length - 1;
     this.list.replaceChildren(...items.flatMap((item, index) => {
-      const current = item.current === true || index === items.length - 1;
+      const current = index === currentIndex;
       const label = String(item.label).trim();
       const content = current || !safeHref(item.href)
         ? h('span', { class: 'ui-breadcrumbs__current', text: label, ...(current ? { 'aria-current': 'page' } : {}) })
