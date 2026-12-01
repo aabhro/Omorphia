@@ -88,3 +88,7 @@ Report which commands actually ran and any remaining gaps. Never claim a test, b
 ## Source of truth
 
 The detailed execution workflow, style-selection checkpoint, Modernimal rules, and verification checklist live in [`AI/AGENT-PROMPT.md`](AI/AGENT-PROMPT.md). Read it in full.
+
+## Shared lifecycle and focus primitives
+
+Use `createLifecycleScope()` from `src/js/core/lifecycle.js` to own component listeners, observers, timers, animation frames, and abort controllers. Create the scope when connecting and clear it when disconnecting. Recreate it on reconnection. Use `getFocusable()`, `focusFirst()`, and `restoreFocus()` from `src/js/core/focus.js` for common focus behavior. Do not leave global listeners, observers, timers, or async work attached after a component disconnects.
