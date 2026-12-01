@@ -117,3 +117,12 @@ void verifySecondFactor({ challengeId: 'challenge', code: '123456' }, { url: '/2
 void resendSecondFactor({ challengeId: 'challenge' }, { url: '/2fa/resend' });
 void disableSecondFactor({ password: 'secret', code: '123456' }, { url: '/2fa/disable' });
 void authPassword; void authEmail; void authUsername; void authOtp;
+
+const lifecycle = createLifecycleScope();
+lifecycle.listen(new EventTarget(), 'example', () => {});
+lifecycle.controller().abort();
+lifecycle.clear();
+const container = document.createElement('div');
+getFocusable(container);
+focusFirst(container);
+restoreFocus(document.createElement('button'));
