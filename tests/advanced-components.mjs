@@ -215,6 +215,16 @@ await test('data table filters, sorts, paginates, hides columns and selects rows
  const rowToggle=el.table.querySelector('tbody ui-checkbox');assert.ok(rowToggle,'row selection uses the custom checkbox');rowToggle.control.click();
  assert.equal(el.selectedRows.length,1);assert.equal(el.querySelectorAll('input[type=checkbox]').length,0);
 });
+await test('data table preserves selected rows by stable row key across data updates',()=>{
+ const el=mount('<ui-data-table row-key="id" selectable page-size="5"></ui-data-table>').querySelector('ui-data-table');
+ el.columns=[{key:'name',label:'Name'}];el.data=[{id:'a',name:'Alpha'},{id:'b',name:'Beta'}];
+ el.table.querySelector('tbody ui-checkbox').control.click();
+ assert.equal(el.selectedRows[0].id,'a');
+ el.data=[{id:'b',name:'Beta updated'},{id:'a',name:'Alpha updated'}];
+ assert.equal(el.selectedRows.length,1);assert.equal(el.selectedRows[0].name,'Alpha updated');
+ assert.equal(el.table.querySelectorAll('tbody ui-checkbox')[1].checked,true);
+ el.data=[{id:'b',name:'Beta only'}];assert.equal(el.selectedRows.length,0);
+});
 await test('tree view expands, selects, and prevents invalid reparenting',()=>{
  const el=mount('<ui-tree-view selectable multiple drag-drop></ui-tree-view>').querySelector('ui-tree-view');
  el.data=[{id:'root',label:'Root',children:[{id:'child',label:'Child'},{id:'target',label:'Target',children:[]}]}];el.expanded=['root'];
