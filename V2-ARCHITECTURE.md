@@ -44,6 +44,7 @@ src/
       search.js
       index.js
     components/
+      breadcrumbs.js
       data-visualization.js\n      <component>.js
     authentication/
       controls.js
