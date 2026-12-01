@@ -1,82 +1,57 @@
-import { JSDOM } from 'jsdom';
-import { readFileSync } from 'node:fs';
-import assert from 'node:assert/strict';
+# Accessibility audit and testing
 
-const dom = new JSDOM('<!doctype html><html data-ui-theme="dark"><body></body></html>', {
-  runScripts: 'outside-only', pretendToBeVisual: true, url: 'http://localhost/'
-});
-const { window } = dom, document = window.document;
-window.Element.prototype.scrollIntoView = () => {};
-window.eval(readFileSync('dist/omorphia.min.js', 'utf8'));
+Omorphia uses native custom elements and native interactive controls wherever possible. Components must preserve platform keyboard behavior, expose meaningful names and states, and remain usable without animation.
 
-const toolbar = document.createElement('ui-toolbar');
-toolbar.setAttribute('label', 'Formatting');
-toolbar.innerHTML = '<ui-button>Bold</ui-button><ui-button>Italic</ui-button>';
-document.body.append(toolbar);
-assert.equal(toolbar.getAttribute('role'), 'toolbar');
-assert.equal(toolbar.getAttribute('aria-label'), 'Formatting');
-assert.equal(toolbar.querySelectorAll('button[tabindex="0"]').length, 1);
+This document describes the current automated coverage and the manual release checks. It is not a claim of WCAG conformance or a substitute for assistive-technology testing.
 
-const target = document.createElement('div');
-target.id = 'context-accessibility-target';
-document.body.append(target);
-const context = document.createElement('ui-context-menu');
-context.setAttribute('for', '#context-accessibility-target');
-context.innerHTML = '<ui-menu-item label="Open"></ui-menu-item>';
-document.body.append(context);
-assert.equal(target.getAttribute('aria-haspopup'), 'menu');
-assert.equal(target.getAttribute('aria-controls'), context.panel.id);
-context.openAt(10, 10, target);
-assert.equal(context.panel.getAttribute('role'), 'menu');
-context.hide();
+## Automated checks
 
-const menubar = document.createElement('ui-menubar');
-menubar.setAttribute('label', 'Application');
-menubar.innerHTML = '<ui-button>File</ui-button><ui-button>Edit</ui-button>';
-document.body.append(menubar);
-assert.equal(menubar.getAttribute('role'), 'menubar');
-assert.equal(menubar.getAttribute('aria-label'), 'Application');
+Run from a clean install:
 
-const navigation = document.createElement('ui-navigation-menu');
-navigation.items = [{ label: 'Home', href: '/' }, { label: 'Projects', children: [{ label: 'Active', href: '/active' }] }];
-document.body.append(navigation);
-assert.equal(navigation.querySelector('nav')?.getAttribute('aria-label'), 'Primary navigation');
-assert.equal(navigation.querySelectorAll('ul').length, 2);
-assert.equal(navigation.querySelectorAll('a[href]').length, 1);
-assert.equal(navigation.querySelector('button')?.getAttribute('aria-expanded'), 'false');
+```sh
+npm ci
+npm run build
+npm run test:a11y
+npm run test:types
+npm run test:visual
+npm run test:cross-browser
+```
 
-const shortcut = document.createElement('ui-shortcut');
-shortcut.shortcut = 'ctrl+shift+p';
-document.body.append(shortcut);
-assert.equal(shortcut.getAttribute('role'), 'img');
-assert.equal(shortcut.getAttribute('aria-label'), 'Ctrl Shift P');
+- `tests/accessibility.mjs` checks the new toolbar, context menu, menubar, navigation menu, shortcut display, chart, calendar, and Kanban semantics and relationships.
+- `tests/advanced-components.mjs` and `tests/smoke.mjs` cover keyboard interaction, focus movement, disabled states, selection, events, and existing component regressions.
+- `tests/visual-regression.mjs` checks representative dark and light showcase states. Visual snapshots do not establish accessible contrast or screen-reader output.
+- `tests/cross-browser.mjs` exercises representative component interactions in Chromium, Firefox, and WebKit.
+- Type declarations are checked separately with the strict TypeScript fixture.
 
-const chart = document.createElement('ui-chart');
-chart.setAttribute('label', 'Monthly revenue');
-chart.series = [{ key: 'value', label: 'Revenue' }];
-chart.data = [{ label: 'Jan', value: 10 }, { label: 'Feb', value: 12 }];
-document.body.append(chart);
-assert.equal(chart.getAttribute('role'), 'group');
-assert.equal(chart.querySelector('svg')?.getAttribute('role'), 'img');
-assert.equal(chart.querySelectorAll('.ui-chart__data tbody tr').length, 2);
-assert.equal(chart.querySelector('.ui-chart__data th[scope="col"]')?.textContent, 'Category');
+The automated suite is intentionally component-focused. It does not currently run a full axe-core scan, test every component/state combination, or certify a WCAG conformance level.
 
-const calendar = document.createElement('ui-calendar');
-calendar.value = '2027-01-10';
-document.body.append(calendar);
-assert.equal(calendar.getAttribute('role'), 'group');
-assert.equal(calendar.querySelector('.ui-calendar__grid')?.getAttribute('role'), 'grid');
-assert.equal(calendar.querySelectorAll('[role="gridcell"]').length, 42);
-assert.equal(calendar.querySelectorAll('[data-date][tabindex="0"]').length, 1);
+## Component requirements
 
-const kanban = document.createElement('ui-kanban');
-kanban.data = [{ id: 'todo', title: 'To do', items: [{ id: 'task', title: 'Review' }] }];
-document.body.append(kanban);
-assert.equal(kanban.getAttribute('role'), 'region');
-assert.equal(kanban.querySelector('[role="list"]')?.getAttribute('aria-label'), 'To do');
-assert.equal(kanban.querySelector('[role="listitem"] h4')?.textContent, 'Review');
-assert.ok(kanban.querySelector('[data-kanban-action="right"]')?.getAttribute('aria-label')?.includes('Review'));
+- Every interactive control has a programmatic name. Icon-only controls require an accessible label.
+- Menus, menubars, toolbars, navigation, charts, grids, and progress indicators expose the appropriate role and state. Do not add redundant roles when native semantics are sufficient.
+- Keyboard interactions follow the relevant platform pattern. Focus remains visible, predictable, and within the active interaction.
+- Opening a floating surface provides a clear focus destination. Escape closes dismissible surfaces, and focus returns to the invoking element when it remains connected.
+- Disabled and unavailable items cannot be activated by pointer or keyboard.
+- Charts provide a text alternative through their data table. Calendar dates expose full localized labels and a single tab stop. Kanban cards provide keyboard movement controls in addition to drag and drop.
+- Validation errors and asynchronous state changes must be programmatically associated with the affected control.
+- Motion is supplementary. Respect `prefers-reduced-motion` and never make animation a prerequisite for an action.
 
-for (const element of [toolbar, context, menubar, navigation, shortcut, chart, calendar, kanban]) element.remove();
-dom.window.close();
-console.log('Automated accessibility assertions passed for navigation and data widgets.');
+## Manual release checklist
+
+Complete these checks against the release candidate, not only the development branch:
+
+- [ ] Keyboard-only pass for every component, including open, close, selection, cancellation, and focus restoration.
+- [ ] NVDA with Firefox or Chrome on Windows.
+- [ ] VoiceOver with Safari on macOS and iOS.
+- [ ] TalkBack with Chrome on Android.
+- [ ] 200% and 400% zoom, narrow viewport, portrait orientation, and touch input.
+- [ ] High-contrast/forced-colors mode and visible focus in both themes.
+- [ ] Contrast review for text, icons, focus, selected, disabled, and validation states.
+- [ ] Form labels, descriptions, required/invalid state, reset, and fieldset-disabled behavior where applicable.
+- [ ] Reduced-motion behavior for every animated interaction.
+
+Record browser/OS versions, assistive technology versions, test cases, and any known limitations before declaring the release candidate ready.
+
+## Reporting issues
+
+Include the component tag, browser and version, theme, input method, expected behavior, actual behavior, and a minimal reproduction. Accessibility regressions should be treated as functional bugs.
