@@ -129,7 +129,7 @@ Copy the complete JSON below into your AI agent when starting a project. Do not 
   },
   "omorphia_invariants": [
     "Framework-free, CDN-first architecture and native custom-element API.",
-    "Directional edge illumination: top-left / bottom-right.",
+    "Use subtle, theme-aware control outlines with slight surface contrast. Do not use gray-colored outlines, directional illumination, gradient-masked edges, perimeter sweeps, or glow.",
     "In Omorphia repo: edit src/ only, never hand-edit generated dist/, and use the build script.",
     "Preserve public API, themes, accessibility, keyboard navigation, reduced motion, and responsive layouts.",
     "Reuse existing components before creating new ones."
