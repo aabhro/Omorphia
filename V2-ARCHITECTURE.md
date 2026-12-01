@@ -37,6 +37,8 @@ src/
   js/
     core/
       dom.js
+      lifecycle.js
+      focus.js
       floating.js
       date.js
       time.js
@@ -79,7 +81,7 @@ The existing repository is already organized around these areas. V2 should stren
 
 ### Ownership rules
 
-- `src/js/core/`: small browser-level primitives with no component-specific presentation.
+- `src/js/core/`: small browser-level primitives with no component-specific presentation. `lifecycle.js` owns listener, observer, timer, animation-frame, and abort cleanup. `focus.js` provides focusable discovery, focus entry, and focus restoration. `dom.js` remains the shared source for safe DOM helpers and composed `ui-*` event dispatch.
 - `src/js/components/`: custom element implementations and component-level orchestration.
 - `src/js/authentication/`: optional browser-side authentication helpers and controls. Backend responsibilities remain outside Omorphia.
 - `src/css/tokens.css`: semantic design tokens and theme mappings.
