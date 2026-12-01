@@ -81,7 +81,6 @@ New components are proposals until their API and implementation pass review. Eac
 - [x] Toolbar
 - [x] Breadcrumbs
 - [x] Shortcut display / shortcut binding helper
-- [ ] Dock-style navigation, only if a clear use case justifies a distinct component
 
 ### Data display and visualization
 
@@ -95,19 +94,25 @@ New components are proposals until their API and implementation pass review. Eac
 
 ### Files and media
 
-- [ ] Image viewer / gallery
-- [ ] File preview and file list
-- [ ] Upload progress
 - [x] Copy action control
 
 ### Advanced input and interaction
 
-- [ ] Range slider with a deliberate API distinct from the existing single-value range
-- [ ] Signature pad
-- [ ] Phone input
-- [ ] Country selector, with an explicit data and localization strategy
-- [ ] Command input, only if it provides behavior not already covered by search or command palette
+No additional standalone input components are planned for the v2 scope. Existing input primitives should be composed where possible. Specialized controls should be considered only when a concrete application use case justifies the maintenance, accessibility, and localization cost.
 
+### Explicitly out of scope for v2
+
+The following proposals were removed because they add narrow or overlapping functionality without strengthening the core design system enough to justify their cost:
+
+- Dock-style navigation: can be composed from existing navigation and toolbar primitives.
+- Image viewer/gallery and file preview/list: application-level media experiences, not foundational UI primitives.
+- Upload progress as a standalone element: use the existing progress primitives alongside application upload state.
+- A second range-slider API: avoid duplicating the existing range input.
+- Signature pad: specialized capture surface with a high interaction and accessibility burden.
+- Phone input and country selector: require application-specific validation, datasets, and localization decisions.
+- Command input: overlaps with search and the existing command palette.
+
+These may be reconsidered after v2 based on real usage, but they are not v2 release tasks.
 ### Existing component upgrades
 
 - [x] Data table: stable row identity and selection persistence across reorder/refresh.
