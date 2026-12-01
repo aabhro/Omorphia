@@ -69,7 +69,7 @@ The initial copy component added approximately 0.2 kB of CSS and 3.0 kB of JavaS
 
 ## Phase 2: component coverage
 
-Current v2 branch inventory: 56 registered custom elements. The three data display primitives (progress ring, sparkline, and stat card) are implemented and integrated. The remaining unchecked proposals are still release work.
+Current v2 branch inventory: 57 registered custom elements. The three data display primitives (progress ring, sparkline, and stat card) are implemented and integrated. The remaining unchecked proposals are still release work.
 
 New components are proposals until their API and implementation pass review. Each item must be checked against existing elements first. Similar elements should be composed rather than duplicated.
 
@@ -79,7 +79,7 @@ New components are proposals until their API and implementation pass review. Eac
 - [ ] Menubar
 - [ ] Navigation menu
 - [ ] Toolbar
-- [ ] Breadcrumbs
+- [x] Breadcrumbs
 - [ ] Shortcut display / shortcut binding helper
 - [ ] Dock-style navigation, only if a clear use case justifies a distinct component
 
