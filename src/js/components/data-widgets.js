@@ -164,6 +164,10 @@ export class UICalendar extends HTMLElement {
   disconnectedCallback() { this._scope?.clear(); this._scope = null; }
   attributeChangedCallback(name, oldValue, value) {
     if (!this.isConnected || oldValue === value) return;
+    // Parser-created custom elements can receive observed attributes after they
+    // become connected but before connectedCallback initializes the view date.
+    // Defer that first render; connectedCallback performs it after initialization.
+    if (!this._viewDate) return;
     if (name === 'value' && parseISO(value)) this._viewDate = monthShift(parseISO(value), 0);
     this.render();
   }

@@ -468,6 +468,18 @@ await test('chart renders line, bar and accessible tabular alternatives',()=>{
  assert.equal(chart.querySelector('.ui-chart__data tbody td')?.textContent,'Not available');
  chart.remove();
 });
+await test('calendar safely handles observed attributes before its initial view is ready',()=>{
+ const calendar=d.createElement('ui-calendar');
+ d.body.append(calendar);
+ const viewDate=calendar._viewDate;
+ calendar._viewDate=undefined;
+ assert.doesNotThrow(()=>calendar.setAttribute('label','Calendar'));
+ assert.equal(calendar.querySelector('.ui-calendar'),null,'an uninitialized calendar defers rendering');
+ calendar._viewDate=viewDate;
+ calendar.render();
+ assert.ok(calendar.querySelector('.ui-calendar'),'calendar renders after its view is initialized');
+ calendar.remove();
+});
 await test('calendar supports date bounds, disabled dates, selection and keyboard focus',()=>{
  const calendar=d.createElement('ui-calendar');
  calendar.value='2026-11-11';calendar.setAttribute('min','2026-11-10');calendar.setAttribute('max','2026-11-20');calendar.disabledDates=['2026-11-19'];
