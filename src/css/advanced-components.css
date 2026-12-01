@@ -11,7 +11,7 @@ ui-breadcrumbs[hidden]{display:none}
 .ui-breadcrumbs__separator{color:var(--ui-text-faint);font-size:var(--ui-text-xs);user-select:none}
 
 /* Compact data visualization. All surfaces and lines follow the active theme. */
-.ui-progress-ring{display:inline-flex;flex-direction:column;align-items:center;gap:7px;vertical-align:middle}
+ui-progress-ring{display:inline-flex;flex-direction:column;align-items:center;gap:7px;vertical-align:middle}
 .ui-progress-ring__track{position:relative;display:grid;place-items:center;width:var(--ui-progress-size,64px);height:var(--ui-progress-size,64px);border-radius:50%;background:conic-gradient(var(--ui-text) var(--ui-progress-value,0%),var(--ui-surface-3) 0)}
 .ui-progress-ring__track::before{content:"";position:absolute;inset:var(--ui-progress-thickness,6px);border-radius:50%;background:var(--ui-surface)}
 .ui-progress-ring__value{position:relative;z-index:1;color:var(--ui-text);font-size:var(--ui-text-xs);font-weight:600;font-variant-numeric:tabular-nums}
@@ -19,7 +19,7 @@ ui-breadcrumbs[hidden]{display:none}
 .ui-sparkline{display:block;width:100%;min-width:48px;height:32px}
 .ui-sparkline__svg{display:block;width:100%;height:100%;overflow:visible}
 .ui-sparkline__line{stroke:var(--ui-text-muted);stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke}
-.ui-stat-card{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;min-width:0;padding:16px 0}
+ui-stat-card{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;min-width:0;padding:16px 0}
 .ui-stat-card__content{display:grid;gap:5px;min-width:0}
 .ui-stat-card__label{color:var(--ui-text-muted);font-size:var(--ui-text-sm)}
 .ui-stat-card__value{color:var(--ui-text);font-size:clamp(1.35rem,3vw,1.9rem);font-weight:600;line-height:1.15;letter-spacing:-.035em;font-variant-numeric:tabular-nums}
