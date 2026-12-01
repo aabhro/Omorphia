@@ -43,6 +43,7 @@
       ['Omorphia.confirm()', 'Confirmation dialog API without a custom tag.', '<ui-button onclick="Omorphia.confirm({title:\'Confirm?\',message:\'Continue with this action?\',confirmLabel:\'Continue\',cancelLabel:\'Cancel\'})">Confirm</ui-button>']
     ]],
     ['Navigation', [
+      ['ui-breadcrumbs', 'Compact hierarchical navigation with a current-page announcement.', '<ui-breadcrumbs id="breadcrumbs-demo"></ui-breadcrumbs>'],
       ['ui-tabs / ui-tab', 'Tab navigation and panels.', '<ui-tabs value="a"><ui-tab label="First" value="a">First panel</ui-tab><ui-tab label="Second" value="b">Second panel</ui-tab><ui-tab label="Third" value="c">Third panel</ui-tab></ui-tabs>'],
       ['ui-pagination', 'Page navigation.', '<ui-pagination total="24" page="6"></ui-pagination>'],
       ['ui-accordion / ui-accordion-item', 'Animated disclosure sections.', '<ui-accordion><ui-accordion-item heading="First" open>First panel</ui-accordion-item><ui-accordion-item heading="Second">Second panel</ui-accordion-item></ui-accordion>'],
@@ -131,6 +132,7 @@
     });
 
     const by = (selector) => stage.querySelector(selector);
+    if (by('#breadcrumbs-demo')) by('#breadcrumbs-demo').items = [{ label: 'Home', href: '#' }, { label: 'Library', href: '#' }, { label: 'Components', current: true }];
     if (by('#sparkline-demo')) by('#sparkline-demo').values = [12, 18, 15, 22, 19, 27, 25, 31];
     if (by('#combo')) by('#combo').data = [
       { value: 'a', label: 'Option A' },
