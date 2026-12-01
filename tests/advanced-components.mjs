@@ -358,8 +358,9 @@ await test('shortcut parser, formatter and binding cover platform modifiers and 
  assert.equal(O.parseShortcut('ctrl+unknownmodifier+k'),null);
  assert.equal(O.matchesShortcut(new w.KeyboardEvent('keydown',{key:' ',code:'Space',ctrlKey:true}), 'ctrl+space', {isMac:false}),true);
 });
-await test('toolbar implements roving focus and restores original tabindex on removal',()=>{
+await test('toolbar implements roving focus and restores original tabindex on removal',async()=>{
  const root=mount('<ui-toolbar label="Text formatting"><ui-button id="bold">Bold</ui-button><button id="italic" tabindex="4">Italic</button></ui-toolbar>');
+ await tick(0);
  const toolbar=root.querySelector('ui-toolbar');
  const bold=toolbar.querySelector('#bold button'),italic=toolbar.querySelector('#italic');
  assert.equal(toolbar.getAttribute('role'),'toolbar');assert.equal(bold.tabIndex,0);assert.equal(italic.tabIndex,-1);
