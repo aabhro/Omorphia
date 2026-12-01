@@ -5,7 +5,7 @@
   <p><strong>A framework-free UI component library for the browser.</strong></p>
   <p>Native custom elements. Plain CSS. CDN-first delivery.</p>
   <p>
-    <img src="https://img.shields.io/badge/version-1.4.0-111111?style=flat-square" alt="Version 1.4.0">
+    <img src="https://img.shields.io/badge/version-1.5.0-111111?style=flat-square" alt="Version 1.5.0">
     <img src="https://img.shields.io/badge/framework-free-111111?style=flat-square" alt="Framework free">
     <img src="https://img.shields.io/badge/license-MIT-111111?style=flat-square" alt="MIT license">
   </p>
@@ -70,10 +70,10 @@ Use the classic bundle when you want the global <code>Omorphia</code> API.
 ~~~html
 <link
   rel="stylesheet"
-  href="https://cdn.jsdelivr.net/gh/aabhro/Omorphia@v1.4.0/dist/omorphia.min.css"
+  href="https://cdn.jsdelivr.net/gh/aabhro/Omorphia@v1.5.0/dist/omorphia.min.css"
 >
 
-<script src="https://cdn.jsdelivr.net/gh/aabhro/Omorphia@v1.4.0/dist/omorphia.min.js"></script>
+<script src="https://cdn.jsdelivr.net/gh/aabhro/Omorphia@v1.5.0/dist/omorphia.min.js"></script>
 
 <ui-button variant="primary" icon="save">Save changes</ui-button>
 <ui-command-palette></ui-command-palette>
@@ -99,11 +99,11 @@ Load the stylesheet separately, then import the module in the browser.
 ~~~html
 <link
   rel="stylesheet"
-  href="https://cdn.jsdelivr.net/gh/aabhro/Omorphia@v1.4.0/dist/omorphia.min.css"
+  href="https://cdn.jsdelivr.net/gh/aabhro/Omorphia@v1.5.0/dist/omorphia.min.css"
 >
 
 <script type="module">
-  import * as Omorphia from 'https://cdn.jsdelivr.net/gh/aabhro/Omorphia@v1.4.0/dist/omorphia.esm.min.js';
+  import * as Omorphia from 'https://cdn.jsdelivr.net/gh/aabhro/Omorphia@v1.5.0/dist/omorphia.esm.min.js';
 
   Omorphia.toast({
     title: 'Ready',
@@ -123,10 +123,10 @@ Load the stylesheet separately, then import the module in the browser.
 Load <code>core.min.css</code> first. It contains the design tokens and base styles. Add the modules required by your interface.
 
 ~~~html
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/aabhro/Omorphia@v1.4.0/dist/css/core.min.css">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/aabhro/Omorphia@v1.4.0/dist/css/button.min.css">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/aabhro/Omorphia@v1.4.0/dist/css/forms.min.css">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/aabhro/Omorphia@v1.4.0/dist/css/feedback.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/aabhro/Omorphia@v1.5.0/dist/css/core.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/aabhro/Omorphia@v1.5.0/dist/css/button.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/aabhro/Omorphia@v1.5.0/dist/css/forms.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/aabhro/Omorphia@v1.5.0/dist/css/feedback.min.css">
 ~~~
 
 Available modules: <code>button</code>, <code>forms</code>, <code>nav</code>, <code>feedback</code>, <code>containers</code>, <code>advanced</code>, <code>overlays</code>, and <code>oauth</code>.
@@ -138,7 +138,7 @@ The complete stylesheet is <a href="dist/omorphia.min.css"><code>dist/omorphia.m
 ### Versioning and network requirements
 
 - **Development:** use the <code>@main</code> URLs to follow the current default branch.
-- **Production:** pin an exact release tag, such as <code>@v1.4.0</code>, so deployed projects use a known revision.
+- **Production:** pin an exact release tag, such as <code>@v1.5.0</code>, so deployed projects use a known revision.
 - **Online requirement:** the browser must be able to reach <code>cdn.jsdelivr.net</code>. CDN imports do not work offline unless the project deliberately hosts the files locally.
 - **Content Security Policy:** allow <code>https://cdn.jsdelivr.net</code> in <code>style-src</code>/<code>script-src</code>, <code>https://cdn.simpleicons.org</code> in <code>img-src</code>, and <code>https://accounts.google.com</code> in <code>script-src</code> when using the corresponding features. Configure any additional provider and backend hosts in the relevant CSP directives.
 - **ES modules:** load the module in the browser runtime. Keep browser-only imports out of server-side rendering entry points.
