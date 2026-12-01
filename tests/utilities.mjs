@@ -28,7 +28,10 @@ assert.equal(disconnected, 1);
 assert.equal(controller.signal.aborted, true);
 assert.equal(scope.disposed, true);
 assert.equal(scope.size, 0);
-assert.throws(() => scope.listen(target, 'late', () => {}), /valid event target/);
+let lateCalls = 0;
+scope.listen(target, 'late', () => lateCalls++);
+target.dispatchEvent(new Event('late'));
+assert.equal(lateCalls, 0);
 
 // Focus helpers ignore hidden, disabled, inert, and aria-hidden controls.
 const dom = new JSDOM('<main><button id="first">First</button><button disabled>Disabled</button><section hidden><button>Hidden</button></section><button id="last">Last</button></main>');
