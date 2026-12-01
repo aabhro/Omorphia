@@ -44,7 +44,7 @@ src/
       search.js
       index.js
     components/
-      <component>.js
+      data-visualization.js\n      <component>.js
     authentication/
       controls.js
       inputs/
