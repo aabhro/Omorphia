@@ -27,7 +27,7 @@ const normalizeTreeNodes = (nodes, parentPath = 'root', ancestors = new WeakSet(
 };
 
 export class UIDataTable extends HTMLElement {
-  static observedAttributes = ['page-size', 'page', 'sortable', 'filterable', 'selectable', 'empty-label'];
+  static observedAttributes = ['page-size', 'page', 'sortable', 'filterable', 'selectable', 'empty-label', 'row-key'];
   connectedCallback() {
     if (this.table) return;
     this._data = this._data || [];
@@ -68,7 +68,20 @@ export class UIDataTable extends HTMLElement {
     this.render();
   }
   get data() { return this._data || []; }
-  set data(value) { this._data = Array.isArray(value) ? value.slice() : []; this._page = 1; this._selected.clear(); this.render(); }
+  get rowKey() { return attr(this, 'row-key', '').trim(); }
+  rowIdentity(row, index) {
+    const value = this.rowKey ? row?.[this.rowKey] : null;
+    return value == null || value === '' ? 'index:' + index : 'key:' + String(value);
+  }
+  set data(value) {
+    this._data = Array.isArray(value) ? value.slice() : [];
+    this._page = 1;
+    if (this.rowKey) {
+      const valid = new Set(this._data.map((row, index) => this.rowIdentity(row, index)));
+      this._selected = new Set([...this._selected].filter((key) => valid.has(key)));
+    } else this._selected.clear();
+    this.render();
+  }
   get columns() { return this._columns || []; }
   set columns(value) {
     this._columns = Array.isArray(value) ? value.map((column) => ({ ...column, key: String(column.key) })) : [];
@@ -77,7 +90,7 @@ export class UIDataTable extends HTMLElement {
   }
   get page() { return this._page || 1; }
   get pageSize() { return this._pageSize || 10; }
-  get selectedRows() { return [...this._selected].map((index) => this.data[index]).filter((row) => row !== undefined); }
+  get selectedRows() { return this.data.filter((row, index) => this._selected.has(this.rowIdentity(row, index))); }
   get filteredRows() {
     const query = this._filter.trim().toLowerCase();
     const rows = this.data.map((row, index) => ({ row, index })).filter(({ row }) => {
@@ -161,15 +174,16 @@ export class UIDataTable extends HTMLElement {
       this.tbody.append(empty);
     } else visibleRows.forEach(({ row, index }) => {
       const cells = [];
+      const rowIdentity = this.rowIdentity(row, index);
       if (bool(this, 'selectable')) {
         const checkbox = h('ui-checkbox', {
           class: 'ui-table-row-checkbox',
-          checked: this._selected.has(index),
+          checked: this._selected.has(rowIdentity),
           label: 'Select row ' + (index + 1)
         });
         checkbox.addEventListener('ui-change', (event) => {
-          event.detail.checked ? this._selected.add(index) : this._selected.delete(index);
-          emit(this, 'ui-selection-change', { rows: this.selectedRows });
+          event.detail.checked ? this._selected.add(rowIdentity) : this._selected.delete(rowIdentity);
+          emit(this, 'ui-selection-change', { rows: this.selectedRows, keys: [...this._selected] });
         });
         cells.push(h('td', { class: 'ui-table-select-cell' }, checkbox));
       }
