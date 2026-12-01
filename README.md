@@ -200,6 +200,8 @@ Set table rows and columns with <code>.data</code> and <code>.columns</code>. Th
 
 The split panel supports pointer and keyboard resizing. A <code>storage-key</code> persists its ratio locally. The stepper supports linear progression and cancellable <code>ui-before-next</code> validation. Timeline items accept title, time, status, icon, and descriptive child content.
 
+When rows have stable unique identifiers, set `row-key="id"` (or another field name) to preserve selection across sorting, reordering, and data refreshes.
+
 </details>
 
 <details><summary><strong>Feedback, editing, and onboarding</strong></summary>
