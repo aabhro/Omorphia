@@ -460,6 +460,10 @@ await t('ui-icon renders bundled Lucide svg', () => { const c = mount('<ui-icon 
 await t('ui-button variants, loading, disabled, icon-only', async () => {
   const c = mount('<ui-button variant="primary" icon="save">Save</ui-button><ui-button icon="copy" label="Copy"></ui-button>'); const [a, b] = c.children;
   assert.ok(a.querySelector('button.ui-btn.ui-btn--primary')); assert.ok(a.querySelector('svg')); assert.ok(b.querySelector('.ui-btn--icon'));
+  const buttonStyles = readFileSync('src/css/button.css', 'utf8');
+  assert.match(buttonStyles, /\.ui-btn\{[^}]*border-radius:999px/);
+  assert.match(buttonStyles, /\.ui-btn-group\{[^}]*border-radius:999px/);
+  assert.match(buttonStyles, /\.ui-btn-group>\.ui-btn,.ui-btn-group>ui-button>\.ui-btn\{[^}]*border-radius:999px/);
   a.loading = true; assert.ok(a.querySelector('.is-loading') && a.querySelector('button').disabled); a.loading = false; a.disabled = true; assert.ok(a.querySelector('button').disabled);
 });
 await t('ui-button inside form submits', () => { const c = mount('<form><ui-button type="submit">Go</ui-button></form>'); let sub = 0; c.firstChild.addEventListener('submit', (e) => { e.preventDefault(); sub++; }); c.querySelector('button').click(); assert.equal(sub, 1); });
