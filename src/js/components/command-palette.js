@@ -1,9 +1,9 @@
-import { define, h, uid, emit, fuzzy, highlight, isMac } from '../core/index.js';
+import { define, h, uid, emit, fuzzy, highlight, isMac, createLifecycleScope } from '../core/index.js';
 import { icon } from '../icons.js';
 
 const registry = new Map();
 const palettes = new Set();
-let hotkeyListenerInstalled = false;
+let hotkeyScope = null;
 
 /** Global command registry shared by every <ui-command-palette>.
  *  Command: { id, label, group?, description?, icon?, keywords?: string[], shortcut?: 'G H', href?, target?, onSelect?(cmd), disabled? } */
@@ -76,17 +76,17 @@ function handleGlobalHotkey(event) {
 
 function connectPalette(palette) {
   palettes.add(palette);
-  if (!hotkeyListenerInstalled) {
-    window.addEventListener('keydown', handleGlobalHotkey, true);
-    hotkeyListenerInstalled = true;
+  if (!hotkeyScope) {
+    hotkeyScope = createLifecycleScope();
+    hotkeyScope.listen(window, 'keydown', handleGlobalHotkey, true);
   }
 }
 
 function disconnectPalette(palette) {
   palettes.delete(palette);
-  if (!palettes.size && hotkeyListenerInstalled) {
-    window.removeEventListener('keydown', handleGlobalHotkey, true);
-    hotkeyListenerInstalled = false;
+  if (!palettes.size && hotkeyScope) {
+    hotkeyScope.clear();
+    hotkeyScope = null;
   }
 }
 
