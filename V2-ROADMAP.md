@@ -35,12 +35,22 @@ This roadmap is a delivery plan, not a claim that every item is already implemen
 - [x] Confirm current stable baseline: package version `1.5.0`, 52 registered elements.
 - [x] Create the v2 working branch from current `main`.
 - [x] Record architecture and release scope in this roadmap and `V2-ARCHITECTURE.md`.
-- [ ] Capture repeatable baseline bundle sizes and representative component performance.
+- [x] Capture repeatable baseline bundle sizes from clean CI builds.
+- [ ] Capture representative component performance.
 - [ ] Audit public APIs against source, declarations, README, catalog, and showcase.
 - [ ] Audit duplicated helpers, event listeners, observers, timers, portal cleanup, and disconnected-element behavior.
 - [ ] Audit all components for keyboard support, ARIA, form association, reduced motion, and light/dark theme parity.
 - [ ] Audit CDN files, module boundaries, package exports, lockfile, and release automation.
 - [ ] Record current browser support and test coverage gaps.
+
+**Recorded clean-build bundle baseline (CI, package v1.5.0):**
+
+| Build | CSS output | JS output |
+| --- | ---: | ---: |
+| Stable `main` baseline | 91.4 kB | 212.0 kB |
+| V2 foundation with `ui-copy-button` | 91.6 kB | 215.0 kB |
+
+The initial component adds approximately 0.2 kB of CSS and 3.0 kB of JavaScript to the reported build output. These are build-reported sizes, not compressed transfer sizes. Future performance work should record gzip/Brotli sizes and runtime measurements separately.
 
 **Exit gate:** the current behavior and distribution contract are documented, and known defects are listed with reproduction steps.
 
