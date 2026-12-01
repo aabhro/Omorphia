@@ -1,6 +1,6 @@
 {
   "name": "omorphia",
-  "version": "1.4.0",
+  "version": "1.5.0",
   "description": "Dependency-free, CDN-first UI components and stylesheet with subtle theme-aware outlines.",
   "main": "dist/omorphia.min.js",
   "scripts": {
