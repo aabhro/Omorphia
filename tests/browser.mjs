@@ -129,6 +129,7 @@ try {
 
   await click('#choice-email .ui-choice-control');
   assert.equal(await evaluate(`document.querySelector('#choice-email').checked`), true, 'checkbox responds to pointer activation');
+  console.log('CHOICE DEBUG', await evaluate(`JSON.stringify((() => { const host=document.querySelector('#choice-email'), indicator=host.indicator, control=host.control, style=getComputedStyle(indicator); return {hostClass:host.className,hostChecked:host.checked,hostAttr:host.getAttribute('checked'),controlAttr:control.getAttribute('aria-checked'),indicatorClass:indicator.className,accent:getComputedStyle(host).getPropertyValue('--ui-accent'),background:style.backgroundColor,inline:indicator.getAttribute('style'),stylesheets:[...document.styleSheets].map(s=>s.href)}; })())`));
   assert.notEqual(await evaluate(`getComputedStyle(document.querySelector('#choice-email').indicator).backgroundColor`), 'rgba(0, 0, 0, 0)', 'checked checkbox indicator has a visible fill');
   await click('#choice-weekly .ui-choice-label');
   assert.equal(await evaluate(`document.querySelector('#choice-weekly').checked && document.querySelector('#choice-email').checked`), true, 'checkbox choices remain independent');
