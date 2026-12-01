@@ -148,3 +148,8 @@ Copy the complete JSON below into your AI agent when starting a project. Do not 
   }
 }
 ```
+
+
+## Shared lifecycle and focus
+
+Use `createLifecycleScope()` for component-owned listeners, observers, timers, animation frames, and abortable asynchronous work. Clear the scope on disconnection and recreate it on reconnection. Use `getFocusable()`, `focusFirst()`, and `restoreFocus()` for common focus behavior. Do not introduce duplicate lifecycle or focus helpers without a demonstrated gap.
