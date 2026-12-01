@@ -19,7 +19,7 @@ ui-auth-password[disabled],ui-auth-email[disabled],ui-auth-username[disabled]{op
 .ui-auth-label{display:block;margin:0 0 7px;color:var(--ui-text);font:550 var(--ui-text-sm)/1.35 var(--ui-font)}
 .ui-auth-control{display:block;box-sizing:border-box;width:100%;min-width:0;height:var(--ui-h-lg);padding:0 12px;border:1px solid var(--ui-control-border);border-radius:var(--ui-radius);outline:0;background:transparent;color:var(--ui-text);font:var(--ui-text-md)/1.4 var(--ui-font);transition:border-color var(--ui-duration) var(--ui-ease),background-color var(--ui-duration) var(--ui-ease)}
 .ui-auth-control::placeholder{color:var(--ui-text-faint)}
-.ui-auth-control:focus{border-color:var(--ui-text-muted);background:var(--ui-hover)}
+.ui-auth-control:focus{border-color:var(--ui-control-border-focus);background:var(--ui-hover)}
 .ui-auth-control:disabled{opacity:.5;cursor:not-allowed}
 .ui-auth-input-row{display:flex;align-items:center;gap:7px}
 .ui-auth-input-row .ui-auth-control{flex:1}
