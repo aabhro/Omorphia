@@ -96,7 +96,7 @@ export class UIRichTextEditor extends HTMLElement { value: string; readonly text
 export class UIProgressRing extends HTMLElement { value: number; max: number; }
 export class UISparkline extends HTMLElement { values: number[]; }
 export class UIStatCard extends HTMLElement { value: string; }
-export class UIDataTable<T = Record<string, unknown>> extends HTMLElement { data: T[]; columns: DataTableColumn<T>[]; readonly page: number; readonly pageSize: number; readonly selectedRows: T[]; go(page: number): void; setFilter(query: string): void; setColumnVisible(key: string, visible: boolean): void; }
+export class UIDataTable<T = Record<string, unknown>> extends HTMLElement { data: T[]; columns: DataTableColumn<T>[]; readonly page: number; readonly pageSize: number; readonly selectedRows: T[]; readonly rowKey: string; go(page: number): void; setFilter(query: string): void; setColumnVisible(key: string, visible: boolean): void; }
 export class UITreeView extends HTMLElement { data: TreeNode[]; expanded: string[]; value: string[]; find(id: string): { node: TreeNode; parent: TreeNode | null; siblings: TreeNode[] } | null; toggle(id: string): void; select(id: string): void; move(sourceId: string, targetId: string): boolean; focus(options?: FocusOptions): void; }
 export class UISplitPanel extends HTMLElement { ratio: number; }
 export class UIStep extends HTMLElement {}
