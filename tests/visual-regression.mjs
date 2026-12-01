@@ -88,6 +88,27 @@ try {
   assert.ok(await page.locator('.component-page ui-input').isVisible());
   await page.screenshot({ path: resolve(output, 'component-preview-dark.png'), fullPage: true, animations: 'disabled' });
 
+  await page.locator('#idx').evaluate((tree) => tree.select('ui-copy-button'));
+  const copyButton = page.locator('.component-page ui-copy-button');
+  await copyButton.waitFor({ state: 'visible' });
+  const copyDark = await copyButton.evaluate((element) => {
+    const button = element.button;
+    return {
+      display: getComputedStyle(element).display,
+      background: getComputedStyle(button).backgroundColor,
+      color: getComputedStyle(button).color,
+      variant: button.classList.contains('ui-btn--subtle'),
+      label: button.textContent.trim(),
+      live: element.status.getAttribute('aria-live')
+    };
+  });
+  assert.equal(copyDark.display, 'inline-flex', 'copy action stays inline with surrounding content');
+  assert.equal(copyDark.background, 'rgba(0, 0, 0, 0)', 'copy action keeps the transparent Omorphia button surface');
+  assert.equal(copyDark.variant, true, 'copy action uses the existing subtle button variant');
+  assert.equal(copyDark.label, 'Copy install command');
+  assert.equal(copyDark.live, 'polite', 'copy feedback has a polite live region');
+  await page.screenshot({ path: resolve(output, 'copy-button-dark.png'), fullPage: true, animations: 'disabled' });
+
   await page.locator('#idx').evaluate((tree) => tree.select('ui-oauth-button'));
   await page.waitForFunction(() => document.querySelector('.component-page ui-oauth-button .ui-btn-label'));
   const oauthButton = page.locator('.component-page ui-oauth-button').first();
@@ -148,6 +169,15 @@ try {
   await page.locator('ui-button[icon="sun"]').first().click();
   await page.waitForFunction(() => document.documentElement.getAttribute('data-ui-theme') === 'light');
   await page.screenshot({ path: resolve(output, 'browser-light.png'), fullPage: true, animations: 'disabled' });
+
+  await page.locator('#idx').evaluate((tree) => tree.select('ui-copy-button'));
+  const copyLight = await page.locator('.component-page ui-copy-button').evaluate((element) => ({
+    color: getComputedStyle(element.button).color,
+    background: getComputedStyle(element.button).backgroundColor
+  }));
+  assert.notEqual(copyLight.color, copyDark.color, 'copy button text adapts to the light theme');
+  assert.equal(copyLight.background, 'rgba(0, 0, 0, 0)', 'copy button remains transparent in the light theme');
+  await page.screenshot({ path: resolve(output, 'copy-button-light.png'), fullPage: true, animations: 'disabled' });
 
   const mobile = await browser.newPage({
     viewport: { width: 390, height: 844 },
