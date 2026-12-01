@@ -238,11 +238,16 @@ Variants: <code>primary</code>, <code>secondary</code>, <code>subtle</code>, and
 
 Use <code>ui-copy-button</code> to copy a literal value or the value/text content of another element. It uses the browser Clipboard API and reports success or failure through <code>ui-copy</code> and <code>ui-copy-error</code> events.
 
+<details>
+  <summary><strong>Markup</strong></summary>
+
 ~~~html
 <ui-copy-button value="npm install omorphia" label="Copy install command"></ui-copy-button>
 <pre id="token">example-token</pre>
 <ui-copy-button target="#token"></ui-copy-button>
 ~~~
+
+</details>
 
 The Clipboard API requires a secure context. The component does not use a deprecated document-command fallback. Its <code>copy()</code> method returns a promise that resolves to a boolean.
 
