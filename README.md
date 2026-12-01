@@ -48,7 +48,7 @@ Load the stylesheet and script, then use the components directly in your markup.
 | **Design tokens** | Shared CSS variables with global and scoped theme overrides |
 | **Built-in icons** | A bundled Lucide icon set |
 | **Modular CSS** | A complete stylesheet or focused modules |
-| **Subtle outlines** | Thin, theme-aware borders that define controls without drawing attention |
+| **Subtle outlines** | Thin, theme-aware borders that define controls without drawing attention |\n| **Core utilities** | Lifecycle cleanup, abortable work, focus discovery, and focus restoration for custom elements |
 
 <div align="center">
 
@@ -56,7 +56,7 @@ Load the stylesheet and script, then use the components directly in your markup.
 
 </div>
 
-<h2 align="center" id="install-from-the-cdn"><img src="assets/icons/rocket.svg" width="18" height="18" alt="">&nbsp; Install from the CDN</h2>
+### Core utilities\n\nThe ES module API also exports `createLifecycleScope()` for owning event listeners, observers, timers, animation frames, and `AbortController` instances across a component lifecycle. `getFocusable()`, `focusFirst()`, and `restoreFocus()` provide shared focus-management helpers. These utilities are opt-in and do not add framework dependencies.\n\n<h2 align="center" id="install-from-the-cdn"><img src="assets/icons/rocket.svg" width="18" height="18" alt="">&nbsp; Install from the CDN</h2>
 
 Omorphia is published through jsDelivr. The browser loads the library directly from this repository. No copied library files or build step are required in the consuming project.
 
