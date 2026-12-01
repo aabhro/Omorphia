@@ -29,7 +29,7 @@ const activePortFile = join(profile, 'DevToolsActivePort');
 let debugPort = null;
 const child = spawn(browser, [
   '--headless=new', '--no-sandbox', '--disable-gpu', '--disable-dev-shm-usage',
-  '--no-first-run', '--no-default-browser-check', `--remote-debugging-port=${debugPort}`, '--remote-debugging-address=127.0.0.1',
+  '--no-first-run', '--no-default-browser-check', '--remote-debugging-port=0', '--remote-debugging-address=127.0.0.1',
   '--remote-allow-origins=*', `--user-data-dir=${profile}`, pageUrl
 ], { stdio: 'ignore' });
 
@@ -43,7 +43,7 @@ try {
   let target;
   for (let i = 0; i < 200; i++) {
     if (existsSync(activePortFile)) {
-      const port = Number(readFileSync(activePortFile, 'utf8').split(/\\r?\\n/, 1)[0]);
+      const port = Number(readFileSync(activePortFile, 'utf8').split(/\r?\n/, 1)[0]);
       if (Number.isInteger(port) && port > 0 && port < 65536) debugPort = port;
     }
     if (debugPort) {
