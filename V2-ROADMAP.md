@@ -32,7 +32,7 @@ This roadmap is a delivery plan, not a claim that every item is already implemen
 ## Phase 0: baseline and repository health
 
 - [x] Inspect current package, source tree, component inventory, build, tests, and CI workflow.
-- [x] Confirm current stable baseline: package version `1.5.0`, 52 registered elements.
+- [x] Confirm current stable baseline: package version `1.5.0`, 53 registered elements.
 - [x] Create the v2 working branch from current `main`.
 - [x] Record architecture and release scope in this roadmap and `V2-ARCHITECTURE.md`.
 - [x] Capture repeatable baseline bundle sizes from clean CI builds.
@@ -50,7 +50,7 @@ This roadmap is a delivery plan, not a claim that every item is already implemen
 | Stable `main` baseline | 91.4 kB | 212.0 kB |
 | V2 foundation with `ui-copy-button` | 91.6 kB | 215.0 kB |
 
-The initial component adds approximately 0.2 kB of CSS and 3.0 kB of JavaScript to the reported build output. These are build-reported sizes, not compressed transfer sizes. Future performance work should record gzip/Brotli sizes and runtime measurements separately.
+The initial copy component added approximately 0.2 kB of CSS and 3.0 kB of JavaScript to the reported build output. These are build-reported sizes, not compressed transfer sizes. Future performance work should record gzip/Brotli sizes and runtime measurements separately.
 
 **Exit gate:** the current behavior and distribution contract are documented, and known defects are listed with reproduction steps.
 
@@ -69,6 +69,8 @@ The initial component adds approximately 0.2 kB of CSS and 3.0 kB of JavaScript 
 
 ## Phase 2: component coverage
 
+Current v2 branch inventory: 56 registered custom elements. The three data display primitives (progress ring, sparkline, and stat card) are implemented and integrated. The remaining unchecked proposals are still release work.
+
 New components are proposals until their API and implementation pass review. Each item must be checked against existing elements first. Similar elements should be composed rather than duplicated.
 
 ### Navigation and command surfaces
@@ -83,9 +85,9 @@ New components are proposals until their API and implementation pass review. Eac
 
 ### Data display and visualization
 
-- [ ] Progress ring
-- [ ] Sparkline
-- [ ] Stat card
+- [x] Progress ring
+- [x] Sparkline
+- [x] Stat card
 - [ ] Chart primitives with accessible data alternatives
 - [ ] Calendar
 - [ ] Kanban board
