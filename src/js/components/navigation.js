@@ -45,9 +45,10 @@ export class UIToolbar extends HTMLElement {
   syncItems() {
     const selector = 'button:not([disabled]),a[href],input:not([disabled]):not([type="hidden"]),select:not([disabled]),textarea:not([disabled]),[contenteditable]:not([contenteditable="false"]),[role="button"]:not([aria-disabled="true"]),[tabindex]:not([tabindex="-1"])';
     const next = [...this.querySelectorAll(selector)].filter((item) => !item.closest('ui-toolbar ui-toolbar') && !unavailable(item));
-    const active = this._activeItem?.isConnected && next.includes(this._activeItem)
+    const focused = next.includes(this.ownerDocument.activeElement) ? this.ownerDocument.activeElement : null;
+    const active = focused || (this._activeItem && next.includes(this._activeItem) && this.ownerDocument.activeElement === this._activeItem
       ? this._activeItem
-      : next.includes(this.ownerDocument.activeElement) ? this.ownerDocument.activeElement : next[0];
+      : next[0]);
     this.restoreItems();
     this._items = next;
     this._savedTabs = new Map();
@@ -303,7 +304,7 @@ export class UIMenubar extends HTMLElement {
       if (menu) { event.preventDefault(); menu.hide?.(); this._active?.focus(); }
     }
   }
-}
+}}
 
 export class UINavigationMenu extends HTMLElement {
   static observedAttributes = ['label', 'orientation', 'items'];
