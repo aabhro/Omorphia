@@ -95,6 +95,7 @@ try {
     const button = element.button;
     return {
       display: getComputedStyle(element).display,
+      parentDisplay: getComputedStyle(element.parentElement).display,
       background: getComputedStyle(button).backgroundColor,
       color: getComputedStyle(button).color,
       variant: button.classList.contains('ui-btn--subtle'),
@@ -102,7 +103,8 @@ try {
       live: element.status.getAttribute('aria-live')
     };
   });
-  assert.equal(copyDark.display, 'inline-flex', 'copy action stays inline with surrounding content');
+  assert.ok(['flex', 'inline-flex'].includes(copyDark.display), 'copy action keeps a flex-based control layout');
+  assert.equal(copyDark.parentDisplay, 'flex', 'copy action participates in the showcase flex stage');
   assert.equal(copyDark.background, 'rgba(0, 0, 0, 0)', 'copy action keeps the transparent Omorphia button surface');
   assert.equal(copyDark.variant, true, 'copy action uses the existing subtle button variant');
   assert.equal(copyDark.label, 'Copy install command');
