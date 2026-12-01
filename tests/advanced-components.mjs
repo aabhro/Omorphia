@@ -7,9 +7,24 @@ const O=w.Omorphia,mount=(html)=>{const root=d.createElement('div');root.innerHT
 let passed=0;const test=async(name,fn)=>{await fn();passed++;console.log('  ✓ '+name);};
 await new Promise(r=>setTimeout(r,0));
 await test('registers and exports all advanced elements',()=>{
- const names=['UICopyButton','UIColorPicker','UIFileUpload','UICombobox','UIMultiSelect','UINumberInput','UIOtpInput','UIRichTextEditor','UIDataTable','UITreeView','UISplitPanel','UIStepper','UIStep','UITimeline','UITimelineItem','UIRating','UISkeleton','UIEmptyState','UITour'];
+ const names=['UIProgressRing','UISparkline','UIStatCard','UICopyButton','UIColorPicker','UIFileUpload','UICombobox','UIMultiSelect','UINumberInput','UIOtpInput','UIRichTextEditor','UIDataTable','UITreeView','UISplitPanel','UIStepper','UIStep','UITimeline','UITimelineItem','UIRating','UISkeleton','UIEmptyState','UITour'];
  for(const name of names)assert.equal(typeof O[name],'function',name);
- for(const tag of ['ui-copy-button','ui-color-picker','ui-file-upload','ui-combobox','ui-multi-select','ui-number-input','ui-otp-input','ui-rich-text-editor','ui-data-table','ui-tree-view','ui-split-panel','ui-stepper','ui-step','ui-timeline','ui-timeline-item','ui-rating','ui-skeleton','ui-empty-state','ui-tour'])assert.ok(w.customElements.get(tag),tag);
+ for(const tag of ['ui-progress-ring','ui-sparkline','ui-stat-card','ui-copy-button','ui-color-picker','ui-file-upload','ui-combobox','ui-multi-select','ui-number-input','ui-otp-input','ui-rich-text-editor','ui-data-table','ui-tree-view','ui-split-panel','ui-stepper','ui-step','ui-timeline','ui-timeline-item','ui-rating','ui-skeleton','ui-empty-state','ui-tour'])assert.ok(w.customElements.get(tag),tag);
+});
+await test('progress ring clamps values and exposes progress semantics',()=>{
+ const ring=d.createElement('ui-progress-ring');ring.setAttribute('label','Upload');ring.setAttribute('show-value','');ring.value=120;ring.max=100;d.body.append(ring);
+ assert.equal(ring.getAttribute('role'),'progressbar');assert.equal(ring.getAttribute('aria-valuenow'),'100');assert.equal(ring.valueNode.textContent,'100%');
+ ring.value=-4;assert.equal(ring.getAttribute('aria-valuenow'),'0');ring.remove();
+});
+await test('sparkline renders finite values and an accessible summary',()=>{
+ const spark=d.createElement('ui-sparkline');spark.setAttribute('label','Weekly activity');spark.values=[2,5,3,8,4,NaN];d.body.append(spark);
+ assert.equal(spark.line.getAttribute('points').split(' ').length,5);assert.equal(spark.getAttribute('role'),'img');assert.ok(spark.getAttribute('aria-label').startsWith('Weekly activity:'));
+ spark.values=[];assert.equal(spark.line.getAttribute('points'),'');spark.remove();
+});
+await test('stat card reflects content and trend direction',()=>{
+ const stat=d.createElement('ui-stat-card');stat.setAttribute('label','Revenue');stat.value='$12,400';stat.setAttribute('description','Compared with last month');stat.setAttribute('trend','up');stat.setAttribute('trend-label','+8%');d.body.append(stat);
+ assert.equal(stat.valueNode.textContent,'$12,400');assert.equal(stat.trendNode.dataset.direction,'up');assert.equal(stat.trendNode.textContent,'+8% up');
+ stat.setAttribute('trend','down');assert.equal(stat.trendNode.dataset.direction,'down');stat.remove();
 });
 await test('copy button copies values and target text with accessible feedback',async()=>{
  let copied='';
