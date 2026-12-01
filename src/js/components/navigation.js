@@ -303,7 +303,7 @@ export class UIMenubar extends HTMLElement {
       if (menu) { event.preventDefault(); menu.hide?.(); this._active?.focus(); }
     }
   }
-}}
+}
 
 export class UINavigationMenu extends HTMLElement {
   static observedAttributes = ['label', 'orientation', 'items'];
