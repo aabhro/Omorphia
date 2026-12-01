@@ -88,6 +88,7 @@ New components are proposals until their API and implementation pass review. Eac
 - [x] Progress ring
 - [x] Sparkline
 - [x] Stat card
+- [x] Breadcrumbs
 - [ ] Chart primitives with accessible data alternatives
 - [ ] Calendar
 - [ ] Kanban board
@@ -109,7 +110,8 @@ New components are proposals until their API and implementation pass review. Eac
 
 ### Existing component upgrades
 
-- [ ] Data table: stable row identity, sorting/filtering edge cases, pagination, column resizing where justified, empty/loading/error states, keyboard interaction, and large-data performance.
+- [x] Data table: stable row identity and selection persistence across reorder/refresh.
+- [ ] Data table: sorting/filtering edge cases, pagination, column resizing where justified, empty/loading/error states, keyboard interaction, and large-data performance.
 - [ ] Tree view: accessible tree keyboard model, selection semantics, drag/drop constraints, and large-tree behavior.
 - [ ] Combobox and multi-select: async cancellation, creation, grouping, selected-value rendering, and popup geometry.
 - [ ] Rich text editor: editing semantics, selection preservation, sanitization boundaries, and keyboard behavior.
