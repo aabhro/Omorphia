@@ -131,6 +131,7 @@ await test('time picker uses a draggable analog dial and keeps typed entry',()=>
  assert.equal(el.checkValidity(),true);
  el.input.dispatchEvent(new w.Event('change',{bubbles:true}));
  assert.equal(el.getAttribute('value'),'08:35');
+ el.value='07:15';
 
  el.dial.dispatchEvent(new w.KeyboardEvent('keydown',{key:'ArrowRight',bubbles:true,cancelable:true}));
  assert.equal(el.value,'07:20','keyboard arrows adjust the active minute by the configured step');
