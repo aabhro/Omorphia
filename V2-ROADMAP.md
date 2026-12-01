@@ -1,0 +1,244 @@
+# Omorphia 2.0 Roadmap
+
+> Status: active development
+> Target: `v2.0.0`
+> Working branch: `feat/omorphia-v2-foundation`
+> Stable line: `v1.x` remains supported until the v2 release is ready.
+
+Omorphia 2.0 is a complete, framework-free design system for the browser. It will expand the library's component coverage, strengthen its foundations, improve accessibility and reliability, and make the public API and documentation easier to use.
+
+This roadmap is a delivery plan, not a claim that every item is already implemented. Work is tracked by phase and must pass the acceptance gates below before release.
+
+## Product decisions
+
+- **Product direction:** complete design system, not only a component collection.
+- **Compatibility:** selective breaking changes. Preserve stable APIs where possible, document intentional changes, and provide migration paths.
+- **Framework stance:** framework-free core built on native custom elements, browser APIs, and plain CSS. Framework adapters may be documented separately, but are not runtime dependencies.
+- **Studio:** no Omorphia Studio in this release.
+- **Visual direction:** retain Omorphia's current visual language and token contract. Near-black dark surfaces, neutral light surfaces, restrained control borders, opaque borderless floating surfaces, compact geometry, readable typography, and purposeful motion. No glow, illumination, gradient edge effects, or decorative borders.
+- **Distribution:** CDN-first, with classic global and ES module entry points. Modular imports remain a first-class use case.
+- **Security:** browser helpers never replace server-side authentication, authorization, credential verification, or session security.
+
+## Release principles
+
+1. Source under `src/` is authoritative. Generated `dist/` files are produced only by the build.
+2. Existing component behavior is preserved unless an API change is explicitly approved and documented.
+3. Every new component must solve a distinct, reusable need. Do not add components to inflate the count.
+4. Components must share primitives for lifecycle, events, focus, floating layers, validation, theming, and motion where those primitives fit.
+5. Every public API must have tests, a working showcase example, catalog documentation, and type declarations.
+6. A component is not complete because it renders. Keyboard use, screen readers, forms, disabled states, themes, reduced motion, touch, and cleanup are part of the feature.
+7. No release is cut while required CI checks are failing.
+
+## Phase 0: baseline and repository health
+
+- [x] Inspect current package, source tree, component inventory, build, tests, and CI workflow.
+- [x] Confirm current stable baseline: package version `1.5.0`, 52 registered elements.
+- [x] Create the v2 working branch from current `main`.
+- [x] Record architecture and release scope in this roadmap and `V2-ARCHITECTURE.md`.
+- [ ] Capture repeatable baseline bundle sizes and representative component performance.
+- [ ] Audit public APIs against source, declarations, README, catalog, and showcase.
+- [ ] Audit duplicated helpers, event listeners, observers, timers, portal cleanup, and disconnected-element behavior.
+- [ ] Audit all components for keyboard support, ARIA, form association, reduced motion, and light/dark theme parity.
+- [ ] Audit CDN files, module boundaries, package exports, lockfile, and release automation.
+- [ ] Record current browser support and test coverage gaps.
+
+**Exit gate:** the current behavior and distribution contract are documented, and known defects are listed with reproduction steps.
+
+## Phase 1: core architecture and shared primitives
+
+- [ ] Define a consistent custom-element lifecycle and cleanup pattern.
+- [ ] Standardize public event naming, event detail shapes, bubbling, composition, and cancellation.
+- [ ] Consolidate DOM, event, focus, keyboard, floating-layer, validation, timing, and theme helpers where duplication is demonstrated.
+- [ ] Define component-level form behavior, including labels, names, disabled/required state, validity, reset, and form submission.
+- [ ] Standardize async work with AbortSignal support and stale-result protection.
+- [ ] Define overlay ownership, nesting, stacking, dismissal, focus restoration, and portal cleanup.
+- [ ] Define stable public entry points and modular import paths.
+- [ ] Add architectural tests for registration, exports, module boundaries, and public API parity.
+
+**Exit gate:** shared behavior is implemented once where practical, documented, and covered by focused tests. Existing public behavior remains compatible or has an approved migration.
+
+## Phase 2: component coverage
+
+New components are proposals until their API and implementation pass review. Each item must be checked against existing elements first. Similar elements should be composed rather than duplicated.
+
+### Navigation and command surfaces
+
+- [ ] Context menu
+- [ ] Menubar
+- [ ] Navigation menu
+- [ ] Toolbar
+- [ ] Breadcrumbs
+- [ ] Shortcut display / shortcut binding helper
+- [ ] Dock-style navigation, only if a clear use case justifies a distinct component
+
+### Data display and visualization
+
+- [ ] Progress ring
+- [ ] Sparkline
+- [ ] Stat card
+- [ ] Chart primitives with accessible data alternatives
+- [ ] Calendar
+- [ ] Kanban board
+
+### Files and media
+
+- [ ] Image viewer / gallery
+- [ ] File preview and file list
+- [ ] Upload progress
+- [ ] Copy action control
+
+### Advanced input and interaction
+
+- [ ] Range slider with a deliberate API distinct from the existing single-value range
+- [ ] Signature pad
+- [ ] Phone input
+- [ ] Country selector, with an explicit data and localization strategy
+- [ ] Command input, only if it provides behavior not already covered by search or command palette
+
+### Existing component upgrades
+
+- [ ] Data table: stable row identity, sorting/filtering edge cases, pagination, column resizing where justified, empty/loading/error states, keyboard interaction, and large-data performance.
+- [ ] Tree view: accessible tree keyboard model, selection semantics, drag/drop constraints, and large-tree behavior.
+- [ ] Combobox and multi-select: async cancellation, creation, grouping, selected-value rendering, and popup geometry.
+- [ ] Rich text editor: editing semantics, selection preservation, sanitization boundaries, and keyboard behavior.
+- [ ] Date/time pickers: typed entry, boundary validation, locale behavior, keyboard navigation, and viewport collision handling.
+- [ ] Split panel: pointer cancellation, keyboard sizing, persistence, and responsive collapse.
+- [ ] Command palette: registration lifecycle, shortcut handling, nested commands, and accessible announcements.
+- [ ] File upload: validation, drag/drop, keyboard access, and clear separation between local file selection and network upload.
+- [ ] Tour: missing targets, scrolling, viewport positioning, focus, and restoration.
+- [ ] Authentication controls: consistency, theme parity, accessibility, and explicit server responsibilities.
+
+**Component admission checklist**
+
+- [ ] No equivalent existing element or composition already satisfies the need.
+- [ ] API reviewed before implementation.
+- [ ] Dark, light, and scoped theme behavior verified.
+- [ ] No overlay borders or gray panel substitutions.
+- [ ] Keyboard, screen-reader, pointer, touch, and reduced-motion behavior verified.
+- [ ] Tests, types, catalog, README, and showcase updated.
+- [ ] Bundle cost and dependency impact measured.
+
+## Phase 3: design system
+
+- [ ] Audit and document semantic tokens for color, typography, spacing, sizing, radius, elevation, motion, and layering.
+- [ ] Ensure all components consume semantic tokens instead of hard-coded theme colors.
+- [ ] Support dark, light, auto, custom root themes, and scoped component themes.
+- [ ] Define component-level tokens only where a real customization need exists.
+- [ ] Establish consistent density and sizing options.
+- [ ] Normalize border, radius, hover, pressed, disabled, selected, invalid, and focus states.
+- [ ] Normalize motion durations and easing, including reduced-motion behavior.
+- [ ] Verify all floating surfaces use opaque theme-aware surfaces with no visible border.
+- [ ] Add token and theme regression tests.
+
+**Exit gate:** every component has coherent dark/light/scoped theme behavior without component-specific color hacks.
+
+## Phase 4: accessibility and reliability
+
+- [ ] Audit accessible names, roles, states, relationships, live regions, and error descriptions.
+- [ ] Audit keyboard models for buttons, menus, tabs, trees, grids, comboboxes, dialogs, and pickers.
+- [ ] Verify focus entry, trapping where appropriate, restoration, and behavior when targets disconnect.
+- [ ] Verify semantic form participation, constraint validation, reset, and disabled fieldset behavior where supported.
+- [ ] Test reduced motion, high zoom, narrow viewports, touch input, and contrast.
+- [ ] Add automated accessibility checks and documented manual assistive-technology checks.
+- [ ] Test Chromium, Firefox, and WebKit for supported browser APIs.
+- [ ] Add regression tests for listener/timer/observer cleanup and interrupted transitions.
+- [ ] Add performance checks for startup, registration, bundle size, large data, and repeated mount/unmount.
+- [ ] Review authentication and rich-text security boundaries.
+
+**Exit gate:** all blocking accessibility, functional, and cross-browser defects are resolved or explicitly documented as unsupported.
+
+## Phase 5: developer experience and distribution
+
+- [ ] Review and complete TypeScript declarations for all public elements and helpers.
+- [ ] Document classic global, complete ES module, modular ES module, and CSS-only usage.
+- [ ] Define stable package exports and supported CDN paths.
+- [ ] Keep framework integrations optional and separate from the core runtime.
+- [ ] Add practical examples for plain HTML/JavaScript and optional framework consumption.
+- [ ] Document SSR boundaries and safe browser-only initialization.
+- [ ] Add development diagnostics only when they are opt-in and have no production cost.
+- [ ] Document browser support, bundle sizes, CSP requirements, and security boundaries.
+- [ ] Verify generated distribution files and SRI hashes from a clean install.
+
+## Phase 6: documentation and showcase
+
+- [ ] Make the component catalog generated or mechanically checked against source and declarations.
+- [ ] Provide a consistent page for each component: purpose, import, markup, properties, attributes, methods, events, slots, keyboard behavior, accessibility, themes, and examples.
+- [ ] Add examples for composition and real application patterns.
+- [ ] Improve filtering and navigation without turning the showcase into a separate product.
+- [ ] Keep the showcase visually consistent with Omorphia and functional at mobile widths.
+- [ ] Add migration guidance and release notes.
+- [ ] Remove stale paths, incorrect component names, outdated version strings, and contradictory examples.
+
+**Studio is explicitly out of scope.** The showcase remains documentation and a component reference.
+
+## Phase 7: authentication and security
+
+- [ ] Keep authentication helpers optional and separable from the standard component bundle where practical.
+- [ ] Review OAuth state and PKCE handling, callback validation, and error paths.
+- [ ] Review WebAuthn challenge and origin requirements.
+- [ ] Review TOTP enrollment, verification, recovery-code consumption, and rate-limit expectations.
+- [ ] Document secure session establishment and HttpOnly cookie expectations.
+- [ ] Ensure all backend-sensitive operations are clearly delegated to the application server.
+- [ ] Test injected fetch implementations, abort behavior, and network failures.
+- [ ] Avoid storing secrets or session credentials in browser-managed library state.
+
+## Phase 8: release preparation
+
+- [ ] Freeze the public v2 API and migration guide.
+- [ ] Run clean-install build, full unit/integration suite, browser suite, visual suite, type checks, and accessibility checks.
+- [ ] Review the complete diff and generated output.
+- [ ] Verify classic and ES module bundles, modular imports, CSS modules, package metadata, CDN paths, and SRI hashes.
+- [ ] Verify the showcase and documentation against the release candidate.
+- [ ] Publish a release candidate before final `v2.0.0`.
+- [ ] Keep v1 CDN tags immutable and available.
+- [ ] Tag v2 only after all required checks pass.
+
+## Selective breaking-change policy
+
+Allowed when justified:
+- Correcting demonstrably inconsistent or unsafe behavior.
+- Consolidating internal implementation without changing the public contract.
+- Introducing a clearer API alongside a deprecated legacy API.
+- Changing tokens when a migration table and compatibility period are provided.
+
+Avoid:
+- Renaming or removing public elements without a deprecation path.
+- Changing event names or payloads silently.
+- Replacing the framework-free runtime with a framework.
+- Making optional capabilities mandatory.
+- Changing default theme or visual behavior without explicit migration notes.
+
+Every breaking change needs: rationale, affected API list, before/after example, migration path, deprecation period where feasible, and tests.
+
+## Delivery cadence
+
+The previous six-month estimate is a planning envelope, not a deadline. Quality gates take priority over calendar targets.
+
+| Workstream | Primary outcome |
+| --- | --- |
+| Foundation | Baseline, lifecycle, events, shared utilities, modular architecture |
+| Components | New high-value elements and upgrades to existing elements |
+| Design system | Semantic tokens, theme parity, sizing, motion |
+| Reliability | Accessibility, browser coverage, regression and performance tests |
+| Developer experience | Types, packaging, imports, examples |
+| Documentation | Component reference, showcase, migration guide |
+| Release | API freeze, release candidate, v2.0.0 |
+
+## Definition of done
+
+A v2 release is ready only when:
+
+- Every documented custom element is registered and has a tested public API.
+- Every public API is represented in TypeScript declarations.
+- All required CI checks pass from a clean install.
+- Browser, visual, and accessibility checks have recorded results.
+- Dark, light, auto, and scoped theme behavior is consistent.
+- Keyboard and reduced-motion behavior are verified.
+- Framework-free classic and ES module usage work.
+- Modular CSS and JS delivery are documented and tested.
+- Generated files match source.
+- Bundle sizes and performance are measured against the v1 baseline.
+- Security boundaries are documented.
+- Migration guidance covers every intentional breaking change.
+- The showcase and documentation match the release candidate.
+- No known release-blocking issue remains.
