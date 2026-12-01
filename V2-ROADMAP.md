@@ -112,7 +112,7 @@ New components are proposals until their API and implementation pass review. Eac
 
 - [x] Data table: stable row identity and selection persistence across reorder/refresh.
 - [ ] Data table: sorting/filtering edge cases, pagination, column resizing where justified, empty/loading/error states, keyboard interaction, and large-data performance.
-- [ ] Tree view: accessible tree keyboard model, selection semantics, drag/drop constraints, and large-tree behavior.
+- [ ] Tree view: finish drag/drop constraints and large-tree behavior. Initial roving focus, arrow-key navigation, expansion/collapse, Home/End, activation, and multiselect semantics are implemented and tested.
 - [ ] Combobox and multi-select: async cancellation, creation, grouping, selected-value rendering, and popup geometry.
 - [ ] Rich text editor: editing semantics, selection preservation, sanitization boundaries, and keyboard behavior.
 - [ ] Date/time pickers: typed entry, boundary validation, locale behavior, keyboard navigation, and viewport collision handling.
