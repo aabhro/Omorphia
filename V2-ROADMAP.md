@@ -36,7 +36,7 @@ This roadmap is a delivery plan, not a claim that every item is already implemen
 - [x] Create the v2 working branch from current `main`.
 - [x] Record architecture and release scope in this roadmap and `V2-ARCHITECTURE.md`.
 - [x] Capture repeatable baseline bundle sizes from clean CI builds.
-- [ ] Capture representative component performance.
+- [x] Capture representative synthetic component performance (startup, 1,200-row chart, calendar, 100-card Kanban move, and 30 toolbar mount/unmount cycles).
 - [ ] Audit public APIs against source, declarations, README, catalog, and showcase.
 - [ ] Audit duplicated helpers, event listeners, observers, timers, portal cleanup, and disconnected-element behavior.
 - [ ] Audit all components for keyboard support, ARIA, form association, reduced motion, and light/dark theme parity.
@@ -156,7 +156,7 @@ New components are proposals until their API and implementation pass review. Eac
 - [ ] Add automated accessibility checks and documented manual assistive-technology checks.
 - [x] Add automated Chromium, Firefox, and WebKit coverage for representative navigation/data interactions. Manual Safari, mobile, assistive-technology, and version-specific verification remains part of the release gate.
 - [x] Add shared lifecycle cleanup and focus primitives with listener, observer, timer, animation-frame, abort, and focus regression tests. The command palette's shared global hotkey listener now uses the lifecycle scope. Broader component adoption remains in progress.
-- [ ] Add performance checks for startup, registration, bundle size, large data, and repeated mount/unmount. The build now records raw, gzip, and Brotli artifact sizes.
+- [x] Add performance checks for startup, widget registration, bundle size, large data, and repeated mount/unmount. The build records raw, gzip, and Brotli artifact sizes. Measurements are synthetic regression checks, not field-performance claims.
 - [ ] Review authentication and rich-text security boundaries.
 
 **Exit gate:** all blocking accessibility, functional, and cross-browser defects are resolved or explicitly documented as unsupported.
