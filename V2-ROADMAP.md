@@ -95,7 +95,7 @@ New components are proposals until their API and implementation pass review. Eac
 - [ ] Image viewer / gallery
 - [ ] File preview and file list
 - [ ] Upload progress
-- [ ] Copy action control
+- [x] Copy action control
 
 ### Advanced input and interaction
 
