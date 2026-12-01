@@ -234,6 +234,18 @@ Variants: <code>primary</code>, <code>secondary</code>, <code>subtle</code>, and
 
 </details>
 
+### Data display
+
+The data display primitives keep visual summaries lightweight and theme-aware.
+
+```html
+<ui-progress-ring value="68" max="100" label="Upload progress" show-value></ui-progress-ring>
+<ui-sparkline id="activity"></ui-sparkline>
+<ui-stat-card label="Active users" value="12,480" description="Compared with last week" trend="up" trend-label="8.4%"></ui-stat-card>
+```
+
+Set `.values` on `ui-sparkline` to provide its numeric series. Progress rings expose the standard progressbar role and value attributes. Stat cards use neutral text by default and semantic trend colors only when an explicit direction is supplied.
+
 ### Copy action
 
 Use <code>ui-copy-button</code> to copy a literal value or the value/text content of another element. It uses the browser Clipboard API and reports success or failure through <code>ui-copy</code> and <code>ui-copy-error</code> events.
