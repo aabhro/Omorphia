@@ -37,7 +37,7 @@ For every task that creates or changes interface markup:
 
 ## 2. Actual custom elements
 
-**These 53 names are registered by the current source.** Do not add names to this list from memory.
+**These 56 names are registered by the current source.** Do not add names to this list from memory.
 
 | Exact element | Use it for | Implementation |
 | --- | --- | --- |
@@ -62,6 +62,9 @@ For every task that creates or changes interface markup:
 | <code>&lt;ui-number-input&gt;</code> | Bounded decimal input with increment/decrement | [advanced-inputs.js](../src/js/components/advanced-inputs.js) |
 | <code>&lt;ui-otp-input&gt;</code> | Segmented verification code input | [advanced-inputs.js](../src/js/components/advanced-inputs.js) |
 | <code>&lt;ui-rich-text-editor&gt;</code> | Sanitized lightweight rich text editor | [advanced-inputs.js](../src/js/components/advanced-inputs.js) |
+| <code>&lt;ui-progress-ring&gt;</code> | Accessible determinate progress indicator | [data-visualization.js](../src/js/components/data-visualization.js) |
+| <code>&lt;ui-sparkline&gt;</code> | Compact accessible trend line | [data-visualization.js](../src/js/components/data-visualization.js) |
+| <code>&lt;ui-stat-card&gt;</code> | Metric, context, and optional trend | [data-visualization.js](../src/js/components/data-visualization.js) |
 | <code>&lt;ui-data-table&gt;</code> | Sortable, filterable, paginated data table | [advanced-data.js](../src/js/components/advanced-data.js) |
 | <code>&lt;ui-tree-view&gt;</code> | Expandable, selectable hierarchy with drag/drop | [advanced-data.js](../src/js/components/advanced-data.js) |
 | <code>&lt;ui-split-panel&gt;</code> | Resizable panes with optional persistent sizing | [advanced-data.js](../src/js/components/advanced-data.js) |
