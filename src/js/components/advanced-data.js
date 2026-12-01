@@ -91,7 +91,7 @@ export class UIDataTable extends HTMLElement {
   }
   get page() { return this._page || 1; }
   get pageSize() { return this._pageSize || 10; }
-  get selectedRows() { return this.data.filter((row, index) => this._selected.has(this.rowIdentity(row, index))); }
+  get selectedRows() { return this.data.filter((row, index) => this._selected.has(this._rowIdentity(row, index))); }
   get filteredRows() {
     const query = this._filter.trim().toLowerCase();
     const rows = this.data.map((row, index) => ({ row, index })).filter(({ row }) => {
