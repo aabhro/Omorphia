@@ -303,8 +303,9 @@ export class UITreeView extends HTMLElement {
     const id = String(node.id);
     const children = Array.isArray(node.children) ? node.children : [];
     const expanded = this.expanded.includes(id);
-    const row = h('div', { class: 'ui-tree-row', role: 'treeitem', 'data-node-id': id, 'data-tree-id': id, 'aria-level': String(depth), 'aria-selected': String(this.value.includes(id)), 'aria-expanded': children.length ? String(expanded) : null, 'aria-disabled': String(!!node.disabled), tabindex: '-1', draggable: bool(this, 'drag-drop') && !node.disabled ? 'true' : null });
+    const row = h('div', { class: 'ui-tree-row', role: 'treeitem', 'data-node-id': id, 'data-tree-id': id, 'aria-level': String(depth), 'aria-selected': bool(this, 'selectable') ? String(this.value.includes(id)) : null, 'aria-expanded': children.length ? String(expanded) : null, 'aria-disabled': String(!!node.disabled), tabindex: '-1', draggable: bool(this, 'drag-drop') && !node.disabled ? 'true' : null });
     row.style.paddingLeft = (4 + (depth - 1) * 18) + 'px';
+    row.addEventListener('focus', () => { this._activeId = id; });
     if (children.length) {
       const toggle = h('button', { type: 'button', class: 'ui-tree-toggle', 'aria-label': (expanded ? 'Collapse ' : 'Expand ') + node.label }, h('ui-icon', { name: expanded ? 'chevron-down' : 'chevron-right', size: '13' }));
       toggle.addEventListener('click', () => this.toggle(id));
@@ -330,28 +331,70 @@ export class UITreeView extends HTMLElement {
     return wrap;
   }
   onKey(event, id) {
-    const rows = this.visibleNodes(), current = rows.findIndex((item) => String(item.node.id) === id);
-    const row = (index) => [...this.root.querySelectorAll('[data-node-id]')].find((item) => item.dataset.nodeId === String(rows[index]?.node.id || ''));
+    const rows = this.visibleNodes();
+    const current = rows.findIndex((item) => String(item.node.id) === id);
+    const focusId = (targetId) => {
+      const target = [...this.root.querySelectorAll('[data-node-id]')].find((item) => item.dataset.nodeId === String(targetId));
+      if (!target) return false;
+      this._activeId = String(targetId);
+      this.root.querySelectorAll('[role="treeitem"]').forEach((item) => { item.tabIndex = item === target ? 0 : -1; });
+      target.focus();
+      return true;
+    };
+    const item = this.find(id);
+    const children = item?.node.children || [];
     if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
-      event.preventDefault(); row(clamp(current + (event.key === 'ArrowDown' ? 1 : -1), 0, rows.length - 1))?.focus();
+      event.preventDefault();
+      const next = clamp(current + (event.key === 'ArrowDown' ? 1 : -1), 0, rows.length - 1);
+      focusId(rows[next]?.node.id);
     } else if (event.key === 'Home' || event.key === 'End') {
-      event.preventDefault(); row(event.key === 'Home' ? 0 : rows.length - 1)?.focus();
-    } else if (event.key === 'ArrowRight') {
-      if ((this.find(id)?.node.children || []).length && !this.expanded.includes(id)) { event.preventDefault(); this.toggle(id); row(current)?.focus(); }
+      event.preventDefault();
+      focusId(rows[event.key === 'Home' ? 0 : rows.length - 1]?.node.id);
+    } else if (event.key === 'ArrowRight' && children.length) {
+      event.preventDefault();
+      if (!this.expanded.includes(id)) {
+        this.toggle(id);
+        focusId(id);
+      } else {
+        focusId(children[0].id);
+      }
     } else if (event.key === 'ArrowLeft') {
-      const item = this.find(id);
-      if (this.expanded.includes(id)) { event.preventDefault(); this.toggle(id); }
-      else if (item?.parent) { event.preventDefault(); [...this.root.querySelectorAll('[data-node-id]')].find((node) => node.dataset.nodeId === String(item.parent.id))?.focus(); }
-    } else if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); this.select(id); }
+      if (children.length && this.expanded.includes(id)) {
+        event.preventDefault();
+        this.toggle(id);
+        focusId(id);
+      } else if (item?.parent) {
+        event.preventDefault();
+        focusId(item.parent.id);
+      }
+    } else if (event.key === ' ') {
+      if (bool(this, 'selectable')) {
+        event.preventDefault();
+        this.select(id);
+        focusId(id);
+      }
+    } else if (event.key === 'Enter') {
+      event.preventDefault();
+      if (children.length && !bool(this, 'selectable')) this.toggle(id);
+      else emit(this, 'ui-activate', { id, node: item?.node || null });
+      focusId(id);
+    }
   }
   render() {
     if (!this.root) return;
     this.root.setAttribute('aria-label', attr(this, 'label', 'Tree'));
+    if (bool(this, 'selectable') && bool(this, 'multiple')) this.root.setAttribute('aria-multiselectable', 'true');
+    else this.root.removeAttribute('aria-multiselectable');
     this.root.replaceChildren(...this.data.map((node) => this.renderNode(node, 1)));
-    const first = this.root.querySelector('[role="treeitem"]');
-    if (first && !this.root.querySelector('[role="treeitem"][tabindex="0"]')) first.tabIndex = 0;
+    const rows = [...this.root.querySelectorAll('[role="treeitem"]')];
+    const active = rows.find((item) => item.dataset.nodeId === this._activeId) || rows[0];
+    rows.forEach((item) => { item.tabIndex = item === active ? 0 : -1; });
+    if (active) this._activeId = active.dataset.nodeId;
   }
-  focus(options) { this.root?.querySelector('[role="treeitem"]')?.focus(options); }
+  focus(options) {
+    const target = this.root?.querySelector('[data-node-id="' + CSS.escape(this._activeId || '') + '"]') || this.root?.querySelector('[role="treeitem"]');
+    target?.focus(options);
+  }
 }
 define('ui-tree-view', UITreeView);
 
