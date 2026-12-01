@@ -109,6 +109,23 @@ export class UISkeleton extends HTMLElement {}
 export class UIEmptyState extends HTMLElement {}
 export class UITour extends HTMLElement { steps: TourStep[]; readonly open: boolean; start(index?: number): boolean; nextStep(): void; previous(): void; end(reason?: string): void; }
 
+export interface LifecycleScope {
+  readonly disposed: boolean;
+  readonly size: number;
+  add(cleanup: () => void): () => void;
+  listen(target: EventTarget, type: string, listener: EventListenerOrEventListenerObject, options?: boolean | AddEventListenerOptions): () => void;
+  observe(observer: { disconnect(): void }): () => void;
+  timeout(callback: () => void, delay?: number): () => void;
+  interval(callback: () => void, delay?: number): () => void;
+  frame(callback: (time: number) => void): () => void;
+  controller(): AbortController;
+  clear(): void;
+}
+export function createLifecycleScope(): LifecycleScope;
+export function getFocusable(container: ParentNode): HTMLElement[];
+export function focusFirst(container: ParentNode, options?: FocusOptions): boolean;
+export function restoreFocus(element: HTMLElement, options?: FocusOptions): boolean;
+
 export const version:string;
 export const theme:ThemeAPI;
 export const config:{toastPosition:string};
