@@ -703,7 +703,7 @@ await t('page fade utility keeps its offsets and non-interactive behavior', () =
   assert.match(browser, /height:\s*100dvh/, 'the component browser fills the viewport');
   assert.match(browser, /grid-template-columns:\s*var\(--browser-sidebar\)/, 'the sidebar has a fixed width');
   const build = readFileSync('scripts/build.mjs', 'utf8');
-  assert.match(build, /'advanced', 'advanced-components', 'overlays'/);
+  assert.match(build, /'advanced', 'advanced-components', 'data-components', 'overlays'/);
 });
 await t('fullscreen browser respects reduced motion and keeps native scrolling', () => {
   const showcase = readFileSync('showcase/component-browser.css', 'utf8');
