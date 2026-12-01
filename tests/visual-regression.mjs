@@ -170,6 +170,8 @@ try {
 
   await page.locator('ui-button[icon="sun"]').first().click();
   await page.waitForFunction(() => document.documentElement.getAttribute('data-ui-theme') === 'light');
+  await page.mouse.move(900, 700);
+  await page.waitForTimeout(180);
   await page.screenshot({ path: resolve(output, 'browser-light.png'), fullPage: true, animations: 'disabled' });
 
   await page.locator('#idx').evaluate((tree) => tree.select('ui-copy-button'));
