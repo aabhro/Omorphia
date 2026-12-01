@@ -91,7 +91,7 @@ export class UIChart extends HTMLElement {
           const points = sampleIndexes.map((index) => ({ index, raw: data[index][item.key] })).map((point) => ({ index: point.index, value: point.raw == null || point.raw === '' ? NaN : Number(point.raw) })).filter((point) => Number.isFinite(point.value));
           if (!points.length) return;
           const d = points.map((point, index) => (index ? 'L' : 'M') + x(point.index).toFixed(2) + ' ' + y(point.value).toFixed(2)).join(' ');
-          const group = svgNode('g', { class: 'ui-chart__series', 'data-series': seriesIndex + 1 });
+          const group = svgNode('g', { class: 'ui-chart__series', 'data-series': seriesIndex % 6 + 1 });
           if (this.type === 'area' && seriesIndex === 0) {
             const first = points[0], last = points[points.length - 1];
             group.append(svgNode('path', { class: 'ui-chart__area', d: d + ` L ${x(last.index)} ${y(min)} L ${x(first.index)} ${y(min)} Z` }));
