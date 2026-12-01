@@ -236,6 +236,14 @@ Variants: <code>primary</code>, <code>secondary</code>, <code>subtle</code>, and
 
 </details>
 
+### Breadcrumb navigation
+
+```html
+<ui-breadcrumbs id="breadcrumbs"></ui-breadcrumbs>
+```
+
+Provide the breadcrumb model through `.items`. Each item accepts `label`, an optional safe HTTP(S) or relative `href`, and optional `current`. The final item is current by default. Unsafe URL schemes are rendered as text.
+
 ### Data display
 
 The data display primitives keep visual summaries lightweight and theme-aware.
