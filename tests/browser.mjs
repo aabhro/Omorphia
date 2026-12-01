@@ -1,5 +1,6 @@
 import { spawn, spawnSync } from 'node:child_process';
 import { createServer } from 'node:http';
+import { createServer as createTcpServer } from 'node:net';
 import { existsSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { extname, join, resolve, sep } from 'node:path';
@@ -25,13 +26,22 @@ const server = createServer((request, response) => {
 await new Promise((resolvePromise) => server.listen(0, '127.0.0.1', resolvePromise));
 const serverPort = server.address().port;
 const pageUrl = `http://127.0.0.1:${serverPort}/tests/browser.html`;
-const activePortFile = join(profile, 'DevToolsActivePort');
-let debugPort = null;
+const portProbe = createTcpServer();
+await new Promise((resolvePromise, reject) => {
+  portProbe.once('error', reject);
+  portProbe.listen(0, '127.0.0.1', resolvePromise);
+});
+const debugPort = portProbe.address().port;
+await new Promise((resolvePromise, reject) => portProbe.close((error) => error ? reject(error) : resolvePromise()));
+let chromeStderr = '';
+let spawnError = null;
 const child = spawn(browser, [
   '--headless=new', '--no-sandbox', '--disable-gpu', '--disable-dev-shm-usage',
-  '--no-first-run', '--no-default-browser-check', '--remote-debugging-port=0', '--remote-debugging-address=127.0.0.1',
+  '--no-first-run', '--no-default-browser-check', `--remote-debugging-port=${debugPort}`, '--remote-debugging-address=127.0.0.1',
   '--remote-allow-origins=*', `--user-data-dir=${profile}`, pageUrl
-], { stdio: 'ignore' });
+], { stdio: ['ignore', 'ignore', 'pipe'] });
+child.stderr?.on('data', (chunk) => { chromeStderr = (chromeStderr + chunk.toString()).slice(-4000); });
+child.on('error', (error) => { spawnError = error; });
 
 let socket;
 let sequence = 0;
@@ -41,21 +51,18 @@ const delay = (ms) => new Promise((resolvePromise) => setTimeout(resolvePromise,
 
 try {
   let target;
-  for (let i = 0; i < 200; i++) {
-    if (existsSync(activePortFile)) {
-      const port = Number(readFileSync(activePortFile, 'utf8').split(/\r?\n/, 1)[0]);
-      if (Number.isInteger(port) && port > 0 && port < 65536) debugPort = port;
+  for (let i = 0; i < 400; i++) {
+    const response = await fetch(`http://127.0.0.1:${debugPort}/json/list`).catch(() => null);
+    const targets = response?.ok ? await response.json() : [];
+    target = targets.find((entry) => entry.type === 'page');
+    if (target?.webSocketDebuggerUrl) break;
+    if (spawnError) throw new Error(`Chromium failed to start: ${spawnError.message}`);
+    if (child.exitCode !== null || child.signalCode !== null) {
+      throw new Error(`Chromium exited before exposing DevTools (exit code ${child.exitCode}, signal ${child.signalCode}). ${chromeStderr}`);
     }
-    if (debugPort) {
-      const response = await fetch(`http://127.0.0.1:${debugPort}/json/list`).catch(() => null);
-      const targets = response?.ok ? await response.json() : [];
-      target = targets.find((entry) => entry.type === 'page');
-      if (target?.webSocketDebuggerUrl) break;
-    }
-    if (child.exitCode !== null) throw new Error(`Chromium exited before exposing DevTools (exit code ${child.exitCode}). Check the browser binary and launch flags.`);
     await delay(50);
   }
-  assert.ok(target?.webSocketDebuggerUrl, 'Chromium exposes a DevTools page target on its dynamically assigned debugging port');
+  assert.ok(target?.webSocketDebuggerUrl, `Chromium exposes a DevTools page target on reserved ephemeral port ${debugPort}. ${chromeStderr}`);
 
   socket = new WebSocket(target.webSocketDebuggerUrl);
   await new Promise((resolvePromise, reject) => {
