@@ -305,7 +305,10 @@ export class UITreeView extends HTMLElement {
     const expanded = this.expanded.includes(id);
     const row = h('div', { class: 'ui-tree-row', role: 'treeitem', 'data-node-id': id, 'data-tree-id': id, 'aria-level': String(depth), 'aria-selected': bool(this, 'selectable') ? String(this.value.includes(id)) : null, 'aria-expanded': children.length ? String(expanded) : null, 'aria-disabled': String(!!node.disabled), tabindex: '-1', draggable: bool(this, 'drag-drop') && !node.disabled ? 'true' : null });
     row.style.paddingLeft = (4 + (depth - 1) * 18) + 'px';
-    row.addEventListener('focus', () => { this._activeId = id; });
+    row.addEventListener('focus', () => {
+      this._activeId = id;
+      this.root?.querySelectorAll('[role="treeitem"]').forEach((item) => { item.tabIndex = item === row ? 0 : -1; });
+    });
     if (children.length) {
       const toggle = h('button', { type: 'button', class: 'ui-tree-toggle', 'aria-label': (expanded ? 'Collapse ' : 'Expand ') + node.label }, h('ui-icon', { name: expanded ? 'chevron-down' : 'chevron-right', size: '13' }));
       toggle.addEventListener('click', () => this.toggle(id));
@@ -354,7 +357,7 @@ export class UITreeView extends HTMLElement {
       event.preventDefault();
       if (!this.expanded.includes(id)) {
         this.toggle(id);
-        focusId(id);
+        focusId(children[0].id);
       } else {
         focusId(children[0].id);
       }
@@ -392,7 +395,7 @@ export class UITreeView extends HTMLElement {
     if (active) this._activeId = active.dataset.nodeId;
   }
   focus(options) {
-    const target = this.root?.querySelector('[data-node-id="' + CSS.escape(this._activeId || '') + '"]') || this.root?.querySelector('[role="treeitem"]');
+    const target = [...(this.root?.querySelectorAll('[data-node-id]') || [])].find((item) => item.dataset.nodeId === this._activeId) || this.root?.querySelector('[role="treeitem"]');
     target?.focus(options);
   }
 }
