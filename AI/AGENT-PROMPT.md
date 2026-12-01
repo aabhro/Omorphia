@@ -66,6 +66,10 @@ Copy the complete JSON below into your AI agent when starting a project. Do not 
     ],
     "preferred_custom_elements": [
       "ui-button",
+      "ui-breadcrumbs",
+      "ui-progress-ring",
+      "ui-sparkline",
+      "ui-stat-card",
       "ui-input",
       "ui-textarea",
       "ui-select",
