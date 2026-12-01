@@ -150,6 +150,7 @@ await test('time picker uses a draggable analog dial and keeps typed entry',()=>
 await test('time picker restores its committed value when disconnected during a dial drag',()=>{
  const el=mount('<ui-time-picker name="disconnect-time" value="09:20"></ui-time-picker>').querySelector('ui-time-picker');
  el.dial.getBoundingClientRect=()=>({left:0,top:0,width:232,height:232});
+ el.setDialPart('minute');
  el.dial.dispatchEvent(new w.MouseEvent('pointerdown',{clientX:210,clientY:116,button:0,bubbles:true,cancelable:true}));
  d.dispatchEvent(new w.MouseEvent('pointermove',{clientX:22,clientY:116,bubbles:true,cancelable:true}));
  assert.notEqual(el.value,'09:20','drag movement previews a new minute');
