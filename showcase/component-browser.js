@@ -109,9 +109,7 @@
     try { history.replaceState(null, '', location.pathname + location.search); } catch {}
     $('#browse').addEventListener('click', () => {
       filter.value = '';
-      const sparkDemo = document.getElementById('sparkline-demo');
-  if (sparkDemo) sparkDemo.values = [12, 18, 15, 22, 19, 27, 25, 31];
-  draw(nodes, null);
+      draw(nodes, null);
       if (flat[0]) show(flat[0].id);
       if (matchMedia('(max-width: 760px)').matches) setMobileOpen(true);
     });
@@ -133,6 +131,7 @@
     });
 
     const by = (selector) => stage.querySelector(selector);
+    if (by('#sparkline-demo')) by('#sparkline-demo').values = [12, 18, 15, 22, 19, 27, 25, 31];
     if (by('#combo')) by('#combo').data = [
       { value: 'a', label: 'Option A' },
       { value: 'b', label: 'Option B' },
