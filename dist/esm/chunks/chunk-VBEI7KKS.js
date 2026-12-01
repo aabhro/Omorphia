@@ -1,2 +1,2 @@
-/*! Omorphia v1.4.0 | MIT | https://github.com/aabhro/Omorphia */
+/*! Omorphia v1.5.0 | MIT | https://github.com/aabhro/Omorphia */
 var a=new Set(["password","password1","12345678","qwerty123","letmein","admin123","welcome123"]);function r(s,{minLength:n=12}={}){let e=String(s??""),o={length:[...e].length>=n,lowercase:/[a-z]/.test(e),uppercase:/[A-Z]/.test(e),number:/\d/.test(e),symbol:/[^A-Za-z0-9]/.test(e),notCommon:!a.has(e.toLowerCase()),notRepeated:!/^(.)\1+$/.test(e)},t=Object.values(o).filter(Boolean).length;return{score:t,maxScore:7,checks:o,valid:Object.values(o).every(Boolean),level:t<=2?"weak":t<=4?"fair":t<=6?"good":"strong"}}var c=r;export{r as a,c as b};
