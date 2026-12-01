@@ -175,7 +175,7 @@ export class UIDataTable extends HTMLElement {
       this.tbody.append(empty);
     } else visibleRows.forEach(({ row, index }) => {
       const cells = [];
-      const rowIdentity = this.rowIdentity(row, index);
+      const rowIdentity = this._rowIdentity(row, index);
       if (bool(this, 'selectable')) {
         const checkbox = h('ui-checkbox', {
           class: 'ui-table-row-checkbox',
