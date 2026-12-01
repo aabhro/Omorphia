@@ -21,7 +21,7 @@ import { UIAccordion, UIAccordionItem } from './components/accordion.js';
 import { UIMenuItem } from './components/menu-item.js';
 import { UIColorPicker, UIFileUpload, UICombobox, UIMultiSelect, UINumberInput, UIOtpInput, UIRichTextEditor } from './components/advanced-inputs.js';
 import { UIProgressRing, UISparkline, UIStatCard } from './components/data-visualization.js';
-import { UIProgressRing, UISparkline, UIStatCard, UIDataTable, UITreeView, UISplitPanel, UIStepper, UIStep, UITimeline, UITimelineItem, UIRating, UISkeleton, UIEmptyState, UITour } from './components/advanced-data.js';
+import { UIDataTable, UITreeView, UISplitPanel, UIStepper, UIStep, UITimeline, UITimelineItem, UIRating, UISkeleton, UIEmptyState, UITour } from './components/advanced-data.js';
 import { UIAuthPassword, UIAuthEmail, UIAuthUsername, UIAuthPasskey, UIAuthVerification } from './authentication/controls.js';
 import { UIAuthOtpInput } from './authentication/inputs/otp-input.js';
 import { passkey } from './authentication/methods/passkey.js';
