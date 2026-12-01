@@ -79,7 +79,7 @@ navigation.items = [{ label: 'Home', href: '/' }, { label: 'Projects', children:
 document.body.append(navigation);
 assert.equal(navigation.querySelector('nav')?.getAttribute('aria-label'), 'Primary navigation');
 assert.equal(navigation.querySelectorAll('ul').length, 2);
-assert.equal(navigation.querySelectorAll('a[href]').length, 1);
+assert.equal(navigation.querySelectorAll('a[href]').length, 2);
 assert.equal(navigation.querySelector('button')?.getAttribute('aria-expanded'), 'false');
 
 const shortcut = document.createElement('ui-shortcut');
