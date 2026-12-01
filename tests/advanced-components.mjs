@@ -7,9 +7,14 @@ const O=w.Omorphia,mount=(html)=>{const root=d.createElement('div');root.innerHT
 let passed=0;const test=async(name,fn)=>{await fn();passed++;console.log('  ✓ '+name);};
 await new Promise(r=>setTimeout(r,0));
 await test('registers and exports all advanced elements',()=>{
- const names=['UIProgressRing','UISparkline','UIStatCard','UICopyButton','UIColorPicker','UIFileUpload','UICombobox','UIMultiSelect','UINumberInput','UIOtpInput','UIRichTextEditor','UIDataTable','UITreeView','UISplitPanel','UIStepper','UIStep','UITimeline','UITimelineItem','UIRating','UISkeleton','UIEmptyState','UITour'];
+ const names=['UIBreadcrumbs','UIProgressRing','UISparkline','UIStatCard','UICopyButton','UIColorPicker','UIFileUpload','UICombobox','UIMultiSelect','UINumberInput','UIOtpInput','UIRichTextEditor','UIDataTable','UITreeView','UISplitPanel','UIStepper','UIStep','UITimeline','UITimelineItem','UIRating','UISkeleton','UIEmptyState','UITour'];
  for(const name of names)assert.equal(typeof O[name],'function',name);
- for(const tag of ['ui-progress-ring','ui-sparkline','ui-stat-card','ui-copy-button','ui-color-picker','ui-file-upload','ui-combobox','ui-multi-select','ui-number-input','ui-otp-input','ui-rich-text-editor','ui-data-table','ui-tree-view','ui-split-panel','ui-stepper','ui-step','ui-timeline','ui-timeline-item','ui-rating','ui-skeleton','ui-empty-state','ui-tour'])assert.ok(w.customElements.get(tag),tag);
+ for(const tag of ['ui-breadcrumbs','ui-progress-ring','ui-sparkline','ui-stat-card','ui-copy-button','ui-color-picker','ui-file-upload','ui-combobox','ui-multi-select','ui-number-input','ui-otp-input','ui-rich-text-editor','ui-data-table','ui-tree-view','ui-split-panel','ui-stepper','ui-step','ui-timeline','ui-timeline-item','ui-rating','ui-skeleton','ui-empty-state','ui-tour'])assert.ok(w.customElements.get(tag),tag);
+});
+await test('breadcrumbs render safe links and announce the current page',()=>{
+ const crumbs=d.createElement('ui-breadcrumbs');crumbs.items=[{label:'Home',href:'/'},{label:'Projects',href:'/projects'},{label:'Current project',href:'javascript:alert(1)'}];d.body.append(crumbs);
+ assert.equal(crumbs.querySelectorAll('a').length,2);assert.equal(crumbs.querySelector('[aria-current="page"]').textContent,'Current project');
+ assert.equal(crumbs.querySelectorAll('.ui-breadcrumbs__separator').length,2);crumbs.items=[];assert.equal(crumbs.hidden,true);crumbs.remove();
 });
 await test('progress ring clamps values and exposes progress semantics',()=>{
  const ring=d.createElement('ui-progress-ring');ring.setAttribute('label','Upload');ring.setAttribute('show-value','');ring.value=120;ring.max=100;d.body.append(ring);
