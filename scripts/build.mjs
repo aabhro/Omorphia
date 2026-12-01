@@ -8,14 +8,14 @@ const banner = `/*! Omorphia v${pkg.version} | MIT | https://github.com/aabhro/O
 rmSync('dist', { recursive: true, force: true });
 mkdirSync('dist/css', { recursive: true });
 const read = (file) => readFileSync(`src/css/${file}.css`, 'utf8');
-const order = ['tokens', 'base', 'edge', 'button', 'forms', 'nav', 'feedback', 'containers', 'advanced', 'advanced-components', 'overlays', 'oauth'];
+const order = ['tokens', 'base', 'button', 'forms', 'nav', 'feedback', 'containers', 'advanced', 'advanced-components', 'overlays', 'oauth'];
 const authenticationStyles = readFileSync('src/css/authentication.css', 'utf8');
 const all = [...order.map(read), authenticationStyles].join('\n');
 writeFileSync('dist/omorphia.css', `${banner}\n${all}`);
 writeFileSync('dist/omorphia.min.css', `${banner}\n${(await transform(all, { loader: 'css', minify: true })).code}`);
-const core = ['tokens', 'base', 'edge'].map(read).join('\n');
+const core = ['tokens', 'base'].map(read).join('\n');
 writeFileSync('dist/css/core.min.css', `${banner}\n${(await transform(core, { loader: 'css', minify: true })).code}`);
-for (const module of order.slice(3)) {
+for (const module of order.slice(2)) {
   writeFileSync(`dist/css/${module}.min.css`, `${banner}\n${(await transform(read(module), { loader: 'css', minify: true })).code}`);
 }
 writeFileSync('dist/css/authentication.min.css', `${banner}\n${(await transform(authenticationStyles, { loader: 'css', minify: true })).code}`);

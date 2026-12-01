@@ -18,7 +18,7 @@ document.querySelectorAll('.demo').forEach((demo) => {
 
 // Command palette commands (global registry + one <ui-command> declared in HTML)
 Omorphia.commands.register([
-  ...[['Typography', 'type'], ['Buttons', 'buttons'], ['Inputs', 'inputs'], ['Navigation', 'navigation'], ['Feedback', 'feedback'], ['Containers', 'containers'], ['Advanced components', 'advanced'], ['Effects and illumination', 'effects']]
+  ...[['Typography', 'type'], ['Buttons', 'buttons'], ['Inputs', 'inputs'], ['Navigation', 'navigation'], ['Feedback', 'feedback'], ['Containers', 'containers'], ['Advanced components', 'advanced']]
     .map(([label, id]) => ({ id: 'go-' + id, label, group: 'Go to section', icon: 'arrow-right', onSelect: () => document.getElementById(id).scrollIntoView() })),
   { id: 'theme', label: 'Toggle light / dark theme', group: 'Actions', icon: 'sun', keywords: ['appearance', 'mode'], shortcut: 'T', onSelect: () => Omorphia.theme.toggle() },
   { id: 'toast', label: 'Show a notification', group: 'Actions', icon: 'bell', onSelect: () => Omorphia.toast({ title: 'Command ran', description: 'Triggered from the palette.', variant: 'success' }) },
@@ -105,75 +105,6 @@ document.addEventListener('DOMContentLoaded', () => {
     Omorphia.toast({ title: 'Rating updated', description: event.detail.value + ' out of 5', duration: 1600 });
   });
 
-  // Directional illumination controls
-  const stage = document.getElementById('fx-stage');
-  const fxInputs = [...document.querySelectorAll('[data-fx]')];
-  const fxOutput = document.getElementById('fx-css-output');
-  const fxStatus = document.getElementById('fx-status');
-  const fxCopy = document.getElementById('fx-copy');
-  const fxDefaults = Object.fromEntries(fxInputs.map((input) => [input.dataset.fx, input.value]));
-  const fxPresets = {
-    quiet: { '--ui-edge-tl-alpha': '0.3', '--ui-edge-br-alpha': '0.07', '--ui-edge-tl-reach': '35', '--ui-edge-br-reach': '28', '--ui-edge-base-alpha': '0.02', '--ui-edge-width': '1', '--ui-edge-intensity': '0.8', '--ui-edge-hover-boost': '1.2', '--fx-radius': '4' },
-    balanced: { ...fxDefaults },
-    bright: { '--ui-edge-tl-alpha': '0.8', '--ui-edge-br-alpha': '0.22', '--ui-edge-tl-reach': '76', '--ui-edge-br-reach': '58', '--ui-edge-base-alpha': '0.1', '--ui-edge-width': '1.5', '--ui-edge-intensity': '1.25', '--ui-edge-hover-boost': '1.8', '--fx-radius': '16' }
-  };
-  const formatFx = (input) => {
-    const value = Number(input.value);
-    const text = Number.isInteger(value) ? String(value) : value.toFixed(2).replace(/0+$/, '').replace(/\.$/, '');
-    return text + (input.dataset.unit || '');
-  };
-  const updateFx = (message = 'Custom settings applied.') => {
-    if (!stage || !fxInputs.length) return;
-    fxInputs.forEach((input) => {
-      const value = formatFx(input);
-      stage.style.setProperty(input.dataset.fx, value);
-      const output = input.parentElement.querySelector('output');
-      if (output) output.textContent = value;
-    });
-    const declarations = fxInputs.filter((input) => input.dataset.fx !== '--fx-radius')
-      .map((input) => '  ' + input.dataset.fx + ': ' + formatFx(input) + ';');
-    const radius = fxInputs.find((input) => input.dataset.fx === '--fx-radius');
-    if (radius) declarations.push('  border-radius: ' + formatFx(radius) + ';');
-    if (fxOutput) fxOutput.textContent = '.your-surface {\n' + declarations.join('\n') + '\n}';
-    if (fxStatus) fxStatus.textContent = message;
-  };
-  const applyPreset = (name) => {
-    const preset = fxPresets[name];
-    if (!preset) return;
-    fxInputs.forEach((input) => { if (preset[input.dataset.fx] != null) input.value = preset[input.dataset.fx]; });
-    document.querySelectorAll('[data-fx-preset]').forEach((button) => button.setAttribute('aria-pressed', String(button.dataset.fxPreset === name)));
-    updateFx(name[0].toUpperCase() + name.slice(1) + ' preset · ready to customize.');
-  };
-  fxInputs.forEach((input) => input.addEventListener('ui-input', () => {
-    document.querySelectorAll('[data-fx-preset]').forEach((button) => button.setAttribute('aria-pressed', 'false'));
-    updateFx();
-  }));
-  document.querySelectorAll('[data-fx-preset]').forEach((button) => button.addEventListener('click', () => applyPreset(button.dataset.fxPreset)));
-  document.querySelector('[data-fx-reset]')?.addEventListener('click', () => {
-    fxInputs.forEach((input) => { input.value = fxDefaults[input.dataset.fx]; });
-    document.querySelectorAll('[data-fx-preset]').forEach((button) => button.setAttribute('aria-pressed', String(button.dataset.fxPreset === 'balanced')));
-    updateFx('Settings reset to the library defaults.');
-  });
-  const copyFx = async () => {
-    const value = fxOutput?.textContent || '';
-    try {
-      if (navigator.clipboard?.writeText) await navigator.clipboard.writeText(value);
-      else {
-        const helper = document.createElement('textarea');
-        helper.value = value; helper.setAttribute('readonly', ''); helper.style.position = 'fixed'; helper.style.opacity = '0';
-        document.body.append(helper); helper.select();
-        const copied = document.execCommand('copy'); helper.remove();
-        if (!copied) throw new Error('Clipboard unavailable');
-      }
-      fxStatus.textContent = 'CSS copied to clipboard.';
-      Omorphia.toast({ title: 'CSS copied', variant: 'success', duration: 1800 });
-    } catch {
-      fxStatus.textContent = 'Clipboard access is unavailable. Select the CSS above to copy it.';
-      Omorphia.toast({ title: 'Copy unavailable', description: 'Select the CSS block and copy it manually.', variant: 'warning' });
-    }
-  };
-  fxCopy?.addEventListener('click', copyFx);
-  updateFx('Balanced preset · ready to customize.');
   // Mobile sidebar: close after choosing a section
   document.getElementById('nav')?.addEventListener('ui-select', () => {});
   document.querySelectorAll('.fx-validate').forEach((f) => f.addEventListener('submit', (e) => { e.preventDefault(); const field = f.querySelector('.ui-field'), input = f.querySelector('input'); const ok = /^\S+@\S+\.\S+$/.test(input.value); field.dataset.state = ok ? 'success' : 'error'; input.setAttribute('aria-invalid', String(!ok)); }));

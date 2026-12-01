@@ -1,7 +1,7 @@
 {
   "name": "omorphia",
   "version": "1.4.0",
-  "description": "Dependency-free, CDN-first UI components and stylesheet with directional border illumination.",
+  "description": "Dependency-free, CDN-first UI components and stylesheet with subtle theme-aware outlines.",
   "main": "dist/omorphia.min.js",
   "scripts": {
     "icons": "node scripts/gen-icons.mjs",

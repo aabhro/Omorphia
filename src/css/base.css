@@ -75,9 +75,9 @@ ui-icon > svg, .ui-icon { width: 100%; height: 100%; fill: none; stroke: current
 .ui-summary:focus-visible::after { background: var(--ui-text); }
 .ui-check-input:focus-visible, .ui-radio-input:focus-visible {
   outline: none;
-  --ui-edge-intensity: 1.8;
+  outline: 1px solid var(--ui-focus);
+  outline-offset: 2px;
 }
-.ui-input:focus-within, .ui-textarea:focus-within, .ui-select:focus-within { --ui-edge-intensity: 1.65; }
 @media (prefers-reduced-motion: reduce) {
   :is([class*="ui-"], ui-button, ui-sidebar, ui-tooltip, ui-modal), :is([class*="ui-"], ui-button, ui-sidebar, ui-tooltip, ui-modal) :is(*, *::before, *::after) {
     transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; animation-iteration-count: 1 !important;
