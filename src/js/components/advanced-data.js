@@ -62,6 +62,7 @@ export class UIDataTable extends HTMLElement {
   }
   attributeChangedCallback(name) {
     if (!this.table) return;
+    if (name === 'row-key') this._selected.clear();
     if (name === 'page-size') this._pageSize = Math.max(1, Number(attr(this, 'page-size', '10')) || 10);
     if (name === 'page') this._page = Math.max(1, Number(attr(this, 'page', '1')) || 1);
     this.syncControls();
