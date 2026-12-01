@@ -115,6 +115,7 @@ try {
   const progress = page.locator('.component-page ui-progress-ring');
   await progress.waitFor({ state: 'visible' });
   assert.equal(await progress.getAttribute('role'), 'progressbar');
+  assert.equal(await progress.evaluate((element) => getComputedStyle(element).display), 'inline-flex');
   assert.ok(await progress.locator('.ui-progress-ring__track').evaluate((element) => getComputedStyle(element).backgroundImage.includes('conic-gradient')));
   await page.screenshot({ path: resolve(output, 'progress-ring-dark.png'), fullPage: true, animations: 'disabled' });
 
