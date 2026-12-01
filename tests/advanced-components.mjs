@@ -247,6 +247,31 @@ await test('tree view expands, selects, and prevents invalid reparenting',()=>{
  assert.equal(el.move('child','target'),true);assert.equal(el.find('child').parent.id,'target');assert.equal(el.move('target','child'),false);
  assert.ok(el.expanded.includes('target'));el.toggle('target');assert.ok(!el.expanded.includes('target'));
 });
+await test('tree view exposes multiselect semantics and follows the tree keyboard model',()=>{
+ const el=mount('<ui-tree-view selectable multiple></ui-tree-view>').querySelector('ui-tree-view');
+ el.data=[{id:'root',label:'Root',children:[{id:'one',label:'One'},{id:'two',label:'Two'}]}];
+ assert.equal(el.root.getAttribute('aria-multiselectable'),'true');
+ const press=(id,key)=>{
+  const row=[...el.root.querySelectorAll('[data-node-id]')].find((item)=>item.dataset.nodeId===id);
+  row.dispatchEvent(new w.KeyboardEvent('keydown',{key,bubbles:true,cancelable:true}));
+ };
+ press('root','ArrowRight');
+ assert.ok(el.expanded.includes('root'));
+ assert.equal(d.activeElement.dataset.nodeId,'one','expanding moves focus to the first child');
+ press('one','ArrowDown');
+ assert.equal(d.activeElement.dataset.nodeId,'two');
+ press('two','Home');
+ assert.equal(d.activeElement.dataset.nodeId,'root');
+ press('root','ArrowLeft');
+ assert.ok(!el.expanded.includes('root'));
+ assert.equal(d.activeElement.dataset.nodeId,'root','collapsing keeps focus on the parent');
+ press('root','Enter');
+ let activated=null;
+ el.addEventListener('ui-activate',(event)=>{activated=event.detail.id;},{once:true});
+ press('root','Enter');
+ assert.equal(activated,'root');
+ el.remove();
+});
 await test('tree view normalizes null rows, IDs, and labels',()=>{
  const el=mount('<ui-tree-view selectable></ui-tree-view>').querySelector('ui-tree-view');
  el.data=[null,{id:null,label:null,name:'Workspace',children:[null,{id:'null',label:'null',title:'notes.md'},{id:'empty'}]}];
