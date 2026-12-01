@@ -249,7 +249,11 @@ Use <code>ui-copy-button</code> to copy a literal value or the value/text conten
 
 </details>
 
-The Clipboard API requires a secure context. The component does not use a deprecated document-command fallback. Its <code>copy()</code> method returns a promise that resolves to a boolean.
+Attributes: <code>value</code> (literal text), <code>target</code> (CSS selector for a field value or text content), <code>label</code>, <code>copied-label</code>, <code>disabled</code>, <code>variant</code>, <code>size</code>, and <code>timeout</code> (feedback duration in milliseconds, default 1600).
+
+The <code>target</code> attribute takes precedence over <code>value</code>. The <code>copy()</code> method returns a promise that resolves to <code>true</code> on success and <code>false</code> when copying fails or the control is disabled. The <code>ui-copy</code> event exposes the copied string as <code>event.detail.value</code>. The <code>ui-copy-error</code> event exposes a readable <code>event.detail.message</code>.
+
+The Clipboard API requires a secure context. The component does not use a deprecated document-command fallback.
 
 
 ### OAuth sign-in

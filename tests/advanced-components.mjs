@@ -22,6 +22,8 @@ await test('copy button copies values and target text with accessible feedback',
  assert.equal(copied,'install command');
  assert.equal(eventValue,'install command');
  assert.equal(el.button.textContent,'Copied');
+ assert.equal(el.status.textContent,'Copied','copy completion is announced to assistive technology');
+ assert.equal(el.status.getAttribute('aria-live'),'polite');
  await new Promise(resolve=>setTimeout(resolve,30));
  assert.equal(el.button.textContent,'Copy');
  const target=mount('<pre id="copy-source">target text</pre><ui-copy-button target="#copy-source"></ui-copy-button>').querySelector('ui-copy-button');
@@ -29,6 +31,24 @@ await test('copy button copies values and target text with accessible feedback',
  assert.equal(copied,'target text');
  target.disabled=true;
  assert.equal(await target.copy(),false,'disabled copy actions do nothing');
+ target.remove();
+ assert.equal(target._timer,null,'disconnecting clears the feedback timer');
+
+ const missing=mount('<ui-copy-button></ui-copy-button>').querySelector('ui-copy-button');
+ let missingMessage='';
+ missing.addEventListener('ui-copy-error',(event)=>{missingMessage=event.detail.message;});
+ assert.equal(await missing.copy(),false);
+ assert.match(missingMessage,/Set a value or target/);
+
+ Object.defineProperty(w.navigator,'clipboard',{configurable:true,value:{writeText:async()=>{throw new Error('Permission denied');}}});
+ const denied=mount('<ui-copy-button value="private value"></ui-copy-button>').querySelector('ui-copy-button');
+ let deniedMessage='';
+ denied.addEventListener('ui-copy-error',(event)=>{deniedMessage=event.detail.message;});
+ assert.equal(await denied.copy(),false);
+ assert.equal(denied.status.textContent,'Copy failed');
+ assert.match(deniedMessage,/Permission denied/);
+ missing.remove();
+ denied.remove();
  root.remove();
 });
 await test('time picker uses a draggable analog dial and keeps typed entry',()=>{
