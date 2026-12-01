@@ -25,7 +25,8 @@ const server = createServer((request, response) => {
 await new Promise((resolvePromise) => server.listen(0, '127.0.0.1', resolvePromise));
 const serverPort = server.address().port;
 const pageUrl = `http://127.0.0.1:${serverPort}/tests/browser.html`;
-const debugPort = 15000 + (process.pid % 10000);
+const activePortFile = join(profile, 'DevToolsActivePort');
+let debugPort = null;
 const child = spawn(browser, [
   '--headless=new', '--no-sandbox', '--disable-gpu', '--disable-dev-shm-usage',
   '--no-first-run', '--no-default-browser-check', `--remote-debugging-port=${debugPort}`, '--remote-debugging-address=127.0.0.1',
@@ -41,13 +42,20 @@ const delay = (ms) => new Promise((resolvePromise) => setTimeout(resolvePromise,
 try {
   let target;
   for (let i = 0; i < 200; i++) {
-    const response = await fetch(`http://127.0.0.1:${debugPort}/json/list`).catch(() => null);
-    const targets = response?.ok ? await response.json() : [];
-    target = targets.find((entry) => entry.type === 'page');
-    if (target?.webSocketDebuggerUrl) break;
+    if (existsSync(activePortFile)) {
+      const port = Number(readFileSync(activePortFile, 'utf8').split(/\\r?\\n/, 1)[0]);
+      if (Number.isInteger(port) && port > 0 && port < 65536) debugPort = port;
+    }
+    if (debugPort) {
+      const response = await fetch(`http://127.0.0.1:${debugPort}/json/list`).catch(() => null);
+      const targets = response?.ok ? await response.json() : [];
+      target = targets.find((entry) => entry.type === 'page');
+      if (target?.webSocketDebuggerUrl) break;
+    }
+    if (child.exitCode !== null) throw new Error(`Chromium exited before exposing DevTools (exit code ${child.exitCode}). Check the browser binary and launch flags.`);
     await delay(50);
   }
-  assert.ok(target?.webSocketDebuggerUrl, 'Chromium exposes a DevTools page target');
+  assert.ok(target?.webSocketDebuggerUrl, 'Chromium exposes a DevTools page target on its dynamically assigned debugging port');
 
   socket = new WebSocket(target.webSocketDebuggerUrl);
   await new Promise((resolvePromise, reject) => {
