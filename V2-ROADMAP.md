@@ -126,7 +126,8 @@ These may be reconsidered after v2 based on real usage, but they are not v2 rele
 - [ ] Date/time pickers: date/time boundary validation, locale behavior, date-picker keyboard coverage, and viewport collision handling.
 - [x] Split panel: pointer-specific resizing, cancellation rollback, disconnect cleanup, keyboard sizing, and persistence.
 - [ ] Split panel: responsive collapse behavior and narrow-viewport verification.
-- [ ] Command palette: registration lifecycle, shortcut handling, nested commands, and accessible announcements.
+- [x] Command palette: prevent stale registration cleanup from deleting a replacement command; clean up the shared global shortcut listener when the final palette disconnects.
+- [ ] Command palette: nested commands and accessible announcements.
 - [ ] File upload: validation, drag/drop, keyboard access, and clear separation between local file selection and network upload.
 - [ ] Tour: missing targets, scrolling, viewport positioning, focus, and restoration.
 - [ ] Authentication controls: consistency, theme parity, accessibility, and explicit server responsibilities.

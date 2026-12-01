@@ -562,6 +562,15 @@ await t('command palette: open, filter+highlight, keyboard, callback, empty/no-r
   p.input.value = 'zzzz'; p.input.dispatchEvent(new w.Event('input')); assert.ok(p.list.textContent.includes('No results for “zzzz”'));
   p.input.value = 'cr'; p.input.dispatchEvent(new w.Event('input')); p.input.dispatchEvent(new w.KeyboardEvent('keydown', { key: 'Enter', bubbles: true })); assert.equal(ran, 1); assert.ok(!p.isOpen);
   p.setAttribute('hotkey', 'meta+k'); d.dispatchEvent(new w.KeyboardEvent('keydown', { key: 'k', metaKey: true, bubbles: true })); assert.ok(p.isOpen); p.removeAttribute('hotkey'); p.input.dispatchEvent(new w.KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true })); assert.equal(p.active, 1); p.close(); off();
+
+  const original = { id: 'registry-reuse', label: 'Original registration' };
+  const replacement = { id: 'registry-reuse', label: 'Replacement registration' };
+  const releaseOriginal = E.commands.register(original);
+  const releaseReplacement = E.commands.register(replacement);
+  releaseOriginal();
+  assert.equal(E.commands.list().find(command => command.id === replacement.id), replacement, 'disposing an older registration cannot remove its replacement');
+  releaseReplacement();
+  assert.equal(E.commands.list().some(command => command.id === replacement.id), false, 'the active registration disposer still removes its own command');
 });
 await t('command palette shortcut parsing, routing, and lifecycle', () => {
   const host = mount('<ui-command-palette id="first" hotkey="mod+shift+k"></ui-command-palette><ui-command-palette id="second" hotkey="ctrl+shift+p"></ui-command-palette><ui-command-palette id="disabled" hotkey="none"></ui-command-palette>');

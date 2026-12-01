@@ -14,7 +14,9 @@ export const commands = {
       if (!command.id) command.id = uid('cmd');
       registry.set(command.id, command);
     });
-    return () => list.forEach((command) => registry.delete(command.id));
+    return () => list.forEach((command) => {
+      if (registry.get(command.id) === command) registry.delete(command.id);
+    });
   },
   unregister(id) { registry.delete(id); },
   clear() { registry.clear(); },
