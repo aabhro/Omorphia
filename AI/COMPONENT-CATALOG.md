@@ -37,11 +37,12 @@ For every task that creates or changes interface markup:
 
 ## 2. Actual custom elements
 
-**These 52 names are registered by the current source.** Do not add names to this list from memory.
+**These 53 names are registered by the current source.** Do not add names to this list from memory.
 
 | Exact element | Use it for | Implementation |
 | --- | --- | --- |
 | <code>&lt;ui-button&gt;</code> | Buttons and button states | [button.js](../src/js/components/button.js) |
+| <code>&lt;ui-copy-button&gt;</code> | Copy a configured value or another element's value/text | [copy-button.js](../src/js/components/copy-button.js) |
 | <code>&lt;ui-oauth-button&gt;</code> | Configurable OAuth provider sign-in action | [oauth.js](../src/js/components/oauth.js) |
 | <code>&lt;ui-auth-password&gt;</code> | Password strength, requirements, reveal and secure generation | [controls.js](../src/js/authentication/controls.js) |
 | <code>&lt;ui-auth-email&gt;</code> | Email validation and domain typo correction | [controls.js](../src/js/authentication/controls.js) |
@@ -90,7 +91,7 @@ For every task that creates or changes interface markup:
 | <code>&lt;ui-drawer&gt;</code> | Off-canvas drawer/sheet | [drawer.js](../src/js/components/drawer.js) |
 | <code>&lt;ui-accordion&gt;</code> + <code>&lt;ui-accordion-item&gt;</code> | Animated disclosure sections | [accordion.js](../src/js/components/accordion.js) |
 
-There are 52 registered element names in this inventory. The auth OTP module re-exports the existing ui-otp-input element rather than registering a duplicate. `ui-command` is a declarative child of `ui-command-palette`; `ui-option` is an option definition consumed by `ui-select`. They are registered custom elements, not standalone controls.
+There are 53 registered element names in this inventory. The auth OTP module re-exports the existing ui-otp-input element rather than registering a duplicate. `ui-command` is a declarative child of `ui-command-palette`; `ui-option` is an option definition consumed by `ui-select`. They are registered custom elements, not standalone controls.
 
 ### Buttons and icons
 

@@ -15,6 +15,7 @@ export class UICommandPalette extends HTMLElement { disabled: boolean; readonly 
 export class UIDatePicker extends HTMLElement { value: string; readonly date: Date|null; disabled: boolean; readonly open: boolean; show(): void; hide(): void; toggle(): void; isDisabled(date: Date): boolean; focus(options?: FocusOptions): void; }
 export class UITimePicker extends HTMLElement { value: string; disabled: boolean; readonly open: boolean; readonly is12Hour: boolean; show(): void; hide(): void; toggle(): void; focus(options?: FocusOptions): void; parseTypedTime(value: string): {hour:number;minute:number}|null; }
 export class UIButton extends HTMLElement {}
+export class UICopyButton extends HTMLElement { value: string; target: string; disabled: boolean; copy(): Promise<boolean>; }
 export class UITooltip extends HTMLElement {}
 export class UITabs extends HTMLElement { value: string; }
 export class UITab extends HTMLElement {}
@@ -117,7 +118,7 @@ export const iconConfig:IconConfig;
 export function shortcutLabel(): string;
 declare global {
  interface HTMLElementTagNameMap {
-  'ui-oauth-button':UIOAuthButton; 'ui-button':UIButton; 'ui-icon':HTMLElement; 'ui-tooltip':UITooltip; 'ui-modal':UIModal;
+  'ui-oauth-button':UIOAuthButton; 'ui-button':UIButton; 'ui-copy-button':UICopyButton; 'ui-icon':HTMLElement; 'ui-tooltip':UITooltip; 'ui-modal':UIModal;
   'ui-popover':UIPopover; 'ui-dropdown':UIDropdown; 'ui-menu-item':UIMenuItem;
   'ui-tabs':UITabs; 'ui-tab':UITab; 'ui-pagination':UIPagination;
   'ui-command-palette':UICommandPalette; 'ui-command':HTMLElement; 'ui-search':UISearch;

@@ -26,7 +26,7 @@ const documented = new Set(
   [...inventory.matchAll(/&lt;(ui-[a-z-]+)&gt;/g)].map((match) => match[1])
 );
 
-assert.equal(documented.size, 52, 'catalog declares the expected number of custom elements');
+assert.equal(documented.size, 53, 'catalog declares the expected number of custom elements');
 assert.deepEqual(
   [...documented].filter((name) => !registered.has(name)).sort(),
   [],
@@ -48,7 +48,7 @@ const readme = read('README.md');
 assert.ok(readme.includes(`version-${packageJson.version}-`), 'README version badge matches package.json');
 
 const agents = read('AGENTS.md');
-assert.ok(agents.includes('52 registered custom elements'), 'agent instructions match the component inventory');
+assert.ok(agents.includes('53 registered custom elements'), 'agent instructions match the component inventory');
 assert.ok(!agents.includes('47 registered custom elements'), 'stale component count is removed');
 
 assert.ok(read('src/js/core/index.js').includes("from './dom.js'"), 'shared utilities use the core directory entry point');

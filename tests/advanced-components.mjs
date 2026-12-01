@@ -7,9 +7,29 @@ const O=w.Omorphia,mount=(html)=>{const root=d.createElement('div');root.innerHT
 let passed=0;const test=async(name,fn)=>{await fn();passed++;console.log('  ✓ '+name);};
 await new Promise(r=>setTimeout(r,0));
 await test('registers and exports all advanced elements',()=>{
- const names=['UIColorPicker','UIFileUpload','UICombobox','UIMultiSelect','UINumberInput','UIOtpInput','UIRichTextEditor','UIDataTable','UITreeView','UISplitPanel','UIStepper','UIStep','UITimeline','UITimelineItem','UIRating','UISkeleton','UIEmptyState','UITour'];
+ const names=['UICopyButton','UIColorPicker','UIFileUpload','UICombobox','UIMultiSelect','UINumberInput','UIOtpInput','UIRichTextEditor','UIDataTable','UITreeView','UISplitPanel','UIStepper','UIStep','UITimeline','UITimelineItem','UIRating','UISkeleton','UIEmptyState','UITour'];
  for(const name of names)assert.equal(typeof O[name],'function',name);
- for(const tag of ['ui-color-picker','ui-file-upload','ui-combobox','ui-multi-select','ui-number-input','ui-otp-input','ui-rich-text-editor','ui-data-table','ui-tree-view','ui-split-panel','ui-stepper','ui-step','ui-timeline','ui-timeline-item','ui-rating','ui-skeleton','ui-empty-state','ui-tour'])assert.ok(w.customElements.get(tag),tag);
+ for(const tag of ['ui-copy-button','ui-color-picker','ui-file-upload','ui-combobox','ui-multi-select','ui-number-input','ui-otp-input','ui-rich-text-editor','ui-data-table','ui-tree-view','ui-split-panel','ui-stepper','ui-step','ui-timeline','ui-timeline-item','ui-rating','ui-skeleton','ui-empty-state','ui-tour'])assert.ok(w.customElements.get(tag),tag);
+});
+await test('copy button copies values and target text with accessible feedback',async()=>{
+ let copied='';
+ Object.defineProperty(w.navigator,'clipboard',{configurable:true,value:{writeText:async(value)=>{copied=value;}}});
+ const root=mount('<ui-copy-button value="install command" timeout="20"></ui-copy-button>');
+ const el=root.querySelector('ui-copy-button');
+ let eventValue='';
+ el.addEventListener('ui-copy',(event)=>{eventValue=event.detail.value;});
+ assert.equal(await el.copy(),true);
+ assert.equal(copied,'install command');
+ assert.equal(eventValue,'install command');
+ assert.equal(el.button.textContent,'Copied');
+ await new Promise(resolve=>setTimeout(resolve,30));
+ assert.equal(el.button.textContent,'Copy');
+ const target=mount('<pre id="copy-source">target text</pre><ui-copy-button target="#copy-source"></ui-copy-button>').querySelector('ui-copy-button');
+ assert.equal(await target.copy(),true);
+ assert.equal(copied,'target text');
+ target.disabled=true;
+ assert.equal(await target.copy(),false,'disabled copy actions do nothing');
+ root.remove();
 });
 await test('time picker uses a draggable analog dial and keeps typed entry',()=>{
  const el=mount('<ui-time-picker name="alarm" value="14:30" format="12h" step="5"></ui-time-picker>').querySelector('ui-time-picker');

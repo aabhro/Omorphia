@@ -32,6 +32,7 @@
     ]],
     ['Actions and overlays', [
       ['ui-button', 'Buttons and button states.', '<ui-button variant="primary">Primary</ui-button><ui-button>Secondary</ui-button><ui-button variant="subtle">Subtle</ui-button><ui-button variant="destructive">Destructive</ui-button><ui-button loading>Loading</ui-button>'],
+      ['ui-copy-button', 'Copy a value or the text/value of another element.', '<ui-copy-button value="npm install omorphia" label="Copy install command"></ui-copy-button>'],
       ['ui-icon', 'Bundled Lucide icons.', '<ui-icon name="search" label="Search"></ui-icon><ui-icon name="settings" label="Settings"></ui-icon><ui-icon name="trash-2" label="Delete"></ui-icon>'],
       ['ui-tooltip', 'Hover and focus tooltip.', '<ui-tooltip content="Copy to clipboard" placement="top"><ui-button icon="copy">Copy</ui-button></ui-tooltip>'],
       ['ui-modal', 'Dialog with body and footer.', '<ui-button onclick="document.getElementById(\'modal\').show()">Open modal</ui-button><ui-modal id="modal" heading="Modal">Dialog content.<div slot="footer"><ui-button variant="subtle" onclick="this.closest(\'ui-modal\').close()">Cancel</ui-button><ui-button variant="primary" onclick="this.closest(\'ui-modal\').close(\'ok\')">Confirm</ui-button></div></ui-modal>'],
