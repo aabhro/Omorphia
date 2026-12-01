@@ -48,7 +48,7 @@ Load the stylesheet and script, then use the components directly in your markup.
 | **Design tokens** | Shared CSS variables with global and scoped theme overrides |
 | **Built-in icons** | A bundled Lucide icon set |
 | **Modular CSS** | A complete stylesheet or focused modules |
-| **Directional illumination** | A subtle top-left highlight and dimmer bottom-right reflection on selected edges |
+| **Subtle outlines** | Thin, theme-aware borders that define controls without drawing attention |
 
 <div align="center">
 
@@ -120,7 +120,7 @@ Load the stylesheet separately, then import the module in the browser.
 <details>
   <summary><strong>Load only the styles you need</strong></summary>
 
-Load <code>core.min.css</code> first. It contains the design tokens, base styles, and edge effect. Add the modules required by your interface.
+Load <code>core.min.css</code> first. It contains the design tokens and base styles. Add the modules required by your interface.
 
 ~~~html
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/aabhro/Omorphia@v1.4.0/dist/css/core.min.css">
@@ -149,7 +149,7 @@ The stylesheet is split into focused modules. The JavaScript bundle registers th
 
 | Module | Includes |
 |:--|:--|
-| <code>core</code> | Design tokens, base styles, and directional illumination |
+| <code>core</code> | Design tokens and base styles |
 | <code>button</code> | Buttons and button groups |
 | <code>forms</code> | Custom input, textarea, select, checkbox, radio, switch, and range elements |
 | <code>nav</code> | Breadcrumbs, navigation links, tabs, and pagination |
@@ -493,35 +493,16 @@ On narrow screens the sidebar becomes an off-canvas drawer. Nested groups, colla
 
 </details>
 
-<h2 align="center" id="illumination"><img src="assets/icons/sun.svg" width="18" height="18" alt=""> Directional illumination</h2>
+<h2 align="center" id="borders"><img src="assets/icons/layers.svg" width="18" height="18" alt=""> Borders and outlines</h2>
 
-Omorphia keeps its signature edge treatment. A soft highlight begins near the top-left. A dimmer reflection sits near the bottom-right. Both are masked into the border ring, following the component radius.
+Omorphia uses thin, low-contrast borders only where they help define an interactive control. The border color is derived from the active theme's text color at low opacity, rather than a fixed gray. Focused controls receive a small increase in contrast without a glow or heavy outline.
 
-The effect is available on supported components and can be added to a custom surface with <code>.ui-edge</code>.
+- `--ui-border` controls quiet separators and secondary boundaries.
+- `--ui-control-border` defines the resting outline on inputs and controls.
+- `--ui-control-border-focus` provides a slightly stronger, still restrained focus state.
+- Floating surfaces remain borderless and rely on spacing, layering, and shadow for separation.
 
-<details>
-  <summary><strong>Apply illumination to a surface</strong></summary>
-
-~~~html
-<div class="ui-edge" style="border-radius: 8px">
-  An illuminated surface
-</div>
-~~~
-
-</details>
-
-| Variable | Default | Purpose |
-|:--|:--:|:--|
-| <code>--ui-edge-tl-alpha</code> | <code>.5</code> | Top-left strength |
-| <code>--ui-edge-br-alpha</code> | <code>.14</code> | Bottom-right strength |
-| <code>--ui-edge-tl-reach</code> | <code>52%</code> | Top-left reach |
-| <code>--ui-edge-br-reach</code> | <code>42%</code> | Bottom-right reach |
-| <code>--ui-edge-base-alpha</code> | <code>.05</code> | Resting edge strength |
-| <code>--ui-edge-width</code> | <code>1px</code> | Ring thickness |
-| <code>--ui-edge-intensity</code> | <code>1</code> | Overall intensity |
-| <code>--ui-edge-hover-boost</code> | <code>1.45</code> | Interactive hover multiplier |
-
-Modifiers: <code>ui-edge--soft</code>, <code>ui-edge--strong</code>, <code>ui-edge--accent</code>, <code>ui-edge--none</code>, and <code>ui-edge--animated</code>. Animated edges respect <code>prefers-reduced-motion</code>.
+There are no directional highlights, gradient-masked edges, animated perimeter sweeps, or illumination utilities.
 
 <h2 align="center" id="theming"><img src="assets/icons/palette.svg" width="18" height="18" alt=""> Theming</h2>
 
@@ -577,7 +558,7 @@ Place it once inside the content region it should cover. For layouts with a fixe
 |:--|:--|
 | [index.html](index.html) | Component showcase · [Live demo](https://aabhro.github.io/Omorphia/) |
 | [assets/omorphia-mark-preview.webp](assets/omorphia-mark-preview.webp) | Generated white logo preview |
-| [src/css/](src/css/) | Source tokens, base styles, modules, and illumination |
+| [src/css/](src/css/) | Source tokens, base styles, and component modules |
 | [src/js/](src/js/) | Custom elements, icon system, and public API |
 | [src/js/core/](src/js/core/) | Shared DOM, floating, search, date/time, and timing utilities |
 | [src/js/authentication/](src/js/authentication/) | Authentication inputs, methods, security clients, and flows |
