@@ -103,6 +103,8 @@ The browser-side TOTP helpers accept RFC 4648 Base32 secrets with valid optional
 
 These helpers generate or compare codes in the browser. They do not authenticate a user or prevent a code from being reused. The application server must verify the code, rate-limit attempts, prevent replay, and handle enrollment and recovery-code consumption. Do not treat a successful client-side comparison as an authenticated session.
 
+For PKCE redirects, the browser validates and consumes the matching state record, rejects malformed or future-dated records, checks the verifier format, and requires a same-origin HTTPS callback URI. It still cannot validate provider token claims or establish an authenticated session. Verify code exchange, issuer, nonce, redirect registration, replay protection, and session creation on the application server.
+
 ## Browser runtime and server rendering
 
 The JavaScript runtime is browser-only. It extends `HTMLElement`, registers custom elements during module evaluation, and uses browser document APIs. Do not import the full runtime in a server-rendering process. In SSR applications, keep the JavaScript import in a client-only entry or load it after the browser mounts. CSS can be included independently. Do not rely on server-rendered custom-element internals or assume Omorphia hydrates pre-rendered component DOM.

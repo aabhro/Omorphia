@@ -95,6 +95,45 @@ assert.equal(callback.codeVerifier.length, 64);
 assert.equal(O.oauth.consumeCallback(callbackUrl).error, 'invalid_state');
 assert.equal(O.oauth.consumeCallback('https://app.example.test/'), null);
 
+// Stored OAuth state is untrusted input. Malformed and future-dated records are rejected and consumed.
+for (const corrupt of [
+  (record) => { record.createdAt = 'yesterday'; },
+  (record) => { record.createdAt = Date.now() + 60_000; },
+  (record) => { record.codeVerifier = 'short'; },
+  (record) => { record.redirectUri = 'https://other.example.test/callback'; },
+  (record) => { record.provider = '../unexpected'; }
+]) {
+  const malformedRequest = await O.oauth.buildAuthorizationUrl('discord');
+  const storageKey = 'omorphia:oauth:' + malformedRequest.state;
+  const record = JSON.parse(w.sessionStorage.getItem(storageKey));
+  corrupt(record);
+  w.sessionStorage.setItem(storageKey, JSON.stringify(record));
+  const malformedResult = O.oauth.consumeCallback(
+    'https://app.example.test/auth/callback?code=bad&state=' + encodeURIComponent(malformedRequest.state)
+  );
+  assert.equal(malformedResult.error, 'invalid_state');
+  assert.equal(w.sessionStorage.getItem(storageKey), null, 'malformed state is consumed exactly once');
+  assert.equal(
+    O.oauth.consumeCallback('https://app.example.test/auth/callback?code=bad&state=' + encodeURIComponent(malformedRequest.state)).error,
+    'invalid_state'
+  );
+}
+
+const expiredRequest = await O.oauth.buildAuthorizationUrl('discord');
+const expiredKey = 'omorphia:oauth:' + expiredRequest.state;
+const expiredRecord = JSON.parse(w.sessionStorage.getItem(expiredKey));
+expiredRecord.createdAt = Date.now() - (10 * 60 * 1000) - 1;
+w.sessionStorage.setItem(expiredKey, JSON.stringify(expiredRecord));
+assert.equal(
+  O.oauth.consumeCallback('https://app.example.test/auth/callback?code=old&state=' + encodeURIComponent(expiredRequest.state)).error,
+  'expired_state'
+);
+assert.equal(w.sessionStorage.getItem(expiredKey), null, 'expired state is consumed exactly once');
+assert.equal(
+  O.oauth.consumeCallback('https://app.example.test/auth/callback?code=old&state=' + encodeURIComponent(expiredRequest.state)).error,
+  'invalid_state'
+);
+
 // Callback URLs are cleaned after a same-tab state check, then delivered to the app backend.
 const requestForExchange = await O.oauth.buildAuthorizationUrl('discord');
 let postedExchange = null;

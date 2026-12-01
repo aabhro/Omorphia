@@ -359,10 +359,29 @@ export const oauth = {
     } catch {
       return { provider: null, error: 'state_storage_unavailable', state };
     }
-    if (!record || record.state !== state) {
-      return { provider: null, error: 'invalid_state', errorDescription: 'The OAuth state did not match this browser session.', state };
+    const now = Date.now();
+    let validRecord = !!record && typeof record === 'object' && !Array.isArray(record) &&
+      record.state === state &&
+      typeof record.provider === 'string' &&
+      Number.isFinite(record.createdAt) &&
+      record.createdAt >= 0 &&
+      record.createdAt <= now &&
+      typeof record.codeVerifier === 'string' &&
+      /^[A-Za-z0-9_-]{43,128}$/.test(record.codeVerifier) &&
+      typeof record.redirectUri === 'string';
+    if (validRecord) {
+      try {
+        providerKey(record.provider);
+        const redirectUri = validateHttpsUrl(record.redirectUri, 'redirectUri');
+        validRecord = redirectUri.origin === view.location.origin;
+      } catch {
+        validRecord = false;
+      }
     }
-    if (Date.now() - record.createdAt > STATE_TTL) {
+    if (!validRecord) {
+      return { provider: null, error: 'invalid_state', errorDescription: 'The OAuth state record is missing or malformed. Start sign-in again.', state };
+    }
+    if (now - record.createdAt > STATE_TTL) {
       return { provider: record.provider, error: 'expired_state', errorDescription: 'The OAuth request expired. Start again.', state };
     }
     if (error) {
