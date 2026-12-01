@@ -32,7 +32,7 @@ ui-copy-button{display:inline-flex;vertical-align:middle;min-width:0;color:var(-
 ui-copy-button[hidden]{display:none}
 .ui-copy-button__control{gap:8px}
 
-ui-progress-ring,ui-sparkline,ui-stat-card,ui-color-picker,ui-file-upload,ui-combobox,ui-multi-select,ui-number-input,ui-otp-input,ui-rich-text-editor,ui-data-table,ui-tree-view,ui-split-panel,ui-stepper,ui-timeline,ui-rating,ui-skeleton,ui-empty-state,ui-tour{display:block;min-width:0;color:var(--ui-text);font-family:var(--ui-font)}
+ui-sparkline,ui-color-picker,ui-file-upload,ui-combobox,ui-multi-select,ui-number-input,ui-otp-input,ui-rich-text-editor,ui-data-table,ui-tree-view,ui-split-panel,ui-stepper,ui-timeline,ui-rating,ui-skeleton,ui-empty-state,ui-tour{display:block;min-width:0;color:var(--ui-text);font-family:var(--ui-font)}
 ui-progress-ring[hidden],ui-sparkline[hidden],ui-stat-card[hidden],ui-color-picker[hidden],ui-file-upload[hidden],ui-combobox[hidden],ui-multi-select[hidden],ui-number-input[hidden],ui-otp-input[hidden],ui-rich-text-editor[hidden],ui-data-table[hidden],ui-tree-view[hidden],ui-split-panel[hidden],ui-stepper[hidden],ui-timeline[hidden],ui-rating[hidden],ui-skeleton[hidden],ui-empty-state[hidden],ui-tour[hidden]{display:none}
 
 ui-progress-ring{display:inline-flex;flex-direction:column;align-items:center;gap:7px;vertical-align:middle}
