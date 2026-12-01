@@ -40,7 +40,7 @@ const ring: UIProgressRing = document.createElement('ui-progress-ring'); ring.va
 const spark: UISparkline = document.createElement('ui-sparkline'); spark.values = [1, 3, 2, 5];
 const stat: UIStatCard = document.createElement('ui-stat-card'); stat.value = '42';
 const table: UIDataTable = document.createElement('ui-data-table');
-table.data = [{ title: 'Atlas' }]; table.columns = [{ key: 'title', label: 'Title' }];
+table.data = [{ title: 'Atlas' }]; table.columns = [{ key: 'title', label: 'Title', sortValue: (row) => row.title }];
 table.setFilter('Atlas'); table.go(1);
 const tree: UITreeView = document.createElement('ui-tree-view');
 tree.data = [{ id: 'root', label: 'Root', children: [{ id: 'child', label: 'Child' }] }];
