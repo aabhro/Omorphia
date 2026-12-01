@@ -308,6 +308,7 @@ await test('tree view normalizes null rows, IDs, and labels',()=>{
   {id:'duplicate',label:'First',children:[{id:'duplicate',label:'Nested'}]},
   {id:'duplicate',label:'Second'}
  ];
+ el.expanded=['duplicate'];
  const ids=el.visibleNodes().map(({node})=>node.id);
  assert.equal(new Set(ids).size,3,'duplicate external IDs are normalized to stable unique keys');
  el.data=[
