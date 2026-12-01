@@ -166,7 +166,7 @@ These may be reconsidered after v2 based on real usage, but they are not v2 rele
 - [x] Add automated Chromium, Firefox, and WebKit coverage for representative navigation/data interactions. Manual Safari, mobile, assistive-technology, and version-specific verification remains part of the release gate.
 - [x] Add shared lifecycle cleanup and focus primitives with listener, observer, timer, animation-frame, abort, and focus regression tests. The command palette's shared global hotkey listener now uses the lifecycle scope. Broader component adoption remains in progress.
 - [x] Add performance checks for startup, widget registration, bundle size, large data, and repeated mount/unmount. The build records raw, gzip, and Brotli artifact sizes. Measurements are synthetic regression checks, not field-performance claims.
-- [x] Harden client-side TOTP configuration and input validation: strict Base32 decoding, bounded verification drift, allowed algorithms, supported timestamp range, and recovery-code API constraints.
+- [x] Harden client-side TOTP configuration and input validation: strict Base32 decoding, bounded verification drift, allowed algorithms, and supported timestamp range.
 - [ ] Review authentication and rich-text security boundaries, including backend replay prevention, atomic recovery-code consumption, WebAuthn challenge/origin verification, and rich-text editing/sanitization behavior.
 
 **Exit gate:** all blocking accessibility, functional, and cross-browser defects are resolved or explicitly documented as unsupported.

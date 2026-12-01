@@ -383,7 +383,10 @@ await t('custom time picker supports 12-hour mode and hidden form value', () => 
   picker.input.dispatchEvent(new w.Event('input', { bubbles: true }));
   assert.equal(picker.input.getAttribute('aria-invalid'), 'true');
   picker.input.dispatchEvent(new w.Event('change', { bubbles: true }));
-  assert.equal(picker.input.value, '3:45 PM', 'invalid text restores the last valid time on commit');
+  assert.equal(picker.input.value, '25:90', 'invalid text remains visible so the user can correct it');
+  assert.equal(picker.value, '', 'invalid drafts do not become a valid public value');
+  assert.equal(picker.hiddenValue.value, '', 'invalid drafts are excluded from submission');
+  assert.equal(picker.checkValidity(), false);
   picker.show();
   assert.equal(picker.open, true, 'time picker opens through its shared popover');
   assert.equal(picker.popoverElement.panel.hasAttribute('data-open'), true);
