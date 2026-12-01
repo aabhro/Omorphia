@@ -94,6 +94,7 @@ CDN URLs remain version-pinned. Do not use an @v1.5.0 CDN URL expecting v2-only 
 ## Reliability behavior refinements
 
 - Split-panel pointer resizing tracks one pointer. Pointer cancellation and host disconnection roll back to the last committed size. Only a completed gesture is persisted and emits `ui-change`.
+- Time-picker invalid drafts remain visible and are excluded from form submission. Pointer cancellation and host disconnection restore the time and validity state from before a dial drag.
 - Tree nodes receive unique IDs when input data contains duplicates. Programmatic moves reject missing nodes, self/descendant moves, disabled sources, and disabled targets.
 - Client-side TOTP helpers validate Base32 encoding, supported digest algorithms, digit/period ranges, timestamp bounds, and a capped verification drift window. The application server remains responsible for one-time challenge consumption, replay prevention, rate limiting, and atomic recovery-code use.
 
