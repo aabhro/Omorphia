@@ -125,6 +125,7 @@ try {
 
   await page.locator('#idx').evaluate((tree) => tree.select('ui-stat-card'));
   assert.ok(await page.locator('.component-page .ui-stat-card__value').isVisible());
+  assert.equal(await page.locator('.component-page ui-stat-card').evaluate((element) => getComputedStyle(element).display), 'flex');
   await page.screenshot({ path: resolve(output, 'stat-card-dark.png'), fullPage: true, animations: 'disabled' });
 
   await page.locator('#idx').evaluate((tree) => tree.select('ui-breadcrumbs'));
