@@ -35,8 +35,9 @@ await t('picker showcase is transparent and control edges are restrained', () =>
   assert.match(forms, /\.ui-time-field/);
   assert.match(advanced, /ui-time-picker\{display:inline-block/);
   assert.match(showcase, /\.picker-demo-frame\s*\{[^}]*background:\s*transparent/);
-  assert.match(tokens, /--ui-control-border:rgb\(245 245 245 \/ \.12\)/);
-  assert.match(tokens, /--ui-edge-tl-alpha:\.36/);
+  assert.match(tokens, /--ui-control-border:rgb\(245 245 245 \/ \.08\)/);
+  assert.match(tokens, /--ui-control-border-focus:rgb\(245 245 245 \/ \.14\)/);
+  assert.doesNotMatch(tokens, /--ui-edge-/);
 });
 await t('command palette has no exterior border', () => {
   const advanced = readFileSync('src/css/advanced.css', 'utf8');
@@ -53,17 +54,16 @@ await t('showcase code blocks follow the active theme', () => {
     assert.ok(rule.includes('color: var(--ui-text)'), selector + ' uses the active theme text');
   }
 });
-await t('decorative perimeter outlines are omitted', () => {
-  const edge = readFileSync('src/css/edge.css', 'utf8');
-  for (const selector of ['.ui-alert', '.ui-badge', '.ui-card', '.ui-avatar', '.ui-sidebar-panel', '.ui-tabs-list', '.ui-page-btn', '.ui-collapsible', '.ui-progress']) {
-    assert.equal(edge.includes(selector), false, selector);
-  }
+await t('control outlines stay subtle and floating surfaces stay borderless', () => {
+  const sources = ['src/css/tokens.css', 'src/css/base.css', 'src/css/button.css', 'src/css/forms.css', 'src/css/advanced.css', 'src/css/feedback.css'].map((path) => readFileSync(path, 'utf8')).join('\n');
+  assert.doesNotMatch(sources, /--ui-edge-|\.ui-edge|ui-edge--/);
+  assert.match(sources, /--ui-control-border/);
+  assert.match(sources, /--ui-control-border-focus/);
   const containers = readFileSync('src/css/containers.css', 'utf8');
   assert.match(containers, /\.ui-card\{[^}]*border:0;border-radius:0/);
   assert.match(containers, /\.ui-avatar\{[^}]*border-radius:4px/);
   const sidebar = readFileSync('src/js/components/sidebar.js', 'utf8');
   assert.match(sidebar, /class: 'ui-sidebar-panel'/);
-  assert.doesNotMatch(sidebar, /ui-sidebar-panel ui-edge/);
   const advanced = readFileSync('src/css/advanced.css', 'utf8');
   assert.match(advanced, /\.ui-sidebar-panel\{[^}]*border:0/);
   assert.doesNotMatch(advanced, /ui-sidebar-panel::before/);
@@ -448,17 +448,13 @@ await t('floating morph and overlay surfaces avoid visible borders', () => {
   assert.match(readFileSync('src/js/components/popover.js', 'utf8'), /morphSurface\(this\.trigger/);
 });
 
-await t('directional border illumination remains part of the build', () => {
-  const css = readFileSync('src/css/edge.css', 'utf8');
-  assert.match(css, /--ui-edge-tl-alpha/);
-  assert.match(css, /--ui-edge-br-alpha/);
-  assert.match(css, /max-resolution:\s*1\.25dppx/);
-  assert.match(css, /radial-gradient\(115% 145% at 0% 0%/, 'primary spotlight stays at the top-left corner');
-  assert.match(css, /radial-gradient\(120% 150% at 100% 100%/, 'secondary spotlight stays dimmer at the bottom-right corner');
-  assert.match(css, /-webkit-mask-composite:\s*xor/);
-  assert.match(css, /radial-gradient\(115% 145% at 0% 0%/, 'spotlight illumination stays concentrated at the leading corner');
-  const tokens = readFileSync('src/css/tokens.css', 'utf8');
-  assert.match(tokens, /--ui-edge-base-alpha:0;/, 'the uniform outline wash stays disabled');
+await t('directional illumination is removed from the source and build', () => {
+  const css = readFileSync('dist/omorphia.css', 'utf8');
+  const build = readFileSync('scripts/build.mjs', 'utf8');
+  assert.doesNotMatch(css, /--ui-edge-|\.ui-edge|ui-edge--/);
+  assert.doesNotMatch(build, /['"]edge['"]/);
+  assert.match(build, /const core = \['tokens', 'base'\]/);
+  assert.match(css, /--ui-control-border:rgb\(245 245 245 \/ \.08\)/);
 });
 await t('ui-icon renders bundled Lucide svg', () => { const c = mount('<ui-icon name="search"></ui-icon><ui-icon name="home"></ui-icon>'); assert.equal(c.querySelectorAll('svg path, svg circle').length > 1, true); assert.ok(c.querySelectorAll('svg').length === 2); });
 await t('ui-button variants, loading, disabled, icon-only', async () => {
