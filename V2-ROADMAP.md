@@ -56,7 +56,7 @@ The initial copy component added approximately 0.2 kB of CSS and 3.0 kB of JavaS
 
 ## Phase 1: core architecture and shared primitives
 
-- [ ] Define a consistent custom-element lifecycle and cleanup pattern.
+- [x] Define a shared lifecycle scope and cleanup pattern for component-owned resources.
 - [ ] Standardize public event naming, event detail shapes, bubbling, composition, and cancellation.
 - [ ] Consolidate DOM, event, focus, keyboard, floating-layer, validation, timing, and theme helpers where duplication is demonstrated.
 - [ ] Define component-level form behavior, including labels, names, disabled/required state, validity, reset, and form submission.
@@ -155,7 +155,7 @@ New components are proposals until their API and implementation pass review. Eac
 - [ ] Test reduced motion, high zoom, narrow viewports, touch input, and contrast.
 - [ ] Add automated accessibility checks and documented manual assistive-technology checks.
 - [ ] Test Chromium, Firefox, and WebKit for supported browser APIs.
-- [x] Add shared lifecycle cleanup and focus primitives with listener/observer/abort and focus regression tests. Timer, animation-frame, and component-level adoption coverage remains in progress.
+- [x] Add shared lifecycle cleanup and focus primitives with listener, observer, timer, animation-frame, abort, and focus regression tests. The command palette's shared global hotkey listener now uses the lifecycle scope. Broader component adoption remains in progress.
 - [ ] Add performance checks for startup, registration, bundle size, large data, and repeated mount/unmount.
 - [ ] Review authentication and rich-text security boundaries.
 
