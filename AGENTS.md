@@ -48,7 +48,7 @@ Do not write raw `<button>`, `<input>`, `<textarea>`, `<select>`, `<option>`, or
 
 Native primitives are permitted only inside Omorphia's own custom-element implementation where needed for browser text editing, keyboard access, or form submission. Do not copy those internal primitives into app markup. Static semantic structure and documented layout classes remain acceptable for non-interactive content.
 
-Floating surfaces have **no visible borders**. Do not add borders or outlines to menus, dropdowns, popovers, command panels, search panels, tooltips, drawers, or date/time panels. Use spacing, contrast, layering, and restrained shadow for separation. Buttons and input controls may use their established border tokens. Reuse the shared trigger-to-surface morph for popovers/dropdowns/select/date/time pickers. Keep accordion exit behavior and reduced-motion handling intact.
+Floating surfaces have **no visible borders**. Do not add borders or outlines to menus, dropdowns, popovers, command panels, search panels, tooltips, drawers, or date/time panels. Use spacing, contrast, layering, and restrained shadow for separation. Buttons and input controls use thin, low-contrast theme-aware border tokens. Keep borders barely perceptible at rest and only slightly stronger on focus. Reuse the shared trigger-to-surface morph for popovers/dropdowns/select/date/time pickers. Keep accordion exit behavior and reduced-motion handling intact.
 
 ## Design-style choice
 
@@ -69,7 +69,7 @@ For Modernimal-based apps, ask the user to choose or approve an accent color bef
 - `src/css/` and `src/js/` are the source of truth. `scripts/build.mjs` generates the distribution files in `dist/`. Never hand-edit generated `dist/` files. Regenerate them with the build command when source changes require distribution updates.
 - `index.html` is the component showcase. Showcase-only styles and behavior belong in `showcase/`, not in the library source unless they are part of the public component implementation.
 - Keep the public custom-element names, attributes, events, slots, methods, theming tokens, and documented behavior stable. Treat changes to them as API changes and update documentation and tests.
-- Preserve Omorphia's signature directional edge illumination: a brighter top-left light and a dimmer bottom-right reflection, masked to the edge. Do not replace it with a generic full outline, permanent glow, or unrelated border effect.
+- Use restrained, theme-aware control outlines. Resting borders should have only slight contrast against their surfaces, with no gray-colored border treatment. Do not add directional highlights, gradient-masked edges, animated perimeter effects, illumination, or glow.
 - Keep the library's framework-free browser usage and CDN bundles working. Consider both the classic global API and ES module entry points when changing public JavaScript.
 - Update focused tests and relevant showcase examples when behavior changes. Avoid unrelated refactors, speculative features, and generated documentation filler.
 - Keep accessibility, keyboard behavior, focus management, reduced motion, responsive layouts, and light/dark theme consistency intact.
