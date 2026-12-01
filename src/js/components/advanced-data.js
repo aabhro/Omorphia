@@ -70,7 +70,7 @@ export class UIDataTable extends HTMLElement {
   }
   get data() { return this._data || []; }
   get rowKey() { return attr(this, 'row-key', '').trim(); }
-  rowIdentity(row, index) {
+  _rowIdentity(row, index) {
     const value = this.rowKey ? row?.[this.rowKey] : null;
     return value == null || value === '' ? 'index:' + index : 'key:' + String(value);
   }
@@ -78,7 +78,7 @@ export class UIDataTable extends HTMLElement {
     this._data = Array.isArray(value) ? value.slice() : [];
     this._page = 1;
     if (this.rowKey) {
-      const valid = new Set(this._data.map((row, index) => this.rowIdentity(row, index)));
+      const valid = new Set(this._data.map((row, index) => this._rowIdentity(row, index)));
       this._selected = new Set([...this._selected].filter((key) => valid.has(key)));
     } else this._selected.clear();
     this.render();
@@ -184,7 +184,7 @@ export class UIDataTable extends HTMLElement {
         });
         checkbox.addEventListener('ui-change', (event) => {
           event.detail.checked ? this._selected.add(rowIdentity) : this._selected.delete(rowIdentity);
-          emit(this, 'ui-selection-change', { rows: this.selectedRows, keys: [...this._selected] });
+          emit(this, 'ui-selection-change', { rows: this.selectedRows });
         });
         cells.push(h('td', { class: 'ui-table-select-cell' }, checkbox));
       }
