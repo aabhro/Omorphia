@@ -116,7 +116,12 @@ export class UIDataTable extends HTMLElement {
         return String(left).localeCompare(String(right), undefined, { numeric: true, sensitivity: 'base' });
       };
       rows.sort((a, b) => {
-        const result = compare(valueFor(a.row), valueFor(b.row));
+        const left = valueFor(a.row), right = valueFor(b.row);
+        if (left == null || right == null) {
+          if (left == null && right == null) return a.index - b.index;
+          return left == null ? 1 : -1;
+        }
+        const result = compare(left, right);
         return result ? result * direction : a.index - b.index;
       });
     }
