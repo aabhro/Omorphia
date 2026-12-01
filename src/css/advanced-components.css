@@ -1,5 +1,15 @@
 /* Advanced input, data, layout, and workflow components. All colors resolve through the active Omorphia theme. */
 
+/* Breadcrumb navigation */
+ui-breadcrumbs{display:block;min-width:0;color:var(--ui-text);font-family:var(--ui-font)}
+ui-breadcrumbs[hidden]{display:none}
+.ui-breadcrumbs__list{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0;padding:0;list-style:none}
+.ui-breadcrumbs__item{min-width:0;color:var(--ui-text-muted);font-size:var(--ui-text-sm)}
+.ui-breadcrumbs__link{color:var(--ui-text-muted);text-decoration:none;transition:color var(--ui-duration-fast) var(--ui-ease)}
+.ui-breadcrumbs__link:hover{color:var(--ui-text)}
+.ui-breadcrumbs__current{color:var(--ui-text);font-weight:550}
+.ui-breadcrumbs__separator{color:var(--ui-text-faint);font-size:var(--ui-text-xs);user-select:none}
+
 /* Compact data visualization. All surfaces and lines follow the active theme. */
 .ui-progress-ring{display:inline-flex;flex-direction:column;align-items:center;gap:7px;vertical-align:middle}
 .ui-progress-ring__track{position:relative;display:grid;place-items:center;width:var(--ui-progress-size,64px);height:var(--ui-progress-size,64px);border-radius:50%;background:conic-gradient(var(--ui-text) var(--ui-progress-value,0%),var(--ui-surface-3) 0)}
