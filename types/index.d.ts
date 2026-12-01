@@ -37,7 +37,7 @@ export class UIAccordionItem extends HTMLElement { open:boolean; show():void; hi
 export class UIMenuItem extends HTMLElement {}
 
 export interface ComboboxOption { value: string; label?: string; text?: string; description?: string; disabled?: boolean; [key: string]: unknown; }
-export interface DataTableColumn<T = Record<string, unknown>> { key: keyof T | string; label?: string; sortable?: boolean; format?: (value: unknown, row: T) => string | number | Node; }
+export interface DataTableColumn<T = Record<string, unknown>> { key: keyof T | string; label?: string; sortable?: boolean; sortValue?: (row: T) => string | number | boolean | Date | null; format?: (value: unknown, row: T) => string | number | Node; }
 export interface TreeNode { id: string; label: string; icon?: string; count?: number; disabled?: boolean; children?: TreeNode[]; }
 export interface TourStep { selector?: string; title?: string; description?: string; }
 export interface OAuthCode { provider: string; code: string; scope?: string; session?: unknown; }
