@@ -126,7 +126,6 @@ export class UIDateRangePicker extends HTMLElement {
     this.hiddenEnd.name = this.disabled || !valid ? '' : this.fieldName('end');
     this.hiddenStart.value = this.start;
     this.hiddenEnd.value = this.end;
-    const valid = this.checkValidity();
     this.setAttribute('aria-label', this.getAttribute('label') || 'Date range');
     this.setAttribute('aria-invalid', String(!valid));
     syncValidityProxy(this.validityProxy, { disabled: this.disabled, required: this.required, value: !!(this.start && this.end), valid, message: 'Choose a valid date range.' });

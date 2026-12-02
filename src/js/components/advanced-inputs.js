@@ -1096,7 +1096,7 @@ export class UIRichTextEditor extends HTMLElement {
     const valid = this.checkValidity();
     this.editor.setAttribute('aria-invalid', String(!valid));
     syncValidityProxy(this.validityProxy, { disabled: this.disabled, required: bool(this, 'required'), value: !!this.textContentValue.trim(), valid, message: 'Enter some text.' });
-    if (notify { emit(this, 'ui-input', { value: this.value }); emit(this, 'ui-change', { value: this.value }); }
+    if (notify) { emit(this, 'ui-input', { value: this.value }); emit(this, 'ui-change', { value: this.value }); }
   }
 }
 define('ui-rich-text-editor', UIRichTextEditor);
