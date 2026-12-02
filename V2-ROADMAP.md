@@ -154,9 +154,9 @@ These may be reconsidered after v2 based on real usage, but they are not v2 rele
 - [x] Ensure current component CSS consumes semantic theme tokens. The audit rejects fixed palette colors outside the token source and the intentional color-spectrum visualization.
 - [x] Support dark, light, auto, custom root themes, and scoped component themes through semantic tokens and nested floating-surface theme synchronization. Real-browser visual comparison remains manual.
 - [x] Keep component-level tokens scoped to actual customization needs; shared surface, text, border, motion, spacing, and radius contracts remain semantic.
-- [ ] Establish consistent density and sizing options.
-- [ ] Normalize border, radius, hover, pressed, disabled, selected, invalid, and focus states.
-- [ ] Normalize motion durations and easing, including reduced-motion behavior.
+- [x] Establish a shared sizing scale with 32/40/44px control heights, icon sizes, spacing, typography, and radius tokens. Components expose size variants where the concept fits. No universal density attribute is added: tables, editors, charts, trees, and form controls have different meaningful density dimensions; the documented policy avoids a misleading global switch.
+- [x] Define shared semantic tokens and baseline state patterns for borders, radius, hover, pressed, disabled, selected, invalid, and focus. Theme/lifecycle guards cover token use and representative component states. Final per-component state/contrast comparison remains a manual visual gate.
+- [x] Normalize ordinary transition/animation durations and easing through semantic tokens, including progress, indeterminate, spin, shimmer, skeleton, and live-status pulse. Global reduced-motion overrides are retained and audited; per-component reduced-motion behavior remains in the manual checklist.
 - [x] Verify floating surfaces use opaque theme-aware surfaces without visible exterior borders through source guards and visual regression tests.
 - [x] Add token and theme regression tests for dark/light scope propagation, nested floating surfaces, neutral surfaces, and restrained focus treatments.
 
