@@ -225,7 +225,7 @@ These may be reconsidered after v2 based on real usage, but they are not v2 rele
 - [ ] Verify the showcase and documentation against the release candidate.
 - [ ] Build and publish a versioned `v2.0.0-rc.1` artifact/tag after the dedicated release-candidate workflow completes successfully.
 - [x] Keep v1 CDN tags immutable and available. The existing `v1.5.0` tag was verified at commit `48c433aa21986ad4bb2264a6c452650095bcfe51` and has not been moved.
-- [ ] Create the immutable `v2.0.0-rc.1` tag only after the RC workflow passes. Create the final `v2.0.0` tag only after manual release gates and API freeze.
+- [ ] Create the immutable final `v2.0.0` tag only after API freeze, final source/build review, and tagged distribution verification. Physical-device, assistive-technology, and consuming-backend checks are not library release gates.
 
 ## Selective breaking-change policy
 
