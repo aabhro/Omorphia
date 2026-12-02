@@ -125,13 +125,13 @@ export class UICombobox extends HTMLElement { data: ComboboxOption[]; source: ((
 export class UIMultiSelect extends UISelect { removeValue(value: string): void; }
 export class UINumberInput extends HTMLElement { value: number; readonly min: number; readonly max: number; readonly step: number; disabled: boolean; stepBy(direction: -1 | 1): void; focus(options?: FocusOptions): void; }
 export class UIOtpInput extends HTMLElement { value: string; readonly length: number; disabled: boolean; setValue(value: string, notify?: boolean): void; focus(options?: FocusOptions): void; }
-export class UIRichTextEditor extends HTMLElement { value: string; readonly textContentValue: string; get readonly(): boolean; getHTML(): string; setLink(url: string): boolean; exec(command: string, value?: string): boolean; focus(options?: FocusOptions): void; }
+export class UIRichTextEditor extends HTMLElement { value: string; disabled: boolean; readonly textContentValue: string; get readonly(): boolean; getHTML(): string; setLink(url: string): boolean; exec(command: string, value?: string): boolean; focus(options?: FocusOptions): void; }
 export class UIBreadcrumbs extends HTMLElement { items: Array<{ label: string; href?: string; current?: boolean }>; }
 export class UIProgressRing extends HTMLElement { value: number; max: number; }
 export class UISparkline extends HTMLElement { values: number[]; }
 export class UIStatCard extends HTMLElement { value: string; }
 export class UIDataTable<T = Record<string, unknown>> extends HTMLElement { data: T[]; columns: DataTableColumn<T>[]; readonly page: number; readonly pageSize: number; readonly selectedRows: T[]; readonly rowKey: string; go(page: number): void; setFilter(query: string): void; setColumnVisible(key: string, visible: boolean): boolean; }
-export class UITreeView extends HTMLElement { data: TreeNode[]; expanded: string[]; value: string[]; readonly maxVisibleNodes: number; visibleNodes(): Array<{ node: TreeNode; parent: TreeNode | null; siblings: TreeNode[]; depth: number; index: number }>; find(id: string): { node: TreeNode; parent: TreeNode | null; siblings: TreeNode[] } | null; toggle(id: string): void; select(id: string): void; move(sourceId: string, targetId: string): boolean; focus(options?: FocusOptions): void; }
+export class UITreeView extends HTMLElement { data: TreeNode[]; expanded: string[]; value: string[]; readonly maxVisibleNodes: number; visibleNodes(): Array<{ node: TreeNode; parent: TreeNode | null; siblings: TreeNode[]; depth: number; index: number }>; find(id: string): { node: TreeNode; parent: TreeNode | null; siblings: TreeNode[] } | null; toggle(id: string): void; select(id: string): boolean; move(sourceId: string, targetId: string): boolean; focus(options?: FocusOptions): void; }
 export class UISplitPanel extends HTMLElement { ratio: number; }
 export class UIStep extends HTMLElement {}
 export class UIStepper extends HTMLElement { readonly index: number; value: string; go(index: number): boolean; nextStep(): boolean; previous(): boolean; }
@@ -140,7 +140,7 @@ export class UITimeline extends HTMLElement {}
 export class UIRating extends HTMLElement { value: number; readonly max: number; readonly disabled: boolean; setValue(value: number, notify?: boolean): boolean; }
 export class UISkeleton extends HTMLElement {}
 export class UIEmptyState extends HTMLElement {}
-export class UITour extends HTMLElement { steps: TourStep[]; readonly open: boolean; start(index?: number): boolean; nextStep(): void; previous(): void; end(reason?: string): void; }
+export class UITour extends HTMLElement { steps: TourStep[]; readonly open: boolean; start(index?: number): boolean; nextStep(): boolean; previous(): boolean; end(reason?: string): void; }
 
 export interface ShortcutOptions {
   isMac?: boolean;
