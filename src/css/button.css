@@ -10,7 +10,7 @@ ui-button{display:inline-flex;vertical-align:middle}ui-button[block]{display:fle
 .ui-btn--icon{width:var(--ui-h-md);padding:0;border-color:transparent}.ui-btn--icon.ui-btn--sm{width:var(--ui-h-sm)}.ui-btn--icon.ui-btn--lg{width:var(--ui-h-lg)}.ui-btn--icon>ui-icon{margin:0}
 .ui-btn:focus-visible{outline:none;color:var(--ui-text)}.ui-btn--icon:focus-visible{outline:none;background:var(--ui-hover)}
 .ui-btn:disabled,.ui-btn[aria-disabled="true"]{opacity:.42;cursor:not-allowed;transform:none;box-shadow:none}.ui-btn:disabled:hover{background:var(--_bg)}
-.ui-btn.is-loading{color:transparent;pointer-events:none}.ui-btn.is-loading>*{opacity:0}.ui-btn.is-loading::after{content:"";position:absolute;inset:0;margin:auto;width:14px;height:14px;border-radius:50%;border:1.5px solid var(--_fg);border-right-color:transparent;animation:ui-spin 700ms linear infinite}
+.ui-btn.is-loading{color:transparent;pointer-events:none}.ui-btn.is-loading>*{opacity:0}.ui-btn.is-loading::after{content:"";position:absolute;inset:0;margin:auto;width:14px;height:14px;border-radius:50%;border:1.5px solid var(--_fg);border-right-color:transparent;animation:ui-spin var(--ui-duration-spin) linear infinite}
 @keyframes ui-spin{to{transform:rotate(360deg)}}
 .ui-btn-group{display:inline-flex;align-items:center;gap:0;padding:2px;border:1px solid var(--ui-border);border-radius:999px}
 .ui-btn-group>.ui-btn,.ui-btn-group>ui-button>.ui-btn{height:calc(var(--ui-h-md) - 4px);border:0;border-radius:999px;box-shadow:none}
