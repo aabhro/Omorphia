@@ -453,6 +453,7 @@ await test('split panel collapses vertically at a narrow container width',()=>{
  el._updateCollapsedLayout(false);
  assert.equal(el.dataset.direction,'horizontal');
  assert.equal(el.hasAttribute('data-collapsed'),false);
+ el.getBoundingClientRect=()=>({width:800,height:100,left:0,top:0});
  el.remove();
  el.connectedCallback();
  assert.equal(el.separator.getAttribute('aria-orientation'),'vertical','reconnection restores the configured direction');
