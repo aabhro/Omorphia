@@ -133,26 +133,30 @@ await test('date picker has grid-cell semantics and tolerates an unavailable loc
 });
 
 await test('date picker restores its initial value on form reset and reconnect', async () => {
-  const root = mount('<form><ui-date-picker name="release" value="2026-11-20"></ui-date-picker></form>');
-  const form = root.querySelector('form'), picker = root.querySelector('ui-date-picker');
+  const form = d.createElement('form');
+  form.innerHTML = '<ui-date-picker name="release" value="2026-11-20"></ui-date-picker>';
+  mount(form);
+  const picker = form.querySelector('ui-date-picker');
   picker.value = '2026-11-22';
   assert.equal(picker.hiddenValue.value, '2026-11-22');
   form.reset();
   await Promise.resolve();
   assert.equal(picker.value, '2026-11-20');
   assert.equal(picker.hiddenValue.value, '2026-11-20');
-  root.remove();
-  d.body.append(root);
+  form.remove();
+  d.body.append(form);
   picker.value = '2026-11-23';
   form.reset();
   await Promise.resolve();
   assert.equal(picker.value, '2026-11-20', 'reconnected date pickers rebind their form reset listener');
-  root.remove();
+  form.remove();
 });
 
 await test('date range restores both endpoints on form reset', async () => {
-  const root = mount('<form><ui-date-range-picker name="period" start="2026-03-10" end="2026-03-18"></ui-date-range-picker></form>');
-  const form = root.querySelector('form'), range = root.querySelector('ui-date-range-picker');
+  const form = d.createElement('form');
+  form.innerHTML = '<ui-date-range-picker name="period" start="2026-03-10" end="2026-03-18"></ui-date-range-picker>';
+  mount(form);
+  const range = form.querySelector('ui-date-range-picker');
   range.value = { start: '2026-04-01', end: '2026-04-08' };
   assert.equal(range.hiddenStart.value, '2026-04-01');
   form.reset();
@@ -160,7 +164,7 @@ await test('date range restores both endpoints on form reset', async () => {
   assert.deepEqual({ ...range.value }, { start: '2026-03-10', end: '2026-03-18' });
   assert.equal(range.hiddenStart.value, '2026-03-10');
   assert.equal(range.hiddenEnd.value, '2026-03-18');
-  root.remove();
+  form.remove();
 });
 
 await test('tag input restores its pre-connection value on form reset', async () => {
@@ -168,7 +172,7 @@ await test('tag input restores its pre-connection value on form reset', async ()
   tags.setAttribute('name', 'topics');
   tags.value = ['design', 'systems'];
   form.append(tags);
-  d.body.append(form);
+  mount(form);
   tags.value = ['release'];
   assert.deepEqual(Array.from(tags.value), ['release']);
   form.reset();
