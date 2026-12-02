@@ -274,8 +274,13 @@ await test('time picker restores its initial value on form reset',async()=>{
  root.remove();
 });
 await test('color picker number input and OTP restore their initial values on form reset',async()=>{
- const root=mount('<form><ui-color-picker name="accent" value="#b58bbf"></ui-color-picker><ui-number-input name="count" value="5"></ui-number-input><ui-otp-input name="code" length="6" value="123456"></ui-otp-input></form>');
- const form=root.querySelector('form'),color=root.querySelector('ui-color-picker'),number=root.querySelector('ui-number-input'),otp=root.querySelector('ui-otp-input');
+ const root=mount('<form><ui-color-picker name="accent" value="#b58bbf"></ui-color-picker><ui-number-input name="count" value="5"></ui-number-input></form>');
+ const form=root.querySelector('form'),color=root.querySelector('ui-color-picker'),number=root.querySelector('ui-number-input');
+ const otp=new O.UIOtpInput();
+ otp.setAttribute('name','code');
+ otp.setAttribute('length','6');
+ otp.value='123456';
+ form.append(otp);
  color.value='#d4d4d4';number.value=8;otp.value='654321';
  assert.equal(color.formValue.value,'#d4d4d4');
  assert.equal(number.hiddenValue.value,'8');
