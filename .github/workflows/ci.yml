@@ -57,13 +57,3 @@ jobs:
             git commit -m "build: refresh distribution files"
             git push origin HEAD:main
           fi
-      - name: Create the matching version tag
-        run: |
-          VERSION="$(node -p "require('./package.json').version")"
-          TAG="v$VERSION"
-          if git rev-parse "refs/tags/$TAG" >/dev/null 2>&1; then
-            echo "$TAG already exists; leaving it unchanged."
-          else
-            git tag "$TAG"
-            git push origin "$TAG"
-          fi
