@@ -48,7 +48,7 @@ The helper does not decide whether a credential is trusted. The response is untr
 
 ## Other authentication flows
 
-TOTP comparisons and recovery-code helpers in this package are convenience primitives, not session authorities. The backend must verify OTPs, use constant-time comparison where applicable, rate-limit attempts, atomically mark codes as consumed, prevent TOTP replay within the accepted time step, hash recovery codes with a suitable password-hashing or keyed-hash design, and rotate recovery material after use. OAuth PKCE state validation in the browser does not replace provider token signature, issuer, audience, nonce, redirect URI, code verifier, replay, and session verification on the server.
+TOTP comparisons and recovery-code helpers in this package are convenience primitives, not session authorities. The backend must verify OTPs, use constant-time comparison where applicable, rate-limit attempts, atomically mark codes as consumed, prevent TOTP replay within the accepted time step, hash recovery codes with a suitable password-hashing or keyed-hash design, and rotate recovery material after use. The browser OAuth helper validates single-use state, expiry, duplicate callback parameters, bounded nonce records, and an optional exact authorization-response issuer configured through `issuer`. It preserves the response `iss` and nonce in the callback payload for the exchange endpoint. This does not replace provider token signature, issuer, audience, nonce, redirect URI, code verifier, replay, and session verification on the server.
 
 ## References
 
