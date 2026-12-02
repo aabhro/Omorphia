@@ -252,6 +252,13 @@ await test('multi-select groups options and removes external chips',()=>{
  const el=mount('<ui-multi-select name="topics"><ui-option value="design" group="Work">Design</ui-option><ui-option value="code" group="Work">Code</ui-option></ui-multi-select>').querySelector('ui-multi-select');
  el.choose(el.options[0]);el.choose(el.options[1]);assert.deepEqual(Array.from(el.value),['design','code']);assert.equal(el.chipBar.querySelectorAll('.ui-multi-chip').length,2);
  assert.equal(el.chipBar.closest('button'),null);assert.ok(el.list.querySelector('.ui-select-group'));el.chipBar.querySelector('button').click();assert.deepEqual(Array.from(el.value),['code']);
+ el.disabled=true;
+ assert.equal(el.chipBar.querySelector('button').disabled,true,'selected chip controls follow the parent disabled state');
+ assert.equal(el.removeValue('code'),false,'disabled multi-selects reject chip removal');
+ assert.deepEqual(Array.from(el.value),['code']);
+ el.disabled=false;
+ assert.equal(el.removeValue('code'),true,'enabled multi-selects expose a successful removal result');
+ assert.deepEqual(Array.from(el.value),[]);
 });
 await test('number input clamps limits and precision',()=>{
  const el=mount('<ui-number-input value="1.5" min="0" max="2" step="0.25" precision="2"></ui-number-input>').querySelector('ui-number-input');
