@@ -171,6 +171,7 @@ const requestForExchange = await O.oauth.buildAuthorizationUrl('discord', {
   scope: 'openid profile'
 });
 const exchangeNonce = new URL(requestForExchange.url).searchParams.get('nonce');
+assert.equal(requestForExchange.issuer, 'https://issuer.example.test');
 let postedExchange = null;
 w.fetch = async (url, options) => {
   postedExchange = { url, options };
