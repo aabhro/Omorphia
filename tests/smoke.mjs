@@ -213,6 +213,32 @@ await t('custom range supports keyboard input, bounds, and form values', () => {
   range.track.dispatchEvent(new w.KeyboardEvent('keydown', { key: 'ArrowUp', bubbles: true, cancelable: true }));
   assert.equal(range.value, 10, 'range value is clamped to its maximum');
 });
+await t('select preserves pre-connection values and resets with its owning form', async () => {
+  const form = d.createElement('form');
+  const select = d.createElement('ui-select');
+  select.setAttribute('name', 'region');
+  const alpha = d.createElement('ui-option');
+  alpha.setAttribute('value', 'alpha');
+  alpha.setAttribute('selected', '');
+  alpha.textContent = 'Alpha';
+  const beta = d.createElement('ui-option');
+  beta.setAttribute('value', 'beta');
+  beta.textContent = 'Beta';
+  select.append(alpha, beta);
+  select.value = 'beta';
+  form.append(select);
+  d.body.append(form);
+  assert.equal(select.value, 'beta', 'a value assigned before connection survives initialization');
+  select.value = 'alpha';
+  assert.equal(select.formFields.querySelector('input').value, 'alpha');
+  form.reset();
+  await Promise.resolve();
+  assert.equal(select.value, 'beta', 'reset restores the initial custom-select value');
+  assert.equal(select.formFields.querySelector('input').value, 'beta', 'the hidden form field is synchronized after reset');
+  assert.equal(select.trigger.disabled, false);
+  form.remove();
+});
+
 await t('custom select, multi-select, and combobox keep natural popup sizing and selection states', async () => {
   const c = mount('<ui-select id="region" name="region" value="sin" searchable placeholder="Choose region"><ui-option value="fra" description="Europe">Frankfurt</ui-option><ui-option value="iad">Virginia</ui-option><ui-option value="sin">Singapore</ui-option></ui-select><ui-select id="topics" name="topics" multiple value="a,b"><ui-option value="a">Alpha</ui-option><ui-option value="b">Beta</ui-option><ui-option value="c" description="A new topic">Gamma</ui-option></ui-select><ui-combobox id="combo" min-chars="1" placeholder="Search cities"></ui-combobox>');
   const single = c.querySelector('#region'), multi = c.querySelector('#topics'), combo = c.querySelector('#combo');
