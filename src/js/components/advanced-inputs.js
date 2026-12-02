@@ -308,7 +308,10 @@ define('ui-color-picker', UIColorPicker);
 export class UIFileUpload extends HTMLElement {
   static observedAttributes = ['name', 'accept', 'multiple', 'disabled', 'max-files', 'max-size', 'label', 'capture', 'hint'];
   connectedCallback() {
-    if (this.input) return;
+    if (this.input) {
+      this.attachFormReset();
+      return;
+    }
     this._files = [];
     this.formValue = hiddenField(valueAttr(this, 'name'));
     this.input = h('input', { id: uid('ui-file-native'), type: 'file', class: 'ui-file-native', name: valueAttr(this, 'name'), accept: valueAttr(this, 'accept'), capture: valueAttr(this, 'capture') || null, multiple: bool(this, 'multiple'), disabled: bool(this, 'disabled'), 'aria-label': valueAttr(this, 'label', 'Choose files') });
@@ -326,7 +329,32 @@ export class UIFileUpload extends HTMLElement {
     this.dropZone.addEventListener('drop', (e) => { e.preventDefault(); this.dropZone.classList.remove('is-dragging'); this.addFiles(Array.from(e.dataTransfer?.files || [])); });
     this.dropZone.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); this.openPicker(); } });
     this.replaceChildren(this.dropZone, this.fileList, this.error, this.input, this.formValue);
+    this.attachFormReset();
     this.sync();
+  }
+  attachFormReset() {
+    const form = this.closest('form');
+    if (this._formResetOwner === form) return;
+    if (this._formResetOwner && this._onFormReset) this._formResetOwner.removeEventListener('reset', this._onFormReset);
+    this._formResetOwner = form;
+    this._onFormReset = null;
+    if (!form) return;
+    this._onFormReset = () => Promise.resolve().then(() => {
+      if (this.isConnected) this.formResetCallback();
+    });
+    form.addEventListener('reset', this._onFormReset);
+  }
+  disconnectedCallback() {
+    if (this._formResetOwner && this._onFormReset) this._formResetOwner.removeEventListener('reset', this._onFormReset);
+    this._formResetOwner = null;
+    this._onFormReset = null;
+  }
+  formResetCallback() {
+    this._files = [];
+    if (this.input) this.input.value = '';
+    this.showErrors([]);
+    this.sync();
+    emit(this, 'ui-reset', { files: [] });
   }
   attributeChangedCallback() { if (this.input) this.sync(); }
   get files() { return this._files ? [...this._files] : []; }
