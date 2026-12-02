@@ -129,7 +129,7 @@ const fakeCredential = (registration = true) => {
     userHandle: webauthnBytes(24, 77).buffer
   };
   return {
-    id: 'credential-id',
+    id: credentialId,
     rawId: webauthnBytes(32, 33).buffer,
     type: 'public-key',
     authenticatorAttachment: 'platform',
@@ -198,6 +198,36 @@ assert.equal(await O.passkey.authenticate({
 }).catch(error => error?.code === 'invalid_options'), true, 'unsupported credential transports are rejected');
 assert.equal(await O.passkey.register({ optionsUrl: '/register/options' }).catch(error => error instanceof TypeError), true, 'a verification endpoint is mandatory');
 
+const originalCreate = w.navigator.credentials.create;
+const malformedCredential = fakeCredential(true);
+malformedCredential.id = 'different-credential-id';
+w.navigator.credentials.create = async () => malformedCredential;
+const requestCount = passkeyRequests.length;
+assert.equal(await O.passkey.register({
+  optionsUrl: '/register/options', verifyUrl: '/register/verify', fetch: passkeyFetch
+}).catch(error => error?.code === 'invalid_credential'), true, 'credential.id must match the canonical rawId');
+assert.equal(passkeyRequests.length, requestCount + 1, 'a mismatched credential never reaches the verification endpoint');
+w.navigator.credentials.create = originalCreate;
+
+let observedSignal = null;
+const abortController = new w.AbortController();
+const aborted = await O.passkey.register({
+  optionsUrl: '/register/options', verifyUrl: '/register/verify',
+  signal: abortController.signal,
+  fetch: async (_url, options) => {
+    observedSignal = options.signal;
+    throw new w.DOMException('Request aborted', 'AbortError');
+  }
+}).catch(error => error);
+assert.equal(observedSignal, abortController.signal, 'the injected fetch receives the caller AbortSignal');
+assert.equal(aborted?.name, 'AbortError', 'network cancellation is not converted into a success response');
+
+const offline = new TypeError('Network unavailable');
+assert.equal(await O.passkey.register({
+  optionsUrl: '/register/options', verifyUrl: '/register/verify',
+  fetch: async () => { throw offline; }
+}).catch(error => error), offline, 'network failures remain visible to the caller');
+
 assert.throws(() => O.requestMagicLink('invalid', { url: '/api/magic' }), /valid email/i);
 assert.throws(() => O.verifySecondFactor({ challengeId: 'x' }, { url: '/api/2fa' }), /verification code/i);
 
@@ -249,7 +279,7 @@ const fakeCredential = (registration = true) => {
     userHandle: webauthnBytes(24, 77).buffer
   };
   return {
-    id: 'credential-id', rawId: webauthnBytes(32, 33).buffer, type: 'public-key',
+    id: credentialId, rawId: webauthnBytes(32, 33).buffer, type: 'public-key',
     authenticatorAttachment: 'platform', response,
     getClientExtensionResults: () => ({ credProps: { rk: true } })
   };
