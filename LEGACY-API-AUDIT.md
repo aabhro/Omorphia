@@ -54,6 +54,8 @@ The color picker retains its color spectrum and user-selected swatches by design
 | Range slider | Pointer-specific drag ownership, global-listener cleanup, and rollback on cancel/disconnect |
 | Tour | Missing/hidden target handling, forward/back step scanning, target-removal observation, viewport fallback, listener/observer cleanup, and focus restoration |
 | Date-range picker | Ordered ISO date endpoints, bounds, required/disabled state, form exclusion while invalid |
+| Select | Preserves pre-connection property values and restores the initial value on owning-form reset. Full form-associated validity/fieldset parity remains open |
+| File upload | Resets the native FileList, in-memory file list, hidden status, and validation error with the owning form. File transfer remains application-owned |
 | Virtual list | Fixed-height windowing, overscan, unique item IDs, listbox/option semantics, keyboard navigation, 50,000-row regression |
 | Passkeys | Strict option decoding, RP ID host-bound check, transport and timeout validation, canonical `id`/`rawId` consistency, bounded binary serialization, and byte-safe credential payloads |
 
