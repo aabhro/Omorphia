@@ -62,13 +62,13 @@ export class UIDatePicker extends HTMLElement {
       if (date && this._value) this.view = new Date(date.getFullYear(), date.getMonth(), 1);
     } else if (name === 'min' || name === 'max') {
       const min = parseDate(this.getAttribute('min')), max = parseDate(this.getAttribute('max'));
-      if (this.boundsValid && min && max && min > max) this.view = new Date(min.getFullYear(), min.getMonth(), 1);
-      else if (this.boundsValid) {
+      if (this._boundsValid && min && max && min > max) this.view = new Date(min.getFullYear(), min.getMonth(), 1);
+      else if (this._boundsValid) {
         if (min && yearMonth(this.view) < yearMonth(min)) this.view = new Date(min.getFullYear(), min.getMonth(), 1);
         if (max && yearMonth(this.view) > yearMonth(max)) this.view = new Date(max.getFullYear(), max.getMonth(), 1);
       }
       const current = parseDate(this._value);
-      if (!this.boundsValid || (current && !isDateWithinBounds(current, this.getAttribute('min'), this.getAttribute('max')))) {
+      if (!this._boundsValid || (current && !isDateWithinBounds(current, this.getAttribute('min'), this.getAttribute('max')))) {
         this._value = '';
         this._activeDate = '';
         if (this.getAttribute('value')) this.setAttribute('value', '');
@@ -79,7 +79,7 @@ export class UIDatePicker extends HTMLElement {
   get value() { return this._value || ''; }
   set value(value) {
     const parsed = parseDate(String(value || ''));
-    const valid = this.boundsValid && isDateWithinBounds(parsed, this.getAttribute('min'), this.getAttribute('max')) ? parsed : null;
+    const valid = this._boundsValid && isDateWithinBounds(parsed, this.getAttribute('min'), this.getAttribute('max')) ? parsed : null;
     this._value = valid ? isoDate(valid) : '';
     this._activeDate = this._value;
     if (valid) this.view = new Date(valid.getFullYear(), valid.getMonth(), 1);
@@ -96,14 +96,14 @@ export class UIDatePicker extends HTMLElement {
   set disabled(value) { this.toggleAttribute('disabled', !!value); }
   get required() { return this.hasAttribute('required'); }
   set required(value) { this.toggleAttribute('required', !!value); }
-  get boundsValid() {
+  get _boundsValid() {
     const minRaw = this.getAttribute('min'), maxRaw = this.getAttribute('max');
     const min = parseDate(minRaw), max = parseDate(maxRaw);
     return (!minRaw || !!min) && (!maxRaw || !!max) && (!min || !max || min <= max);
   }
   checkValidity() {
     if (this.disabled) return true;
-    return this.boundsValid && (!this.required || !!this.value) &&
+    return this._boundsValid && (!this.required || !!this.value) &&
       (!this.value || isDateWithinBounds(this.date, this.getAttribute('min'), this.getAttribute('max')));
   }
   reportValidity() {
@@ -117,7 +117,7 @@ export class UIDatePicker extends HTMLElement {
     const iso = isoDate(date);
     const minRaw = this.getAttribute('min'), maxRaw = this.getAttribute('max');
     const min = parseDate(minRaw), max = parseDate(maxRaw);
-    if (!this.boundsValid) return true;
+    if (!this._boundsValid) return true;
     return this.disabled || !isDateWithinBounds(date, min ? isoDate(min) : '', max ? isoDate(max) : '');
   }
   sync() {
@@ -130,8 +130,8 @@ export class UIDatePicker extends HTMLElement {
     this.trigger.setAttribute('aria-expanded', String(this.popoverElement.open));
     const min = parseDate(this.getAttribute('min')), max = parseDate(this.getAttribute('max'));
     const monthValue = yearMonth(this.view);
-    this.prev.disabled = this.disabled || !this.boundsValid || !!(min && monthValue <= yearMonth(min));
-    this.next.disabled = this.disabled || !this.boundsValid || !!(max && monthValue >= yearMonth(max));
+    this.prev.disabled = this.disabled || !this._boundsValid || !!(min && monthValue <= yearMonth(min));
+    this.next.disabled = this.disabled || !this._boundsValid || !!(max && monthValue >= yearMonth(max));
     this.clearButton.disabled = this.disabled || !this.value;
     this.todayButton.disabled = this.disabled || this.isDisabled(new Date());
     this.hiddenValue.name = this.disabled || !this.checkValidity() ? '' : (this.getAttribute('name') || '');
@@ -175,7 +175,7 @@ export class UIDatePicker extends HTMLElement {
     if (this.disabled) return;
     const target = new Date(this.view.getFullYear(), this.view.getMonth() + amount, 1);
     const min = parseDate(this.getAttribute('min')), max = parseDate(this.getAttribute('max'));
-    if (!this.boundsValid) return;
+    if (!this._boundsValid) return;
     if (min && max && min > max) return;
     if (min && yearMonth(target) < yearMonth(min)) return;
     if (max && yearMonth(target) > yearMonth(max)) return;
@@ -186,7 +186,7 @@ export class UIDatePicker extends HTMLElement {
   syncNavigation() {
     if (!this.prev || !this.next) return;
     const min = parseDate(this.getAttribute('min')), max = parseDate(this.getAttribute('max'));
-    const month = yearMonth(this.view), invalidRange = !this.boundsValid || !!(min && max && min > max);
+    const month = yearMonth(this.view), invalidRange = !this._boundsValid || !!(min && max && min > max);
     this.prev.disabled = this.disabled || invalidRange || !!(min && month <= yearMonth(min));
     this.next.disabled = this.disabled || invalidRange || !!(max && month >= yearMonth(max));
   }
