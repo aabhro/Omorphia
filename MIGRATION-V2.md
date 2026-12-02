@@ -108,6 +108,10 @@ These helpers generate or compare codes in the browser. They do not authenticate
 
 For PKCE redirects, the browser validates and consumes the matching state record, rejects malformed or future-dated records, checks the verifier format, and requires a same-origin HTTPS callback URI. It still cannot validate provider token claims or establish an authenticated session. Verify code exchange, issuer, nonce, redirect registration, replay protection, and session creation on the application server.
 
+## Composite form reset behavior
+
+Controls that own a hidden form value restore their initially configured value when their nearest form resets. This includes the select family, date/time/date-range pickers, tag input, combobox, file upload, color picker, number input, OTP input, rich-text editor, and duration input. Reset handling runs after native reset processing, does nothing when the reset event is cancelled, and is removed/rebound as the control disconnects/reconnects. This does not replace the remaining release audit for native `formdata` events, disabled fieldsets, or browser-specific form submission behavior.
+
 ## Browser runtime and server rendering
 
 The JavaScript runtime is browser-only. It extends `HTMLElement`, registers custom elements during module evaluation, and uses browser document APIs. Do not import the full runtime in a server-rendering process. In SSR applications, keep the JavaScript import in a client-only entry or load it after the browser mounts. CSS can be included independently. Do not rely on server-rendered custom-element internals or assume Omorphia hydrates pre-rendered component DOM.
