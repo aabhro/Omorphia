@@ -237,6 +237,17 @@ await test('file upload validates and preserves a valid file on invalid replacem
  assert.equal(one.files[0].name,'first.pdf','a single-file drop keeps the first accepted file');
  assert.match(one.error.textContent,/Only one file can be selected/,'extra dropped files are not silently discarded');
 });
+await test('multi-select restores its selected values on form reset',async()=>{
+ const root=mount('<form><ui-multi-select name="topics" value="design,code"><ui-option value="design">Design</ui-option><ui-option value="code">Code</ui-option><ui-option value="ops">Operations</ui-option></ui-multi-select></form>');
+ const form=root.querySelector('form'),select=root.querySelector('ui-multi-select');
+ select.value=['ops'];
+ assert.deepEqual(Array.from(select.value),['ops']);
+ form.reset();
+ await Promise.resolve();
+ assert.deepEqual(Array.from(select.value),['design','code']);
+ assert.deepEqual(Array.from(select.formFields.querySelectorAll('input'),input=>input.value),['design','code']);
+ root.remove();
+});
 await test('file upload clears native and component state on form reset',async()=>{
  const root=mount('<form><ui-file-upload name="attachments" accept=".pdf"></ui-file-upload></form>');
  const form=root.querySelector('form'),el=root.querySelector('ui-file-upload');
@@ -251,6 +262,17 @@ await test('file upload clears native and component state on form reset',async()
  assert.equal(el.error.hidden,true);
  root.remove();
 });
+await test('time picker restores its initial value on form reset',async()=>{
+ const root=mount('<form><ui-time-picker name="start" value="09:30"></ui-time-picker></form>');
+ const form=root.querySelector('form'),picker=root.querySelector('ui-time-picker');
+ picker.value='10:45';
+ assert.equal(picker.hiddenValue.value,'10:45');
+ form.reset();
+ await Promise.resolve();
+ assert.equal(picker.value,'09:30');
+ assert.equal(picker.hiddenValue.value,'09:30');
+ root.remove();
+});
 await test('combobox handles local and abortable async results and creation',async()=>{
  const el=mount('<ui-combobox allow-create min-chars="1"></ui-combobox>').querySelector('ui-combobox');
  el.data=[{value:'prod',label:'Production'},{value:'stage',label:'Staging'}];await el.search('prod');assert.equal(el._results[0].value,'prod');
@@ -261,6 +283,23 @@ await test('combobox handles local and abortable async results and creation',asy
  const pending=el.search('slow');await el.search('edge');await pending;
  assert.equal(el._results[0].value,'edge');assert.equal(firstSignal.aborted,true);
  let created='';el.addEventListener('ui-create',e=>created=e.detail.value);el.create('custom');assert.equal(created,'custom');assert.equal(el.hiddenValue.value,'custom');
+});
+await test('combobox restores its initial value on form reset and reconnect',async()=>{
+ const root=mount('<form><ui-combobox name="city" value="Paris" min-chars="1"></ui-combobox></form>');
+ const form=root.querySelector('form'),combo=root.querySelector('ui-combobox');
+ combo.value='Tokyo';
+ assert.equal(combo.formValue.value,'Tokyo');
+ form.reset();
+ await Promise.resolve();
+ assert.equal(combo.value,'Paris');
+ assert.equal(combo.formValue.value,'Paris');
+ root.remove();
+ d.body.append(root);
+ combo.value='Oslo';
+ form.reset();
+ await Promise.resolve();
+ assert.equal(combo.value,'Paris');
+ root.remove();
 });
 await test('multi-select groups options and removes external chips',()=>{
  const el=mount('<ui-multi-select name="topics"><ui-option value="design" group="Work">Design</ui-option><ui-option value="code" group="Work">Code</ui-option></ui-multi-select>').querySelector('ui-multi-select');
