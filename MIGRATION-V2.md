@@ -110,7 +110,7 @@ For PKCE redirects, the browser validates and consumes the matching state record
 
 ## Composite form reset behavior
 
-Controls that own a hidden form value restore their initially configured value when their nearest form resets. This includes the select family, date/time/date-range pickers, tag input, combobox, file upload, color picker, number input, OTP input, rich-text editor, and duration input. Reset handling runs after native reset processing, does nothing when the reset event is cancelled, and is removed/rebound as the control disconnects/reconnects. This does not replace the remaining release audit for native `formdata` events, disabled fieldsets, or browser-specific form submission behavior.
+Controls that own a hidden form value restore their initially configured value when their nearest form resets. This includes the select family, date/time/date-range pickers, tag input, combobox, file upload, color picker, number input, OTP input, rich-text editor, and duration input. Reset handling runs after native reset processing, does nothing when the reset event is cancelled, and is removed/rebound as the control disconnects/reconnects. Automated form coverage verifies named values through `FormData`, the `formdata` event in Chromium, disabled-fieldset exclusion, the first-legend exception, required composite validation, and reset behavior. The exact tagged release still runs through the dedicated release-candidate workflow before publication.
 
 ## Browser runtime and server rendering
 
