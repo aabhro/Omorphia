@@ -302,6 +302,12 @@ assert.equal(JSON.parse(posted.options.body).email, 'person@example.test');
 
 assert.doesNotThrow(() => O.assessPasswordStrength('x'));
 
+const defaultUsernameControl = w.document.createElement('ui-auth-username');
+w.document.body.append(defaultUsernameControl);
+defaultUsernameControl.value = 'long_username_123';
+assert.equal(defaultUsernameControl.checkValidity(), true, 'the default username maximum remains 24 when maxlength is omitted');
+defaultUsernameControl.remove();
+
 const usernameControl = w.document.createElement('ui-auth-username');
 usernameControl.setAttribute('minlength', '3');
 usernameControl.setAttribute('maxlength', '8');
