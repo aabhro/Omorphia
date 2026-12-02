@@ -50,7 +50,9 @@ ui-option{display:none}
 .ui-calendar-month{flex:1;text-align:center;font:550 var(--ui-text-md)/1.3 var(--ui-font);color:var(--ui-overlay-text)}
 .ui-calendar-nav{display:grid;place-items:center;width:30px;height:30px;padding:0;border:0;border-radius:6px;background:transparent;color:var(--ui-overlay-text-muted);cursor:pointer}
 .ui-calendar-nav:hover,.ui-calendar-nav:focus-visible{outline:0;background:var(--ui-overlay-hover);color:var(--ui-overlay-text)}
-.ui-calendar-weekdays,.ui-calendar-days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px}
+.ui-calendar-weekdays{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px}
+.ui-calendar-days{display:flex;flex-direction:column;gap:3px}
+.ui-calendar-week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px}
 .ui-calendar-weekdays{padding-bottom:5px;color:var(--ui-overlay-text-faint);text-align:center;font:500 var(--ui-text-xs)/28px var(--ui-font)}
 .ui-calendar-day{display:grid;place-items:center;aspect-ratio:1;min-width:0;padding:0;border:0;border-radius:7px;background:transparent;color:var(--ui-overlay-text-muted);font:var(--ui-text-sm)/1 var(--ui-font);cursor:pointer;transition:background-color var(--ui-duration-fast) var(--ui-ease),color var(--ui-duration-fast) var(--ui-ease),transform var(--ui-duration-fast) var(--ui-ease)}
 .ui-calendar-day:hover:not(:disabled),.ui-calendar-day:focus-visible{outline:0;background:var(--ui-overlay-hover);color:var(--ui-overlay-text)}
