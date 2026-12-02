@@ -227,12 +227,12 @@
         { key: 'status', label: 'Status' }
       ];
       by('#table').data = [
-        ['Atlas', 'Web', 'Active'],
-        ['Meridian', 'Library', 'Review'],
-        ['Northstar', 'Mobile', 'Active'],
-        ['Orbit', 'API', 'Paused'],
-        ['Still', 'Desktop', 'Draft']
-      ].map(([name, type, status]) => ({ name, type, status }));
+        ['atlas', 'Atlas', 'Web', 'Active'],
+        ['meridian', 'Meridian', 'Library', 'Review'],
+        ['northstar', 'Northstar', 'Mobile', 'Active'],
+        ['orbit', 'Orbit', 'API', 'Paused'],
+        ['still', 'Still', 'Desktop', 'Draft']
+      ].map(([id, name, type, status]) => ({ id, name, type, status }));
     }
     if (by('#tree')) {
       by('#tree').data = [{
