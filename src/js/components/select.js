@@ -75,7 +75,7 @@ export class UISelect extends HTMLElement {
         if (!this.search) this.focusSelected(event.key === 'ArrowUp' ? -1 : 1);
       }
     });
-    this.replaceChildren(this.popoverElement, this.formFields);
+    this.replaceChildren(this.popoverElement, this.formFields, this.validityProxy);
     this.attachFormReset();
     this.sync();
   }
@@ -131,7 +131,7 @@ export class UISelect extends HTMLElement {
   updateFormFields() {
     const name = this.disabled ? '' : (this.getAttribute('name') || '');
     const values = this.multiple ? this.value : (this.value ? [this.value] : []);
-    this.formFields.replaceChildren(...values.map((value) => h('input', { type: 'hidden', id: uid('ui-select-value'), name, value })), this.validityProxy);
+    this.formFields.replaceChildren(...values.map((value) => h('input', { type: 'hidden', id: uid('ui-select-value'), name, value })));
   }
   renderOptions() {
     if (!this.list) return;
