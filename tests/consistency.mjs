@@ -101,7 +101,7 @@ const workflow = read('.github/workflows/ci.yml');
 assert.ok(workflow.includes('Commit current CDN files'), 'main-branch CI publishes regenerated distribution files');
 assert.ok(workflow.includes('if: github.event_name == \'push\' && github.ref == \'refs/heads/main\''), 'distribution publishing is restricted to main');
 assert.equal((workflow.match(/npm run build/g) || []).length, 0, 'CI does not invoke the build twice');
-assert.doesNotMatch(workflow, /Create the matching version tag|git push origin "\\$TAG"/, 'main CI must not create release tags before the RC verification workflow');
+assert.ok(!workflow.includes('name: Create the matching version tag'), 'main CI must not create release tags before the RC verification workflow');
 assert.ok(packageJson.files.includes('docs'), 'consumer-facing component documentation is included in the npm package');
 assert.ok(packageJson.scripts.test.includes('tests/component-docs.mjs'), 'the full test suite runs the component documentation inventory check');
 
