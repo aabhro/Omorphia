@@ -332,7 +332,9 @@ await test('tree view exposes multiselect semantics and follows the tree keyboar
  };
  press('root','ArrowRight');
  assert.ok(el.expanded.includes('root'));
- assert.equal(d.activeElement.dataset.nodeId,'one','expanding moves focus to the first child');
+ assert.equal(d.activeElement.dataset.nodeId,'root','opening a closed node keeps focus on its parent');
+ press('root','ArrowRight');
+ assert.equal(d.activeElement.dataset.nodeId,'one','a second Right Arrow moves into the first child');
  press('one','ArrowDown');
  assert.equal(d.activeElement.dataset.nodeId,'two');
  press('two','Home');
