@@ -709,8 +709,9 @@ define('ui-diff-viewer', UIDiffViewer);
 export class UIDurationInput extends HTMLElement {
   static observedAttributes = ['value', 'name', 'label', 'placeholder', 'min', 'max', 'step', 'disabled', 'required'];
   connectedCallback() {
-    if (this.input) return;
+    if (this.input) { this.attachFormReset(); this.sync(); return; }
     this._value = this.parseSeconds(this.getAttribute('value') || '0');
+    this._defaultValue = this._value;
     this._draft = null;
     this.input = h('input', { class: 'ui-duration-input__control', type: 'text', inputmode: 'numeric', autocomplete: 'off', spellcheck: 'false',
       placeholder: this.getAttribute('placeholder') || 'mm:ss', 'aria-label': this.getAttribute('label') || 'Duration' });
@@ -720,7 +721,20 @@ export class UIDurationInput extends HTMLElement {
     this.input.addEventListener('keydown', (event) => { if (event.key === 'Enter') { event.preventDefault(); this.commit(); } });
     this.replaceChildren(this.input, this.hiddenValue);
     this.sync();
+    this.attachFormReset();
   }
+  attachFormReset() {
+    this._formResetCleanup?.();
+    this._formResetCleanup = bindFormReset(this, () => this.formResetCallback());
+  }
+  formResetCallback() {
+    this._value = this._defaultValue;
+    this._draft = null;
+    this.setAttribute('value', String(this._defaultValue));
+    this.sync();
+    emit(this, 'ui-reset', { value: this.value });
+  }
+  disconnectedCallback() { this._formResetCleanup?.(); this._formResetCleanup = null; }
   attributeChangedCallback(name, oldValue, value) {
     if (!this.input || oldValue === value) return;
     if (name === 'value') { this._draft = null; const parsed = this.parseSeconds(value); if (parsed != null) this._value = parsed; }
