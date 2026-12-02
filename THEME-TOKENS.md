@@ -42,7 +42,7 @@ Keep the standard Omorphia palette neutral by default. Accent overrides should r
 | Spacing | `--ui-space-1` through `--ui-space-8` | Consistent component and layout spacing |
 | Sizing | `--ui-h-sm`, `--ui-h-md`, `--ui-h-lg`, `--ui-icon-sm`, `--ui-icon`, `--ui-icon-lg`, `--ui-icon-stroke`, `--ui-sidebar-width`, `--ui-sidebar-collapsed-width` | Control, icon, and navigation sizing |
 | Shape and elevation | `--ui-radius-sm`, `--ui-radius`, `--ui-radius-lg`, `--ui-shadow-sm`, `--ui-shadow-md`, `--ui-shadow-lg` | Corners and restrained surface separation |
-| Motion | `--ui-duration-fast`, `--ui-duration`, `--ui-duration-enter`, `--ui-duration-slow`, `--ui-duration-exit`, `--ui-duration-progress`, `--ui-duration-indeterminate`, `--ui-duration-spin`, `--ui-duration-shimmer`, `--ui-duration-skeleton`, `--ui-ease`, `--ui-ease-enter`, `--ui-ease-exit` | Timing and easing, with reduced-motion overrides |
+| Motion | `--ui-duration-fast`, `--ui-duration`, `--ui-duration-enter`, `--ui-duration-slow`, `--ui-duration-exit`, `--ui-duration-progress`, `--ui-duration-indeterminate`, `--ui-duration-spin`, `--ui-duration-shimmer`, `--ui-duration-skeleton`, `--ui-duration-pulse`, `--ui-ease`, `--ui-ease-enter`, `--ui-ease-exit` | Timing and easing, with reduced-motion overrides |
 | Data visualization | `--ui-chart-series-1` through `--ui-chart-series-6`, `--ui-chart-grid` | Theme-aware chart lines, bars, and grid |
 
 ## Sizing and density policy
