@@ -212,6 +212,18 @@ await test('color picker wheel selects hue, saturation, brightness, alpha and he
  el.remove();
  assert.equal(el._dragCleanup,null,'disconnect cleans up active pointer listeners');
 });
+await test('composite controls serialize through native FormData and honor disabled fieldsets',()=>{
+ const root=mount('<form><fieldset disabled><legend><ui-select name="legendChoice" value="yes"><ui-option value="yes">Yes</ui-option></ui-select></legend><ui-select name="blockedChoice" value="no"><ui-option value="no">No</ui-option></ui-select><ui-date-picker name="blockedDate" value="2026-12-01"></ui-date-picker><ui-date-range-picker name="blockedPeriod" start="2026-12-01" end="2026-12-02"></ui-date-range-picker><ui-combobox name="blockedCity" value="Dhaka"></ui-combobox><ui-color-picker name="blockedColor" value="#b58bbf"></ui-color-picker><ui-number-input name="blockedCount" value="3"></ui-number-input><ui-otp-input name="blockedCode" value="123456"></ui-otp-input><ui-rich-text-editor name="blockedContent" value="&lt;p&gt;Hello&lt;/p&gt;"></ui-rich-text-editor><ui-duration-input name="blockedDuration" value="90"></ui-duration-input></fieldset><ui-tag-input name="tags"></ui-tag-input></form>');
+ const form=root.querySelector('form'),tags=root.querySelector('ui-tag-input');
+ tags.value=['design','systems'];
+ const fields=new w.FormData(form);
+ assert.deepEqual(Array.from(fields.entries()),[
+  ['legendChoice','yes'],
+  ['tags','design'],
+  ['tags','systems']
+ ],'native FormData includes enabled first-legend controls and composite tag values, but excludes disabled fieldset descendants');
+ root.remove();
+});
 await test('file upload validates and preserves a valid file on invalid replacement',()=>{
  const el=mount('<ui-file-upload name="docs" accept=".pdf" multiple max-files="2" max-size="100"></ui-file-upload>').querySelector('ui-file-upload');
  assert.equal(el.addFiles([{name:'guide.pdf',type:'application/pdf',size:50},{name:'pic.png',type:'image/png',size:20},{name:'large.pdf',type:'application/pdf',size:200}]).length,1);
