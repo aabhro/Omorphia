@@ -216,9 +216,26 @@ await test('file upload validates and preserves a valid file on invalid replacem
  const el=mount('<ui-file-upload name="docs" accept=".pdf" multiple max-files="2" max-size="100"></ui-file-upload>').querySelector('ui-file-upload');
  assert.equal(el.addFiles([{name:'guide.pdf',type:'application/pdf',size:50},{name:'pic.png',type:'image/png',size:20},{name:'large.pdf',type:'application/pdf',size:200}]).length,1);
  assert.equal(el.files[0].name,'guide.pdf');assert.equal(el.error.hidden,false);assert.equal(el.removeFile(0),true);
+ let pickerOpens=0;el.openPicker=()=>pickerOpens++;
+ el.dropZone.dispatchEvent(new w.KeyboardEvent('keydown',{key:'Enter',bubbles:true,cancelable:true}));
+ el.dropZone.dispatchEvent(new w.KeyboardEvent('keydown',{key:' ',bubbles:true,cancelable:true}));
+ assert.equal(pickerOpens,2,'the drop surface opens the native picker from the keyboard');
+ const drag=new w.Event('dragover',{bubbles:true,cancelable:true});
+ el.dropZone.dispatchEvent(drag);
+ assert.equal(drag.defaultPrevented,true);
+ assert.equal(el.dropZone.classList.contains('is-dragging'),true);
+ const drop=new w.Event('drop',{bubbles:true,cancelable:true});
+ Object.defineProperty(drop,'dataTransfer',{value:{files:[{name:'dropped.pdf',type:'application/pdf',size:25}]}});
+ el.dropZone.dispatchEvent(drop);
+ assert.equal(drop.defaultPrevented,true);
+ assert.equal(el.files[0].name,'dropped.pdf','dropped files pass through the same validation path');
+ assert.equal(el.input.name,'docs','valid selected files remain native form fields');
  const one=mount('<ui-file-upload name="single" accept=".pdf"></ui-file-upload>').querySelector('ui-file-upload');
  one.addFiles([{name:'a.pdf',type:'',size:10}]);one.addFiles([{name:'bad.txt',type:'text/plain',size:10}]);
  assert.deepEqual(Array.from(one.files,f=>f.name),['a.pdf']);one.addFiles([{name:'b.pdf',type:'',size:10}]);assert.deepEqual(Array.from(one.files,f=>f.name),['b.pdf']);
+ one.addFiles([{name:'first.pdf',type:'',size:10},{name:'second.pdf',type:'',size:10}]);
+ assert.equal(one.files[0].name,'first.pdf','a single-file drop keeps the first accepted file');
+ assert.match(one.error.textContent,/Only one file can be selected/,'extra dropped files are not silently discarded');
 });
 await test('combobox handles local and abortable async results and creation',async()=>{
  const el=mount('<ui-combobox allow-create min-chars="1"></ui-combobox>').querySelector('ui-combobox');
