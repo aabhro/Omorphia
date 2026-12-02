@@ -503,6 +503,9 @@ export class UITreeView extends HTMLElement {
 }
 define('ui-tree-view', UITreeView);
 
+/** <ui-split-panel collapse-at="640" sizes="40,60"></ui-split-panel>
+ *  Add collapse-at to stack the panes and switch the separator to vertical sizing below a host width.
+ *  Properties: ratio. Methods: persist(). Events: ui-input and ui-change {ratio}. */
 export class UISplitPanel extends HTMLElement {
   static observedAttributes = ['direction', 'sizes', 'min-size', 'max-size', 'storage-key', 'disabled', 'collapse-at'];
   connectedCallback() {
