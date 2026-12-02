@@ -548,6 +548,10 @@ export class UISplitPanel extends HTMLElement {
   observeCollapse() {
     this._collapseObserver?.disconnect();
     this._collapseObserver = null;
+    if (this._onCollapseResize) {
+      this.ownerDocument.defaultView?.removeEventListener('resize', this._onCollapseResize);
+      this._onCollapseResize = null;
+    }
     const view = this.ownerDocument.defaultView;
     const threshold = Number(attr(this, 'collapse-at', '0'));
     if (!Number.isFinite(threshold) || threshold <= 0) {
