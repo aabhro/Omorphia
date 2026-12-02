@@ -252,7 +252,7 @@ export class UIVirtualList extends HTMLElement {
 define('ui-virtual-list', UIVirtualList);
 
 /** <ui-tag-input name="tags" placeholder="Add a tag"></ui-tag-input>
- *  Properties: value:string[], maxTags:number, disabled:boolean. Methods: add(value), remove(value), clear().
+ *  Properties: value:string[], maxTags:number, disabled:boolean. Methods: add(value), removeTag(value), clear().
  *  Events: ui-input and ui-change {value:string[]}. */
 export class UITagInput extends HTMLElement {
   static observedAttributes = ['name', 'placeholder', 'label', 'disabled', 'max-tags', 'allow-duplicates', 'required'];
@@ -266,7 +266,7 @@ export class UITagInput extends HTMLElement {
     this.values = h('div', { class: 'ui-tag-input__values' });
     this.input.addEventListener('keydown', (event) => {
       if (event.key === 'Enter' || event.key === ',') { event.preventDefault(); this.add(this.input.value); }
-      else if (event.key === 'Backspace' && !this.input.value && this._value.length) this.remove(this._value.at(-1));
+      else if (event.key === 'Backspace' && !this.input.value && this._value.length) this.removeTag(this._value.at(-1));
     });
     this.input.addEventListener('paste', (event) => {
       const pasted = event.clipboardData?.getData('text');
@@ -298,7 +298,7 @@ export class UITagInput extends HTMLElement {
     if (notify) this.changed();
     return true;
   }
-  remove(value) {
+  removeTag(value) {
     const index = typeof value === 'number' ? value : this._value.findIndex((item) => item === value);
     if (this.disabled || index < 0 || index >= this._value.length) return false;
     this._value.splice(index, 1);
@@ -337,7 +337,7 @@ export class UITagInput extends HTMLElement {
     this.chips.replaceChildren(...this._value.map((tag, index) => {
       const chip = h('span', { class: 'ui-tag-input__chip', role: 'listitem' }, h('span', { text: tag }));
       const remove = h('button', { type: 'button', class: 'ui-tag-input__remove', 'aria-label': 'Remove ' + tag, disabled: this.disabled }, '×');
-      remove.addEventListener('click', () => this.remove(index));
+      remove.addEventListener('click', () => this.removeTag(index));
       chip.append(remove);
       return chip;
     }));
@@ -603,7 +603,7 @@ export class UICodeBlock extends HTMLElement {
 define('ui-code-block', UICodeBlock);
 
 /** <ui-diff-viewer></ui-diff-viewer>
- *  Properties: before, after, mode ('unified'|'split'). Methods: refresh().
+ *  Properties: beforeText, afterText, mode ('unified'|'split'). Methods: refresh().
  *  Diff is line-based and bounded to 500 lines per side to keep work predictable. */
 export class UIDiffViewer extends HTMLElement {
   static observedAttributes = ['mode', 'label', 'max-lines'];
@@ -619,10 +619,10 @@ export class UIDiffViewer extends HTMLElement {
     this.refresh();
   }
   attributeChangedCallback() { if (this.root) this.refresh(); }
-  get before() { return this._before; }
-  set before(value) { this._before = text(value); this.refresh(); }
-  get after() { return this._after; }
-  set after(value) { this._after = text(value); this.refresh(); }
+  get beforeText() { return this._before; }
+  set beforeText(value) { this._before = text(value); this.refresh(); }
+  get afterText() { return this._after; }
+  set afterText(value) { this._after = text(value); this.refresh(); }
   get mode() { return this.getAttribute('mode') === 'split' ? 'split' : 'unified'; }
   set mode(value) { this.setAttribute('mode', value === 'split' ? 'split' : 'unified'); }
   diff(before, after) {
@@ -651,7 +651,7 @@ export class UIDiffViewer extends HTMLElement {
   refresh() {
     if (!this.root) return;
     this.root.setAttribute('aria-label', this.getAttribute('label') || 'Text differences');
-    const rows = this.diff(this.before, this.after);
+    const rows = this.diff(this.beforeText, this.afterText);
     if (!rows) {
       this.summary.textContent = 'Diff limit exceeded';
       this.root.replaceChildren(h('p', { class: 'ui-diff-viewer__message', text: 'This comparison exceeds the configured line or size limit.' }));
@@ -785,7 +785,7 @@ define('ui-duration-input', UIDurationInput);
 
 /** <ui-activity-feed></ui-activity-feed>
  *  Properties: items [{id,title,description,actor,time,status,icon}], maxItems.
- *  Methods: add(item), remove(id), clear(). Events: ui-add {item}. */
+ *  Methods: add(item), removeItem(id), clear(). Events: ui-add {item}. */
 export class UIActivityFeed extends HTMLElement {
   static observedAttributes = ['label', 'max-items'];
   connectedCallback() {
@@ -814,7 +814,7 @@ export class UIActivityFeed extends HTMLElement {
     emit(this, 'ui-add', { item: { ...normalized } });
     return true;
   }
-  remove(id) {
+  removeItem(id) {
     const index = this._items.findIndex((item) => item.id === String(id));
     if (index < 0) return false;
     this._items.splice(index, 1);
