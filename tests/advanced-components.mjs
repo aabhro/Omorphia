@@ -237,6 +237,20 @@ await test('file upload validates and preserves a valid file on invalid replacem
  assert.equal(one.files[0].name,'first.pdf','a single-file drop keeps the first accepted file');
  assert.match(one.error.textContent,/Only one file can be selected/,'extra dropped files are not silently discarded');
 });
+await test('file upload clears native and component state on form reset',async()=>{
+ const root=mount('<form><ui-file-upload name="attachments" accept=".pdf"></ui-file-upload></form>');
+ const form=root.querySelector('form'),el=root.querySelector('ui-file-upload');
+ el.addFiles([{name:'release.pdf',type:'application/pdf',size:42}]);
+ assert.equal(el.files.length,1);
+ assert.equal(el.input.name,'attachments');
+ form.reset();
+ await Promise.resolve();
+ assert.equal(el.files.length,0);
+ assert.equal(el.input.files.length,0);
+ assert.equal(el.formValue.value,'');
+ assert.equal(el.error.hidden,true);
+ root.remove();
+});
 await test('combobox handles local and abortable async results and creation',async()=>{
  const el=mount('<ui-combobox allow-create min-chars="1"></ui-combobox>').querySelector('ui-combobox');
  el.data=[{value:'prod',label:'Production'},{value:'stage',label:'Staging'}];await el.search('prod');assert.equal(el._results[0].value,'prod');
