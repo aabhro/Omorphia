@@ -27,7 +27,25 @@ table.data = [{ name: "API", status: "Ready" }];
 ## Properties and TypeScript
 
 ```ts
-// No standalone exported class declaration is published for this tag.
+export interface DataTableColumn<T = Record<string, unknown>> {
+  key: keyof T | string;
+  label?: string;
+  sortable?: boolean;
+  sortValue?: (row: T) => string | number | boolean | Date | null;
+  format?: (value: unknown, row: T) => string | number | Node;
+}
+
+export class UIDataTable<T = Record<string, unknown>> extends HTMLElement {
+  data: T[];
+  columns: DataTableColumn<T>[];
+  readonly page: number;
+  readonly pageSize: number;
+  readonly selectedRows: T[];
+  readonly rowKey: string;
+  go(page: number): void;
+  setFilter(query: string): void;
+  setColumnVisible(key: string, visible: boolean): boolean;
+}
 ```
 
 ## Attributes
@@ -44,7 +62,7 @@ Shared component events bubble and are composed by default. Only vetoable action
 
 ## Slots
 
-`trigger`
+No named slots are declared by this component.
 
 ## Keyboard behavior
 
