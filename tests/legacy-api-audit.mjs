@@ -7,7 +7,10 @@ const sourceFiles = (directory) => readdirSync(directory, { withFileTypes: true 
   const path = join(directory, entry.name);
   return entry.isDirectory() ? sourceFiles(path) : path.endsWith('.js') ? [path] : [];
 });
-const componentFiles = sourceFiles('src/js/components');
+const componentFiles = [
+  ...sourceFiles('src/js/components'),
+  ...sourceFiles('src/js/authentication')
+];
 const sourceByPath = new Map(componentFiles.map((path) => [path, read(path)]));
 const allSource = [...sourceByPath.values()].join('\n');
 const tags = [...new Set([...allSource.matchAll(/define\(\s*['"]((?:ui-)[a-z-]+)['"]/g)].map((match) => match[1]))].sort();
