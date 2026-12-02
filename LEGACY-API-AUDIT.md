@@ -57,6 +57,7 @@ The color picker retains its color spectrum and user-selected swatches by design
 | Select | Preserves pre-connection property values and restores the initial value on owning-form reset. Full form-associated validity/fieldset parity remains open |
 | File upload | Resets the native FileList, in-memory file list, hidden status, and validation error with the owning form. File transfer remains application-owned |
 | Virtual list | Fixed-height windowing, overscan, unique item IDs, listbox/option semantics, keyboard navigation, 50,000-row regression |
+| Async work | Search/combobox cancel superseded queries; username availability rejects stale same-value results; passkey and verification controls pass AbortSignal and abort on disconnect/disable/config changes; OAuth/backend helpers support caller signals where transport-based |
 | Passkeys | Strict option decoding, RP ID host-bound check, transport and timeout validation, canonical `id`/`rawId` consistency, bounded binary serialization, and byte-safe credential payloads |
 
 ## Automated commands
