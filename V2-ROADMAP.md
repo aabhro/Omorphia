@@ -210,9 +210,9 @@ These may be reconsidered after v2 based on real usage, but they are not v2 rele
 - [ ] Complete the wider OAuth state/PKCE threat review and provider callback error-path matrix, including issuer/nonce policy and backend exchange responsibilities.
 - [ ] Verify WebAuthn challenge, RP ID, origin, attestation, and user-verification policy on the application server.
 - [x] Harden browser-side TOTP generation/verification input bounds. Server-side replay prevention, recovery-code atomic consumption, enrollment policy, and rate limiting remain application-server responsibilities.
-- [ ] Document secure session establishment and HttpOnly cookie expectations.
-- [ ] Ensure all backend-sensitive operations are clearly delegated to the application server.
-- [ ] Test injected fetch implementations, abort behavior, and network failures.
+- [x] Document secure session establishment, Secure/HttpOnly/SameSite cookie expectations, CSRF, session rotation, and server-side authorization in `SECURITY-AUTHENTICATION.md`.
+- [x] Document that token exchange, provider verification, credential trust, challenge consumption, session creation, replay protection, and authorization belong to the application server.
+- [x] Test injected fetch implementations, AbortSignal forwarding, abort errors, network failures, and ensure malformed credentials never reach verification.
 - [ ] Avoid storing secrets or session credentials in browser-managed library state.
 
 ## Phase 8: release preparation
