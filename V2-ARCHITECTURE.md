@@ -144,7 +144,7 @@ The public API is exposed through:
 - Individual or category ES module entry points generated from source modules.
 - Complete CSS bundle.
 - Focused CSS modules.
-- Optional authentication distribution where separation can be achieved without duplicating component registration or shared runtime code.
+- Optional authentication distribution through the typed `omorphia/authentication` ESM entry, without duplicating component registration or the shared runtime.
 
 The build must make the supported entry points explicit. Do not rely on undocumented deep imports as public API.
 
