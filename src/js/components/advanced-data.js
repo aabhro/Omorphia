@@ -415,7 +415,7 @@ export class UITreeView extends HTMLElement {
       event.preventDefault();
       if (!this.expanded.includes(id)) {
         this.toggle(id);
-        focusId(children[0].id);
+        focusId(id);
       } else {
         focusId(children[0].id);
       }
@@ -464,8 +464,15 @@ export class UITreeView extends HTMLElement {
     if (active) this._activeId = active.dataset.nodeId;
   }
   focus(options) {
-    const target = [...(this.root?.querySelectorAll('[data-node-id]') || [])].find((item) => item.dataset.nodeId === this._activeId) || this.root?.querySelector('[role="treeitem"]');
-    target?.focus(options);
+    const rows = [...(this.root?.querySelectorAll('[data-node-id]') || [])];
+    const target = rows.find((item) => this.value.includes(item.dataset.nodeId)) ||
+      rows.find((item) => item.dataset.nodeId === this._activeId) ||
+      this.root?.querySelector('[role="treeitem"]');
+    if (target) {
+      this._activeId = target.dataset.nodeId;
+      rows.forEach((item) => { item.tabIndex = item === target ? 0 : -1; });
+      target.focus(options);
+    }
   }
 }
 define('ui-tree-view', UITreeView);
