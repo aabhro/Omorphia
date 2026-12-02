@@ -42,8 +42,14 @@ Keep the standard Omorphia palette neutral by default. Accent overrides should r
 | Spacing | `--ui-space-1` through `--ui-space-8` | Consistent component and layout spacing |
 | Sizing | `--ui-h-sm`, `--ui-h-md`, `--ui-h-lg`, `--ui-icon-sm`, `--ui-icon`, `--ui-icon-lg`, `--ui-icon-stroke`, `--ui-sidebar-width`, `--ui-sidebar-collapsed-width` | Control, icon, and navigation sizing |
 | Shape and elevation | `--ui-radius-sm`, `--ui-radius`, `--ui-radius-lg`, `--ui-shadow-sm`, `--ui-shadow-md`, `--ui-shadow-lg` | Corners and restrained surface separation |
-| Motion | `--ui-duration-fast`, `--ui-duration`, `--ui-duration-enter`, `--ui-duration-slow`, `--ui-duration-exit`, `--ui-ease`, `--ui-ease-enter`, `--ui-ease-exit` | Timing and easing, with reduced-motion overrides |
+| Motion | `--ui-duration-fast`, `--ui-duration`, `--ui-duration-enter`, `--ui-duration-slow`, `--ui-duration-exit`, `--ui-duration-progress`, `--ui-duration-indeterminate`, `--ui-duration-spin`, `--ui-duration-shimmer`, `--ui-duration-skeleton`, `--ui-ease`, `--ui-ease-enter`, `--ui-ease-exit` | Timing and easing, with reduced-motion overrides |
 | Data visualization | `--ui-chart-series-1` through `--ui-chart-series-6`, `--ui-chart-grid` | Theme-aware chart lines, bars, and grid |
+
+## Sizing and density policy
+
+Standard control heights use `--ui-h-sm` (32px), `--ui-h-md` (40px), and `--ui-h-lg` (44px). Icon sizes, spacing, typography, and radii use their matching shared scales. Components that benefit from a public `size` choice expose the small/medium/large contract; components with different geometry (tables, charts, editors, trees, timelines) keep their own documented layout controls.
+
+Omorphia does not add a universal `density` attribute. A global density switch would conflate unrelated concepts such as table row height, editor line spacing, chart padding, and control height. Use semantic tokens or component-specific documented sizing where the meaning is clear. Defaults remain medium and compact without making the default interface crowded.
 
 ## Component token contract
 
@@ -59,7 +65,7 @@ Keep the standard Omorphia palette neutral by default. Accent overrides should r
 2. Use the same component in dark, light, auto, and nested theme scopes.
 3. Add a new token only when a reusable semantic role exists. Avoid component-specific tokens that duplicate an existing role.
 4. Ensure text, selected, disabled, invalid, and focus states remain distinguishable.
-5. Respect `prefers-reduced-motion`. Motion must not be required to understand state or complete an action.
+5. Use semantic duration/easing tokens for normal transitions and animations. The only ordinary literal durations allowed in component CSS are the deliberate near-zero values inside reduced-motion overrides. Motion must not be required to understand state or complete an action.
 6. Keep layout values in the existing spacing and sizing scale where it fits. Use component-local constants only for geometry that cannot reasonably be shared.
 7. Test custom overrides at the component scope as well as the root scope.
 
