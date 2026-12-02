@@ -347,6 +347,9 @@ await test('tree view exposes multiselect semantics and follows the tree keyboar
  el.addEventListener('ui-activate',(event)=>{activated=event.detail.id;},{once:true});
  press('root','Enter');
  assert.equal(activated,'root');
+ el.value=['two'];
+ el.focus();
+ assert.equal(d.activeElement.dataset.nodeId,'two','focusing a multiselect tree enters at its first selected node');
  el.remove();
 });
 await test('tree view normalizes null rows, IDs, and labels',()=>{
