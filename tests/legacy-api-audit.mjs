@@ -9,7 +9,8 @@ const sourceFiles = (directory) => readdirSync(directory, { withFileTypes: true 
 });
 const componentFiles = [
   ...sourceFiles('src/js/components'),
-  ...sourceFiles('src/js/authentication')
+  ...sourceFiles('src/js/authentication'),
+  'src/js/icons.js'
 ];
 const sourceByPath = new Map(componentFiles.map((path) => [path, read(path)]));
 const allSource = [...sourceByPath.values()].join('\n');
