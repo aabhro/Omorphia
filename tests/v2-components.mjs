@@ -29,7 +29,8 @@ await test('date range validates ordered, complete and bounded local dates', () 
   range.setAttribute('max', '2026-12-31');
   range.value = { start: '2026-03-10', end: '2026-03-18' };
   mount(range);
-  assert.deepEqual(range.value, { start: '2026-03-10', end: '2026-03-18' });
+  assert.equal(range.start, '2026-03-10');
+  assert.equal(range.end, '2026-03-18');
   assert.equal(range.checkValidity(), true);
   assert.equal(range.hiddenStart.name, 'period[start]');
   assert.equal(range.hiddenEnd.name, 'period[end]');
