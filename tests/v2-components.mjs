@@ -147,13 +147,13 @@ await test('tag input handles paste splitting, deduplication, limits and require
   assert.equal(tags.checkValidity(), true);
   tags.input.value = 'Beta';
   tags.input.dispatchEvent(new w.KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true }));
-  assert.deepEqual(tags.value, ['Alpha', 'Beta']);
+  assert.deepEqual(Array.from(tags.value), ['Alpha', 'Beta']);
   assert.equal(tags.add('alpha'), false, 'duplicate values are ignored case-insensitively');
   tags.input.dispatchEvent(new w.Event('paste', { bubbles: true, cancelable: true }));
   const paste = new w.Event('paste', { bubbles: true, cancelable: true });
   Object.defineProperty(paste, 'clipboardData', { value: { getData: () => 'Gamma,Delta,Echo' } });
   tags.input.dispatchEvent(paste);
-  assert.deepEqual(tags.value, ['Alpha', 'Beta', 'Gamma']);
+  assert.deepEqual(Array.from(tags.value), ['Alpha', 'Beta', 'Gamma']);
   assert.equal(tags.add('Delta'), false, 'maxTags is enforced');
   tags.clear();
   assert.equal(tags.checkValidity(), false);
@@ -166,7 +166,7 @@ await test('filter builder validates fields and emits structured changes', () =>
   builder.fields = [{ key: 'status', label: 'Status', operators: ['equals','contains'] }, { key: 'owner', label: 'Owner' }];
   mount(builder);
   assert.equal(builder.addRule(), true);
-  assert.deepEqual(builder.rules, [{ field: 'status', operator: 'equals', value: '' }]);
+  assert.deepEqual(JSON.parse(JSON.stringify(builder.rules)), [{ field: 'status', operator: 'equals', value: '' }]);
   assert.equal(builder.updateRule(0, { value: 'Active' }), true);
   builder.matchMode = 'any';
   assert.equal(builder.matchMode, 'any');
@@ -255,7 +255,7 @@ await test('activity feed is bounded and rejects duplicate IDs', () => {
   assert.equal(feed.add({ id: 'a', title: 'Duplicate' }), false);
   feed.add({ id: 'b', title: 'Updated' });
   feed.add({ id: 'c', title: 'Published' });
-  assert.deepEqual(feed.items.map((item) => item.id), ['b','c']);
+  assert.deepEqual(Array.from(feed.items, (item) => item.id), ['b','c']);
   assert.equal(feed.remove('b'), true);
   assert.equal(feed.clear(), true);
   feed.remove();
