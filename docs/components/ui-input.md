@@ -33,9 +33,11 @@ The source's `observedAttributes` list is authoritative. Programmatic properties
 
 ## Events
 
-`ui-reset`
+- `ui-input`: `{ value, input }` while the value is edited.
+- `ui-change`: `{ value, input }` when the native field changes.
+- `ui-reset`: `{ value }` after its owning form resets.
 
-Shared Omorphia events bubble and are composed by default. Only vetoable events opt into cancellation. The exact detail payload is component-specific and is defined at the source dispatch.
+Shared Omorphia events bubble and are composed by default. Only vetoable events opt into cancellation.
 
 ## Slots
 
