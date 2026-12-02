@@ -333,21 +333,12 @@ export class UIFileUpload extends HTMLElement {
     this.sync();
   }
   attachFormReset() {
-    const form = this.closest('form');
-    if (this._formResetOwner === form) return;
-    if (this._formResetOwner && this._onFormReset) this._formResetOwner.removeEventListener('reset', this._onFormReset);
-    this._formResetOwner = form;
-    this._onFormReset = null;
-    if (!form) return;
-    this._onFormReset = () => Promise.resolve().then(() => {
-      if (this.isConnected) this.formResetCallback();
-    });
-    form.addEventListener('reset', this._onFormReset);
+    this._formResetCleanup?.();
+    this._formResetCleanup = bindFormReset(this, () => this.formResetCallback());
   }
   disconnectedCallback() {
-    if (this._formResetOwner && this._onFormReset) this._formResetOwner.removeEventListener('reset', this._onFormReset);
-    this._formResetOwner = null;
-    this._onFormReset = null;
+    this._formResetCleanup?.();
+    this._formResetCleanup = null;
   }
   formResetCallback() {
     this._files = [];
