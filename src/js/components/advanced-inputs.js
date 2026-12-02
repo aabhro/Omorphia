@@ -582,7 +582,7 @@ export class UIMultiSelect extends UISelect {
     if (!this.chipBar || !this.options) return;
     this.chipBar.replaceChildren(...this.selectedOptions.map((option) => {
       const chip = h('span', { class: 'ui-multi-chip' }, h('span', { text: option.label }));
-      const remove = h('button', { type: 'button', 'aria-label': 'Remove ' + option.label }, h('ui-icon', { name: 'x', size: '12' }));
+      const remove = h('button', { type: 'button', 'aria-label': 'Remove ' + option.label, disabled: this.disabled }, h('ui-icon', { name: 'x', size: '12' }));
       remove.addEventListener('click', () => this.removeValue(option.value));
       chip.append(remove);
       return chip;
@@ -607,10 +607,12 @@ export class UIMultiSelect extends UISelect {
     });
   }
   removeValue(value) {
+    if (this.disabled || !this.value.includes(value)) return false;
     this.value = this.value.filter((item) => item !== value);
     this.sync();
     emit(this, 'ui-input', { value: this.value, option: null });
     emit(this, 'ui-change', { value: this.value, option: null, selectedOptions: this.selectedOptions });
+    return true;
   }
 }
 define('ui-multi-select', UIMultiSelect);
