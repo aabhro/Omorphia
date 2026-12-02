@@ -55,7 +55,7 @@ The color picker retains its color spectrum and user-selected swatches by design
 | Tour | Missing/hidden target handling, forward/back step scanning, target-removal observation, viewport fallback, listener/observer cleanup, and focus restoration |
 | Date-range picker | Ordered ISO date endpoints, bounds, required/disabled state, form exclusion while invalid |
 | Virtual list | Fixed-height windowing, overscan, unique item IDs, listbox/option semantics, keyboard navigation, 50,000-row regression |
-| Passkeys | Strict option decoding, RP ID host-bound check, transport and timeout validation, and byte-safe credential serialization |
+| Passkeys | Strict option decoding, RP ID host-bound check, transport and timeout validation, canonical `id`/`rawId` consistency, bounded binary serialization, and byte-safe credential payloads |
 
 ## Automated commands
 
