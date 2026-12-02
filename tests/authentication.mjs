@@ -244,15 +244,15 @@ O.passkey.authenticate = ({ signal }) => new Promise((_resolve, reject) => {
   passkeyControlSignal = signal;
   signal.addEventListener('abort', () => reject(new w.DOMException('Passkey control disconnected', 'AbortError')), { once: true });
 });
-const passkeyControl = w.document.createElement('ui-auth-passkey');
-passkeyControl.setAttribute('options-url', '/authenticate/options');
-passkeyControl.setAttribute('verify-url', '/authenticate/verify');
-w.document.body.append(passkeyControl);
-const passkeyControlRun = passkeyControl.run();
-assert.ok(passkeyControlSignal, 'the passkey component forwards an abort signal');
-passkeyControl.remove();
-await passkeyControlRun;
-assert.equal(passkeyControlSignal.aborted, true, 'disconnecting the passkey control cancels its ceremony');
+const passkeyDisconnectControl = w.document.createElement('ui-auth-passkey');
+passkeyDisconnectControl.setAttribute('options-url', '/authenticate/options');
+passkeyDisconnectControl.setAttribute('verify-url', '/authenticate/verify');
+w.document.body.append(passkeyDisconnectControl);
+const passkeyDisconnectControlRun = passkeyDisconnectControl.run();
+assert.ok(passkeyDisconnectControlSignal, 'the passkey component forwards an abort signal');
+passkeyDisconnectControl.remove();
+await passkeyDisconnectControlRun;
+assert.equal(passkeyDisconnectControlSignal.aborted, true, 'disconnecting the passkey control cancels its ceremony');
 O.passkey.authenticate = originalAuthenticate;
 
 const originalFetch = w.fetch;
