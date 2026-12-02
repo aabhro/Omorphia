@@ -219,7 +219,7 @@ ui-timeline-item[data-status="current"] .ui-timeline-marker{box-shadow:inset 0 0
 .ui-skeleton--text .ui-skeleton-shape:last-child{width:72%}
 .ui-skeleton--avatar .ui-skeleton-shape{width:44px;height:44px;border-radius:50%}
 .ui-skeleton--image .ui-skeleton-shape{aspect-ratio:16/9;height:auto;border-radius:var(--ui-radius-lg)}
-.ui-skeleton[data-animated] .ui-skeleton-shape{animation:ui-skeleton-shimmer 1.5s linear infinite}
+.ui-skeleton[data-animated] .ui-skeleton-shape{animation:ui-skeleton-shimmer var(--ui-duration-shimmer) linear infinite}
 @keyframes ui-skeleton-shimmer{to{background-position:-220% 0}}
 .ui-empty-state{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;min-height:150px;padding:24px 16px;text-align:center}
 .ui-empty-icon{display:grid;place-items:center;width:38px;height:38px;margin-bottom:4px;color:var(--ui-text-faint)}
