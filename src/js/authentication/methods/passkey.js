@@ -35,6 +35,15 @@ function encodeBase64url(value) {
   return btoa(binary).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/g, '');
 }
 
+function encodeCredentialBytes(value, label, { min = 1, max = 262144 } = {}) {
+  if (!value || !Number.isSafeInteger(value.byteLength) || value.byteLength < min || value.byteLength > max) {
+    throw authError('The browser returned invalid ' + label + ' data.', 'invalid_credential');
+  }
+  const encoded = encodeBase64url(value);
+  if (!encoded) throw authError('The browser returned invalid ' + label + ' data.', 'invalid_credential');
+  return encoded;
+}
+
 function validateTimeout(value) {
   if (value == null) return;
   if (!Number.isFinite(value) || value < 1 || value > 600_000) {
@@ -129,31 +138,29 @@ function serializeCredential(credential) {
     throw authError('The browser returned an invalid passkey credential.', 'invalid_credential');
   }
   const response = credential.response;
-  const rawId = encodeBase64url(credential.rawId);
-  const clientData = response.clientDataJSON;
-  if (typeof credential.id !== 'string' || !credential.id || !rawId ||
-      !clientData || clientData.byteLength < 1 || clientData.byteLength > 8192) {
-    throw authError('The browser returned incomplete passkey identity or client data.', 'invalid_credential');
+  const rawId = encodeCredentialBytes(credential.rawId, 'credential ID', { max: 1024 });
+  if (typeof credential.id !== 'string' || credential.id !== rawId) {
+    throw authError('The browser returned an inconsistent passkey credential ID.', 'invalid_credential');
   }
-  const common = { clientDataJSON: encodeBase64url(clientData) };
+  const common = {
+    clientDataJSON: encodeCredentialBytes(response.clientDataJSON, 'client data', { max: 8192 })
+  };
   let serialized;
   if (response.attestationObject) {
+    const transports = typeof response.getTransports === 'function' ? response.getTransports() : [];
     serialized = {
       ...common,
-      attestationObject: encodeBase64url(response.attestationObject),
-      transports: typeof response.getTransports === 'function' ? response.getTransports() : []
+      attestationObject: encodeCredentialBytes(response.attestationObject, 'attestation', { max: 262144 }),
+      transports: Array.isArray(transports) ? [...new Set(transports.filter((item) => ALLOWED_TRANSPORTS.has(item)))] : []
     };
-    if (!serialized.attestationObject) throw authError('The browser omitted passkey attestation data.', 'invalid_credential');
   } else {
     serialized = {
       ...common,
-      authenticatorData: encodeBase64url(response.authenticatorData),
-      signature: encodeBase64url(response.signature),
-      userHandle: encodeBase64url(response.userHandle)
+      authenticatorData: encodeCredentialBytes(response.authenticatorData, 'authenticator', { min: 37, max: 16384 }),
+      signature: encodeCredentialBytes(response.signature, 'assertion signature', { max: 8192 }),
+      userHandle: response.userHandle == null ? undefined :
+        encodeCredentialBytes(response.userHandle, 'user handle', { max: 64 })
     };
-    if (!serialized.authenticatorData || !serialized.signature) {
-      throw authError('The browser omitted passkey assertion data.', 'invalid_credential');
-    }
   }
   return {
     id: credential.id,
