@@ -61,6 +61,19 @@ assert.match(motionCss, /animation:ui-pulse var\(--ui-duration-pulse\)/, 'live s
 assert.match(motionCss, /animation:ui-skeleton-shimmer var\(--ui-duration-shimmer\)/, 'skeleton shimmer uses the shared motion token');
 assert.match(motionCss, /transition:width var\(--ui-duration-progress\)/, 'progress transitions use the shared motion token');
 assert.match(motionCss, /animation:ui-indeterminate var\(--ui-duration-indeterminate\)/, 'indeterminate progress uses the shared motion token');
+const hardcodedMotion = [];
+for (const file of readdirSync('src/css').filter((name) => name.endsWith('.css'))) {
+  const css = read('src/css/' + file);
+  for (const match of css.matchAll(/(?:transition|animation)(?:-[\w-]+)?\s*:\s*([^;}]+)/g)) {
+    const declaration = match[1];
+    if (/(?:\b\d+(?:\.\d+)?s\b|\b\d+ms\b)/i.test(declaration) &&
+        !/var\(--ui-duration-[\w-]+\)/.test(declaration) &&
+        !/(?:\.01ms|0ms)\b/.test(declaration)) {
+      hardcodedMotion.push(file + ': ' + declaration.trim());
+    }
+  }
+}
+assert.deepEqual(hardcodedMotion, [], 'component motion durations use semantic tokens outside intentional reduced-motion overrides');
 assert.doesNotMatch(workflowCss, /#[0-9a-fA-F]{3,8}\b|rgba?\(|hsla?\(/, 'new components contain no fixed palette values');
 const advancedCss = read('src/css/advanced-components.css');
 const literalColorRules = advancedCss.split('}').filter((rule) => /#[0-9a-fA-F]{3,8}\b|rgba?\(|hsla?\(/.test(rule));
