@@ -196,7 +196,7 @@ assert.equal(await O.passkey.authenticate({
     json: async () => ({ publicKey: { ...assertionOptions, allowCredentials: [{ type: 'public-key', id: credentialId, transports: ['invalid'] }] } })
   })
 }).catch(error => error?.code === 'invalid_options'), true, 'unsupported credential transports are rejected');
-assert.equal(await O.passkey.register({ optionsUrl: '/register/options' }).catch(error => error instanceof TypeError), true, 'a verification endpoint is mandatory');
+assert.equal(await O.passkey.register({ optionsUrl: '/register/options' }).catch(error => error?.name === 'TypeError'), true, 'a verification endpoint is mandatory');
 
 const originalCreate = w.navigator.credentials.create;
 const malformedCredential = fakeCredential(true);
