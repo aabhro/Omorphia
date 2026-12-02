@@ -199,15 +199,17 @@ await test('virtual list renders a bounded window for large collections', () => 
 });
 
 await test('duration input restores its initial seconds value on form reset', async () => {
-  const root = mount('<form><ui-duration-input name="duration" value="90"></ui-duration-input></form>');
-  const form = root.querySelector('form'), duration = root.querySelector('ui-duration-input');
+  const form = d.createElement('form');
+  form.innerHTML = '<ui-duration-input name="duration" value="90"></ui-duration-input>';
+  mount(form);
+  const duration = form.querySelector('ui-duration-input');
   duration.value = 120;
   assert.equal(duration.hiddenValue.value, '120');
   form.reset();
   await Promise.resolve();
   assert.equal(duration.value, 90);
   assert.equal(duration.hiddenValue.value, '90');
-  root.remove();
+  form.remove();
 });
 
 await test('tag input handles paste splitting, deduplication, limits and required validity', () => {
