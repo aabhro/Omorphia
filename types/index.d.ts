@@ -76,6 +76,7 @@ export interface TourStep { selector?: string; title?: string; description?: str
 export interface OAuthCode { provider: string; code: string; scope?: string; session?: unknown; }
 export interface OAuthCallback {
   provider: string | null;
+  issuer?: string;
   code?: string;
   codeVerifier?: string;
   redirectUri?: string;
@@ -86,7 +87,7 @@ export interface OAuthCallback {
   error?: string;
   errorDescription?: string;
 }
-export interface OAuthAuthorizationRequest { provider: string; url: string; state: string; redirectUri: string; scope: string; codeChallengeMethod: 'S256'; }
+export interface OAuthAuthorizationRequest { provider: string; url: string; state: string; redirectUri: string; scope: string; issuer?: string; codeChallengeMethod: 'S256'; }
 export interface OAuthProviderConfig {
   name?: string;
   logo?: string;
@@ -94,6 +95,7 @@ export interface OAuthProviderConfig {
   clientSecret?: never;
   mode?: 'pkce' | 'google';
   authorizationUrl?: string;
+  issuer?: string;
   redirectUri?: string;
   scope?: string | string[];
   authorizationParams?: Record<string, string | number | boolean>;
