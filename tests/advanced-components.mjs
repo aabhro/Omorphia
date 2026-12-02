@@ -247,6 +247,12 @@ await test('multi-select restores its selected values on form reset',async()=>{
  assert.deepEqual(Array.from(select.value),['design','code']);
  assert.deepEqual(Array.from(select.formFields.querySelectorAll('input'),input=>input.value),['design','code']);
  root.remove();
+ d.body.append(root);
+ select.value=['ops'];
+ form.reset();
+ await Promise.resolve();
+ assert.deepEqual(Array.from(select.value),['design','code'],'reconnected multi-selects rebind form reset');
+ root.remove();
 });
 await test('file upload clears native and component state on form reset',async()=>{
  const root=mount('<form><ui-file-upload name="attachments" accept=".pdf"></ui-file-upload></form>');
@@ -260,6 +266,13 @@ await test('file upload clears native and component state on form reset',async()
  assert.equal(el.input.files.length,0);
  assert.equal(el.formValue.value,'');
  assert.equal(el.error.hidden,true);
+ root.remove();
+ d.body.append(root);
+ el.addFiles([{name:'again.pdf',type:'application/pdf',size:24}]);
+ form.reset();
+ await Promise.resolve();
+ assert.equal(el.files.length,0,'reconnected file upload controls rebind form reset');
+ assert.equal(el.input.name,'attachments','file upload resynchronizes form name after reconnect');
  root.remove();
 });
 await test('time picker restores its initial value on form reset',async()=>{
