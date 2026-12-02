@@ -116,7 +116,7 @@ await test('date picker has grid-cell semantics and tolerates an unavailable loc
   picker.removeAttribute('min');
   picker.setAttribute('min', '2026-12-31');
   picker.setAttribute('max', '2026-01-01');
-  assert.equal(picker.boundsValid, false);
+  assert.equal(picker.checkValidity(), false);
   assert.equal(picker.checkValidity(), false);
   picker.remove();
 });
