@@ -563,6 +563,30 @@ await t('command palette: open, filter+highlight, keyboard, callback, empty/no-r
   p.input.value = 'cr'; p.input.dispatchEvent(new w.Event('input')); p.input.dispatchEvent(new w.KeyboardEvent('keydown', { key: 'Enter', bubbles: true })); assert.equal(ran, 1); assert.ok(!p.isOpen);
   p.setAttribute('hotkey', 'meta+k'); d.dispatchEvent(new w.KeyboardEvent('keydown', { key: 'k', metaKey: true, bubbles: true })); assert.ok(p.isOpen); p.removeAttribute('hotkey'); p.input.dispatchEvent(new w.KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true })); assert.equal(p.active, 1); p.close(); off();
 
+  const nestedOff = E.commands.register({
+    id: 'workspace',
+    label: 'Workspace',
+    children: [{ id: 'create-note', label: 'Create note', onSelect: () => ran++ }]
+  });
+  p.open();
+  p.input.value = 'Workspace';
+  p.input.dispatchEvent(new w.Event('input'));
+  p.input.dispatchEvent(new w.KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true }));
+  assert.equal(p._commandStack.length, 1, 'Enter opens the nested command group');
+  assert.equal(p.list.querySelector('.ui-option-label').textContent, 'Create note');
+  assert.equal(p.list.getAttribute('aria-label'), 'Workspace commands');
+  assert.match(p.status.textContent, /Workspace, 1 command/);
+  p.input.dispatchEvent(new w.KeyboardEvent('keydown', { key: 'ArrowLeft', bubbles: true, cancelable: true }));
+  assert.equal(p._commandStack.length, 0, 'ArrowLeft returns to the parent command list');
+  assert.equal(p.list.getAttribute('aria-label'), 'Commands');
+  p.input.value = 'Workspace';
+  p.input.dispatchEvent(new w.Event('input'));
+  p.input.dispatchEvent(new w.KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true }));
+  p.input.dispatchEvent(new w.KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true }));
+  assert.equal(ran, 2, 'a nested leaf command executes once');
+  assert.equal(p.isOpen, false, 'executing a nested leaf closes the palette');
+  nestedOff();
+
   const original = { id: 'registry-reuse', label: 'Original registration' };
   const replacement = { id: 'registry-reuse', label: 'Replacement registration' };
   const releaseOriginal = E.commands.register(original);
