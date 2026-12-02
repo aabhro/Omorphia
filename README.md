@@ -165,6 +165,8 @@ The stylesheet is split into focused modules. The JavaScript bundle registers th
 | <code>advanced-components</code> | File upload, color picker, combobox, multi-select, number and OTP inputs, rich text, data table, tree, split panel, stepper, timeline, rating, skeleton, empty state, and tour |
 | <code>data-components</code> | Accessible charts, calendar, and Kanban board |
 | <code>workflow-components</code> | Date ranges, virtual list, tag input, filter builder, JSON/code/diff viewers, duration input, and activity feed |
+
+See the [complete component reference](docs/components/README.md) for one source-linked API page for every registered element.
 | <code>oauth</code> | Configurable provider sign-in buttons and OAuth authorization helpers |
 
 ### Workflow and developer components
