@@ -222,7 +222,7 @@ class UIChoice extends HTMLElement {
       disabled: this.disabled,
       required: bool(this, 'required') && ownsRequiredProxy,
       value: this.role === 'radio' ? valid : this.checked,
-      valid,
+      valid: this.role === 'radio' && !ownsRequiredProxy ? true : valid,
       message: this.role === 'radio' ? 'Choose an option.' : 'Enable this option to continue.'
     });
     this.control.disabled = this.disabled;

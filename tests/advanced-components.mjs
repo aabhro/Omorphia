@@ -247,6 +247,16 @@ await test('required composite fields participate in native constraint validatio
  root.remove();
 });
 
+await test('required radios share one native group validity proxy', () => {
+ const root=mount('<form><ui-radio name="plan" value="starter" required></ui-radio><ui-radio name="plan" value="team" required></ui-radio><ui-radio name="plan" value="enterprise" required></ui-radio></form>');
+ const form=root.querySelector('form'), radios=[...root.querySelectorAll('ui-radio')];
+ assert.equal(radios.filter(r=>r.validityProxy.required).length,1,'a named radio group has one required proxy');
+ assert.equal(form.checkValidity(),false,'a required radio group is invalid until one value is selected');
+ radios[1].checked=true;
+ assert.equal(form.checkValidity(),true,'selecting any enabled radio satisfies the group');
+ root.remove();
+});
+
 await test('plain inputs, textarea, choices and range restore initial values on form reset', async () => {
  const root=mount('<form><ui-input name="title" value="Original"></ui-input><ui-textarea name="notes" value="First"></ui-textarea><ui-checkbox name="updates" checked></ui-checkbox><ui-radio name="plan" value="team" checked></ui-radio><ui-range name="volume" value="35"></ui-range></form>');
  const form=root.querySelector('form'), input=root.querySelector('ui-input'), textarea=root.querySelector('ui-textarea'), checkbox=root.querySelector('ui-checkbox'), radio=root.querySelector('ui-radio'), range=root.querySelector('ui-range');
