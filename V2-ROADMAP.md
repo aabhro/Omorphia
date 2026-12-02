@@ -131,7 +131,7 @@ These may be reconsidered after v2 based on real usage, but they are not v2 rele
 - [x] Time picker: preserve invalid typed drafts, expose validity helpers, and exclude invalid values from form submission. Dial and keyboard selection remain supported; pointer cancellation and host disconnection roll back an in-progress dial preview.
 - [x] Date/time pickers: date bounds/contradictions fail closed, required/disabled validity and form exclusion are covered, the date grid has explicit week rows and native day buttons, locale fallback works, and pointer cancellation/disconnect rolls back. Full keyboard, focus, and viewport collision checks remain manual.
 - [x] Split panel: pointer-specific resizing, cancellation rollback, disconnect cleanup, keyboard sizing, and persistence.
-- [ ] Split panel: responsive collapse behavior and narrow-viewport verification.
+- [x] Split panel: optional `collapse-at` host-width collapse stacks panes and switches separator orientation/keyboard resizing; automated threshold and reconnection regressions are added. Real narrow-viewport, touch, and browser checks remain manual.
 - [x] Command palette: prevent stale registration cleanup from deleting a replacement command; clean up the shared global shortcut listener when the final palette disconnects.
 - [ ] Command palette: nested commands and accessible announcements.
 - [ ] File upload: validation, drag/drop, keyboard access, and clear separation between local file selection and network upload.
