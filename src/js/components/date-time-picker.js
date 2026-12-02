@@ -1,4 +1,4 @@
-import { define, h, emit, uid } from '../core/index.js';
+import { bindFormReset, define, h, emit, uid } from '../core/index.js';
 import { pad, isoDate, parseDate, dateLabel, yearMonth, weekStartOf, shiftMonth, isDateWithinBounds, clampDateToBounds } from '../core/date.js';
 import { parseTime, defaultTime, parseTypedTime as parseTimeText, normalizeTimeStep } from '../core/time.js';
 
@@ -50,9 +50,19 @@ export class UIDatePicker extends HTMLElement {
     this.popoverElement.append(this.calendar);
     this.hiddenValue = h('input', { type: 'hidden', id: uid('ui-date-value'), name: this.getAttribute('name') || '', value: this._value });
     this.hiddenValue.hidden = true;
+    this._defaultValue = this._value;
     this.replaceChildren(this.popoverElement, this.hiddenValue);
     this.sync();
+    this._formResetCleanup = bindFormReset(this, () => {
+      this._value = this._defaultValue;
+      this._activeDate = this._defaultValue;
+      this.view = new Date((parseDate(this._defaultValue) || new Date()).getFullYear(), (parseDate(this._defaultValue) || new Date()).getMonth(), 1);
+      this.setAttribute('value', this._defaultValue);
+      this.sync();
+      emit(this, 'ui-reset', { value: this.value });
+    });
   }
+  disconnectedCallback() { this._formResetCleanup?.(); this._formResetCleanup = null; }
   attributeChangedCallback(name, _oldValue, newValue) {
     if (!this.popoverElement) return;
     if (name === 'value') {
@@ -342,10 +352,22 @@ export class UITimePicker extends HTMLElement {
       value: this.value
     });
     this.hiddenValue.hidden = true;
+    this._defaultValue = this.getAttribute('value') || '';
     this.replaceChildren(this.popoverElement, this.hiddenValue);
     this.sync();
+    this._formResetCleanup = bindFormReset(this, () => {
+      this._typedDraft = null;
+      const parsed = parseTime(this._defaultValue);
+      this._invalidValue = !!this._defaultValue && !parsed;
+      this._time = parsed || defaultTime();
+      this.setAttribute('value', this._defaultValue);
+      this.sync();
+      emit(this, 'ui-reset', { value: this.value });
+    });
   }
   disconnectedCallback() {
+    this._formResetCleanup?.();
+    this._formResetCleanup = null;
     if (this._dialDragCancel) this._dialDragCancel({ pointerId: this._dialPointerId });
     else this._dialDragCleanup?.();
   }
