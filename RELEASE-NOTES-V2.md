@@ -24,6 +24,7 @@
 - Command palettes support nested command groups, keyboard return to parent commands, and polite result announcements.
 - Multi-select chip removal follows the parent disabled state.
 - Filter builder properties can be assigned before connection.
+- Workflow APIs preserve native DOM methods: tag data uses `removeTag()`, activity feed entries use `removeItem()`, and diff content uses `beforeText`/`afterText`. Elements retain native `remove()`, `before()`, and `after()` for DOM operations.
 
 ## Authentication boundaries
 
