@@ -373,34 +373,40 @@ export class UIFilterBuilder extends HTMLElement {
     this.sync();
   }
   attributeChangedCallback() { if (this.root) this.sync(); }
-  get fields() { return this._fields.map((field) => ({ ...field })); }
+  get fields() { return (this._fields || []).map((field) => ({ ...field, operators: [...field.operators] })); }
   set fields(value) {
     const nextFields = Array.isArray(value) ? value.filter((field) => field && field.key != null).map((field) => ({
       ...field, key: text(field.key), label: text(field.label ?? field.key),
-      operators: Array.isArray(field.operators) && field.operators.length ? field.operators.map(String) : ['contains', 'equals', 'not-equals', 'starts-with', 'is-empty']
+      operators: Array.isArray(field.operators) && field.operators.length ? [...new Set(field.operators.map(String))] : ['contains', 'equals', 'not-equals', 'starts-with', 'is-empty']
     })) : [];
     const keys = new Set();
     if (nextFields.some((field) => keys.has(field.key) || (keys.add(field.key), false))) throw new TypeError('Filter field keys must be unique.');
     this._fields = nextFields;
-    this._rules = this._rules.filter((rule) => this._fields.some((field) => field.key === rule.field));
+    const validRules = (this._rules || []).filter((rule) => this._fields.some((field) => field.key === rule.field));
+    this._rules = validRules.map((rule) => {
+      const field = this.fieldFor(rule.field);
+      return { ...rule, operator: field.operators.includes(rule.operator) ? rule.operator : field.operators[0] };
+    });
     this.sync();
   }
-  get rules() { return this._rules.map((rule) => ({ ...rule })); }
+  get rules() { return (this._rules || []).map((rule) => ({ ...rule })); }
   set rules(value) {
-    this._rules = Array.isArray(value) ? value.filter((rule) => rule && this._fields.some((field) => field.key === String(rule.field))).map((rule) => {
+    const source = Array.isArray(value) ? value.filter((rule) => rule && typeof rule === 'object') : [];
+    this._rules = source.filter((rule) => !Array.isArray(this._fields) ||
+      this._fields.some((field) => field.key === String(rule.field))).map((rule) => {
       const field = this.fieldFor(rule.field);
       const requestedOperator = String(rule.operator || '');
       return {
         field: String(rule.field),
-        operator: field.operators.includes(requestedOperator) ? requestedOperator : field.operators[0],
+        operator: field ? (field.operators.includes(requestedOperator) ? requestedOperator : field.operators[0]) : requestedOperator,
         value: text(rule.value)
       };
-    }) : [];
+    });
     this.sync();
   }
   get matchMode() { return this.getAttribute('match-mode') === 'any' ? 'any' : 'all'; }
   set matchMode(value) { this.setAttribute('match-mode', value === 'any' ? 'any' : 'all'); }
-  fieldFor(key) { return this._fields.find((field) => field.key === String(key)); }
+  fieldFor(key) { return (this._fields || []).find((field) => field.key === String(key)); }
   addRule() {
     if (this.hasAttribute('disabled') || !this._fields.length || this._rules.length >= this.maxRules) return false;
     const field = this._fields[0];
