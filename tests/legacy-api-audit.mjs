@@ -98,6 +98,7 @@ assert.match(declarations, /UITagInput extends HTMLElement[\s\S]*?removeTag\(val
 assert.match(declarations, /UIActivityFeed extends HTMLElement[\s\S]*?removeItem\(id: string\): boolean/, 'activity feed uses a native-DOM-safe removeItem method');
 assert.match(declarations, /UIDiffViewer extends HTMLElement \{ beforeText: string; afterText: string;/, 'diff viewer avoids shadowing Element.before/after methods');
 assert.doesNotMatch(declarations, /export class (?:UITagInput|UIActivityFeed) extends HTMLElement[^}]*\bremove\(/, 'workflow controls do not shadow Element.remove()');
+assert.doesNotMatch([...sourceByPath.values()].join('\n'), /\[edgelit\]/i, 'runtime warnings use the current project name');
 assert.ok(read('SECURITY-AUTHENTICATION.md').includes('Omorphia does not contain an authentication server'), 'server boundary is documented honestly');
 
 console.log('Legacy API, lifecycle, theme, and security guard checks passed ('+tags.length+' elements).');
