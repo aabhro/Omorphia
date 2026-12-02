@@ -222,6 +222,41 @@ const aborted = await O.passkey.register({
 assert.equal(observedSignal, abortController.signal, 'the injected fetch receives the caller AbortSignal');
 assert.equal(aborted?.name, 'AbortError', 'network cancellation is not converted into a success response');
 
+const originalAuthenticate = O.passkey.authenticate;
+let passkeyControlSignal = null;
+O.passkey.authenticate = ({ signal }) => new Promise((_resolve, reject) => {
+  passkeyControlSignal = signal;
+  signal.addEventListener('abort', () => reject(new w.DOMException('Passkey control disconnected', 'AbortError')), { once: true });
+});
+const passkeyControl = w.document.createElement('ui-auth-passkey');
+passkeyControl.setAttribute('options-url', '/authenticate/options');
+passkeyControl.setAttribute('verify-url', '/authenticate/verify');
+w.document.body.append(passkeyControl);
+const passkeyControlRun = passkeyControl.run();
+assert.ok(passkeyControlSignal, 'the passkey component forwards an abort signal');
+passkeyControl.remove();
+await passkeyControlRun;
+assert.equal(passkeyControlSignal.aborted, true, 'disconnecting the passkey control cancels its ceremony');
+O.passkey.authenticate = originalAuthenticate;
+
+const originalFetch = w.fetch;
+let verificationSignal = null;
+w.fetch = async (_url, options) => new Promise((_resolve, reject) => {
+  verificationSignal = options.signal;
+  options.signal.addEventListener('abort', () => reject(new w.DOMException('Verification control disconnected', 'AbortError')), { once: true });
+});
+const verificationControl = w.document.createElement('ui-auth-verification');
+verificationControl.setAttribute('challenge-id', 'demo-challenge');
+verificationControl.setAttribute('verify-url', '/api/2fa/verify');
+verificationControl.value = '123456';
+w.document.body.append(verificationControl);
+const verificationRun = verificationControl.submit();
+assert.ok(verificationSignal, 'the verification control forwards an abort signal');
+verificationControl.remove();
+await verificationRun;
+assert.equal(verificationSignal.aborted, true, 'disconnecting the verification control cancels its backend request');
+w.fetch = originalFetch;
+
 const offline = new TypeError('Network unavailable');
 assert.equal(await O.passkey.register({
   optionsUrl: '/register/options', verifyUrl: '/register/verify',
