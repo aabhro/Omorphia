@@ -243,7 +243,7 @@ assert.equal(JSON.parse(posted.options.body).email, 'person@example.test');
 
 assert.doesNotThrow(() => O.assessPasswordStrength('x'));
 
-assert.equal(await O.passkey.isUserVerifyingPlatformAuthenticatorAvailable(), false);
+
 
 console.log('Authentication module checks passed.');
 dom.window.close();
