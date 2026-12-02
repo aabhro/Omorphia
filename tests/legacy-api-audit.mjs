@@ -91,6 +91,10 @@ assert.match(passkeySource, /credential\.id !== rawId/, 'credential ID must matc
 assert.match(declarations, /UIRichTextEditor extends HTMLElement \{ value: string; readonly disabled: boolean;/, 'rich-text disabled state is public in TypeScript');
 assert.match(declarations, /UITreeView extends HTMLElement[\s\S]*?select\(id: string\): boolean/, 'tree selection return type matches runtime');
 assert.match(declarations, /UITour extends HTMLElement[\s\S]*?nextStep\(\): boolean; previous\(\): boolean/, 'tour navigation return types match runtime');
+assert.match(declarations, /UITagInput extends HTMLElement[\s\S]*?removeTag\(value: string \| number\): boolean/, 'tag input uses a native-DOM-safe removeTag method');
+assert.match(declarations, /UIActivityFeed extends HTMLElement[\s\S]*?removeItem\(id: string\): boolean/, 'activity feed uses a native-DOM-safe removeItem method');
+assert.match(declarations, /UIDiffViewer extends HTMLElement \{ beforeText: string; afterText: string;/, 'diff viewer avoids shadowing Element.before/after methods');
+assert.doesNotMatch(declarations, /export class (?:UITagInput|UIActivityFeed) extends HTMLElement[^}]*\bremove\(/, 'workflow controls do not shadow Element.remove()');
 assert.ok(read('SECURITY-AUTHENTICATION.md').includes('Omorphia does not contain an authentication server'), 'server boundary is documented honestly');
 
 console.log('Legacy API, lifecycle, theme, and security guard checks passed ('+tags.length+' elements).');
