@@ -26,12 +26,15 @@ Object.defineProperties(globalThis, {
 });
 
 // Exercise the package self-reference exactly as a consumer would.
-const runtime = await import('omorphia');
 const authentication = await import('omorphia/authentication');
 assert.equal(typeof authentication.passkey.register, 'function');
 assert.equal(typeof authentication.oauth.buildAuthorizationUrl, 'function');
 assert.equal(typeof authentication.UIAuthPassword, 'function');
+assert.equal(typeof authentication.generateTotp, 'function');
+assert.equal(typeof authentication.SessionManager, 'function');
+assert.equal(authentication.UIAuthOtpInput, authentication.UIOtpInput);
 assert.ok(view.customElements.get('ui-auth-password'));
+const runtime = await import('omorphia');
 assert.equal(typeof runtime.UIButton, 'function');
 assert.equal(typeof runtime.UIAuthOtpInput, 'function');
 assert.equal(runtime.UIAuthOtpInput, runtime.UIOtpInput);
