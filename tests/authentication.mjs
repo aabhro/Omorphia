@@ -264,8 +264,8 @@ w.fetch = async (_url, options) => new Promise((_resolve, reject) => {
 const verificationControl = w.document.createElement('ui-auth-verification');
 verificationControl.setAttribute('challenge-id', 'demo-challenge');
 verificationControl.setAttribute('verify-url', '/api/2fa/verify');
-verificationControl.value = '123456';
 w.document.body.append(verificationControl);
+verificationControl.value = '123456';
 const verificationRun = verificationControl.submit();
 assert.ok(verificationSignal, 'the verification control forwards an abort signal');
 verificationControl.remove();
