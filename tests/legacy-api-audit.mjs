@@ -23,7 +23,7 @@ for (const tag of tags) {
 for (const [path, source] of sourceByPath) {
   if (/\b(?:ownerDocument|document|window|globalThis)\.addEventListener\s*\(/.test(source)) {
     if (path.endsWith('/toast.js')) {
-      assert.match(source, /removeTimerListeners\\s*\\(/, path + ' owns a timer cleanup path for its global listeners');
+      assert.match(source, /removeTimerListeners\s*\(/, path + ' owns a timer cleanup path for its global listeners');
     } else {
       assert.match(source, /disconnectedCallback\\s*\\(/, path + ' owns global listeners and must clean them up');
     }
