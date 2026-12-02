@@ -19,7 +19,10 @@ The helper does not decide whether a credential is trusted. The response is untr
 - Verify user presence and the user-verification requirement selected by policy.
 - Enforce an algorithm allow-list. Reject unsupported COSE algorithms, malformed CBOR, invalid credential IDs, and invalid public keys.
 - Bind the new credential to the intended account. Enforce credential ID uniqueness and prevent a caller from registering against another account's session.
-- Persist the credential public key, credential ID, user handle, transports, authenticator metadata needed by policy, and creation time. Do not store a reusable private key.
+- Persist the credential public key, credential ID, transports, authenticator metadata needed by policy, backup eligibility/state when returned and relevant to policy, and creation time. Do not store a reusable private key.
+- Generate a stable, opaque user handle of at most 64 bytes. It must not contain a username, email address, or other personal identifier, and must never be reassigned to another account.
+- Use the narrowest stable RP ID that fits the application. Do not widen it to a parent domain solely for convenience or unrelated subdomain sharing.
+- Use a maintained server-side WebAuthn library for CBOR, COSE, attestation, and signature verification. Do not hand-roll those protocol parsers.
 
 ### Authentication
 
@@ -29,6 +32,7 @@ The helper does not decide whether a credential is trusted. The response is untr
 - Verify the assertion signature over authenticator data and the client-data hash using the stored credential public key.
 - Validate user handle/account binding and reject credentials that are revoked or no longer active.
 - Handle signature counters as risk signals, not a universal monotonic requirement. Synced passkeys and multi-device credentials may not produce a strictly increasing counter. Define the policy before treating a counter decrease as compromise.
+- Treat backup eligibility and backup state as policy/risk inputs only. They do not prove user verification, the sync provider, or a particular assurance level.
 - Consume the challenge atomically and prevent assertion replay. Apply per-account, per-IP, and per-credential abuse controls without turning account lookup into an enumeration oracle.
 
 ### Session and application boundary
@@ -37,6 +41,7 @@ The helper does not decide whether a credential is trusted. The response is untr
 - Use Secure, HttpOnly, and appropriate SameSite cookie settings. Keep bearer session secrets out of localStorage and URL query strings.
 - Protect cookie-authenticated state-changing endpoints against CSRF. Enforce authorization on every protected server request; a valid passkey is authentication, not authorization.
 - Use HTTPS for production endpoints and validate the exact configured origin and RP ID. Do not accept arbitrary callback URLs, origins, or redirect destinations.
+- For native app passkeys, explicitly allow-list the platform-specific origin and review the Android Digital Asset Links or Apple Associated Domains association files as part of RP configuration.
 - Rate-limit failed ceremonies and recovery paths. Make account recovery at least as resistant to takeover as passkey sign-in.
 - Log security-relevant outcomes without logging challenges, session tokens, recovery secrets, raw credentials, or unnecessary personal data.
 - Test challenge expiry, replay, cross-account substitution, origin mismatch, RP ID mismatch, missing user verification, revoked credentials, malformed payloads, concurrent challenge use, and recovery abuse.
