@@ -206,3 +206,10 @@ import { UIDateRangePicker as ModularRange, UIVirtualList as ModularVirtual } fr
 const modularRange: ModularRange = document.createElement('ui-date-range-picker');
 const modularVirtual: ModularVirtual = document.createElement('ui-virtual-list');
 void range; void virtual; void tags; void filterBuilder; void json; void code; void diff; void duration; void activity; void modularRange; void modularVirtual;
+
+import { passkey as modularPasskey, UIAuthPassword as ModularAuthPassword } from 'omorphia/authentication';
+import type { OAuthProviderConfig as ModularOAuthConfig, PasskeyOptions as ModularPasskeyOptions } from 'omorphia/authentication';
+const modularAuthPassword: ModularAuthPassword = document.createElement('ui-auth-password');
+const modularPasskeyOptions: ModularPasskeyOptions = { optionsUrl: '/passkey/options', verifyUrl: '/passkey/verify' };
+const modularOAuthConfig: ModularOAuthConfig = { clientId: 'browser-client', issuer: 'https://issuer.example.test' };
+void modularPasskey.supported(); void modularAuthPassword; void modularPasskeyOptions; void modularOAuthConfig;
