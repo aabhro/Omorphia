@@ -25,7 +25,7 @@ for (const [path, source] of sourceByPath) {
     if (path.endsWith('/toast.js')) {
       assert.match(source, /removeTimerListeners\s*\(/, path + ' owns a timer cleanup path for its global listeners');
     } else {
-      assert.match(source, /disconnectedCallback\\s*\\(/, path + ' owns global listeners and must clean them up');
+      assert.match(source, /disconnectedCallback\s*\(/, path + ' owns global listeners and must clean them up');
     }
   }
 }
