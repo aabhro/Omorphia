@@ -246,10 +246,30 @@ await test('OTP input combines segmented values and disabled state',()=>{
  el.disabled=true;assert.ok(el.inputs.every(i=>i.disabled));el.disabled=false;assert.ok(el.inputs.every(i=>!i.disabled));
 });
 await test('rich text editor sanitizes markup and unsafe links',()=>{
- const el=mount('<ui-rich-text-editor name="body"></ui-rich-text-editor>').querySelector('ui-rich-text-editor');
+ const root=mount('<ui-rich-text-editor name="body"></ui-rich-text-editor>');
+ const el=root.querySelector('ui-rich-text-editor');
  el.value='<p>Hello <strong>world</strong><script>alert(1)</script><a href="javascript:alert(1)" onclick="alert(2)">link</a></p>';
  assert.match(el.value,/<strong>world<\/strong>/);assert.doesNotMatch(el.value,/script|javascript:|onclick/i);assert.equal(el.setLink('javascript:alert(1)'),false);
+ const range=d.createRange();range.selectNodeContents(el.editor);range.collapse(false);
+ const selection=d.getSelection();selection.removeAllRanges();selection.addRange(range);
+ const paste=new w.Event('paste',{bubbles:true,cancelable:true});
+ Object.defineProperty(paste,'clipboardData',{value:{getData(type){return type==='text/html'?'<p onclick="run()">Safe<img src=x onerror="run()"><a href="javascript:run()">link</a><script>run()</script></p>':'Plain safe text';}}});
+ el.onPaste(paste);
+ assert.equal(paste.defaultPrevented,true);
+ assert.doesNotMatch(el.value,/onclick|onerror|javascript:|<script|<img/i,'pasted markup is sanitized before insertion');
+ assert.ok(el.value.includes('Safe') && el.value.includes('link'));
  assert.equal(el.hiddenValue.value,el.value);
+ el.setAttribute('readonly','');
+ assert.equal(el.editor.getAttribute('aria-readonly'),'true');
+ assert.equal(el.editor.getAttribute('aria-disabled'),'false');
+ el.setAttribute('disabled','');
+ assert.equal(el.editor.getAttribute('aria-disabled'),'true');
+ const selectionListener=el._onSelectionChange;
+ el.remove();
+ assert.equal(el._onSelectionChange,null,'disconnect releases document selection listener');
+ root.append(el);
+ assert.notEqual(el._onSelectionChange,selectionListener,'reconnection installs a fresh selection listener');
+ el.remove();
 });
 await test('data table filters, sorts, paginates, hides columns and selects rows',()=>{
  const el=mount('<ui-data-table page-size="2" selectable sortable filterable></ui-data-table>').querySelector('ui-data-table');
