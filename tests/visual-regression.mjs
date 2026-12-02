@@ -280,11 +280,14 @@ try {
   assert.notEqual(kanbanSurface, 'rgba(0, 0, 0, 0)', 'Kanban columns use a theme surface');
   await page.screenshot({ path: resolve(output, 'kanban-light.png'), fullPage: true, animations: 'disabled' });
 
-  const mobile = await browser.newPage({
+  const mobileContext = await browser.newContext({
     viewport: { width: 390, height: 844 },
     deviceScaleFactor: 1,
+    isMobile: true,
+    hasTouch: true,
     reducedMotion: 'reduce'
   });
+  const mobile = await mobileContext.newPage();
   mobile.on('pageerror', (error) => errors.push(error.stack || error.message));
   await mobile.goto('http://127.0.0.1:' + address.port + '/index.html', { waitUntil: 'domcontentloaded' });
   await mobile.waitForSelector('.landing');
