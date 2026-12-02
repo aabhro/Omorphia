@@ -1,4 +1,4 @@
-import { define, h, uid, emit, bool } from '../core/index.js';
+import { bindFormReset, define, h, uid, emit, bool } from '../core/index.js';
 import { UISelect, matchPopoverWidth } from './select.js';
 
 const valueAttr = (el, key, fallback = '') => el.getAttribute(key) ?? fallback;
@@ -466,10 +466,11 @@ define('ui-file-upload', UIFileUpload);
 export class UICombobox extends HTMLElement {
   static observedAttributes = ['value', 'name', 'disabled', 'placeholder', 'allow-create', 'min-chars', 'label', 'required'];
   connectedCallback() {
-    if (this.popoverElement) return;
+    if (this.popoverElement) { this.attachFormReset(); this.sync(); return; }
     this.data = this.data || [];
     this._results = [];
     this._value = valueAttr(this, 'value');
+    this._defaultValue = this._value;
     this.formValue = hiddenField(valueAttr(this, 'name'), this._value);
     this.hiddenValue = this.formValue;
     this.input = h('ui-input', { class: 'ui-combobox-input', label: valueAttr(this, 'label', 'Search options'), placeholder: valueAttr(this, 'placeholder', 'Search options') });
@@ -487,6 +488,22 @@ export class UICombobox extends HTMLElement {
     this.popoverElement.addEventListener('ui-close', () => this.input.setAttribute('aria-expanded', 'false'));
     this.replaceChildren(this.popoverElement, this.formValue);
     this.sync();
+    this.attachFormReset();
+  }
+  attachFormReset() {
+    this._formResetCleanup?.();
+    this._formResetCleanup = bindFormReset(this, () => this.formResetCallback());
+  }
+  formResetCallback() {
+    this._controller?.abort();
+    this._controller = null;
+    this._value = this._defaultValue;
+    this.setAttribute('value', this._defaultValue);
+    if (this.input) this.input.value = this._defaultValue;
+    if (this.formValue) this.formValue.value = this._defaultValue;
+    this.close();
+    this.sync();
+    emit(this, 'ui-reset', { value: this.value });
   }
   attributeChangedCallback() { if (this.input) this.sync(); }
   get value() { return this._value || ''; }
@@ -586,7 +603,13 @@ export class UICombobox extends HTMLElement {
   }
   close() { this.popoverElement?.hide(); }
   focus(options) { this.input?.focus(options); }
-  disconnectedCallback() { this._controller?.abort(); }
+  disconnectedCallback() {
+    this._formResetCleanup?.();
+    this._formResetCleanup = null;
+    this._controller?.abort();
+    this._controller = null;
+    this.close();
+  }
 }
 define('ui-combobox', UICombobox);
 
