@@ -905,7 +905,14 @@ export class UITour extends HTMLElement {
     const step = this.steps[this._index];
     let target = null;
     try { target = step?.selector ? this.ownerDocument.querySelector(step.selector) : null; } catch {}
-    if (!target || !target.isConnected || target.closest?.('[hidden],[inert],[aria-hidden="true"]')) {
+    let targetStyle = null;
+    try { targetStyle = target && this._view?.getComputedStyle?.(target); } catch {}
+    const visuallyHidden = !!targetStyle && (
+      targetStyle.display === 'none' ||
+      targetStyle.visibility === 'hidden' ||
+      targetStyle.visibility === 'collapse'
+    );
+    if (!target || !target.isConnected || target.closest?.('[hidden],[inert],[aria-hidden="true"]') || visuallyHidden) {
       emit(this, 'ui-step-missing', { index: this._index, step });
       emit(this, 'ui-error', { reason: 'target-not-found', step });
       return false;
