@@ -185,13 +185,13 @@ These additions address recurring application and developer-workflow needs witho
 
 - `ui-date-range-picker` composes the existing date picker and exposes an ISO-date `{ start, end }` value. It validates range order, bounds, and required values.
 - `ui-virtual-list` renders a fixed-height window with overscan. Assign `.items` and an optional `.renderItem(item, index)` function. It supports keyboard navigation, selection, and `.scrollToIndex(index)`. It is not a variable-height list or grid.
-- `ui-tag-input` supports Enter/comma creation, Backspace removal, delimited paste, case-insensitive duplicate prevention, and a maximum count.
+- `ui-tag-input` supports Enter/comma creation, Backspace removal, delimited paste, case-insensitive duplicate prevention, and a maximum count. Use `removeTag(value)` to remove a tag; the native Element.remove() remains available to disconnect the element.
 - `ui-filter-builder` edits structured `{ field, operator, value }` rules using an `all` or `any` match mode. Your application evaluates the rules; the component does not execute queries.
 - `ui-json-viewer` renders object values as text, handles cycles, and caps depth and visible children.
 - `ui-code-block` safely displays code as text, optionally numbers lines, and delegates clipboard behavior to the existing copy button.
-- `ui-diff-viewer` provides a bounded line-based LCS diff. It is not an AST-aware or syntax-highlighted diff.
+- `ui-diff-viewer` provides a bounded line-based LCS diff. Set its `beforeText` and `afterText` properties. It is not an AST-aware or syntax-highlighted diff.
 - `ui-duration-input` accepts integer seconds, `mm:ss`, or `hh:mm:ss` and excludes invalid drafts from named form submission.
-- `ui-activity-feed` is a bounded semantic activity log. Persistence and live updates remain application-owned.
+- `ui-activity-feed` is a bounded semantic activity log. Use `removeItem(id)` to remove an entry. Persistence and live updates remain application-owned.
 
 For modular installs, import the stylesheet from `omorphia/css/workflow-components`. The full stylesheet already includes it.
 
