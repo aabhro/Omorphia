@@ -74,6 +74,10 @@ assert.ok(buildScript.includes("sourceModules('src/js/authentication')"), 'authe
 assert.ok(buildScript.includes("src/css/authentication.css"), 'the build reads authentication styles from the CSS source tree');
 
 assert.ok(packageJson.exports['./components/navigation'] && packageJson.exports['./components/data-widgets'] && packageJson.exports['./core/keyboard'], 'package exports expose explicit typed module entry points');
+assert.deepEqual(packageJson.exports['./authentication'], {
+  types: './types/authentication.d.ts',
+  import: './dist/esm/authentication/index.js'
+}, 'authentication has an optional typed module entry');
 assert.ok(packageJson.exports['./components/*']?.types === './types/components/*.d.ts', 'component wildcard imports resolve matching declaration files');
 assert.ok(packageJson.exports['./components/*']?.import === './dist/esm/components/*.js', 'component wildcard imports resolve the matching ESM module');
 assert.ok(!packageJson.exports['./core/*'], 'unsupported internal core modules are not exposed through a wildcard');
