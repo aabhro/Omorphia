@@ -358,7 +358,8 @@ export class UIFileUpload extends HTMLElement {
       added = valid.slice(0, room);
       this._files = [...this._files, ...added];
     } else if (valid.length) {
-      added = [valid[valid.length - 1]];
+      if (valid.length > 1) errors.push('Only one file can be selected');
+      added = [valid[0]];
       this._files = added.slice();
     }
     this.showErrors(errors);
