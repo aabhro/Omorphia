@@ -52,6 +52,7 @@ assert.ok(!advancedCss.includes('box-shadow:0 0 0 4px rgba(245,245,245,.08)'), '
 
 const dateSource = sourceByPath.get('src/js/components/date-time-picker.js');
 assert.match(dateSource, /role: 'gridcell'/, 'date picker uses gridcell wrappers around native buttons');
+assert.match(dateSource, /class: 'ui-calendar-week', role: 'row'/, 'date picker exposes explicit grid rows');
 assert.match(dateSource, /safeDateFormatter/, 'invalid locales fall back safely');
 assert.match(dateSource, /get required\(\)/, 'date picker exposes required state');
 const richSource = sourceByPath.get('src/js/components/advanced-inputs.js');
@@ -61,7 +62,10 @@ assert.match(richSource, /this\._onSelectionChange = null/, 'rich-text document 
 
 const dataSource = sourceByPath.get('src/js/components/advanced-data.js');
 assert.match(dataSource, /validateRowKeys\(next\)/, 'data table validates row keys on data assignment');
-assert.match(dataSource, /clamp\(Number\(attr\(this, 'page-size', '10'\)\) \|\| 10, 1, 500\)/, 'data table bounds DOM page size');
+assert.match(dataSource, /normalizePageSize\(this\.getAttribute\('page-size'\)\)/, 'data table bounds and normalizes DOM page size');
+assert.match(dataSource, /last-visible-column/, 'data table retains at least one visible column');
+assert.match(dataSource, /tabindex: '-1'/, 'tree item child controls do not add tab stops');
+assert.match(dataSource, /focusId\(id\)/, 'opening a tree item retains focus on the expanded node');
 assert.match(dataSource, /get maxVisibleNodes\(\)/, 'tree view has an explicit visible-node budget');
 assert.match(dataSource, /Visible item limit reached/, 'tree announces when its visible node budget is reached');
 assert.match(dataSource, /depth >= 100/, 'tree normalization caps pathological nesting');
