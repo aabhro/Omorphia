@@ -382,7 +382,7 @@ await test('large trees retain source data while bounding visible DOM nodes',()=
  assert.ok(el.root.textContent.includes('Visible item limit reached'));
  assert.equal(el.find('node-49999').node.label,'Node 49999','items beyond the current visible window remain addressable');
  const cyclic={id:'cycle',label:'Cycle'};cyclic.children=[cyclic];el.data=[cyclic];el.expanded=['cycle'];
- assert.deepEqual(el.visibleNodes().map(({node})=>node.id),['cycle'],'cyclic source data is safely truncated');
+ assert.deepEqual(Array.from(el.visibleNodes(),({node})=>node.id),['cycle'],'cyclic source data is safely truncated');
  el.remove();
 });
 await test('split panel supports bounded pointer and keyboard sizing with persistence',()=>{
