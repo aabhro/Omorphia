@@ -172,6 +172,14 @@ await test('tag input handles paste splitting, deduplication, limits and require
 });
 
 await test('filter builder validates fields and emits structured changes', () => {
+  const preconfigured = new O.UIFilterBuilder();
+  preconfigured.rules = [{ field: 'status', operator: 'unknown', value: 'Queued' }];
+  preconfigured.fields = [{ key: 'status', label: 'Status', operators: ['equals','contains'] }];
+  assert.equal(preconfigured.rules[0].operator, 'equals', 'pre-connection rules are normalized when their field arrives');
+  mount(preconfigured);
+  assert.equal(preconfigured.addRule(), true);
+  preconfigured.remove();
+
   const builder = new O.UIFilterBuilder();
   builder.fields = [{ key: 'status', label: 'Status', operators: ['equals','contains'] }, { key: 'owner', label: 'Owner' }];
   mount(builder);
