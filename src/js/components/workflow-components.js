@@ -52,9 +52,11 @@ export class UIDateRangePicker extends HTMLElement {
   set required(value) { this.toggleAttribute('required', !!value); }
   setRange(start, end, { notify = false } = {}) {
     const nextStart = isoDate(start), nextEnd = isoDate(end);
-    if ((start && !nextStart) || (end && !nextEnd) || (nextStart && nextEnd && nextEnd < nextStart) ||
-        (nextStart && this.getAttribute('min') && nextStart < this.getAttribute('min')) ||
-        (nextEnd && this.getAttribute('max') && nextEnd > this.getAttribute('max'))) {
+    const minRaw = this.getAttribute('min') || '', maxRaw = this.getAttribute('max') || '';
+    const min = minRaw ? isoDate(minRaw) : '', max = maxRaw ? isoDate(maxRaw) : '';
+    const boundsValid = (!minRaw || !!min) && (!maxRaw || !!max) && (!min || !max || min <= max);
+    if (!boundsValid || (start && !nextStart) || (end && !nextEnd) || (nextStart && nextEnd && nextEnd < nextStart) ||
+        (nextStart && min && nextStart < min) || (nextEnd && max && nextEnd > max)) {
       emit(this, 'ui-invalid', { start: text(start), end: text(end), reason: 'invalid-range' });
       return false;
     }
@@ -112,10 +114,13 @@ export class UIDateRangePicker extends HTMLElement {
     this.setAttribute('aria-invalid', String(!this.checkValidity()));
   }
   checkValidity() {
+    if (this.disabled) return true;
+    const minRaw = this.getAttribute('min') || '', maxRaw = this.getAttribute('max') || '';
+    const min = minRaw ? isoDate(minRaw) : '', max = maxRaw ? isoDate(maxRaw) : '';
+    if ((minRaw && !min) || (maxRaw && !max) || (min && max && min > max)) return false;
     const ordered = !this.start || !this.end || this.end >= this.start;
     const complete = this.required ? (!!this.start && !!this.end) : (!!this.start === !!this.end);
-    const inBounds = (!this.start || !this.getAttribute('min') || this.start >= this.getAttribute('min')) &&
-      (!this.end || !this.getAttribute('max') || this.end <= this.getAttribute('max'));
+    const inBounds = (!this.start || !min || this.start >= min) && (!this.end || !max || this.end <= max);
     return ordered && complete && inBounds;
   }
   reportValidity() {
