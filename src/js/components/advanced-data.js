@@ -464,8 +464,34 @@ export class UITreeView extends HTMLElement {
     if (active) this._activeId = active.dataset.nodeId;
   }
   focus(options) {
+    const selected = new Set(this.value);
+    let selectedEntry = null;
+    const findSelected = (nodes) => {
+      for (const node of nodes) {
+        if (selected.has(String(node.id))) return { node, parent: null };
+        const child = findSelected(node.children || []);
+        if (child) return { node: child.node, parent: child.parent || node };
+      }
+      return null;
+    };
+    selectedEntry = findSelected(this.data);
+    if (selectedEntry) {
+      const ancestors = [];
+      let parent = selectedEntry.parent;
+      let depth = 0;
+      while (parent && depth++ < 100) {
+        const id = String(parent.id);
+        ancestors.push(id);
+        parent = this.find(id)?.parent || null;
+      }
+      const expanded = new Set(this.expanded);
+      const before = expanded.size;
+      ancestors.forEach((id) => expanded.add(id));
+      if (expanded.size !== before) this.expanded = [...expanded];
+    }
+
     const rows = [...(this.root?.querySelectorAll('[data-node-id]') || [])];
-    const target = rows.find((item) => this.value.includes(item.dataset.nodeId)) ||
+    const target = rows.find((item) => selected.has(item.dataset.nodeId)) ||
       rows.find((item) => item.dataset.nodeId === this._activeId) ||
       this.root?.querySelector('[role="treeitem"]');
     if (target) {
