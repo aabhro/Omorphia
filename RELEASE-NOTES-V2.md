@@ -7,7 +7,7 @@
 - 74 registered custom elements with matching catalog and global TypeScript tag declarations.
 - Nine focused additions: date-range picker, virtual list, tag input, filter builder, JSON viewer, code block, diff viewer, duration input, and activity feed.
 - Expanded data and workflow controls, including a bounded data table, large-tree visible-node budget, responsive split panel, guided tour, and nested command palette.
-- Optional authentication import at `omorphia/authentication`, alongside the complete package entry.
+- Optional authentication import at `omorphia/authentication`, alongside the complete package entry. The generic OTP input remains in the core component entry, avoiding a duplicate constructor in the optional auth module.
 - Explicit classic global, full ESM, per-component ESM, core helper, CSS module, and authentication subpath exports.
 - Browser-side OAuth/PKCE and WebAuthn input hardening, with backend security responsibilities documented separately.
 - Theme token checks, component behavior tests, type fixtures, package import checks, SRI validation, accessibility checks, performance checks, visual regression, and Chromium/Firefox/WebKit CI.
