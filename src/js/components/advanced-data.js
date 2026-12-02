@@ -3,6 +3,11 @@ import { define, h, uid, emit, bool } from '../core/index.js';
 const attr = (el, key, fallback = '') => el.getAttribute(key) ?? fallback;
 const hiddenField = (name, value = '') => h('input', { type: 'hidden', id: uid('ui-data-value'), name: name || '', value: String(value ?? '') });
 const clamp = (value, min, max) => Math.min(max, Math.max(min, Number.isFinite(Number(value)) ? Number(value) : min));
+const normalizePageSize = (value) => {
+  if (value == null || String(value).trim() === '') return 10;
+  const parsed = Number(value);
+  return Number.isFinite(parsed) ? clamp(parsed, 1, 500) : 10;
+};
 const isTreeText = (value) => (
   (typeof value === 'string' && value.trim() !== '' && !/^(null|undefined)$/i.test(value.trim())) ||
   (typeof value === 'number' && Number.isFinite(value))
@@ -38,7 +43,7 @@ export class UIDataTable extends HTMLElement {
     this._columns = this._columns || [];
     this.validateRowKeys(this._data);
     this._page = Math.max(1, Number(attr(this, 'page', '1')) || 1);
-    this._pageSize = clamp(Number(attr(this, 'page-size', '10')) || 10, 1, 500);
+    this._pageSize = normalizePageSize(this.getAttribute('page-size'));
     this._filter = '';
     this._sort = null;
     this._visible = new Set();
@@ -71,7 +76,7 @@ export class UIDataTable extends HTMLElement {
       this.validateRowKeys(this._data);
       this._selected.clear();
     }
-    if (name === 'page-size') this._pageSize = clamp(Number(attr(this, 'page-size', '10')) || 10, 1, 500);
+    if (name === 'page-size') this._pageSize = normalizePageSize(this.getAttribute('page-size'));
     if (name === 'page') this._page = Math.max(1, Number(attr(this, 'page', '1')) || 1);
     this.syncControls();
     this.render();
@@ -115,6 +120,7 @@ export class UIDataTable extends HTMLElement {
       keys.add(column.key);
     }
     this._columns = next;
+    if (this._sort && !keys.has(this._sort.key)) this._sort = null;
     this._visible = new Set(this._columns.map((column) => column.key));
     this.render();
   }
@@ -171,8 +177,15 @@ export class UIDataTable extends HTMLElement {
   }
   setColumnVisible(key, visible) {
     const name = String(key);
+    if (!this.columns.some((column) => column.key === name)) return false;
+    if (!visible && this._visible.has(name) && this._visible.size <= 1) {
+      emit(this, 'ui-invalid', { reason: 'last-visible-column', key: name });
+      this.render();
+      return false;
+    }
     if (visible) this._visible.add(name); else this._visible.delete(name);
     this.render();
+    return true;
   }
   syncControls() {
     if (this.filterInput) this.filterInput.hidden = !bool(this, 'filterable');
@@ -343,11 +356,11 @@ export class UITreeView extends HTMLElement {
       this.root?.querySelectorAll('[role="treeitem"]').forEach((item) => { item.tabIndex = item === row ? 0 : -1; });
     });
     if (children.length) {
-      const toggle = h('button', { type: 'button', class: 'ui-tree-toggle', 'aria-label': (expanded ? 'Collapse ' : 'Expand ') + node.label }, h('ui-icon', { name: expanded ? 'chevron-down' : 'chevron-right', size: '13' }));
+      const toggle = h('button', { type: 'button', class: 'ui-tree-toggle', tabindex: '-1', 'aria-label': (expanded ? 'Collapse ' : 'Expand ') + node.label }, h('ui-icon', { name: expanded ? 'chevron-down' : 'chevron-right', size: '13' }));
       toggle.addEventListener('click', () => this.toggle(id));
       row.append(toggle);
     } else row.append(h('span', { class: 'ui-tree-indent' }));
-    const select = h('button', { type: 'button', class: 'ui-tree-select', disabled: !!node.disabled });
+    const select = h('button', { type: 'button', class: 'ui-tree-select', tabindex: '-1', disabled: !!node.disabled });
     if (node.icon) select.append(h('ui-icon', { name: node.icon, size: '15' }));
     select.append(h('span', { text: node.label }));
     if (node.count != null && !(typeof node.count === 'string' && /^(?:null|undefined)$/i.test(node.count.trim()))) {
