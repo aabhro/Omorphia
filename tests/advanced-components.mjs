@@ -418,6 +418,29 @@ await test('split panel supports bounded pointer and keyboard sizing with persis
  assert.equal(el.ratio,72,'disconnecting during a drag restores the last committed size');
  assert.equal(changes,1);
 });
+await test('split panel collapses vertically at a narrow container width',()=>{
+ const el=mount('<ui-split-panel collapse-at="600"><div slot="start">Navigation</div><div slot="end">Content</div></ui-split-panel>').querySelector('ui-split-panel');
+ assert.equal(el.dataset.direction,'horizontal');
+ el._updateCollapsedLayout(true);
+ assert.equal(el.dataset.direction,'vertical');
+ assert.equal(el.hasAttribute('data-collapsed'),true);
+ assert.equal(el.style.flexDirection,'column');
+ assert.equal(el.separator.getAttribute('aria-orientation'),'horizontal');
+ const before=el.ratio;
+ const down=new w.KeyboardEvent('keydown',{key:'ArrowDown',bubbles:true,cancelable:true});
+ el.separator.dispatchEvent(down);
+ assert.equal(el.ratio,before+2,'vertical collapse uses vertical resize keys');
+ const left=new w.KeyboardEvent('keydown',{key:'ArrowLeft',bubbles:true,cancelable:true});
+ el.separator.dispatchEvent(left);
+ assert.equal(left.defaultPrevented,false,'horizontal resize keys are ignored while stacked');
+ el._updateCollapsedLayout(false);
+ assert.equal(el.dataset.direction,'horizontal');
+ assert.equal(el.hasAttribute('data-collapsed'),false);
+ el.remove();
+ el.connectedCallback();
+ assert.equal(el.separator.getAttribute('aria-orientation'),'vertical','reconnection restores the configured direction');
+ el.remove();
+});
 await test('stepper validates and moves between stages',()=>{
  const el=mount('<ui-stepper linear><ui-step label="First" value="first"><ui-input name="title" value="Atlas"></ui-input></ui-step><ui-step label="Second" value="second">Review</ui-step></ui-stepper>').querySelector('ui-stepper');
  assert.equal(el.index,0);assert.equal(el.nextStep(),true);assert.equal(el.index,1);assert.equal(el.nextStep(),true);assert.equal(el.previous(),true);assert.equal(el.index,0);
