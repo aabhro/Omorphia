@@ -132,6 +132,52 @@ await test('date picker has grid-cell semantics and tolerates an unavailable loc
   picker.remove();
 });
 
+await test('date picker restores its initial value on form reset and reconnect', async () => {
+  const root = mount('<form><ui-date-picker name="release" value="2026-11-20"></ui-date-picker></form>');
+  const form = root.querySelector('form'), picker = root.querySelector('ui-date-picker');
+  picker.value = '2026-11-22';
+  assert.equal(picker.hiddenValue.value, '2026-11-22');
+  form.reset();
+  await Promise.resolve();
+  assert.equal(picker.value, '2026-11-20');
+  assert.equal(picker.hiddenValue.value, '2026-11-20');
+  root.remove();
+  d.body.append(root);
+  picker.value = '2026-11-23';
+  form.reset();
+  await Promise.resolve();
+  assert.equal(picker.value, '2026-11-20', 'reconnected date pickers rebind their form reset listener');
+  root.remove();
+});
+
+await test('date range restores both endpoints on form reset', async () => {
+  const root = mount('<form><ui-date-range-picker name="period" start="2026-03-10" end="2026-03-18"></ui-date-range-picker></form>');
+  const form = root.querySelector('form'), range = root.querySelector('ui-date-range-picker');
+  range.value = { start: '2026-04-01', end: '2026-04-08' };
+  assert.equal(range.hiddenStart.value, '2026-04-01');
+  form.reset();
+  await Promise.resolve();
+  assert.deepEqual({ ...range.value }, { start: '2026-03-10', end: '2026-03-18' });
+  assert.equal(range.hiddenStart.value, '2026-03-10');
+  assert.equal(range.hiddenEnd.value, '2026-03-18');
+  root.remove();
+});
+
+await test('tag input restores its pre-connection value on form reset', async () => {
+  const form = d.createElement('form'), tags = new O.UITagInput();
+  tags.setAttribute('name', 'topics');
+  tags.value = ['design', 'systems'];
+  form.append(tags);
+  d.body.append(form);
+  tags.value = ['release'];
+  assert.deepEqual(Array.from(tags.value), ['release']);
+  form.reset();
+  await Promise.resolve();
+  assert.deepEqual(Array.from(tags.value), ['design', 'systems']);
+  assert.deepEqual(Array.from(tags.values.querySelectorAll('input'), input => input.value), ['design', 'systems']);
+  form.remove();
+});
+
 await test('virtual list renders a bounded window for large collections', () => {
   const list = new O.UIVirtualList();
   list.setAttribute('height', '320');
