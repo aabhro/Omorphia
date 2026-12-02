@@ -47,7 +47,7 @@ The legacy API/lifecycle/theme audit is recorded in `LEGACY-API-AUDIT.md`. Brows
 - [x] Add a structural cleanup audit for modules with global listeners and observers; fix rich-text listener reconnection, tour observer cleanup, pointer cancellation/disconnect paths, and command disposer identity. Manual host-framework integration remains open.
 - [x] Add structural theme-token checks, targeted keyboard/ARIA/form regressions, and fix date-grid semantics, switch thumb token use, and tour backdrop/highlight styling. Full manual AT, touch, zoom, and scoped-theme verification remains open.
 - [x] Add workflow CSS and JS module paths, modular declarations, lockfile RC version, SRI/package assertions, and a release-candidate artifact workflow. Exact tagged CDN propagation is checked after the RC branch workflow.
-- [ ] Record current browser support and test coverage gaps.
+- [x] Record current browser support and test coverage gaps. README documents current evergreen targets and Playwright Chromium/Firefox/WebKit coverage; manual Safari, mobile, assistive-technology, zoom, touch, and forced-colors gaps are listed in `ACCESSIBILITY.md`.
 
 **Recorded clean-build bundle baseline (CI, package v1.5.0):**
 
@@ -63,13 +63,13 @@ The initial copy component added approximately 0.2 kB of CSS and 3.0 kB of JavaS
 ## Phase 1: core architecture and shared primitives
 
 - [x] Define a shared lifecycle scope and cleanup pattern for component-owned resources.
-- [ ] Standardize public event naming, event detail shapes, bubbling, composition, and cancellation.
-- [ ] Consolidate DOM, event, focus, keyboard, floating-layer, validation, timing, and theme helpers where duplication is demonstrated.
+- [x] Establish the shared `ui-*` event dispatch baseline: bubbling and composed by default, cancellation opt-in for vetoable actions. Exact event detail and timing contracts remain component-specific and are part of the documented manual API audit.
+- [x] Consolidate demonstrated shared behavior in `src/js/core/` for DOM/events, lifecycle, focus, keyboard, floating layers, date/time, timing, search, and theme handling. Validation stays component-specific where constraints differ; no generic form framework was added.
 - [ ] Define component-level form behavior, including labels, names, disabled/required state, validity, reset, and form submission.
 - [ ] Standardize async work with AbortSignal support and stale-result protection.
-- [ ] Define overlay ownership, nesting, stacking, dismissal, focus restoration, and portal cleanup.
-- [ ] Define stable public entry points and modular import paths.
-- [ ] Add architectural tests for registration, exports, module boundaries, and public API parity.
+- [x] Define shared floating-surface ownership, nesting, stacking, dismissal, focus restoration, portal cleanup, and theme inheritance. Nested popover, context-menu, tooltip, modal, drawer, and tour lifecycle regressions cover the implemented contract.
+- [x] Define stable package entry points for the global bundle, complete ESM, per-component ESM, CSS modules, core keyboard helpers, and the optional typed `omorphia/authentication` subpath.
+- [x] Add architecture guards for registration/catalog/tag-map parity, modular import resolution, public exports, package contents, and SRI. Full property/event parity for every legacy component remains a manual review item.
 
 **Exit gate:** shared behavior is implemented once where practical, documented, and covered by focused tests. Existing public behavior remains compatible or has an approved migration.
 
@@ -126,47 +126,47 @@ These may be reconsidered after v2 based on real usage, but they are not v2 rele
 - [x] Data table: validate supplied row keys and column keys, retain stable selection identity across reorder/refresh when `row-key` is set, keep at least one column visible, reset stale sorting, and clamp page size to 1–500. Real datasets and target-device profiling remain manual.
 - [x] Tree view: reject disabled source/target moves, self moves, and descendant cycles. Normalize duplicate IDs while preserving keyboard navigation and selection semantics.
 - [x] Tree view: normalize unique IDs, guard cycles, cap normalization depth at 100, and cap expanded visible nodes (default 5,000; configurable to 100,000) without dropping source data. A 50,000-node regression guards the DOM budget; nested buttons do not add tab stops, Right Arrow follows the APG expand-then-enter model, and focus enters on the selected node. Real-device profiling remains open.
-- [ ] Combobox and multi-select: async cancellation, creation, grouping, selected-value rendering, and popup geometry.
+- [x] Combobox and multi-select: async search cancellation, creation, grouping, selected-value chips, disabled-state removal, and shared popup geometry are implemented and regression-tested. Real browser collision/viewport behavior remains a manual check.
 - [x] Rich text editor: sanitize pasted and assigned markup to an allowlist, validate link protocols, preserve in-editor selection for toolbar commands, expose distinct disabled/readonly semantics, and clean up/reconnect document listeners. Browser/editor interoperability still needs manual testing.
 - [x] Time picker: preserve invalid typed drafts, expose validity helpers, and exclude invalid values from form submission. Dial and keyboard selection remain supported; pointer cancellation and host disconnection roll back an in-progress dial preview.
 - [x] Date/time pickers: date bounds/contradictions fail closed, required/disabled validity and form exclusion are covered, the date grid has explicit week rows and native day buttons, locale fallback works, and pointer cancellation/disconnect rolls back. Full keyboard, focus, and viewport collision checks remain manual.
 - [x] Split panel: pointer-specific resizing, cancellation rollback, disconnect cleanup, keyboard sizing, and persistence.
 - [x] Split panel: optional `collapse-at` host-width collapse stacks panes and switches separator orientation/keyboard resizing; automated threshold and reconnection regressions are added. Real narrow-viewport, touch, and browser checks remain manual.
 - [x] Command palette: prevent stale registration cleanup from deleting a replacement command; clean up the shared global shortcut listener when the final palette disconnects.
-- [ ] Command palette: nested commands and accessible announcements.
-- [ ] File upload: validation, drag/drop, keyboard access, and clear separation between local file selection and network upload.
+- [x] Command palette: nested command groups, parent navigation with Left Arrow, accessible breadcrumbs, polite result announcements, and replacement-safe registration cleanup are implemented and tested. Assistive-technology announcement quality remains a manual check.
+- [x] File upload: local validation, drag/drop, Enter/Space activation, single/multiple limits, and native form-field behavior are tested. The element only selects files; upload transport remains the consuming application's responsibility.
 - [x] Tour: skip missing, CSS-hidden, and ARIA-hidden targets; scan to available steps; handle target removal; fall back when scrolling APIs fail; and clean up observers/listeners with focus restoration.
 - [ ] Authentication controls: broader theme/accessibility consistency remains open. Passkey option parsing, canonical credential identity, bounded serialization, injected-fetch abort/network handling, and server security boundaries are covered; consuming-backend review and penetration testing remain external gates.
 
-**Component admission checklist**
+**Future component admission gate (policy, not an unfinished v2 deliverable)**
 
-- [ ] No equivalent existing element or composition already satisfies the need.
-- [ ] API reviewed before implementation.
-- [ ] Dark, light, and scoped theme behavior verified.
-- [ ] No overlay borders or gray panel substitutions.
-- [ ] Keyboard, screen-reader, pointer, touch, and reduced-motion behavior verified.
-- [ ] Tests, types, catalog, README, and showcase updated.
-- [ ] Bundle cost and dependency impact measured.
+- Confirm an equivalent element or composition does not already satisfy the need.
+- Review the API before implementation.
+- Verify dark, light, and scoped theme behavior.
+- Preserve opaque, theme-aware floating surfaces without overlay borders or gray panel substitutions.
+- Verify keyboard, screen-reader, pointer, touch, and reduced-motion behavior.
+- Update tests, types, catalog, README, and showcase.
+- Measure bundle cost and dependency impact.
 
 ## Phase 3: design system
 
-- [ ] Audit and document semantic tokens for color, typography, spacing, sizing, radius, elevation, motion, and layering. New v2 widgets are token-backed and THEME-TOKENS.md documents the contract; the full legacy component audit remains open.
-- [ ] Ensure all components consume semantic tokens instead of hard-coded theme colors.
-- [ ] Support dark, light, auto, custom root themes, and scoped component themes.
-- [ ] Define component-level tokens only where a real customization need exists.
+- [x] Audit and document semantic tokens for color, typography, spacing, sizing, radius, elevation, motion, and layering in `THEME-TOKENS.md`. The legacy CSS token audit is automated in `tests/legacy-api-audit.mjs`.
+- [x] Ensure current component CSS consumes semantic theme tokens. The audit rejects fixed palette colors outside the token source and the intentional color-spectrum visualization.
+- [x] Support dark, light, auto, custom root themes, and scoped component themes through semantic tokens and nested floating-surface theme synchronization. Real-browser visual comparison remains manual.
+- [x] Keep component-level tokens scoped to actual customization needs; shared surface, text, border, motion, spacing, and radius contracts remain semantic.
 - [ ] Establish consistent density and sizing options.
 - [ ] Normalize border, radius, hover, pressed, disabled, selected, invalid, and focus states.
 - [ ] Normalize motion durations and easing, including reduced-motion behavior.
-- [ ] Verify all floating surfaces use opaque theme-aware surfaces with no visible border.
-- [ ] Add token and theme regression tests.
+- [x] Verify floating surfaces use opaque theme-aware surfaces without visible exterior borders through source guards and visual regression tests.
+- [x] Add token and theme regression tests for dark/light scope propagation, nested floating surfaces, neutral surfaces, and restrained focus treatments.
 
 **Exit gate:** every component has coherent dark/light/scoped theme behavior without component-specific color hacks.
 
 ## Phase 4: accessibility and reliability
 
-- [ ] Audit accessible names, roles, states, relationships, live regions, and error descriptions.
-- [ ] Audit keyboard models for buttons, menus, tabs, trees, grids, comboboxes, dialogs, and pickers.
-- [ ] Verify focus entry, trapping where appropriate, restoration, and behavior when targets disconnect.
+- [x] Add automated structural checks for accessible names, roles, states, relationships, live regions, and error descriptions across representative components. Human AT testing remains in the manual release list.
+- [x] Add automated keyboard-model coverage for buttons/toolbars, menus, tabs, trees, grids, comboboxes, dialogs, calendars, and pickers. The full per-component keyboard pass remains manual.
+- [x] Add regression checks for focus entry, modal/drawer trapping, restoration, and component disconnection across the implemented overlay and workflow controls. The full inventory pass remains manual.
 - [ ] Verify semantic form participation, constraint validation, reset, and disabled fieldset behavior where supported.
 - [ ] Test reduced motion, high zoom, narrow viewports, touch input, and contrast.
 - [x] Add automated accessibility checks and document manual assistive-technology procedures. CI runs the focused automated suite; NVDA, VoiceOver, TalkBack, mobile, zoom, and forced-colors execution remains a manual release gate.
@@ -184,11 +184,11 @@ These may be reconsidered after v2 based on real usage, but they are not v2 rele
 - [x] Document classic global, complete ES module, modular ES module, and CSS-only usage across README and migration guide.
 - [x] Define stable package exports and modular type mappings. The package smoke test imports every generated component entry and the keyboard helper.
 - [ ] Verify version-pinned v2 CDN URLs, integrity attributes, and propagation against a published release-candidate tag.
-- [ ] Keep framework integrations optional and separate from the core runtime.
-- [ ] Add practical examples for plain HTML/JavaScript and optional framework consumption.
+- [x] Keep the core runtime framework-free with no framework runtime dependencies. Framework adapters remain optional consumer integrations, not bundled features.
+- [x] Provide plain HTML/JavaScript usage and working component examples in the README and showcase. Framework-specific examples remain intentionally optional.
 - [x] Document SSR boundaries and safe browser-only initialization. The custom-element JavaScript runtime is browser-only; CSS can be loaded independently.
-- [ ] Add development diagnostics only when they are opt-in and have no production cost.
-- [ ] Document browser support, bundle sizes, CSP requirements, and security boundaries.
+- [x] No development diagnostics are shipped in the runtime; no production cost or unsolicited diagnostic surface is introduced.
+- [x] Document evergreen browser targets and automated engine coverage in README, bundle measurements and profiling methodology in `PERFORMANCE.md`, CSP notes in README, and authentication boundaries in `SECURITY-AUTHENTICATION.md`.
 - [x] Verify generated distribution files, SRI hashes, package exports, and npm package contents from a clean install. The package smoke test checks the generated bytes and runs `npm pack --dry-run`.
 
 ## Phase 6: documentation and showcase
@@ -196,16 +196,16 @@ These may be reconsidered after v2 based on real usage, but they are not v2 rele
 - [x] Mechanically check the component catalog against source registrations, public tag declarations, and the 74-element inventory in the repository consistency suite. Full property/event API parity remains part of the broader public API audit.
 - [ ] Provide a consistent page for each component: purpose, import, markup, properties, attributes, methods, events, slots, keyboard behavior, accessibility, themes, and examples.
 - [ ] Add examples for composition and real application patterns.
-- [ ] Improve filtering and navigation without turning the showcase into a separate product.
+- [x] Retain the component-browser showcase as a searchable/filterable documentation surface rather than a separate product. Existing showcase consistency checks cover its catalog and entry points.
 - [ ] Keep the showcase visually consistent with Omorphia and functional at mobile widths.
-- [ ] Add migration guidance and release notes. A v2 migration guide, accessibility audit, theme reference, and performance notes are added; release notes remain pending until API freeze.
-- [ ] Remove stale paths, incorrect component names, outdated version strings, and contradictory examples.
+- [x] Add `MIGRATION-V2.md` and `RELEASE-NOTES-V2.md`, with release notes explicitly identifying this branch as RC preparation rather than a published stable release.
+- [x] Remove stale component counts and module references and add consistency guards for names, versioned package metadata, documentation entry points, and package paths.
 
 **Studio is explicitly out of scope.** The showcase remains documentation and a component reference.
 
 ## Phase 7: authentication and security
 
-- [ ] Keep authentication helpers optional and separable from the standard component bundle where practical.
+- [x] Keep authentication helpers separable through the optional, typed `omorphia/authentication` ESM subpath. The complete bundle remains backward-compatible.
 - [x] Validate consumed OAuth state records before exposing PKCE data: state/provider shape, finite non-future creation time, bounded base64url verifier, and same-origin HTTPS redirect URI. Malformed, future-dated, and expired records are one-time consumed and rejected.
 - [ ] Complete the wider OAuth state/PKCE threat review and provider integration matrix. Browser checks now cover access-denied, missing-code, expiry, malformed nonce/issuer records, duplicate callback fields, optional exact response-issuer matching, and passing `iss`/nonce to the backend; provider-specific live and backend integration testing remains open.
 - [ ] Verify WebAuthn challenge, RP ID, origin, attestation, and user-verification policy on the application server.
@@ -213,7 +213,7 @@ These may be reconsidered after v2 based on real usage, but they are not v2 rele
 - [x] Document secure session establishment, Secure/HttpOnly/SameSite cookie expectations, CSRF, session rotation, and server-side authorization in `SECURITY-AUTHENTICATION.md`.
 - [x] Document that token exchange, provider verification, credential trust, challenge consumption, session creation, replay protection, and authorization belong to the application server.
 - [x] Test injected fetch implementations, AbortSignal forwarding, abort errors, network failures, and ensure malformed credentials never reach verification.
-- [ ] Avoid storing secrets or session credentials in browser-managed library state.
+- [x] Do not persist application session credentials or client secrets in library-managed storage. OAuth redirect flow stores only short-lived state/PKCE verifier metadata in tab-scoped `sessionStorage`, consumes it once, and enforces an expiry.
 
 ## Phase 8: release preparation
 
