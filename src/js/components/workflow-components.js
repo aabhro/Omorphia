@@ -827,7 +827,7 @@ export class UIActivityFeed extends HTMLElement {
     this.list.setAttribute('aria-label', this.getAttribute('label') || 'Activity');
     this.list.replaceChildren(...this._items.map((item) => {
       const entry = h('li', { class: 'ui-activity-feed__item' });
-      const marker = h('span', { class: 'ui-activity-feed__marker', 'aria-hidden': 'true' }, h('ui-icon', { name: item.icon || 'activity', size: '15' }));
+      const marker = h('span', { class: 'ui-activity-feed__marker', 'aria-hidden': 'true' }, h('ui-icon', { name: item.icon || 'bell', size: '15' }));
       const heading = h('div', { class: 'ui-activity-feed__heading' }, h('strong', { text: item.title }));
       if (item.actor) heading.append(h('span', { class: 'ui-activity-feed__actor', text: item.actor }));
       const time = h('time', { class: 'ui-activity-feed__time', text: item.time || '' });
