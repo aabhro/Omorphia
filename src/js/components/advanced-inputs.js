@@ -621,7 +621,11 @@ define('ui-combobox', UICombobox);
 
 export class UIMultiSelect extends UISelect {
   connectedCallback() {
-    if (this.popoverElement) return;
+    if (this.popoverElement) {
+      this.attachFormReset();
+      this.sync();
+      return;
+    }
     this.chipBar = h('div', { class: 'ui-multi-chipbar', 'aria-label': 'Selected options' });
     super.connectedCallback();
     this.insertBefore(this.chipBar, this.popoverElement);
