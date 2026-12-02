@@ -326,6 +326,17 @@ await test('combobox restores its initial value on form reset and reconnect',asy
  assert.equal(combo.value,'Paris');
  root.remove();
 });
+await test('rich text editor restores its sanitized initial value on form reset',async()=>{
+ const root=mount('<form><ui-rich-text-editor name="content" value="&lt;p&gt;Original&lt;/p&gt;"></ui-rich-text-editor></form>');
+ const form=root.querySelector('form'),editor=root.querySelector('ui-rich-text-editor');
+ editor.value='<p>Changed</p>';
+ assert.equal(editor.hiddenValue.value,'<p>Changed</p>');
+ form.reset();
+ await Promise.resolve();
+ assert.equal(editor.value,'<p>Original</p>');
+ assert.equal(editor.hiddenValue.value,'<p>Original</p>');
+ root.remove();
+});
 await test('multi-select groups options and removes external chips',()=>{
  const el=mount('<ui-multi-select name="topics"><ui-option value="design" group="Work">Design</ui-option><ui-option value="code" group="Work">Code</ui-option></ui-multi-select>').querySelector('ui-multi-select');
  el.choose(el.options[0]);el.choose(el.options[1]);assert.deepEqual(Array.from(el.value),['design','code']);assert.equal(el.chipBar.querySelectorAll('.ui-multi-chip').length,2);
