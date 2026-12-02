@@ -43,6 +43,27 @@ await test('date range validates ordered, complete and bounded local dates', () 
   range.remove();
 });
 
+await test('date range skips required validation when disabled and rejects invalid bounds', () => {
+  const range = new O.UIDateRangePicker();
+  range.setAttribute('name', 'period');
+  range.setAttribute('required', '');
+  mount(range);
+  assert.equal(range.checkValidity(), false);
+  range.disabled = true;
+  assert.equal(range.checkValidity(), true, 'disabled controls are valid');
+  assert.equal(range.reportValidity(), true, 'disabled controls do not report an error');
+  assert.equal(range.hiddenStart.name, '');
+  assert.equal(range.hiddenEnd.name, '');
+  range.disabled = false;
+  range.setAttribute('min', 'not-a-date');
+  assert.equal(range.checkValidity(), false, 'malformed bounds fail closed');
+  assert.equal(range.setRange('', ''), false);
+  range.setAttribute('min', '2026-12-31');
+  range.setAttribute('max', '2026-01-01');
+  assert.equal(range.checkValidity(), false, 'contradictory bounds are invalid');
+  range.remove();
+});
+
 await test('legacy range pointer listeners are pointer-scoped and roll back on cancel/disconnect', () => {
   const range = new O.UIRange();
   range.setAttribute('value', '40');
@@ -75,12 +96,28 @@ await test('date picker has grid-cell semantics and tolerates an unavailable loc
   picker.renderCalendar();
   const cells = picker.days.querySelectorAll('[role="gridcell"]');
   assert.equal(cells.length, 42);
+  const weeks = picker.days.querySelectorAll(':scope > .ui-calendar-week[role="row"]');
+  assert.equal(weeks.length, 6, 'the grid exposes six explicit week rows');
+  assert.ok(Array.from(weeks).every((week) => week.querySelectorAll('[role="gridcell"]').length === 7));
+  assert.equal(cells[0].parentElement.getAttribute('role'), 'row');
   assert.equal(cells[0].querySelector('button[data-date]') != null, true);
   assert.equal(cells[0].querySelector('button').getAttribute('role'), null, 'the native button retains its native role');
   picker.setAttribute('required', '');
   picker.value = '';
   assert.equal(picker.checkValidity(), false);
   assert.equal(picker.reportValidity(), false);
+  picker.removeAttribute('required');
+  picker.value = '2026-05-14';
+  picker.setAttribute('min', 'not-a-date');
+  assert.equal(picker.value, '', 'a malformed bound cannot leave a stale selected date');
+  assert.equal(picker.checkValidity(), false);
+  assert.equal(picker.prev.disabled, true);
+  assert.equal(picker.next.disabled, true);
+  picker.removeAttribute('min');
+  picker.setAttribute('min', '2026-12-31');
+  picker.setAttribute('max', '2026-01-01');
+  assert.equal(picker.boundsValid, false);
+  assert.equal(picker.checkValidity(), false);
   picker.remove();
 });
 
