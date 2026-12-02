@@ -89,7 +89,7 @@ for (const path of [
   'docs/components/ui-data-table.md',
   'docs/components/ui-auth-passkey.md'
 ]) assert.ok(included.has(path), 'npm package includes ' + path);
-const packagedDocs = [...included].filter((path) => /^docs\\/components\\/ui-[a-z-]+\\.md$/.test(path));
+const packagedDocs = [...included].filter((path) => path.startsWith('docs/components/ui-') && path.endsWith('.md'));
 assert.equal(packagedDocs.length, 74, 'npm package includes all 74 individual component reference pages');
 
 console.log('Package exports, modular imports, CSS paths, SRI hashes, and npm contents checks passed.');
