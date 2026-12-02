@@ -270,6 +270,7 @@ await test('activity feed is bounded and rejects duplicate IDs', () => {
   feed.setAttribute('max-items', '2');
   mount(feed);
   assert.equal(feed.add({ id: 'a', title: 'Created', time: '09:00' }), true);
+  assert.ok(feed.list.querySelector('.ui-activity-feed__marker ui-icon svg'), 'the default marker uses a bundled icon without a network request');
   assert.equal(feed.add({ id: 'a', title: 'Duplicate' }), false);
   feed.add({ id: 'b', title: 'Updated' });
   feed.add({ id: 'c', title: 'Published' });
