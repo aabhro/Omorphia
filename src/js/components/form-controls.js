@@ -1,4 +1,4 @@
-import { define, h, uid, emit, bool } from '../core/index.js';
+import { bindFormReset, createValidityProxy, syncValidityProxy, define, h, uid, emit, bool } from '../core/index.js';
 
 const valueOf = (el, name, fallback = '') => el.getAttribute(name) ?? fallback;
 const truth = (el, name) => bool(el, name);
@@ -11,8 +11,9 @@ const hiddenInput = (type, name, value) => {
 export class UIInput extends HTMLElement {
   static observedAttributes = ['type', 'value', 'placeholder', 'name', 'disabled', 'readonly', 'required', 'clearable', 'size', 'label', 'autocomplete', 'icon'];
   connectedCallback() {
-    if (this.input) return;
+    if (this.input) { this.attachFormReset(); this.sync(); return; }
     const initial = this.textContent;
+    this._defaultValue = valueOf(this, 'value', initial);
     const allowed = ['text', 'email', 'password', 'search', 'url', 'tel', 'number'];
     const type = allowed.includes(valueOf(this, 'type', 'text')) ? valueOf(this, 'type', 'text') : 'text';
     this.input = h('input', {
@@ -27,7 +28,7 @@ export class UIInput extends HTMLElement {
       readonly: truth(this, 'readonly'),
       'aria-label': valueOf(this, 'label') || valueOf(this, 'placeholder') || 'Text input'
     });
-    this.input.value = valueOf(this, 'value', initial);
+    this.input.value = this._defaultValue;
     this.frame = h('div', { class: 'ui-input-frame' });
     this.iconNode = this.hasAttribute('icon') ? h('ui-icon', { name: this.getAttribute('icon') }) : null;
     if (this.iconNode) this.frame.append(this.iconNode);
@@ -39,7 +40,13 @@ export class UIInput extends HTMLElement {
     this.input.addEventListener('input', () => { this.sync(); this.emitValue('ui-input'); });
     this.input.addEventListener('change', () => this.emitValue('ui-change'));
     this.sync();
+    this.attachFormReset();
   }
+  attachFormReset() {
+    this._formResetCleanup?.();
+    this._formResetCleanup = bindFormReset(this, () => { this.input.value = this._defaultValue; this.sync(); emit(this, 'ui-reset', { value: this.value }); });
+  }
+  disconnectedCallback() { this._formResetCleanup?.(); this._formResetCleanup = null; }
   attributeChangedCallback(name) {
     if (!this.input) return;
     if (name === 'value') this.input.value = this.getAttribute('value') || '';
@@ -72,6 +79,8 @@ export class UIInput extends HTMLElement {
   set value(value) { if (!this.input) this.setAttribute('value', value ?? ''); else { this.input.value = value ?? ''; this.setAttribute('value', value ?? ''); this.sync(); } }
   get disabled() { return !!this.input?.disabled; }
   set disabled(value) { this.toggleAttribute('disabled', !!value); }
+  get required() { return truth(this, 'required'); }
+  set required(value) { this.toggleAttribute('required', !!value); }
   focus(options) { this.input?.focus(options); }
   select() { this.input?.select(); }
   checkValidity() { return this.input?.checkValidity() ?? true; }
@@ -82,8 +91,9 @@ define('ui-input', UIInput);
 export class UITextarea extends HTMLElement {
   static observedAttributes = ['value', 'placeholder', 'name', 'disabled', 'readonly', 'required', 'rows', 'maxlength', 'resize', 'label', 'auto-grow'];
   connectedCallback() {
-    if (this.textarea) return;
+    if (this.textarea) { this.attachFormReset(); this.sync(); return; }
     const initial = this.textContent;
+    this._defaultValue = valueOf(this, 'value', initial);
     this.textarea = h('textarea', {
       class: 'ui-textarea-control',
       name: valueOf(this, 'name'),
@@ -95,14 +105,20 @@ export class UITextarea extends HTMLElement {
       required: truth(this, 'required'),
       'aria-label': valueOf(this, 'label') || valueOf(this, 'placeholder') || 'Text area'
     });
-    this.textarea.value = valueOf(this, 'value', initial);
+    this.textarea.value = this._defaultValue;
     this.frame = h('div', { class: 'ui-textarea-frame' }, this.textarea);
     this.count = h('span', { class: 'ui-textarea-count', 'aria-live': 'polite' });
     this.append(this.frame, this.count);
     this.textarea.addEventListener('input', () => { this.sync(); emit(this, 'ui-input', { value: this.value }); });
     this.textarea.addEventListener('change', () => emit(this, 'ui-change', { value: this.value }));
     this.sync();
+    this.attachFormReset();
   }
+  attachFormReset() {
+    this._formResetCleanup?.();
+    this._formResetCleanup = bindFormReset(this, () => { this.textarea.value = this._defaultValue; this.sync(); emit(this, 'ui-reset', { value: this.value }); });
+  }
+  disconnectedCallback() { this._formResetCleanup?.(); this._formResetCleanup = null; }
   attributeChangedCallback(name) {
     if (!this.textarea) return;
     if (name === 'value') this.textarea.value = this.getAttribute('value') || '';
@@ -127,6 +143,8 @@ export class UITextarea extends HTMLElement {
   set value(value) { if (!this.textarea) this.setAttribute('value', value ?? ''); else { this.textarea.value = value ?? ''; this.setAttribute('value', value ?? ''); this.sync(); } }
   get disabled() { return !!this.textarea?.disabled; }
   set disabled(value) { this.toggleAttribute('disabled', !!value); }
+  get required() { return truth(this, 'required'); }
+  set required(value) { this.toggleAttribute('required', !!value); }
   focus(options) { this.textarea?.focus(options); }
   checkValidity() { return this.textarea?.checkValidity() ?? true; }
   reportValidity() { return this.textarea?.reportValidity() ?? true; }
@@ -137,19 +155,27 @@ class UIChoice extends HTMLElement {
   static observedAttributes = ['checked', 'disabled', 'name', 'value', 'label', 'required'];
   role = 'checkbox';
   connectedCallback() {
-    if (this.control) return;
+    if (this.control) { this.attachFormReset(); this.sync(); return; }
     const label = this.getAttribute('label') || this.textContent.trim();
+    this._defaultChecked = this.checked;
     this.control = h('button', { class: 'ui-choice-control', type: 'button', role: this.role, 'aria-checked': 'false', 'aria-label': label || this.role, disabled: truth(this, 'disabled') });
     this.indicator = h('span', { class: 'ui-choice-indicator', 'aria-hidden': 'true' });
     this.text = h('span', { class: 'ui-choice-label', text: label });
     this.formValue = hiddenInput('hidden', '', valueOf(this, 'value', 'on'));
-    this.replaceChildren(this.control, this.text, this.formValue);
+    this.validityProxy = createValidityProxy(this, label || this.role);
+    this.replaceChildren(this.control, this.text, this.formValue, this.validityProxy);
+    this.attachFormReset();
     this.control.addEventListener('click', () => this.toggle());
     this.text.addEventListener('click', () => { if (this.disabled) return; this.toggle(); this.control.focus({ preventScroll: true }); });
     this.control.addEventListener('keydown', (event) => this.onKey(event));
     this.control.prepend(this.indicator);
     this.sync();
   }
+  attachFormReset() {
+    this._formResetCleanup?.();
+    this._formResetCleanup = bindFormReset(this, () => { this.checked = this._defaultChecked; this.sync(); emit(this, 'ui-reset', { checked: this.checked, value: valueOf(this, 'value', 'on') }); });
+  }
+  disconnectedCallback() { this._formResetCleanup?.(); this._formResetCleanup = null; }
   attributeChangedCallback() { if (this.control) this.sync(); }
   get checked() { return this.hasAttribute('checked'); }
   set checked(value) { this.toggleAttribute('checked', !!value); }
@@ -181,6 +207,9 @@ class UIChoice extends HTMLElement {
     this.control.setAttribute('aria-checked', String(this.checked));
     this.control.setAttribute('aria-disabled', String(this.disabled));
     this.control.setAttribute('aria-required', String(bool(this, 'required')));
+    const valid = this.checkValidity();
+    this.control.setAttribute('aria-invalid', String(!valid));
+    syncValidityProxy(this.validityProxy, { disabled: this.disabled, required: bool(this, 'required'), value: this.role === 'radio' ? valid : this.checked, valid, message: this.role === 'radio' ? 'Choose an option.' : 'Enable this option to continue.' });
     this.control.disabled = this.disabled;
     this.control.tabIndex = this.disabled ? -1 : 0;
     this.classList.toggle('is-checked', this.checked);
@@ -192,6 +221,16 @@ class UIChoice extends HTMLElement {
     this.formValue.disabled = this.disabled;
     if (this.text.textContent !== (this.getAttribute('label') || this.text.textContent)) this.text.textContent = this.getAttribute('label');
   }
+  checkValidity() {
+    if (this.disabled || this.validityProxy?.matches(':disabled')) return true;
+    if (!truth(this, 'required')) return true;
+    if (this.role !== 'radio') return this.checked;
+    const name = this.getAttribute('name'), scope = this.closest('form') || this.ownerDocument;
+    return [...scope.querySelectorAll('ui-radio')].filter((item) => item.getAttribute('name') === name).some((item) => item.checked && !item.disabled);
+  }
+  reportValidity() { if (this.checkValidity()) return true; this.control?.setAttribute('aria-invalid', 'true'); this.control?.focus(); emit(this, 'ui-invalid', { checked: this.checked, role: this.role, reason: 'value-missing' }); return false; }
+  get required() { return truth(this, 'required'); }
+  set required(value) { this.toggleAttribute('required', !!value); }
   changed() { emit(this, 'ui-input', { checked: this.checked, value: valueOf(this, 'value', 'on') }); emit(this, 'ui-change', { checked: this.checked, value: valueOf(this, 'value', 'on') }); }
   focus(options) { this.control?.focus(options); }
 }
@@ -216,13 +255,14 @@ define('ui-switch', UISwitch);
 export class UIRange extends HTMLElement {
   static observedAttributes = ['min', 'max', 'step', 'value', 'disabled', 'name', 'label'];
   connectedCallback() {
-    if (this.track) return;
+    if (this.track) { this.attachFormReset(); this.sync(); return; }
     this.min = Number(valueOf(this, 'min', '0'));
     if (!Number.isFinite(this.min)) this.min = 0;
     this.max = Number(valueOf(this, 'max', '100'));
     if (!Number.isFinite(this.max) || !(this.max > this.min)) this.max = this.min + 1;
     this.step = Math.max(0.000001, Number(valueOf(this, 'step', '1')) || 1);
     this._value = this.clamp(Number(valueOf(this, 'value', String(this.min))) || this.min);
+    this._defaultValue = this._value;
     this.track = h('div', { class: 'ui-range-track', role: 'slider', tabindex: truth(this, 'disabled') ? -1 : 0, 'aria-label': valueOf(this, 'label', 'Range'), 'aria-valuemin': this.min, 'aria-valuemax': this.max });
     this.fill = h('span', { class: 'ui-range-fill' });
     this.thumb = h('span', { class: 'ui-range-thumb', 'aria-hidden': 'true' });
@@ -232,8 +272,11 @@ export class UIRange extends HTMLElement {
     this.track.addEventListener('pointerdown', (e) => this.startDrag(e));
     this.track.addEventListener('keydown', (e) => this.onKey(e));
     this.sync();
+    this.attachFormReset();
   }
+  attachFormReset() { this._formResetCleanup?.(); this._formResetCleanup = bindFormReset(this, () => { this.value = this._defaultValue; emit(this, 'ui-reset', { value: this.value }); }); }
   disconnectedCallback() {
+    this._formResetCleanup?.(); this._formResetCleanup = null;
     this._dragCleanup?.('disconnect', true);
   }
   attributeChangedCallback(name) {
@@ -309,6 +352,8 @@ export class UIRange extends HTMLElement {
   set value(value) { this._value = this.clamp(Number(value) || 0); this.setAttribute('value', String(this._value)); if (this.track) this.sync(); }
   get disabled() { return this.hasAttribute('disabled'); }
   set disabled(value) { this.toggleAttribute('disabled', !!value); }
+  checkValidity() { return true; }
+  reportValidity() { return true; }
   focus(options) { this.track?.focus(options); }
 }
 define('ui-range', UIRange);
