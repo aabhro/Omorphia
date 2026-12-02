@@ -504,10 +504,15 @@ export class UITreeView extends HTMLElement {
 define('ui-tree-view', UITreeView);
 
 export class UISplitPanel extends HTMLElement {
-  static observedAttributes = ['direction', 'sizes', 'min-size', 'max-size', 'storage-key', 'disabled'];
+  static observedAttributes = ['direction', 'sizes', 'min-size', 'max-size', 'storage-key', 'disabled', 'collapse-at'];
   connectedCallback() {
-    if (this.start) return;
+    if (this.start) {
+      this.observeCollapse();
+      this.sync();
+      return;
+    }
     this._resizeCleanup = null;
+    this._collapsed = false;
     const sizes = attr(this, 'sizes', '50,50').split(',').map(Number);
     this._ratio = clamp(sizes[0] || 50, this.minSize, this.maxSize);
     const key = attr(this, 'storage-key');
@@ -527,10 +532,44 @@ export class UISplitPanel extends HTMLElement {
     this.replaceChildren(this.start, this.separator, this.end);
     this.separator.addEventListener('pointerdown', (event) => this.startResize(event));
     this.separator.addEventListener('keydown', (event) => this.onKey(event));
+    this.observeCollapse();
     this.sync();
   }
-  attributeChangedCallback() { if (this.start) this.sync(); }
+  attributeChangedCallback(name) {
+    if (!this.start) return;
+    if (name === 'collapse-at') this.observeCollapse();
+    this.sync();
+  }
   get vertical() { return attr(this, 'direction', 'horizontal') === 'vertical'; }
+  get layoutVertical() { return this.vertical || !!this._collapsed; }
+  observeCollapse() {
+    this._collapseObserver?.disconnect();
+    this._collapseObserver = null;
+    const view = this.ownerDocument.defaultView;
+    const threshold = Number(attr(this, 'collapse-at', '0'));
+    if (!Number.isFinite(threshold) || threshold <= 0) {
+      this._updateCollapsedLayout(false);
+      return;
+    }
+    if (view?.ResizeObserver) {
+      this._collapseObserver = new view.ResizeObserver((entries) => {
+        const width = entries[0]?.contentRect?.width ?? this.getBoundingClientRect().width;
+        this._updateCollapsedLayout(width <= threshold);
+      });
+      this._collapseObserver.observe(this);
+    } else if (view) {
+      this._onCollapseResize = () => this._updateCollapsedLayout(this.getBoundingClientRect().width <= threshold);
+      view.addEventListener('resize', this._onCollapseResize);
+      this._updateCollapsedLayout(this.getBoundingClientRect().width <= threshold);
+    }
+  }
+  _updateCollapsedLayout(collapsed) {
+    const next = Boolean(collapsed);
+    if (next === Boolean(this._collapsed)) return;
+    this._resizeCleanup?.('cancel');
+    this._collapsed = next;
+    this.sync();
+  }
   get minSize() { return clamp(Number(attr(this, 'min-size', '15')), 1, 49); }
   get maxSize() { return clamp(Number(attr(this, 'max-size', '85')), this.minSize + 1, 99); }
   get ratio() { return this._ratio ?? 50; }
@@ -538,13 +577,14 @@ export class UISplitPanel extends HTMLElement {
   sync() {
     if (!this.start) return;
     this.style.display = 'flex';
-    this.style.flexDirection = this.vertical ? 'column' : 'row';
+    this.style.flexDirection = this.layoutVertical ? 'column' : 'row';
     this.start.style.flex = '0 0 ' + this.ratio + '%';
     this.end.style.flex = '1 1 0';
     this.separator.tabIndex = bool(this, 'disabled') ? -1 : 0;
     this.separator.setAttribute('aria-valuenow', String(this.ratio));
-    this.separator.setAttribute('aria-orientation', this.vertical ? 'horizontal' : 'vertical');
-    this.dataset.direction = this.vertical ? 'vertical' : 'horizontal';
+    this.separator.setAttribute('aria-orientation', this.layoutVertical ? 'horizontal' : 'vertical');
+    this.dataset.direction = this.layoutVertical ? 'vertical' : 'horizontal';
+    this.toggleAttribute('data-collapsed', !!this._collapsed);
   }
   startResize(event) {
     if (bool(this, 'disabled') || event.button !== 0 || this._resizeCleanup) return;
@@ -555,8 +595,8 @@ export class UISplitPanel extends HTMLElement {
     const pointerId = Number.isFinite(event.pointerId) ? event.pointerId : null;
     const matchesPointer = (next) => pointerId === null || next.pointerId === pointerId;
     const update = (next) => {
-      const size = this.vertical ? rect.height : rect.width;
-      const pos = this.vertical ? next.clientY - rect.top : next.clientX - rect.left;
+      const size = this.layoutVertical ? rect.height : rect.width;
+      const pos = this.layoutVertical ? next.clientY - rect.top : next.clientX - rect.left;
       if (size > 0) this.ratio = (pos / size) * 100;
     };
     const cleanup = (result = 'cancel', finalEvent = null) => {
@@ -593,11 +633,17 @@ export class UISplitPanel extends HTMLElement {
   }
   disconnectedCallback() {
     this._resizeCleanup?.('cancel');
+    this._collapseObserver?.disconnect();
+    this._collapseObserver = null;
+    if (this._onCollapseResize) {
+      this.ownerDocument.defaultView?.removeEventListener('resize', this._onCollapseResize);
+      this._onCollapseResize = null;
+    }
   }
   onKey(event) {
     if (bool(this, 'disabled')) return;
-    const decrement = this.vertical ? 'ArrowUp' : 'ArrowLeft';
-    const increment = this.vertical ? 'ArrowDown' : 'ArrowRight';
+    const decrement = this.layoutVertical ? 'ArrowUp' : 'ArrowLeft';
+    const increment = this.layoutVertical ? 'ArrowDown' : 'ArrowRight';
     let value = this.ratio;
     if (event.key === decrement) value -= event.shiftKey ? 10 : 2;
     else if (event.key === increment) value += event.shiftKey ? 10 : 2;
