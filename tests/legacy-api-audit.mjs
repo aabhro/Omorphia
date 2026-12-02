@@ -13,6 +13,13 @@ const allSource = [...sourceByPath.values()].join('\n');
 const tags = [...new Set([...allSource.matchAll(/define\(\s*['"]((?:ui-)[a-z-]+)['"]/g)].map((match) => match[1]))].sort();
 const declarations = read('types/index.d.ts');
 const catalog = read('AI/COMPONENT-CATALOG.md');
+const coreDom = read('src/js/core/dom.js');
+const packageJson = JSON.parse(read('package.json'));
+assert.match(coreDom, /bubbles:\s*true/, 'shared event dispatch bubbles by default');
+assert.match(coreDom, /composed:\s*true/, 'shared event dispatch crosses shadow boundaries by default');
+assert.match(coreDom, /cancelable\s*=\s*false/, 'events are non-cancelable unless a pre-action opts in');
+assert.equal(packageJson.exports['./authentication']?.import, './dist/esm/authentication/index.js', 'authentication has a separate ESM entry');
+assert.equal(packageJson.exports['./authentication']?.types, './types/authentication.d.ts', 'authentication has a separate type entry');
 
 assert.equal(tags.length, 74, 'all 74 public elements are registered exactly once');
 for (const tag of tags) {
