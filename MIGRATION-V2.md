@@ -121,6 +121,10 @@ The JavaScript runtime is browser-only. It extends `HTMLElement`, registers cust
 5. Review the final release notes for every intentional change from v1.
 
 
+## Workflow component DOM API names
+
+The workflow components avoid shadowing native Element methods. Use ui-tag-input.removeTag(value) and ui-activity-feed.removeItem(id) to remove their data. Use ui-diff-viewer.beforeText and ui-diff-viewer.afterText for the compared text. The native element.remove(), element.before(), and element.after() remain available for DOM operations.
+
 ## New workflow and developer elements
 
 The v2 release candidate introduces nine standalone elements. None requires a framework dependency.
