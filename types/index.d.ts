@@ -125,7 +125,7 @@ export class UICombobox extends HTMLElement { data: ComboboxOption[]; source: ((
 export class UIMultiSelect extends UISelect { removeValue(value: string): void; }
 export class UINumberInput extends HTMLElement { value: number; readonly min: number; readonly max: number; readonly step: number; disabled: boolean; stepBy(direction: -1 | 1): void; focus(options?: FocusOptions): void; }
 export class UIOtpInput extends HTMLElement { value: string; readonly length: number; disabled: boolean; setValue(value: string, notify?: boolean): void; focus(options?: FocusOptions): void; }
-export class UIRichTextEditor extends HTMLElement { value: string; disabled: boolean; readonly textContentValue: string; get readonly(): boolean; getHTML(): string; setLink(url: string): boolean; exec(command: string, value?: string): boolean; focus(options?: FocusOptions): void; }
+export class UIRichTextEditor extends HTMLElement { value: string; readonly disabled: boolean; readonly textContentValue: string; get readonly(): boolean; getHTML(): string; setLink(url: string): boolean; exec(command: string, value?: string): boolean; focus(options?: FocusOptions): void; }
 export class UIBreadcrumbs extends HTMLElement { items: Array<{ label: string; href?: string; current?: boolean }>; }
 export class UIProgressRing extends HTMLElement { value: number; max: number; }
 export class UISparkline extends HTMLElement { values: number[]; }
