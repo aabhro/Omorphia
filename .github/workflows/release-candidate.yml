@@ -70,6 +70,7 @@ jobs:
           set -euo pipefail
           temp_dir="$(mktemp -d)"
           echo "TMP_DIR=$temp_dir" >> "$GITHUB_ENV"
+          export TMP_DIR="$temp_dir"
           assets=
             "omorphia.min.css"
             "omorphia.min.js"
