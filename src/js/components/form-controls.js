@@ -210,21 +210,37 @@ class UIChoice extends HTMLElement {
     this.control.setAttribute('aria-checked', String(this.checked));
     this.control.setAttribute('aria-disabled', String(this.disabled));
     this.control.setAttribute('aria-required', String(bool(this, 'required')));
-    const valid = this.checkValidity();
-    this.control.setAttribute('aria-invalid', String(!valid));
     const radioName = this.getAttribute('name');
     const radioScope = this.closest('form') || this.ownerDocument;
     const radioGroup = this.role === 'radio' && radioName
       ? [...radioScope.querySelectorAll('ui-radio')].filter((item) => item.getAttribute('name') === radioName && !item.disabled && !item.validityProxy?.matches(':disabled'))
       : [this];
     const ownsRequiredProxy = this.role !== 'radio' || !radioName || radioGroup[0] === this;
+    const groupRequired = this.role === 'radio' && radioGroup.some((item) => bool(item, 'required'));
+    const groupHasValue = this.role === 'radio' && radioGroup.some((item) => item.checked);
+    const valid = this.checkValidity();
+    this.control.setAttribute('aria-invalid', String(!valid));
     syncValidityProxy(this.validityProxy, {
       disabled: this.disabled,
-      required: bool(this, 'required') && ownsRequiredProxy,
-      value: this.role === 'radio' ? valid : this.checked,
+      required: this.role === 'radio' ? groupRequired && ownsRequiredProxy : bool(this, 'required'),
+      value: this.role === 'radio' ? groupHasValue : this.checked,
       valid: this.role === 'radio' && !ownsRequiredProxy ? true : valid,
       message: this.role === 'radio' ? 'Choose an option.' : 'Enable this option to continue.'
     });
+    if (this.role === 'radio' && radioName && radioGroup[0] !== this) {
+      const owner = radioGroup[0];
+      if (owner?.validityProxy) {
+        const groupValid = !groupRequired || groupHasValue;
+        syncValidityProxy(owner.validityProxy, {
+          disabled: owner.disabled,
+          required: groupRequired,
+          value: groupHasValue,
+          valid: groupValid,
+          message: 'Choose an option.'
+        });
+        owner.control?.setAttribute('aria-invalid', String(!groupValid));
+      }
+    }
     this.control.disabled = this.disabled;
     this.control.tabIndex = this.disabled ? -1 : 0;
     this.classList.toggle('is-checked', this.checked);
@@ -238,11 +254,13 @@ class UIChoice extends HTMLElement {
   }
   checkValidity() {
     if (this.disabled || this.validityProxy?.matches(':disabled')) return true;
-    if (!truth(this, 'required')) return true;
-    if (this.role !== 'radio') return this.checked;
+    if (this.role !== 'radio') return !truth(this, 'required') || this.checked;
     const name = this.getAttribute('name'), scope = this.closest('form') || this.ownerDocument;
-    if (!name) return this.checked;
-    return [...scope.querySelectorAll('ui-radio')].filter((item) => item.getAttribute('name') === name && !item.disabled && !item.validityProxy?.matches(':disabled')).some((item) => item.checked);
+    const group = name
+      ? [...scope.querySelectorAll('ui-radio')].filter((item) => item.getAttribute('name') === name && !item.disabled && !item.validityProxy?.matches(':disabled'))
+      : [this];
+    const required = group.some((item) => truth(item, 'required'));
+    return !required || group.some((item) => item.checked);
   }
   reportValidity() { if (this.checkValidity()) return true; this.control?.setAttribute('aria-invalid', 'true'); this.control?.focus(); emit(this, 'ui-invalid', { checked: this.checked, role: this.role, reason: 'value-missing' }); return false; }
   get required() { return truth(this, 'required'); }

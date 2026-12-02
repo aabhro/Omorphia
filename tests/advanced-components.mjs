@@ -254,6 +254,8 @@ await test('required radios share one native group validity proxy', () => {
  assert.equal(form.checkValidity(),false,'a required radio group is invalid until one value is selected');
  radios[1].checked=true;
  assert.equal(form.checkValidity(),true,'selecting any enabled radio satisfies the group');
+ radios[1].checked=false;
+ assert.equal(form.checkValidity(),false,'unchecking every radio restores the required group constraint');
  root.remove();
 });
 
