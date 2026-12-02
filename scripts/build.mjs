@@ -9,7 +9,7 @@ const banner = `/*! Omorphia v${pkg.version} | MIT | https://github.com/aabhro/O
 rmSync('dist', { recursive: true, force: true });
 mkdirSync('dist/css', { recursive: true });
 const read = (file) => readFileSync(`src/css/${file}.css`, 'utf8');
-const order = ['tokens', 'base', 'button', 'forms', 'nav', 'nav-components', 'feedback', 'containers', 'advanced', 'advanced-components', 'data-components', 'overlays', 'oauth'];
+const order = ['tokens', 'base', 'button', 'forms', 'nav', 'nav-components', 'feedback', 'containers', 'advanced', 'advanced-components', 'data-components', 'workflow-components', 'overlays', 'oauth'];
 const authenticationStyles = readFileSync('src/css/authentication.css', 'utf8');
 const all = [...order.map(read), authenticationStyles].join('\n');
 writeFileSync('dist/omorphia.css', `${banner}\n${all}`);

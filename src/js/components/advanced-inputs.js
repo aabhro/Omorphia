@@ -775,6 +775,15 @@ export class UIOtpInput extends HTMLElement {
 define('ui-otp-input', UIOtpInput);
 
 const allowedTags = new Set(['P', 'BR', 'STRONG', 'B', 'EM', 'I', 'U', 'H2', 'H3', 'UL', 'OL', 'LI', 'BLOCKQUOTE', 'A']);
+function safeEditorHref(value) {
+  const href = String(value ?? '').trim();
+  try {
+    const url = new URL(href);
+    if (url.protocol === 'mailto:') return url.href;
+    if ((url.protocol === 'http:' || url.protocol === 'https:') && url.hostname && !url.username && !url.password) return url.href;
+  } catch {}
+  return '';
+}
 function sanitizeHtml(value) {
   const template = document.createElement('template');
   template.innerHTML = String(value ?? '');
@@ -783,54 +792,83 @@ function sanitizeHtml(value) {
       if (child.nodeType === 8) { child.remove(); return; }
       if (child.nodeType !== 1) return;
       if (!allowedTags.has(child.tagName)) {
-        if (['SCRIPT', 'STYLE', 'IFRAME', 'OBJECT', 'EMBED', 'SVG', 'MATH', 'TEMPLATE'].includes(child.tagName)) { child.remove(); return; }
+        if (['SCRIPT', 'STYLE', 'IFRAME', 'OBJECT', 'EMBED', 'SVG', 'MATH', 'TEMPLATE', 'NOSCRIPT'].includes(child.tagName)) {
+          child.remove();
+          return;
+        }
         clean(child);
         child.replaceWith(...child.childNodes);
         return;
       }
-      if (['SCRIPT', 'STYLE', 'IFRAME', 'OBJECT', 'EMBED', 'SVG', 'MATH'].includes(child.tagName)) { child.remove(); return; }
-      const href = child.tagName === 'A' ? (child.getAttribute('href') || '').trim() : '';
+      const href = child.tagName === 'A' ? safeEditorHref(child.getAttribute('href')) : '';
       [...child.attributes].forEach((attribute) => child.removeAttribute(attribute.name));
-      if (child.tagName === 'A' && /^(https?:|mailto:)/i.test(href)) {
-        child.setAttribute('href', href);
-        child.setAttribute('rel', 'noopener noreferrer');
+      if (child.tagName === 'A') {
+        if (href) {
+          child.setAttribute('href', href);
+          child.setAttribute('target', '_blank');
+          child.setAttribute('rel', 'noopener noreferrer');
+        }
       }
       clean(child);
+      if (child.tagName === 'A' && !href) child.replaceWith(...child.childNodes);
     });
   };
   clean(template.content);
-  template.content.querySelectorAll('a').forEach((anchor) => {
-    const raw = anchor.getAttribute('href') || '';
-    if (!/^(https?:|mailto:)/i.test(raw)) anchor.replaceWith(...anchor.childNodes);
-    else { anchor.setAttribute('target', '_blank'); anchor.setAttribute('rel', 'noopener noreferrer'); }
-  });
   return template.innerHTML;
 }
 
 export class UIRichTextEditor extends HTMLElement {
   static observedAttributes = ['value', 'placeholder', 'name', 'disabled', 'readonly', 'label'];
   connectedCallback() {
-    if (this.editor) return;
+    if (this.editor) {
+      if (!this._onSelectionChange) {
+        this._onSelectionChange = () => this.saveSelection();
+        this.ownerDocument.addEventListener('selectionchange', this._onSelectionChange);
+      }
+      return;
+    }
     const initial = this._value ?? valueAttr(this, 'value', this.innerHTML);
+    this._savedRange = null;
     this.toolbar = h('div', { class: 'ui-rich-toolbar', role: 'toolbar', 'aria-label': 'Text formatting' });
     [['bold','Bold','B'],['italic','Italic','I'],['underline','Underline','U'],['insertUnorderedList','Bulleted list','•'],['insertOrderedList','Numbered list','1.'],['formatBlock','Heading','H'],['createLink','Link','↗']].forEach(([command, label, glyph]) => {
       const button = h('button', { type: 'button', class: 'ui-rich-tool', title: label, 'aria-label': label }, h('span', { text: glyph }));
+      button.addEventListener('mousedown', (event) => {
+        if (event.button === 0) event.preventDefault();
+        this.saveSelection();
+      });
       button.addEventListener('click', () => {
         if (command === 'formatBlock') this.exec(command, 'h3');
-        else if (command === 'createLink') { const url = window.prompt('Link URL'); if (url) this.setLink(url); }
-        else this.exec(command);
+        else if (command === 'createLink') {
+          const prompt = this.ownerDocument.defaultView?.prompt;
+          const url = prompt?.('Link URL');
+          if (url) this.setLink(url);
+        } else this.exec(command);
       });
       this.toolbar.append(button);
     });
     this.editor = h('div', { class: 'ui-rich-content', contenteditable: 'true', role: 'textbox', 'aria-multiline': 'true', 'aria-label': valueAttr(this, 'label', 'Rich text editor'), 'data-placeholder': valueAttr(this, 'placeholder', 'Write something…') });
     this.editor.innerHTML = sanitizeHtml(initial);
     this.hiddenValue = hiddenField(valueAttr(this, 'name'), this.editor.innerHTML);
-    this.editor.addEventListener('input', () => this.sync(true));
+    this.editor.addEventListener('input', () => { this.saveSelection(); this.sync(true); });
+    this.editor.addEventListener('mouseup', () => this.saveSelection());
+    this.editor.addEventListener('pointerup', () => this.saveSelection());
+    this.editor.addEventListener('keyup', () => this.saveSelection());
+    this.editor.addEventListener('paste', (event) => this.onPaste(event));
     this.editor.addEventListener('keydown', (event) => {
-      if ((event.ctrlKey || event.metaKey) && ['b','i','u'].includes(event.key.toLowerCase())) { event.preventDefault(); this.exec(({b:'bold',i:'italic',u:'underline'})[event.key.toLowerCase()]); }
+      if ((event.ctrlKey || event.metaKey) && ['b','i','u'].includes(event.key.toLowerCase())) {
+        event.preventDefault();
+        this.exec(({b:'bold',i:'italic',u:'underline'})[event.key.toLowerCase()]);
+      }
     });
+    this._onSelectionChange = () => this.saveSelection();
+    this.ownerDocument.addEventListener('selectionchange', this._onSelectionChange);
     this.replaceChildren(this.toolbar, this.editor, this.hiddenValue);
     this.sync(false);
+  }
+  disconnectedCallback() {
+    if (this._onSelectionChange) this.ownerDocument.removeEventListener('selectionchange', this._onSelectionChange);
+    this._onSelectionChange = null;
+    this._savedRange = null;
   }
   attributeChangedCallback(name) {
     if (!this.editor) return;
@@ -840,25 +878,71 @@ export class UIRichTextEditor extends HTMLElement {
   get value() { return this.editor ? sanitizeHtml(this.editor.innerHTML) : sanitizeHtml(this._value || valueAttr(this, 'value')); }
   set value(value) {
     this._value = sanitizeHtml(value);
+    this._savedRange = null;
     if (this.editor) { this.editor.innerHTML = this._value; this.sync(false); }
   }
   get readonly() { return bool(this, 'readonly'); }
   get textContentValue() { return this.editor?.textContent || ''; }
   getHTML() { return this.value; }
-  setLink(url) {
-    const value = String(url || '').trim();
-    if (!/^(https?:\/\/|mailto:)/i.test(value)) return false;
-    if (this.editor) {
-      const selection = window.getSelection();
-      if (selection && selection.rangeCount && this.editor.contains(selection.anchorNode)) this.exec('createLink', value);
-    }
-    this.sync(true);
+  saveSelection() {
+    const selection = this.ownerDocument.getSelection?.();
+    if (!selection?.rangeCount || !this.editor) return false;
+    const range = selection.getRangeAt(0);
+    if (!this.editor.contains(range.startContainer) || !this.editor.contains(range.endContainer)) return false;
+    this._savedRange = range.cloneRange();
     return true;
+  }
+  restoreSelection() {
+    if (!this._savedRange || !this.editor?.contains(this._savedRange.commonAncestorContainer)) return false;
+    const selection = this.ownerDocument.getSelection?.();
+    if (!selection) return false;
+    selection.removeAllRanges();
+    selection.addRange(this._savedRange);
+    return true;
+  }
+  onPaste(event) {
+    if (this.disabled || this.readonly) { event.preventDefault(); return; }
+    const clipboard = event.clipboardData;
+    if (!clipboard) return;
+    const html = clipboard.getData('text/html');
+    const plain = clipboard.getData('text/plain');
+    event.preventDefault();
+    const template = this.ownerDocument.createElement('template');
+    const safe = sanitizeHtml(html);
+    if (safe) template.innerHTML = safe;
+    else template.content.append(this.ownerDocument.createTextNode(plain));
+    const selection = this.ownerDocument.getSelection?.();
+    let range = selection?.rangeCount ? selection.getRangeAt(0) : null;
+    if (!range || !this.editor.contains(range.commonAncestorContainer)) {
+      range = this.ownerDocument.createRange();
+      range.selectNodeContents(this.editor);
+      range.collapse(false);
+    }
+    range.deleteContents();
+    const fragment = template.content;
+    const last = fragment.lastChild;
+    range.insertNode(fragment);
+    if (last) range.setStartAfter(last);
+    range.collapse(true);
+    selection?.removeAllRanges();
+    selection?.addRange(range);
+    this.saveSelection();
+    this.sync(true);
+  }
+  setLink(url) {
+    const value = safeEditorHref(url);
+    if (!value || !this.editor || !this.saveSelection() && !this.restoreSelection()) return false;
+    return this.exec('createLink', value);
   }
   exec(command, value) {
     if (this.disabled || this.readonly || !this.editor) return false;
+    this.restoreSelection();
     this.editor.focus();
-    try { return document.execCommand(command, false, value) !== false; } catch { return false; }
+    try {
+      const result = this.ownerDocument.execCommand(command, false, value) !== false;
+      this.saveSelection();
+      return result;
+    } catch { return false; }
   }
   get disabled() { return bool(this, 'disabled'); }
   focus(options) { this.editor?.focus(options); }
@@ -866,6 +950,9 @@ export class UIRichTextEditor extends HTMLElement {
     if (!this.editor) return;
     const blocked = this.disabled || this.readonly;
     this.editor.contentEditable = blocked ? 'false' : 'true';
+    this.editor.setAttribute('aria-label', valueAttr(this, 'label', 'Rich text editor'));
+    this.editor.setAttribute('aria-readonly', String(blocked));
+    this.editor.setAttribute('data-placeholder', valueAttr(this, 'placeholder', 'Write something…'));
     this.toolbar.querySelectorAll('button').forEach((button) => { button.disabled = blocked; });
     this.hiddenValue.name = this.disabled ? '' : valueAttr(this, 'name');
     this.hiddenValue.value = this.value;

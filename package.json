@@ -1,12 +1,12 @@
 {
   "name": "omorphia",
-  "version": "1.5.0",
+  "version": "2.0.0-rc.1",
   "description": "Dependency-free, CDN-first UI components and stylesheet with subtle theme-aware outlines.",
   "main": "dist/omorphia.esm.min.js",
   "scripts": {
     "icons": "node scripts/gen-icons.mjs",
     "build": "node scripts/gen-icons.mjs && node scripts/build.mjs",
-    "test": "npm run build && node tests/utilities.mjs && node tests/smoke.mjs && node tests/advanced-components.mjs && node tests/oauth.mjs && node tests/authentication.mjs && node tests/showcase.mjs && node tests/types.mjs && node tests/consistency.mjs && node tests/package.mjs",
+    "test": "npm run build && node tests/utilities.mjs && node tests/smoke.mjs && node tests/advanced-components.mjs && node tests/v2-components.mjs && node tests/legacy-api-audit.mjs && node tests/oauth.mjs && node tests/authentication.mjs && node tests/showcase.mjs && node tests/types.mjs && node tests/consistency.mjs && node tests/package.mjs",
     "test:visual": "node tests/visual-regression.mjs",
     "test:types": "tsc --noEmit --strict --lib DOM,ES2022 --moduleResolution bundler --module esnext tests/types.fixture.ts",
     "test:a11y": "node tests/accessibility.mjs",
@@ -38,7 +38,11 @@
     "ACCESSIBILITY.md",
     "PERFORMANCE.md",
     "THEME-TOKENS.md",
-    "LICENSE"
+    "LICENSE",
+    "LEGACY-API-AUDIT.md",
+    "SECURITY-AUTHENTICATION.md",
+    "V2-ROADMAP.md",
+    "V2-ARCHITECTURE.md"
   ],
   "type": "module",
   "repository": {

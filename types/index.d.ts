@@ -12,7 +12,7 @@ export class UIPopover extends HTMLElement { open: boolean; show(): void; hide()
 export class UIDropdown extends UIPopover {}
 export class UIModal extends HTMLElement { open: boolean; show(): void; close(returnValue?: string): void; toggle(): void; }
 export class UICommandPalette extends HTMLElement { disabled: boolean; readonly isOpen: boolean; readonly commands: Command[]; open(): void; close(): void; toggle(): void; register(commands: Command|Command[]): () => void; all(): Command[]; filter(query: string): Array<{c:Command;ranges:number[][];score?:number}>; matches_hotkey(event: KeyboardEvent): boolean; }
-export class UIDatePicker extends HTMLElement { value: string; readonly date: Date|null; disabled: boolean; readonly open: boolean; show(): void; hide(): void; toggle(): void; isDisabled(date: Date): boolean; focus(options?: FocusOptions): void; }
+export class UIDatePicker extends HTMLElement { value: string; readonly date: Date|null; disabled: boolean; required: boolean; readonly open: boolean; show(): void; hide(): void; toggle(): void; isDisabled(date: Date): boolean; checkValidity(): boolean; reportValidity(): boolean; focus(options?: FocusOptions): void; }
 export class UITimePicker extends HTMLElement { value: string; disabled: boolean; readonly open: boolean; readonly is12Hour: boolean; show(): void; hide(): void; toggle(): void; focus(options?: FocusOptions): void; checkValidity(): boolean; reportValidity(): boolean; parseTypedTime(value: string): {hour:number;minute:number}|null; commitTypedInput(): boolean; }
 export class UIButton extends HTMLElement {}
 export class UICopyButton extends HTMLElement { value: string; target: string; disabled: boolean; copy(): Promise<boolean>; }
@@ -35,6 +35,39 @@ export class UIDrawer extends HTMLElement { open:boolean; show():void; close(rea
 export class UIAccordion extends HTMLElement {}
 export class UIAccordionItem extends HTMLElement { open:boolean; show():void; hide():void; toggle():void; }
 export class UIMenuItem extends HTMLElement {}
+
+export interface DateRangeValue { start: string; end: string; }
+export interface FilterField { key: string; label?: string; operators?: string[]; }
+export interface FilterRule { field: string; operator: string; value: string; }
+export interface ActivityItem { id?: string; title: string; description?: string; actor?: string; time?: string; datetime?: string; status?: string; icon?: string; }
+export class UIDateRangePicker extends HTMLElement {
+  value: DateRangeValue; start: string; end: string; disabled: boolean; required: boolean;
+  setRange(start: string, end: string, options?: { notify?: boolean }): boolean;
+  checkValidity(): boolean; reportValidity(): boolean; focus(options?: FocusOptions): void;
+}
+export class UIVirtualList<T = unknown> extends HTMLElement {
+  items: T[]; renderItem?: (item: T, index: number) => Node | string;
+  itemHeight: number; overscan: number; readonly activeIndex: number; readonly selectedIndex: number;
+  scrollToIndex(index: number): boolean; select(index: number): boolean;
+}
+export class UITagInput extends HTMLElement {
+  value: string[]; maxTags: number; disabled: boolean; add(value: string): boolean; remove(value: string | number): boolean; clear(): boolean;
+  checkValidity(): boolean; reportValidity(): boolean; focus(options?: FocusOptions): void;
+}
+export class UIFilterBuilder extends HTMLElement {
+  fields: FilterField[]; rules: FilterRule[]; matchMode: 'all' | 'any';
+  addRule(): boolean; removeRule(index: number): boolean; updateRule(index: number, patch: Partial<FilterRule>): boolean;
+}
+export class UIJsonViewer extends HTMLElement {
+  value: unknown; readonly collapsedDepth: number; readonly maxDepth: number; readonly maxNodes: number; refresh(): void; expandAll(): void; collapseAll(): void;
+}
+export class UICodeBlock extends HTMLElement { value: string; language: string; lineNumbers: boolean; wrap: boolean; copy(): Promise<boolean>; }
+export class UIDiffViewer extends HTMLElement { before: string; after: string; mode: 'unified' | 'split'; refresh(): void; }
+export class UIDurationInput extends HTMLElement {
+  value: number; disabled: boolean; checkValidity(): boolean; reportValidity(): boolean; commit(): boolean; focus(options?: FocusOptions): void;
+  parseSeconds(value: string | number): number | null; formatSeconds(value: number): string;
+}
+export class UIActivityFeed extends HTMLElement { items: ActivityItem[]; readonly maxItems: number; add(item: ActivityItem): boolean; remove(id: string): boolean; clear(): boolean; }
 
 export interface ComboboxOption { value: string; label?: string; text?: string; description?: string; disabled?: boolean; [key: string]: unknown; }
 export interface DataTableColumn<T = Record<string, unknown>> { key: keyof T | string; label?: string; sortable?: boolean; sortValue?: (row: T) => string | number | boolean | Date | null; format?: (value: unknown, row: T) => string | number | Node; }
@@ -98,7 +131,7 @@ export class UIProgressRing extends HTMLElement { value: number; max: number; }
 export class UISparkline extends HTMLElement { values: number[]; }
 export class UIStatCard extends HTMLElement { value: string; }
 export class UIDataTable<T = Record<string, unknown>> extends HTMLElement { data: T[]; columns: DataTableColumn<T>[]; readonly page: number; readonly pageSize: number; readonly selectedRows: T[]; readonly rowKey: string; go(page: number): void; setFilter(query: string): void; setColumnVisible(key: string, visible: boolean): void; }
-export class UITreeView extends HTMLElement { data: TreeNode[]; expanded: string[]; value: string[]; find(id: string): { node: TreeNode; parent: TreeNode | null; siblings: TreeNode[] } | null; toggle(id: string): void; select(id: string): void; move(sourceId: string, targetId: string): boolean; focus(options?: FocusOptions): void; }
+export class UITreeView extends HTMLElement { data: TreeNode[]; expanded: string[]; value: string[]; readonly maxVisibleNodes: number; visibleNodes(): Array<{ node: TreeNode; parent: TreeNode | null; siblings: TreeNode[]; depth: number; index: number }>; find(id: string): { node: TreeNode; parent: TreeNode | null; siblings: TreeNode[] } | null; toggle(id: string): void; select(id: string): void; move(sourceId: string, targetId: string): boolean; focus(options?: FocusOptions): void; }
 export class UISplitPanel extends HTMLElement { ratio: number; }
 export class UIStep extends HTMLElement {}
 export class UIStepper extends HTMLElement { readonly index: number; value: string; go(index: number): boolean; nextStep(): boolean; previous(): boolean; }
@@ -197,7 +230,7 @@ declare global {
   'ui-command-palette':UICommandPalette; 'ui-command':HTMLElement; 'ui-search':UISearch;
   'ui-sidebar':UISidebar; 'ui-sidebar-item':UISidebarItem; 'ui-input':UIInput; 'ui-textarea':UITextarea;
   'ui-checkbox':UICheckbox; 'ui-radio':UIRadio; 'ui-switch':UISwitch; 'ui-range':UIRange;
-  'ui-option':UIOption; 'ui-select':UISelect; 'ui-date-picker':UIDatePicker; 'ui-time-picker':UITimePicker;
+  'ui-option':UIOption; 'ui-select':UISelect; 'ui-date-picker':UIDatePicker; 'ui-time-picker':UITimePicker; 'ui-date-range-picker':UIDateRangePicker; 'ui-virtual-list':UIVirtualList; 'ui-tag-input':UITagInput; 'ui-filter-builder':UIFilterBuilder; 'ui-json-viewer':UIJsonViewer; 'ui-code-block':UICodeBlock; 'ui-diff-viewer':UIDiffViewer; 'ui-duration-input':UIDurationInput; 'ui-activity-feed':UIActivityFeed;
   'ui-drawer':UIDrawer; 'ui-accordion':UIAccordion; 'ui-accordion-item':UIAccordionItem;
   'ui-color-picker':UIColorPicker; 'ui-file-upload':UIFileUpload; 'ui-combobox':UICombobox; 'ui-multi-select':UIMultiSelect;
   'ui-number-input':UINumberInput; 'ui-otp-input':UIOtpInput; 'ui-rich-text-editor':UIRichTextEditor;
@@ -217,7 +250,7 @@ export class UIAuthPasskey extends HTMLElement { disabled: boolean; run(): Promi
 export class UIAuthVerification extends HTMLElement { value: string; disabled: boolean; focus(options?: FocusOptions): void; submit(): Promise<void>; sendAgain(): Promise<void>; }
 export { UIOtpInput as UIAuthOtpInput };
 export interface PasskeyOptions extends AuthTransportOptions { optionsUrl: string; verifyUrl: string; }
-export const passkey: { supported(): boolean; register(options: PasskeyOptions): Promise<unknown>; authenticate(options: PasskeyOptions): Promise<unknown>; };
+export const passkey: { supported(): boolean; isUserVerifyingPlatformAuthenticatorAvailable(): Promise<boolean>; register(options: PasskeyOptions): Promise<unknown>; authenticate(options: PasskeyOptions): Promise<unknown>; };
 export function requestMagicLink(email: string, options: AuthRequestOptions & { redirectTo?: string }): Promise<unknown>;
 export function consumeMagicLink(options: AuthTransportOptions & { exchangeUrl: string; url?: string; parameter?: string; cleanUrl?: boolean }): Promise<unknown>;
 export function encodeBase32(bytes: Uint8Array): string;

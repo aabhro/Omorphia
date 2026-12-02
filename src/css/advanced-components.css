@@ -232,8 +232,8 @@ ui-timeline-item[data-status="current"] .ui-timeline-marker{box-shadow:inset 0 0
 /* Guided tour */
 .ui-tour-layer{position:fixed;inset:0;z-index:1800;pointer-events:none}
 .ui-tour-scrim{position:absolute;inset:0;pointer-events:none}
-.ui-tour-scrim-part{position:absolute;background:rgba(10,10,10,.72);pointer-events:auto}
-.ui-tour-highlight{position:absolute;z-index:1;border:1px solid var(--ui-overlay-text);border-radius:var(--ui-radius-sm);box-shadow:0 0 0 4px rgba(245,245,245,.08);pointer-events:none}
+.ui-tour-scrim-part{position:absolute;background:var(--ui-overlay-backdrop);pointer-events:auto}
+.ui-tour-highlight{position:absolute;z-index:1;border:1px solid var(--ui-overlay-text);border-radius:var(--ui-radius-sm);pointer-events:none}
 .ui-tour-panel{position:absolute;z-index:3;box-sizing:border-box;max-width:calc(100vw - 32px);max-height:calc(100vh - 32px);overflow:auto;padding:16px;border-radius:var(--ui-radius-lg);background:var(--ui-overlay);color:var(--ui-overlay-text);box-shadow:var(--ui-shadow-lg);font-family:var(--ui-font);pointer-events:auto}
 .ui-tour-header{display:flex;align-items:flex-start;justify-content:space-between;gap:16px}
 .ui-tour-title{margin:0;color:var(--ui-overlay-text);font-size:var(--ui-text-md);font-weight:600}
@@ -260,3 +260,5 @@ ui-timeline-item[data-status="current"] .ui-timeline-marker{box-shadow:inset 0 0
   .ui-file-dropzone,.ui-color-preset,.ui-number-step,.ui-split-separator::after,.ui-skeleton-shape{transition:none!important;animation:none!important}
   .ui-color-preset:hover{transform:none}
 }
+
+.ui-tree-limit{margin:8px 0 8px 30px;padding:8px 10px;border-left:1px solid var(--ui-border);color:var(--ui-text-faint);font-size:var(--ui-text-xs);line-height:1.5}

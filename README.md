@@ -5,7 +5,7 @@
   <p><strong>A framework-free UI component library for the browser.</strong></p>
   <p>Native custom elements. Plain CSS. CDN-first delivery.</p>
   <p>
-    <img src="https://img.shields.io/badge/version-1.5.0-111111?style=flat-square" alt="Version 1.5.0">
+    <img src="https://img.shields.io/badge/version-2.0.0-rc.1-111111?style=flat-square" alt="Version 1.5.0">
     <img src="https://img.shields.io/badge/framework-free-111111?style=flat-square" alt="Framework free">
     <img src="https://img.shields.io/badge/license-MIT-111111?style=flat-square" alt="MIT license">
   </p>
@@ -164,7 +164,36 @@ The stylesheet is split into focused modules. The JavaScript bundle registers th
 | <code>advanced</code> | Command palette, search, date/time pickers, and side navigation |
 | <code>advanced-components</code> | File upload, color picker, combobox, multi-select, number and OTP inputs, rich text, data table, tree, split panel, stepper, timeline, rating, skeleton, empty state, and tour |
 | <code>data-components</code> | Accessible charts, calendar, and Kanban board |
+| <code>workflow-components</code> | Date ranges, virtual list, tag input, filter builder, JSON/code/diff viewers, duration input, and activity feed |
 | <code>oauth</code> | Configurable provider sign-in buttons and OAuth authorization helpers |
+
+### Workflow and developer components
+
+These additions address recurring application and developer-workflow needs without duplicating the existing picker, table, tree, chart, or selection components.
+
+```html
+<ui-date-range-picker name="period" label="Period" required min="2026-01-01" max="2026-12-31"></ui-date-range-picker>
+<ui-tag-input name="labels" label="Labels" max-tags="8" placeholder="Add a label"></ui-tag-input>
+<ui-duration-input name="timeout" label="Timeout" value="90" min="1" max="3600"></ui-duration-input>
+<ui-virtual-list id="results" height="320" item-height="40" label="Results"></ui-virtual-list>
+<ui-filter-builder id="filters"></ui-filter-builder>
+<ui-json-viewer id="payload" label="JSON payload"></ui-json-viewer>
+<ui-code-block language="js" title="Example" line-numbers></ui-code-block>
+<ui-diff-viewer mode="unified"></ui-diff-viewer>
+<ui-activity-feed id="activity" label="Activity"></ui-activity-feed>
+```
+
+- `ui-date-range-picker` composes the existing date picker and exposes an ISO-date `{ start, end }` value. It validates range order, bounds, and required values.
+- `ui-virtual-list` renders a fixed-height window with overscan. Assign `.items` and an optional `.renderItem(item, index)` function. It supports keyboard navigation, selection, and `.scrollToIndex(index)`. It is not a variable-height list or grid.
+- `ui-tag-input` supports Enter/comma creation, Backspace removal, delimited paste, case-insensitive duplicate prevention, and a maximum count.
+- `ui-filter-builder` edits structured `{ field, operator, value }` rules using an `all` or `any` match mode. Your application evaluates the rules; the component does not execute queries.
+- `ui-json-viewer` renders object values as text, handles cycles, and caps depth and visible children.
+- `ui-code-block` safely displays code as text, optionally numbers lines, and delegates clipboard behavior to the existing copy button.
+- `ui-diff-viewer` provides a bounded line-based LCS diff. It is not an AST-aware or syntax-highlighted diff.
+- `ui-duration-input` accepts integer seconds, `mm:ss`, or `hh:mm:ss` and excludes invalid drafts from named form submission.
+- `ui-activity-feed` is a bounded semantic activity log. Persistence and live updates remain application-owned.
+
+For modular installs, import the stylesheet from `omorphia/css/workflow-components`. The full stylesheet already includes it.
 
 ### Advanced components
 

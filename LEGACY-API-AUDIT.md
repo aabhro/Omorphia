@@ -1,0 +1,86 @@
+# Legacy component API, lifecycle, and theme audit
+
+> Scope: the complete 74-element browser component inventory in the v2 development branch. This is the repeatable source/API audit and targeted behavior review. It does not claim manual WCAG certification or replace downstream application security testing.
+
+## Audit result
+
+The inventory is internally consistent at 74 registered elements. The repository check compares registrations against the component catalog and the global TypeScript `HTMLElementTagNameMap`; it also requires a type declaration entry for every source component module. The generated-package check imports the complete ESM package and each modular component entry, checks CSS subpath exports, recomputes SRI, and inspects the npm pack manifest.
+
+The audit is designed to fail when a component is registered but missing from the catalog, type map, modular declaration path, or generated package. New component work cannot silently drift from the published surface.
+
+## API and contract checks
+
+- Custom-element names are unique and are listed once in the checked 74-element catalog.
+- All public element names appear in `types/index.d.ts`.
+- Every source component module has a matching `types/components/*.d.ts` entry and is importable through the package's component wildcard.
+- Public modular CSS is built from the source modules; `workflow-components` has its own export.
+- Form-facing additions provide `name`, `disabled`, `required`, and validity behavior where the control semantics require them.
+- The filter builder is a rule editor, not a query executor. The activity feed is a bounded in-memory view, not persistence. File upload remains local selection, not network transfer.
+
+Type declarations guarantee the public tag map and module-resolution shape. They do not infer a complete strongly typed property/event interface for every existing component. Review any component-specific declaration before relying on undocumented members.
+
+## Lifecycle review
+
+Components that attach listeners to `document`, `window`, observers, or pointer streams require a disconnect cleanup path. The static audit checks these modules and the regressions exercise targeted cleanup:
+
+- Rich text editor removes its document-level `selectionchange` listener and restores it on reconnection.
+- Date/time picker pointer gestures roll back on cancellation and disconnect.
+- Split panel resizing is pointer-specific, rolls back on cancellation/disconnect, and emits/persists only completed changes.
+- Range slider pointer listeners are bound to the initiating pointer, removed on pointerup/cancel/disconnect, and restore the starting value on cancellation.
+- Toast timer listeners are released by the manager's dismiss cleanup path.
+- Tour disconnects its MutationObserver, skips unavailable targets, and restores focus when it ends.
+- Command-palette registration cleanup is identity-safe when a replacement command reuses an identifier.
+
+This is a source-level lifecycle check plus regression tests for the identified global resources. It is not a substitute for profiling every consumer-defined callback or every host-framework mount/unmount sequence.
+
+## Theme review
+
+The theme guard scans the CSS modules for fixed hex/RGB colors outside the token source and explicitly visual color-spectrum styles. The new workflow module uses Omorphia semantic variables for text, surface, control, border, validation, spacing, radius, and motion.
+
+Two legacy inconsistencies were removed:
+- Switch thumb uses `--ui-text` instead of a hard-coded white.
+- Tour scrim uses `--ui-overlay-backdrop`; the extra glow ring was removed from the target highlight.
+
+The color picker retains its color spectrum and user-selected swatches by design. Those values represent the control's data, not its application chrome.
+
+## Targeted API and behavior corrections
+
+| Area | Audit outcome |
+| --- | --- |
+| Date picker | Correct gridcell wrapper/native button semantics, locale fallback, min/max consistency, required validity, and invalid form exclusion |
+| Rich text | Safe tag allowlist, safe URL protocols, clipboard sanitization, selection save/restore, listener cleanup, and reconnect behavior |
+| Data table | Non-empty unique stable row keys and column keys; page size bounded to 500 rendered rows |
+| Tree view | Unique normalized IDs, cycle/depth guard, disabled move guard, configurable visible-node budget with retained source data |
+| Range slider | Pointer-specific drag ownership, global-listener cleanup, and rollback on cancel/disconnect |
+| Tour | Missing/hidden target handling, forward/back step scanning, target-removal observation, viewport fallback, listener/observer cleanup, and focus restoration |
+| Date-range picker | Ordered ISO date endpoints, bounds, required/disabled state, form exclusion while invalid |
+| Virtual list | Fixed-height windowing, overscan, unique item IDs, listbox/option semantics, keyboard navigation, 50,000-row regression |
+| Passkeys | Strict option decoding, RP ID host-bound check, transport and timeout validation, and byte-safe credential serialization |
+
+## Automated commands
+
+```sh
+npm ci
+npm test
+npm run test:types
+npm run test:a11y
+npm run test:performance
+npm run test:visual
+npm run test:cross-browser
+```
+
+The main test suite runs:
+- inventory/catalog/type parity checks
+- lifecycle and theme guard checks
+- targeted complex-component regressions
+- package self-reference, modular import, CSS resolution, SRI, and `npm pack --dry-run` checks
+
+## Remaining manual gates
+
+- Complete property, attribute, method, event-detail, bubbling, and cancellation review for every documented component against the consuming application's usage.
+- NVDA, VoiceOver, TalkBack, forced-colors, 200%/400% zoom, touch, and real-device verification listed in `ACCESSIBILITY.md`.
+- Manual keyboard and focus tests for the entire inventory, including component nesting and host-framework reconnection.
+- Visual comparison of all components in dark, light, auto, and scoped themes on real browsers.
+- Real workload profiling for tree expansion and virtual-list item rendering on target devices.
+
+The automated audit is a release guard and a record of the fixes made. It is not a claim that those manual gates have passed.

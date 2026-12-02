@@ -166,3 +166,36 @@ import 'omorphia/css/nav-components';
 const packageButton: PackageButton = document.createElement('ui-button');
 const packageChart: PackageChart = document.createElement('ui-chart');
 void packageButton; void packageChart;
+
+
+import {
+  UIDateRangePicker, UIVirtualList, UITagInput, UIFilterBuilder, UIJsonViewer,
+  UICodeBlock, UIDiffViewer, UIDurationInput, UIActivityFeed
+} from '../types';
+import type { FilterField, FilterRule, ActivityItem } from '../types';
+const range: UIDateRangePicker = document.createElement('ui-date-range-picker');
+range.value = { start: '2026-12-01', end: '2026-12-31' };
+range.setRange('2026-12-02', '2026-12-20'); range.checkValidity();
+const virtual: UIVirtualList<{ label: string }> = document.createElement('ui-virtual-list');
+virtual.items = [{ label: 'row' }]; virtual.renderItem = (item) => item.label; virtual.scrollToIndex(0);
+const tags: UITagInput = document.createElement('ui-tag-input');
+tags.value = ['design']; tags.add('release'); tags.remove('design'); tags.checkValidity();
+const fields: FilterField[] = [{ key: 'status', operators: ['equals'] }];
+const rules: FilterRule[] = [{ field: 'status', operator: 'equals', value: 'ready' }];
+const filterBuilder: UIFilterBuilder = document.createElement('ui-filter-builder');
+filterBuilder.fields = fields; filterBuilder.rules = rules; filterBuilder.matchMode = 'any'; filterBuilder.addRule();
+const json: UIJsonViewer = document.createElement('ui-json-viewer');
+json.value = { active: true }; json.expandAll(); json.collapseAll();
+const code: UICodeBlock = document.createElement('ui-code-block');
+code.value = 'const ready = true;'; code.language = 'js'; code.lineNumbers = true;
+const diff: UIDiffViewer = document.createElement('ui-diff-viewer');
+diff.before = 'old'; diff.after = 'new'; diff.mode = 'split';
+const duration: UIDurationInput = document.createElement('ui-duration-input');
+duration.value = 90; duration.commit(); duration.reportValidity();
+const activity: UIActivityFeed = document.createElement('ui-activity-feed');
+const activityItem: ActivityItem = { title: 'Released', time: '09:00' };
+activity.items = [activityItem]; activity.add(activityItem);
+import { UIDateRangePicker as ModularRange, UIVirtualList as ModularVirtual } from 'omorphia/components/workflow-components';
+const modularRange: ModularRange = document.createElement('ui-date-range-picker');
+const modularVirtual: ModularVirtual = document.createElement('ui-virtual-list');
+void range; void virtual; void tags; void filterBuilder; void json; void code; void diff; void duration; void activity; void modularRange; void modularVirtual;

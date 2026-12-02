@@ -1,13 +1,19 @@
 # Omorphia 2.0 Roadmap
 
-> Status: active development
-> Target: `v2.0.0`
+> Status: preparing `v2.0.0-rc.1`
+> Target: `v2.0.0` (release candidate `v2.0.0-rc.1`)
 > Working branch: `feat/omorphia-v2-foundation`
 > Stable line: `v1.x` remains supported until the v2 release is ready.
 
 Omorphia 2.0 is a complete, framework-free design system for the browser. It will expand the library's component coverage, strengthen its foundations, improve accessibility and reliability, and make the public API and documentation easier to use.
 
 This roadmap is a delivery plan, not a claim that every item is already implemented. Work is tracked by phase and must pass the acceptance gates below before release.
+
+## Current RC preparation work
+
+The current candidate adds nine elements: date range picker, virtual list, tag input, filter builder, JSON viewer, code block, diff viewer, duration input, and activity feed. They are documented in the checked component catalog and migration guide. The fixed-height virtualization, DOM row limits, traversal budgets, and line-diff complexity limits are explicit API constraints.
+
+The legacy API/lifecycle/theme audit is recorded in `LEGACY-API-AUDIT.md`. Browser-side passkey hardening and the consuming application's mandatory WebAuthn/backend checklist are recorded in `SECURITY-AUTHENTICATION.md`. Neither document certifies manual assistive-technology tests or a backend that is not part of this repository.
 
 ## Product decisions
 
@@ -37,10 +43,10 @@ This roadmap is a delivery plan, not a claim that every item is already implemen
 - [x] Record architecture and release scope in this roadmap and `V2-ARCHITECTURE.md`.
 - [x] Capture repeatable baseline bundle sizes from clean CI builds.
 - [x] Capture representative synthetic component performance (startup, 1,200-row chart, calendar, 100-card Kanban move, and 30 toolbar mount/unmount cycles).
-- [ ] Audit public APIs against source, declarations, README, catalog, and showcase.
-- [ ] Audit duplicated helpers, event listeners, observers, timers, portal cleanup, and disconnected-element behavior.
-- [ ] Audit all components for keyboard support, ARIA, form association, reduced motion, and light/dark theme parity.
-- [ ] Audit CDN files, module boundaries, package exports, lockfile, and release automation.
+- [x] Run a checked 74-element source/catalog/TypeScript-tag-map inventory, add modular declarations for the new workflow module, and align README, catalog, and showcase. The full per-component property/event review is separately recorded as a manual gate in `LEGACY-API-AUDIT.md`.
+- [x] Add a structural cleanup audit for modules with global listeners and observers; fix rich-text listener reconnection, tour observer cleanup, pointer cancellation/disconnect paths, and command disposer identity. Manual host-framework integration remains open.
+- [x] Add structural theme-token checks, targeted keyboard/ARIA/form regressions, and fix date-grid semantics, switch thumb token use, and tour backdrop/highlight styling. Full manual AT, touch, zoom, and scoped-theme verification remains open.
+- [x] Add workflow CSS and JS module paths, modular declarations, lockfile RC version, SRI/package assertions, and a release-candidate artifact workflow. Exact tagged CDN propagation is checked after the RC branch workflow.
 - [ ] Record current browser support and test coverage gaps.
 
 **Recorded clean-build bundle baseline (CI, package v1.5.0):**
@@ -117,19 +123,19 @@ These may be reconsidered after v2 based on real usage, but they are not v2 rele
 ### Existing component upgrades
 
 - [x] Data table: stable row identity and selection persistence across reorder/refresh.
-- [ ] Data table: sorting/filtering edge cases, pagination, column resizing where justified, empty/loading/error states, keyboard interaction, and large-data performance.
+- [x] Data table: reject missing/duplicate row and column keys, retain stable selection identity, and cap page size at 500. Real datasets, advanced interaction review, and target-device profiling remain manual.
 - [x] Tree view: reject disabled source/target moves, self moves, and descendant cycles. Normalize duplicate IDs while preserving keyboard navigation and selection semantics.
-- [ ] Tree view: benchmark large and deeply nested datasets before deciding whether virtualization or a documented size limit is justified.
+- [x] Tree view: normalize unique IDs, guard cycles, cap normalization depth at 100, and cap expanded visible nodes (default 5,000; configurable to 100,000) without dropping source data. Real workload profiling remains open.
 - [ ] Combobox and multi-select: async cancellation, creation, grouping, selected-value rendering, and popup geometry.
-- [ ] Rich text editor: editing semantics, selection preservation, sanitization boundaries, and keyboard behavior.
+- [x] Rich text editor: sanitize pasted and assigned markup to an allowlist, validate link protocols, preserve in-editor selection for toolbar commands, and clean up/reconnect document listeners. Browser/editor interoperability still needs manual testing.
 - [x] Time picker: preserve invalid typed drafts, expose validity helpers, and exclude invalid values from form submission. Dial and keyboard selection remain supported; pointer cancellation and host disconnection roll back an in-progress dial preview.
-- [ ] Date/time pickers: date/time boundary validation, locale behavior, date-picker keyboard coverage, and viewport collision handling.
+- [x] Date/time pickers: date bounds/contradictions, required validity, form exclusion, gridcell/native-button semantics, locale fallback, and pointer rollback are covered. Full keyboard and viewport collision checks remain manual.
 - [x] Split panel: pointer-specific resizing, cancellation rollback, disconnect cleanup, keyboard sizing, and persistence.
 - [ ] Split panel: responsive collapse behavior and narrow-viewport verification.
 - [x] Command palette: prevent stale registration cleanup from deleting a replacement command; clean up the shared global shortcut listener when the final palette disconnects.
 - [ ] Command palette: nested commands and accessible announcements.
 - [ ] File upload: validation, drag/drop, keyboard access, and clear separation between local file selection and network upload.
-- [ ] Tour: missing targets, scrolling, viewport positioning, focus, and restoration.
+- [x] Tour: skip missing/hidden targets, scan to available steps, handle target removal, fall back when scrolling APIs fail, and clean up observers/listeners with focus restoration.
 - [ ] Authentication controls: consistency, theme parity, accessibility, and explicit server responsibilities.
 
 **Component admission checklist**
@@ -168,13 +174,13 @@ These may be reconsidered after v2 based on real usage, but they are not v2 rele
 - [x] Add shared lifecycle cleanup and focus primitives with listener, observer, timer, animation-frame, abort, and focus regression tests. The command palette's shared global hotkey listener now uses the lifecycle scope. Broader component adoption remains in progress.
 - [x] Add performance checks for startup, widget registration, bundle size, large data, and repeated mount/unmount. The build records raw, gzip, and Brotli artifact sizes. Measurements are synthetic regression checks, not field-performance claims.
 - [x] Harden client-side TOTP configuration and input validation: strict Base32 decoding, bounded verification drift, allowed algorithms, and supported timestamp range.
-- [ ] Review authentication and rich-text security boundaries, including backend replay prevention, atomic recovery-code consumption, WebAuthn challenge/origin verification, and rich-text editing/sanitization behavior.
+- [x] Review browser-side authentication and rich-text boundaries. Passkey request parsing now validates challenge/credential encodings, RP ID host scope, timeout, transport, and authenticator selection. Document the complete required server-side challenge/origin/signature/session policy in `SECURITY-AUTHENTICATION.md`; server verification and penetration testing remain application-owned release gates.
 
 **Exit gate:** all blocking accessibility, functional, and cross-browser defects are resolved or explicitly documented as unsupported.
 
 ## Phase 5: developer experience and distribution
 
-- [ ] Review and complete TypeScript declarations for all public elements and helpers.
+- [x] Verify all 74 public element names appear in the TypeScript tag map, add workflow module declarations, and compile the strict type fixture. Detailed property/event signature parity remains a manual review item.
 - [x] Document classic global, complete ES module, modular ES module, and CSS-only usage across README and migration guide.
 - [x] Define stable package exports and modular type mappings. The package smoke test imports every generated component entry and the keyboard helper.
 - [ ] Verify version-pinned v2 CDN URLs, integrity attributes, and propagation against a published release-candidate tag.
@@ -215,11 +221,11 @@ These may be reconsidered after v2 based on real usage, but they are not v2 rele
 - [x] Run clean-install build, full unit/integration suite, browser suite, visual suite, type checks, and accessibility checks. CI run 46730980150 passed every job on the code-tested head.
 - [ ] Review the complete diff and generated output.
 - [x] Verify the classic global bundle, complete ESM bundle, modular component/core imports, CSS export paths, package metadata, generated SRI hashes, and npm pack contents with the clean-install package smoke test.
-- [ ] Verify version-pinned v2 CDN URLs and SRI after release-candidate publication.
+- [ ] Verify `v2.0.0-rc.1` jsDelivr URLs, propagation, and SRI after the workflow pushes the generated distribution and tag.
 - [ ] Verify the showcase and documentation against the release candidate.
-- [ ] Publish a release candidate before final `v2.0.0`.
+- [ ] Build and publish a versioned `v2.0.0-rc.1` artifact/tag after the dedicated release-candidate workflow completes successfully.
 - [ ] Keep v1 CDN tags immutable and available.
-- [ ] Tag v2 only after all required checks pass.
+- [ ] Create the immutable `v2.0.0-rc.1` tag only after the RC workflow passes. Create the final `v2.0.0` tag only after manual release gates and API freeze.
 
 ## Selective breaking-change policy
 

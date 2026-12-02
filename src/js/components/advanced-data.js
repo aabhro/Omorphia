@@ -7,8 +7,8 @@ const isTreeText = (value) => (
   (typeof value === 'string' && value.trim() !== '' && !/^(null|undefined)$/i.test(value.trim())) ||
   (typeof value === 'number' && Number.isFinite(value))
 );
-const normalizeTreeNodes = (nodes, parentPath = 'root', ancestors = new WeakSet(), usedIds = new Set()) => {
-  if (!Array.isArray(nodes)) return [];
+const normalizeTreeNodes = (nodes, parentPath = 'root', ancestors = new WeakSet(), usedIds = new Set(), depth = 0) => {
+  if (!Array.isArray(nodes) || depth >= 100) return [];
   return nodes.flatMap((source, index) => {
     if (!source || typeof source !== 'object' || Array.isArray(source) || ancestors.has(source)) return [];
     ancestors.add(source);
@@ -23,7 +23,7 @@ const normalizeTreeNodes = (nodes, parentPath = 'root', ancestors = new WeakSet(
     usedIds.add(id);
     const labelValue = [source.label, source.name, source.title, source.value].find(isTreeText);
     const label = labelValue === undefined ? id : String(labelValue).trim();
-    const children = normalizeTreeNodes(source.children, path, ancestors, usedIds);
+    const children = normalizeTreeNodes(source.children, path, ancestors, usedIds, depth + 1);
     ancestors.delete(source);
     const { children: ignoredChildren, ...fields } = source;
     return [{ ...fields, id, label, children }];
@@ -36,8 +36,9 @@ export class UIDataTable extends HTMLElement {
     if (this.table) return;
     this._data = this._data || [];
     this._columns = this._columns || [];
+    this.validateRowKeys(this._data);
     this._page = Math.max(1, Number(attr(this, 'page', '1')) || 1);
-    this._pageSize = Math.max(1, Number(attr(this, 'page-size', '10')) || 10);
+    this._pageSize = clamp(Number(attr(this, 'page-size', '10')) || 10, 1, 500);
     this._filter = '';
     this._sort = null;
     this._visible = new Set();
@@ -66,20 +67,38 @@ export class UIDataTable extends HTMLElement {
   }
   attributeChangedCallback(name) {
     if (!this.table) return;
-    if (name === 'row-key') this._selected.clear();
-    if (name === 'page-size') this._pageSize = Math.max(1, Number(attr(this, 'page-size', '10')) || 10);
+    if (name === 'row-key') {
+      this.validateRowKeys(this._data);
+      this._selected.clear();
+    }
+    if (name === 'page-size') this._pageSize = clamp(Number(attr(this, 'page-size', '10')) || 10, 1, 500);
     if (name === 'page') this._page = Math.max(1, Number(attr(this, 'page', '1')) || 1);
     this.syncControls();
     this.render();
   }
   get data() { return this._data || []; }
   get rowKey() { return attr(this, 'row-key', '').trim(); }
+  validateRowKeys(rows, keyName = this.rowKey) {
+    if (!keyName) return true;
+    const keys = new Set();
+    for (const row of rows) {
+      const key = row?.[keyName];
+      if (key == null || String(key).trim() === '') throw new TypeError('Every row needs a non-empty value for row-key="' + keyName + '".');
+      const identity = 'key:' + String(key);
+      if (keys.has(identity)) throw new TypeError('Data table row keys must be unique.');
+      keys.add(identity);
+    }
+    return true;
+  }
   _rowIdentity(row, index) {
     const value = this.rowKey ? row?.[this.rowKey] : null;
     return value == null || value === '' ? 'index:' + index : 'key:' + String(value);
   }
   set data(value) {
-    this._data = Array.isArray(value) ? value.slice() : [];
+    const next = Array.isArray(value) ? value.slice() : [];
+    this.validateRowKeys(next);
+    this._selected = this._selected || new Set();
+    this._data = next;
     this._page = 1;
     if (this.rowKey) {
       const valid = new Set(this._data.map((row, index) => this._rowIdentity(row, index)));
@@ -89,7 +108,13 @@ export class UIDataTable extends HTMLElement {
   }
   get columns() { return this._columns || []; }
   set columns(value) {
-    this._columns = Array.isArray(value) ? value.map((column) => ({ ...column, key: String(column.key) })) : [];
+    const next = Array.isArray(value) ? value.map((column) => ({ ...column, key: String(column?.key ?? '').trim() })) : [];
+    const keys = new Set();
+    for (const column of next) {
+      if (!column.key || keys.has(column.key)) throw new TypeError('Data table columns need unique, non-empty keys.');
+      keys.add(column.key);
+    }
+    this._columns = next;
     this._visible = new Set(this._columns.map((column) => column.key));
     this.render();
   }
@@ -229,7 +254,7 @@ export class UIDataTable extends HTMLElement {
 define('ui-data-table', UIDataTable);
 
 export class UITreeView extends HTMLElement {
-  static observedAttributes = ['selectable', 'multiple', 'drag-drop', 'label'];
+  static observedAttributes = ['selectable', 'multiple', 'drag-drop', 'label', 'max-visible-nodes'];
   connectedCallback() {
     if (this.root) return;
     this._data = this._data || [];
@@ -258,13 +283,15 @@ export class UITreeView extends HTMLElement {
     };
     return walk(this.data);
   }
+  get maxVisibleNodes() { return clamp(Number(attr(this, 'max-visible-nodes', '5000')) || 5000, 1, 100000); }
   visibleNodes() {
-    const rows = [];
+    const rows = [], limit = this.maxVisibleNodes;
     const walk = (nodes, parent = null, depth = 1) => {
-      nodes.forEach((node, index) => {
+      for (let index = 0; index < nodes.length && rows.length < limit; index++) {
+        const node = nodes[index];
         rows.push({ node, parent, siblings: nodes, depth, index });
         if ((node.children || []).length && this.expanded.includes(String(node.id))) walk(node.children, node, depth + 1);
-      });
+      }
     };
     walk(this.data);
     return rows;
@@ -303,7 +330,9 @@ export class UITreeView extends HTMLElement {
     emit(this, 'ui-move', { source: source.node, target: target.node });
     return true;
   }
-  renderNode(node, depth) {
+  renderNode(node, depth, budget = { count: 0, limit: this.maxVisibleNodes, truncated: false }) {
+    if (budget.count >= budget.limit) { budget.truncated = true; return null; }
+    budget.count++;
     const id = String(node.id);
     const children = Array.isArray(node.children) ? node.children : [];
     const expanded = this.expanded.includes(id);
@@ -334,7 +363,19 @@ export class UITreeView extends HTMLElement {
       row.addEventListener('drop', (event) => { event.preventDefault(); row.classList.remove('is-drop-target'); this.move(event.dataTransfer?.getData('text/plain'), id); });
     }
     const wrap = h('div', { class: 'ui-tree-node' }, row);
-    if (children.length && expanded) wrap.append(h('div', { class: 'ui-tree-children', role: 'group' }, ...children.map((child) => this.renderNode(child, depth + 1))));
+    if (children.length && expanded) {
+      const rendered = [];
+      for (const child of children) {
+        if (budget.count >= budget.limit) { budget.truncated = true; break; }
+        const element = this.renderNode(child, depth + 1, budget);
+        if (element) rendered.push(element);
+      }
+      if (budget.truncated) rendered.push(h('div', {
+        class: 'ui-tree-limit', role: 'treeitem', 'aria-level': String(depth + 1), 'aria-disabled': 'true', tabindex: '-1',
+        text: 'Visible item limit reached. Collapse branches to reduce the expanded tree.'
+      }));
+      wrap.append(h('div', { class: 'ui-tree-children', role: 'group' }, ...rendered));
+    }
     return wrap;
   }
   onKey(event, id) {
@@ -392,7 +433,18 @@ export class UITreeView extends HTMLElement {
     this.root.setAttribute('aria-label', attr(this, 'label', 'Tree'));
     if (bool(this, 'selectable') && bool(this, 'multiple')) this.root.setAttribute('aria-multiselectable', 'true');
     else this.root.removeAttribute('aria-multiselectable');
-    this.root.replaceChildren(...this.data.map((node) => this.renderNode(node, 1)));
+    const budget = { count: 0, limit: this.maxVisibleNodes, truncated: false };
+    const rendered = [];
+    for (const node of this.data) {
+      if (budget.count >= budget.limit) { budget.truncated = true; break; }
+      const element = this.renderNode(node, 1, budget);
+      if (element) rendered.push(element);
+    }
+    if (budget.truncated && !rendered.some((element) => element.querySelector?.('.ui-tree-limit'))) {
+      rendered.push(h('div', { class: 'ui-tree-limit', role: 'treeitem', 'aria-level': '1', 'aria-disabled': 'true', tabindex: '-1',
+        text: 'Visible item limit reached. Collapse branches to reduce the expanded tree.' }));
+    }
+    this.root.replaceChildren(...rendered);
     const rows = [...this.root.querySelectorAll('[role="treeitem"]')];
     const active = rows.find((item) => item.dataset.nodeId === this._activeId) || rows[0];
     rows.forEach((item) => { item.tabIndex = item === active ? 0 : -1; });
@@ -782,7 +834,26 @@ export class UITour extends HTMLElement {
     this.ownerDocument.addEventListener('keydown', this._onTourKey, true);
     this._view?.addEventListener('resize', this._onTourViewport, { passive: true });
     this._view?.addEventListener('scroll', this._onTourViewport, { passive: true, capture: true });
-    if (!this.renderStep()) { this.removeTourListeners(); this._open = false; this._restoreFocus = null; return false; }
+    const Observer = this._view?.MutationObserver;
+    if (Observer && this.ownerDocument.documentElement) {
+      this._tourObserver = new Observer(() => {
+        if (this.open && this.target && !this.target.isConnected) this.end('target-removed');
+      });
+      this._tourObserver.observe(this.ownerDocument.documentElement, { childList: true, subtree: true });
+    }
+    let found = false;
+    for (let candidate = this._index; candidate < this.steps.length; candidate++) {
+      this._index = candidate;
+      if (this.renderStep()) { found = true; break; }
+    }
+    if (!found) {
+      this.removeTourListeners();
+      this.restoreTarget();
+      this.layer?.remove();
+      this._open = false;
+      this._restoreFocus = null;
+      return false;
+    }
     emit(this, 'ui-open', { index: this._index, step: this.steps[this._index] });
     this.closeButton?.focus({ preventScroll: true });
     return true;
@@ -821,7 +892,7 @@ export class UITour extends HTMLElement {
     const step = this.steps[this._index];
     let target = null;
     try { target = step?.selector ? this.ownerDocument.querySelector(step.selector) : null; } catch {}
-    if (!target) {
+    if (!target || !target.isConnected || target.closest?.('[hidden],[inert],[aria-hidden="true"]')) {
       emit(this, 'ui-step-missing', { index: this._index, step });
       emit(this, 'ui-error', { reason: 'target-not-found', step });
       return false;
@@ -840,7 +911,9 @@ export class UITour extends HTMLElement {
     this.previousButton.disabled = this._index === 0;
     this.nextButton.textContent = this._index === this.steps.length - 1 ? 'Finish' : 'Next';
     const reducedMotion = !!this._view?.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-    target.scrollIntoView?.({ behavior: reducedMotion ? 'auto' : 'smooth', block: 'center', inline: 'nearest' });
+    try { target.scrollIntoView?.({ behavior: reducedMotion ? 'auto' : 'smooth', block: 'center', inline: 'nearest' }); } catch {
+      try { target.scrollIntoView?.(); } catch {}
+    }
     this.schedulePosition();
     emit(this, 'ui-step', { index: this._index, step, target });
     return true;
@@ -894,11 +967,14 @@ export class UITour extends HTMLElement {
       this._view?.cancelAnimationFrame?.(this._positionFrame);
       this._positionFrame = null;
     }
+    this._tourObserver?.disconnect();
+    this._tourObserver = null;
     this._onTourKey = null;
     this._onTourViewport = null;
   }
   positionPanel() {
-    if (!this.target || !this.panel || !this.layer?.isConnected) return;
+    if (!this.panel || !this.layer?.isConnected) return;
+    if (!this.target?.isConnected) { this.end('target-removed'); return; }
     const view = this._view || this.ownerDocument.defaultView;
     const root = this.ownerDocument.documentElement;
     // getBoundingClientRect() and fixed-position layers use the layout viewport,
@@ -951,16 +1027,22 @@ export class UITour extends HTMLElement {
     this.target = null;
     this._targetState = null;
   }
+  moveTo(index, direction) {
+    for (let candidate = index; candidate >= 0 && candidate < this.steps.length; candidate += direction) {
+      this._index = candidate;
+      if (this.renderStep()) return true;
+    }
+    this.end(direction > 0 ? 'complete' : 'start');
+    return false;
+  }
   nextStep() {
-    if (!this.open) return;
-    if (this._index >= this.steps.length - 1) { this.end('complete'); return; }
-    this._index++;
-    if (!this.renderStep()) this.end('missing-target');
+    if (!this.open) return false;
+    if (this._index >= this.steps.length - 1) { this.end('complete'); return true; }
+    return this.moveTo(this._index + 1, 1);
   }
   previous() {
-    if (!this.open || this._index <= 0) return;
-    this._index--;
-    if (!this.renderStep()) this.end('missing-target');
+    if (!this.open || this._index <= 0) return false;
+    return this.moveTo(this._index - 1, -1);
   }
   end(reason = 'programmatic') {
     if (!this.open) return;

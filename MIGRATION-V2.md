@@ -117,3 +117,30 @@ The JavaScript runtime is browser-only. It extends `HTMLElement`, registers cust
 3. Review ACCESSIBILITY.md, THEME-TOKENS.md, and PERFORMANCE.md.
 4. Keep application-owned authentication, authorization, uploads, persistence, and server validation in the application backend.
 5. Review the final release notes for every intentional change from v1.
+
+
+## New workflow and developer elements
+
+The v2 release candidate introduces nine standalone elements. None requires a framework dependency.
+
+- `ui-date-range-picker`: ISO local-date value `{ start, end }`, ordered endpoints, `min`/`max`, required/disabled state, form fields, and validity methods. Invalid or incomplete ranges do not submit.
+- `ui-virtual-list`: fixed-row virtualization with configurable `item-height`, `height`, and `overscan`. It is designed for large flat lists, not variable-height content or two-dimensional grids.
+- `ui-tag-input`: string-array values, Enter/comma, Backspace, paste splitting, duplicate control, max tags, and named hidden fields.
+- `ui-filter-builder`: field descriptors and structured rules with an `all`/`any` match mode. Evaluation and data access belong to the consuming application.
+- `ui-json-viewer`: bounded, cycle-safe object inspection. It renders data as text, with configurable collapsed depth, maximum depth, maximum children, and a global rendered-node budget (`max-nodes`, default 2,500 and maximum 20,000).
+- `ui-code-block`: text-safe code output, optional line numbers/wrapping, and the existing copy-button behavior.
+- `ui-diff-viewer`: bounded line-based comparison with unified/split modes. The implementation intentionally rejects oversized diff workloads rather than blocking the main thread indefinitely.
+- `ui-duration-input`: numeric seconds with `mm:ss`/`hh:mm:ss` entry. Invalid typed drafts remain visible and are excluded from named form submission.
+- `ui-activity-feed`: bounded, semantic chronological entries. It does not persist events or subscribe to a backend.
+
+All nine use the semantic theme tokens and are available in the full bundle. Use `omorphia/components/workflow-components` for a modular JavaScript import and `omorphia/css/workflow-components` for the corresponding CSS.
+
+## Additional edge-case behavior
+
+- Date picker date cells use a gridcell wrapper with a native button inside. Invalid locale tags fall back to the runtime locale. Invalid or contradictory date bounds disable selection; required empty values fail validity and do not submit.
+- The rich-text editor saves an in-editor selection before toolbar actions, restores it for formatting, sanitizes pasted HTML before insertion, rejects unsafe link protocols and credentials in URLs, and unregisters its document selection listener when disconnected. Server-side sanitization is still required before storing or publishing user content.
+- Data-table row keys and column keys must be unique and non-empty when supplied. Page size is capped at 500 to bound rendered row count. This is a UI rendering guard, not a server-side data/query limit.
+- Tree normalization stops at 100 levels. The default expanded render budget is 5,000 visible nodes and can be adjusted with `max-visible-nodes` (up to 100,000). Source data is retained when the visible limit is reached.
+- Tours skip missing or hidden targets, move past unavailable steps, observe the active target for removal, and restore focus when ending.
+- Passkey request options are validated before invoking the browser API. This does not verify attestation, signatures, server challenge consumption, origin, user ownership, or session state. See SECURITY-AUTHENTICATION.md.
+

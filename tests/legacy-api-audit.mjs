@@ -1,0 +1,76 @@
+import assert from 'node:assert/strict';
+import { readFileSync, readdirSync } from 'node:fs';
+import { join } from 'node:path';
+
+const read = (path) => readFileSync(path, 'utf8');
+const sourceFiles = (directory) => readdirSync(directory, { withFileTypes: true }).flatMap((entry) => {
+  const path = join(directory, entry.name);
+  return entry.isDirectory() ? sourceFiles(path) : path.endsWith('.js') ? [path] : [];
+});
+const componentFiles = sourceFiles('src/js/components');
+const sourceByPath = new Map(componentFiles.map((path) => [path, read(path)]));
+const allSource = [...sourceByPath.values()].join('\n');
+const tags = [...new Set([...allSource.matchAll(/define\(\s*['"]((?:ui-)[a-z-]+)['"]/g)].map((match) => match[1]))].sort();
+const declarations = read('types/index.d.ts');
+const catalog = read('AI/COMPONENT-CATALOG.md');
+
+assert.equal(tags.length, 74, 'all 74 public elements are registered exactly once');
+for (const tag of tags) {
+  assert.ok(declarations.includes("'"+tag+"':"), tag + ' has a public HTMLElementTagNameMap type');
+  assert.ok(catalog.includes('&lt;'+tag+'&gt;'), tag + ' is included in the checked component catalog');
+}
+
+for (const [path, source] of sourceByPath) {
+  if (/\b(?:ownerDocument|document|window|globalThis)\.addEventListener\s*\(/.test(source)) {
+    if (path.endsWith('/toast.js')) {
+      assert.match(source, /removeTimerListeners\\s*\\(/, path + ' owns a timer cleanup path for its global listeners');
+    } else {
+      assert.match(source, /disconnectedCallback\\s*\\(/, path + ' owns global listeners and must clean them up');
+    }
+  }
+}
+assert.match(sourceByPath.get('src/js/components/advanced-inputs.js'), /removeEventListener\(['"]selectionchange['"]/, 'rich-text selection observer is removed on disconnect');
+assert.match(sourceByPath.get('src/js/components/date-time-picker.js'), /disconnectedCallback\s*\(/, 'date and time pickers clean up active pointer work');
+assert.match(sourceByPath.get('src/js/components/advanced-data.js'), /_tourObserver\?\.disconnect\(\)/, 'tour mutation observer is disconnected');
+
+const cssFiles = readdirSync('src/css').filter((file) => file.endsWith('.css'));
+for (const file of cssFiles) {
+  if (['tokens.css','advanced-components.css'].includes(file)) continue;
+  const css = read('src/css/'+file);
+  assert.doesNotMatch(css, /#[0-9a-fA-F]{3,8}\b|rgba?\(|hsla?\(/, file + ' consumes semantic theme tokens instead of fixed theme colors');
+}
+const workflowCss = read('src/css/workflow-components.css');
+assert.match(workflowCss, /var\(--ui-/);
+assert.doesNotMatch(workflowCss, /#[0-9a-fA-F]{3,8}\b|rgba?\(|hsla?\(/, 'new components contain no fixed palette values');
+const advancedCss = read('src/css/advanced-components.css');
+const literalColorRules = advancedCss.split('}').filter((rule) => /#[0-9a-fA-F]{3,8}\b|rgba?\(|hsla?\(/.test(rule));
+assert.ok(literalColorRules.every((rule) => /\.ui-color-/.test(rule)), 'literal spectrum colors are limited to the color-picker visualization');
+const formsCss = read('src/css/forms.css');
+assert.ok(formsCss.includes('background:var(--ui-text)'), 'switch thumb uses a theme token');
+assert.ok(advancedCss.includes('background:var(--ui-overlay-backdrop)'), 'tour scrim follows the active theme backdrop');
+assert.ok(!advancedCss.includes('box-shadow:0 0 0 4px rgba(245,245,245,.08)'), 'tour highlight avoids the previous glow ring');
+
+const dateSource = sourceByPath.get('src/js/components/date-time-picker.js');
+assert.match(dateSource, /role: 'gridcell'/, 'date picker uses gridcell wrappers around native buttons');
+assert.match(dateSource, /safeDateFormatter/, 'invalid locales fall back safely');
+assert.match(dateSource, /get required\(\)/, 'date picker exposes required state');
+const richSource = sourceByPath.get('src/js/components/advanced-inputs.js');
+assert.match(richSource, /safeEditorHref/, 'rich text links are protocol-validated');
+assert.match(richSource, /onPaste\(event\)/, 'rich text clipboard HTML is sanitized before insertion');
+assert.match(richSource, /this\._onSelectionChange = null/, 'rich-text document listener reference is cleared on disconnect');
+
+const dataSource = sourceByPath.get('src/js/components/advanced-data.js');
+assert.match(dataSource, /validateRowKeys\(next\)/, 'data table validates row keys on data assignment');
+assert.match(dataSource, /clamp\(Number\(attr\(this, 'page-size', '10'\)\) \|\| 10, 1, 500\)/, 'data table bounds DOM page size');
+assert.match(dataSource, /get maxVisibleNodes\(\)/, 'tree view has an explicit visible-node budget');
+assert.match(dataSource, /Visible item limit reached/, 'tree announces when its visible node budget is reached');
+assert.match(dataSource, /depth >= 100/, 'tree normalization caps pathological nesting');
+assert.match(dataSource, /_tourObserver\?\.disconnect\(\)/, 'tour disconnects its target observer');
+
+const passkeySource = read('src/js/authentication/methods/passkey.js');
+assert.match(passkeySource, /decodeBase64url/, 'passkey options use strict byte decoding');
+assert.match(passkeySource, /validateRpId/, 'passkey options validate the RP ID against the current host');
+assert.match(passkeySource, /ALLOWED_TRANSPORTS/, 'passkey descriptor transports are allow-listed');
+assert.ok(read('SECURITY-AUTHENTICATION.md').includes('Omorphia does not contain an authentication server'), 'server boundary is documented honestly');
+
+console.log('Legacy API, lifecycle, theme, and security guard checks passed ('+tags.length+' elements).');

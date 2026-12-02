@@ -233,7 +233,13 @@ export class UIRange extends HTMLElement {
     this.track.addEventListener('keydown', (e) => this.onKey(e));
     this.sync();
   }
-  attributeChangedCallback() { if (this.track) this.sync(); }
+  disconnectedCallback() {
+    this._dragCleanup?.('disconnect', true);
+  }
+  attributeChangedCallback(name) {
+    if (name === 'disabled' && this.hasAttribute('disabled')) this._dragCleanup?.('disabled', true);
+    if (this.track) this.sync();
+  }
   clamp(value) {
     const stepped = this.min + Math.round((value - this.min) / this.step) * this.step;
     const decimals = Math.min(6, Math.max(0, (String(this.step).split('.')[1] || '').length));
@@ -248,11 +254,31 @@ export class UIRange extends HTMLElement {
     emit(this, 'ui-input', { value: this.value });
   }
   startDrag(event) {
-    if (this.hasAttribute('disabled') || event.button !== 0) return;
-    this.track.focus(); this.setFromPointer(event);
-    const move = (e) => this.setFromPointer(e);
-    const end = () => { document.removeEventListener('pointermove', move); document.removeEventListener('pointerup', end); document.removeEventListener('pointercancel', end); emit(this, 'ui-change', { value: this.value }); };
-    document.addEventListener('pointermove', move); document.addEventListener('pointerup', end, { once: true }); document.addEventListener('pointercancel', end, { once: true });
+    if (this.hasAttribute('disabled') || event.button !== 0 || this._dragCleanup) return;
+    const doc = this.ownerDocument;
+    const pointerId = event.pointerId;
+    const initialValue = this.value;
+    const matchesPointer = (next) => pointerId == null || next.pointerId == null || next.pointerId === pointerId;
+    this.track.focus();
+    this.setFromPointer(event);
+    const cleanup = (reason, rollback = false) => {
+      if (this._dragCleanup !== cleanup) return;
+      this._dragCleanup = null;
+      doc.removeEventListener('pointermove', move);
+      doc.removeEventListener('pointerup', up);
+      doc.removeEventListener('pointercancel', cancel);
+      if (rollback) {
+        this.value = initialValue;
+        emit(this, 'ui-cancel', { value: this.value, reason });
+      } else emit(this, 'ui-change', { value: this.value });
+    };
+    const move = (next) => { if (matchesPointer(next)) this.setFromPointer(next); };
+    const up = (next) => { if (matchesPointer(next)) cleanup('pointerup'); };
+    const cancel = (next) => { if (matchesPointer(next)) cleanup('pointercancel', true); };
+    this._dragCleanup = cleanup;
+    doc.addEventListener('pointermove', move);
+    doc.addEventListener('pointerup', up);
+    doc.addEventListener('pointercancel', cancel);
   }
   onKey(event) {
     let next = this.value;

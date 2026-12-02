@@ -2,8 +2,17 @@ import { define, h, emit, uid } from '../core/index.js';
 import { pad, isoDate, parseDate, dateLabel, yearMonth, weekStartOf, shiftMonth, isDateWithinBounds, clampDateToBounds } from '../core/date.js';
 import { parseTime, defaultTime, parseTypedTime as parseTimeText, normalizeTimeStep } from '../core/time.js';
 
+const safeDateFormatter = (locale, options) => {
+  try { return new Intl.DateTimeFormat(locale || undefined, options); }
+  catch { return new Intl.DateTimeFormat(undefined, options); }
+};
+const safeDateLabel = (date, locale) => {
+  try { return dateLabel(date, locale); }
+  catch { return date.toDateString(); }
+};
+
 export class UIDatePicker extends HTMLElement {
-  static observedAttributes = ['value', 'min', 'max', 'disabled', 'placeholder', 'locale', 'week-start', 'placement', 'name', 'label'];
+  static observedAttributes = ['value', 'min', 'max', 'disabled', 'required', 'placeholder', 'locale', 'week-start', 'placement', 'name', 'label'];
   connectedCallback() {
     if (this.popoverElement) return;
     const initialValue = parseDate(this.getAttribute('value'));
@@ -83,15 +92,29 @@ export class UIDatePicker extends HTMLElement {
   toggle() { this.popoverElement?.toggle(); }
   get disabled() { return this.hasAttribute('disabled'); }
   set disabled(value) { this.toggleAttribute('disabled', !!value); }
+  get required() { return this.hasAttribute('required'); }
+  set required(value) { this.toggleAttribute('required', !!value); }
+  checkValidity() { return this.disabled || !this.required || !!this.value; }
+  reportValidity() {
+    if (this.checkValidity()) return true;
+    this.trigger?.setAttribute('aria-invalid', 'true');
+    this.trigger?.focus();
+    emit(this, 'ui-invalid', { value: this.value, reason: 'value-missing' });
+    return false;
+  }
   isDisabled(date) {
     const iso = isoDate(date);
-    const min = parseDate(this.getAttribute('min')), max = parseDate(this.getAttribute('max'));
+    const minRaw = this.getAttribute('min'), maxRaw = this.getAttribute('max');
+    const min = parseDate(minRaw), max = parseDate(maxRaw);
+    if ((minRaw && !min) || (maxRaw && !max) || (min && max && min > max)) return true;
     return this.disabled || !isDateWithinBounds(date, min ? isoDate(min) : '', max ? isoDate(max) : '');
   }
   sync() {
     this.trigger.disabled = this.disabled;
     this.trigger.setAttribute('aria-disabled', String(this.disabled));
-    this.valueLabel.textContent = this.date ? dateLabel(this.date, this.getAttribute('locale')) : (this.getAttribute('placeholder') || 'Choose date');
+    this.trigger.setAttribute('aria-required', String(this.required));
+    this.trigger.setAttribute('aria-invalid', String(!this.checkValidity()));
+    this.valueLabel.textContent = this.date ? safeDateLabel(this.date, this.getAttribute('locale')) : (this.getAttribute('placeholder') || 'Choose date');
     this.trigger.classList.toggle('is-placeholder', !this.value);
     this.trigger.setAttribute('aria-expanded', String(this.popoverElement.open));
     const min = parseDate(this.getAttribute('min')), max = parseDate(this.getAttribute('max'));
@@ -100,18 +123,18 @@ export class UIDatePicker extends HTMLElement {
     this.next.disabled = this.disabled || !!(max && monthValue >= yearMonth(max));
     this.clearButton.disabled = this.disabled || !this.value;
     this.todayButton.disabled = this.disabled || this.isDisabled(new Date());
-    this.hiddenValue.name = this.disabled ? '' : (this.getAttribute('name') || '');
+    this.hiddenValue.name = this.disabled || !this.checkValidity() ? '' : (this.getAttribute('name') || '');
     this.hiddenValue.value = this.value;
     this.renderCalendar();
   }
   renderCalendar() {
     const year = this.view.getFullYear(), month = this.view.getMonth();
-    this.monthLabel.textContent = new Intl.DateTimeFormat(this.getAttribute('locale') || undefined, { month: 'long', year: 'numeric' }).format(this.view);
+    this.monthLabel.textContent = safeDateFormatter(this.getAttribute('locale'), { month: 'long', year: 'numeric' }).format(this.view);
     const weekStart = weekStartOf(this.getAttribute('week-start'));
     const base = new Date(year, month, 1);
     const offset = (base.getDay() - weekStart + 7) % 7;
     const start = new Date(year, month, 1 - offset);
-    const formatter = new Intl.DateTimeFormat(this.getAttribute('locale') || undefined, { weekday: 'short' });
+    const formatter = safeDateFormatter(this.getAttribute('locale'), { weekday: 'short' });
     this.weekdays.replaceChildren(...Array.from({ length: 7 }, (_, i) => {
       const day = new Date(2024, 0, 7 + ((weekStart + i) % 7));
       return h('span', { role: 'columnheader', text: formatter.format(day) });
@@ -124,14 +147,13 @@ export class UIDatePicker extends HTMLElement {
       const iso = isoDate(date), outside = date.getMonth() !== month, selected = iso === this.value;
       const button = h('button', {
         class: 'ui-calendar-day' + (outside ? ' is-outside' : '') + (selected ? ' is-selected' : ''),
-        type: 'button', role: 'gridcell', 'data-date': iso,
-        'aria-label': dateLabel(date, this.getAttribute('locale')),
-        'aria-selected': String(selected),
+        type: 'button', 'data-date': iso,
+        'aria-label': safeDateLabel(date, this.getAttribute('locale')),
         'aria-current': iso === isoDate(new Date()) ? 'date' : null,
         disabled: this.isDisabled(date),
         tabindex: iso === this._activeDate ? '0' : '-1'
       }, String(date.getDate()));
-      return button;
+      return h('div', { role: 'gridcell', 'aria-selected': String(selected) }, button);
     });
     this.days.replaceChildren(...items);
   }
@@ -197,7 +219,7 @@ export class UIDatePicker extends HTMLElement {
 define('ui-date-picker', UIDatePicker);
 
 export class UITimePicker extends HTMLElement {
-  static observedAttributes = ['value', 'disabled', 'placeholder', 'format', 'step', 'placement', 'label', 'name'];
+  static observedAttributes = ['value', 'disabled', 'required', 'placeholder', 'format', 'step', 'placement', 'label', 'name'];
   connectedCallback() {
     if (this.popoverElement) return;
     this._time = parseTime(this.getAttribute('value')) || defaultTime();
@@ -601,8 +623,10 @@ export class UITimePicker extends HTMLElement {
     this.renderDial();
     emit(this, 'ui-input', { value: this.value });
   }
+  get required() { return this.hasAttribute('required'); }
+  set required(value) { this.toggleAttribute('required', !!value); }
   checkValidity() {
-    return !this._invalidValue;
+    return this.disabled || (!this._invalidValue && (!this.required || !!this.value));
   }
   reportValidity() {
     if (this.checkValidity()) return true;

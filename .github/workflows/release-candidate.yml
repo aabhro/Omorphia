@@ -1,0 +1,60 @@
+name: Prepare Omorphia v2 release candidate
+
+on:
+  push:
+    branches:
+      - v2.0.0-rc.1
+
+permissions:
+  contents: write
+
+jobs:
+  verify-and-tag:
+    if: github.ref == 'refs/heads/v2.0.0-rc.1' && github.actor != 'github-actions[bot]'
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: v2.0.0-rc.1
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - name: Build and run the complete package suite
+        run: npm test
+      - name: Install Playwright and TypeScript
+        run: |
+          npm install --no-save --package-lock=false playwright@1.56.1 typescript@5.9.3
+          npx playwright install --with-deps chromium firefox webkit
+      - name: Run browser, type, accessibility, performance, visual, and cross-browser checks
+        run: |
+          node tests/browser.mjs
+          npm run test:types
+          npm run test:a11y
+          npm run test:performance
+          npm run test:visual
+          npm run test:cross-browser
+      - name: Commit generated CDN distribution
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add dist
+          if ! git diff --cached --quiet; then
+            git commit -m "build(release): generate Omorphia v2.0.0-rc.1 distribution"
+            git push origin HEAD:refs/heads/v2.0.0-rc.1
+          fi
+      - name: Create immutable RC tag
+        run: |
+          TAG="v2.0.0-rc.1"
+          if git ls-remote --exit-code --tags origin "refs/tags/$TAG" >/dev/null 2>&1; then
+            echo "$TAG already exists; refusing to move it."
+            exit 1
+          fi
+          git tag -a "$TAG" -m "Omorphia $TAG"
+          git push origin "refs/tags/$TAG"
+      - name: Summarize release candidate
+        run: |
+          echo "## Omorphia v2.0.0-rc.1" >> "$GITHUB_STEP_SUMMARY"
+          echo "Generated distribution, SRI manifest, and immutable tag created after all release checks passed." >> "$GITHUB_STEP_SUMMARY"
