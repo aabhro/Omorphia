@@ -12,7 +12,17 @@ const O = w.Omorphia;
 const tick = (ms = 0) => new Promise((resolve) => setTimeout(resolve, ms));
 const mount = (element) => { d.body.append(element); return element; };
 let passed = 0;
-const test = async (name, fn) => { await fn(); passed++; console.log('  ✓ ' + name); };
+const test = async (name, fn) => {
+  try {
+    await fn();
+    passed++;
+    console.log('  ✓ ' + name);
+  } catch (error) {
+    console.error('  ✗ ' + name);
+    console.error(error?.stack || error);
+    throw error;
+  }
+};
 
 await test('registers and exports all nine focused additions', () => {
   const classes = ['UIDateRangePicker','UIVirtualList','UITagInput','UIFilterBuilder','UIJsonViewer','UICodeBlock','UIDiffViewer','UIDurationInput','UIActivityFeed'];
