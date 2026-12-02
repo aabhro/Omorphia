@@ -7,6 +7,8 @@
 >
 > Do not invent component names, attributes, methods, events, or slots. Do not replace an existing Omorphia component with a hand-built equivalent. This catalog is an inventory, not permission to guess. The exact source and the version installed by the consuming project remain authoritative.
 
+The [individual component API reference](../docs/components/README.md) contains one source-linked page per registered element. This catalog remains the authoritative inventory.
+
 This document answers three questions for an AI agent:
 
 1. What custom elements actually exist?
