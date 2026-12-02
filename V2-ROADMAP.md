@@ -65,7 +65,7 @@ The initial copy component added approximately 0.2 kB of CSS and 3.0 kB of JavaS
 - [x] Define a shared lifecycle scope and cleanup pattern for component-owned resources.
 - [x] Establish the shared `ui-*` event dispatch baseline: bubbling and composed by default, cancellation opt-in for vetoable actions. Exact event detail and timing contracts remain component-specific and are part of the documented manual API audit.
 - [x] Consolidate demonstrated shared behavior in `src/js/core/` for DOM/events, lifecycle, focus, keyboard, floating layers, date/time, timing, search, and theme handling. Validation stays component-specific where constraints differ; no generic form framework was added.
-- [ ] Define component-level form behavior, including labels, names, disabled/required state, validity, reset, and form submission.
+- [ ] Complete the inventory-wide form contract: labels/names, disabled/required state, constraint validation, form submission, `formdata`, disabled-fieldset behavior, and reset. `ui-select` and `ui-file-upload` now preserve pre-connection values and reset their internal/native fields with the owning form; equivalent behavior across every remaining form control is not yet audited.
 - [ ] Standardize async work with AbortSignal support and stale-result protection.
 - [x] Define shared floating-surface ownership, nesting, stacking, dismissal, focus restoration, portal cleanup, and theme inheritance. Nested popover, context-menu, tooltip, modal, drawer, and tour lifecycle regressions cover the implemented contract.
 - [x] Define stable package entry points for the global bundle, complete ESM, per-component ESM, CSS modules, core keyboard helpers, and the optional typed `omorphia/authentication` subpath.
@@ -167,7 +167,7 @@ These may be reconsidered after v2 based on real usage, but they are not v2 rele
 - [x] Add automated structural checks for accessible names, roles, states, relationships, live regions, and error descriptions across representative components. Human AT testing remains in the manual release list.
 - [x] Add automated keyboard-model coverage for buttons/toolbars, menus, tabs, trees, grids, comboboxes, dialogs, calendars, and pickers. The full per-component keyboard pass remains manual.
 - [x] Add regression checks for focus entry, modal/drawer trapping, restoration, and component disconnection across the implemented overlay and workflow controls. The full inventory pass remains manual.
-- [ ] Verify semantic form participation, constraint validation, reset, and disabled fieldset behavior where supported.
+- [ ] Verify semantic form participation, constraint validation, form reset, and disabled-fieldset behavior across the complete control inventory. The current automated regressions cover `ui-select` and `ui-file-upload` reset behavior; broader native form/fieldset parity remains manual.
 - [ ] Test reduced motion, high zoom, narrow viewports, touch input, and contrast.
 - [x] Add automated accessibility checks and document manual assistive-technology procedures. CI runs the focused automated suite; NVDA, VoiceOver, TalkBack, mobile, zoom, and forced-colors execution remains a manual release gate.
 - [x] Add automated Chromium, Firefox, and WebKit coverage for representative navigation/data interactions. Manual Safari, mobile, assistive-technology, and version-specific verification remains part of the release gate.
