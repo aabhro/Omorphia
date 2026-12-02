@@ -136,7 +136,7 @@ These may be reconsidered after v2 based on real usage, but they are not v2 rele
 - [x] Command palette: nested command groups, parent navigation with Left Arrow, accessible breadcrumbs, polite result announcements, and replacement-safe registration cleanup are implemented and tested. Assistive-technology announcement quality remains a manual check.
 - [x] File upload: local validation, drag/drop, Enter/Space activation, single/multiple limits, and native form-field behavior are tested. The element only selects files; upload transport remains the consuming application's responsibility.
 - [x] Tour: skip missing, CSS-hidden, and ARIA-hidden targets; scan to available steps; handle target removal; fall back when scrolling APIs fail; and clean up observers/listeners with focus restoration.
-- [ ] Authentication controls: broader theme/accessibility consistency remains open. Passkey option parsing, canonical credential identity, bounded serialization, injected-fetch abort/network handling, and server security boundaries are covered; consuming-backend review and penetration testing remain external gates.
+- [x] Authentication control implementation baseline: password/email/username labels, passkey action naming, one-time-code grouping, live status regions, and semantic-token-only authentication CSS are covered by automated structural/theme guards. Manual screen-reader, keyboard, focus, mobile and contrast checks remain in `ACCESSIBILITY.md`; consuming-backend review and penetration testing remain external gates.
 
 **Future component admission gate (policy, not an unfinished v2 deliverable)**
 
@@ -207,7 +207,7 @@ These may be reconsidered after v2 based on real usage, but they are not v2 rele
 
 - [x] Keep authentication helpers separable through the optional, typed `omorphia/authentication` ESM subpath. The complete bundle remains backward-compatible.
 - [x] Validate consumed OAuth state records before exposing PKCE data: state/provider shape, finite non-future creation time, bounded base64url verifier, and same-origin HTTPS redirect URI. Malformed, future-dated, and expired records are one-time consumed and rejected.
-- [ ] Complete the wider OAuth state/PKCE threat review and provider integration matrix. Browser checks now cover access-denied, missing-code, expiry, malformed nonce/issuer records, duplicate callback fields, optional exact response-issuer matching, and passing `iss`/nonce to the backend; provider-specific live and backend integration testing remains open.
+- [ ] Complete provider-specific live OAuth integration and consuming-backend verification. The browser-side state/PKCE threat review is complete and tests cover access-denied, missing-code, expiry, malformed nonce/issuer records, duplicate callback fields, optional exact response-issuer matching, and passing `iss`/nonce to the backend. Provider registration/redirect configuration, token signature/issuer/audience verification, session issuance, and live backend integration remain external.
 - [ ] Verify WebAuthn challenge, RP ID, origin, attestation, and user-verification policy on the application server.
 - [x] Harden browser-side TOTP generation/verification input bounds. Server-side replay prevention, recovery-code atomic consumption, enrollment policy, and rate limiting remain application-server responsibilities.
 - [x] Document secure session establishment, Secure/HttpOnly/SameSite cookie expectations, CSRF, session rotation, and server-side authorization in `SECURITY-AUTHENTICATION.md`.
