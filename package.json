@@ -42,7 +42,8 @@
     "LEGACY-API-AUDIT.md",
     "SECURITY-AUTHENTICATION.md",
     "V2-ROADMAP.md",
-    "V2-ARCHITECTURE.md"
+    "V2-ARCHITECTURE.md",
+    "RELEASE-NOTES-V2.md"
   ],
   "type": "module",
   "repository": {
