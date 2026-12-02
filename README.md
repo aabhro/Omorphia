@@ -708,7 +708,7 @@ npm run test:visual
 npm run test:cross-browser
 ~~~
 
-Playwright and TypeScript are CI-only tooling. They are not runtime dependencies and are not required for the standard <code>npm ci</code> and <code>npm test</code> workflow. The v2 branch adds explicit typed module exports for individual component modules and the keyboard helper. See <a href="MIGRATION-V2.md">MIGRATION-V2.md</a> for the supported package paths.
+Playwright and TypeScript are CI-only tooling. They are not runtime dependencies and are not required for the standard <code>npm ci</code> and <code>npm test</code> workflow. The v2 branch adds explicit typed module exports for individual component modules, the keyboard helper, and the optional authentication surface at <code>omorphia/authentication</code>. See <a href="MIGRATION-V2.md">MIGRATION-V2.md</a> for supported package paths and <a href="RELEASE-NOTES-V2.md">RELEASE-NOTES-V2.md</a> for the current candidate scope.
 
 </details>
 
