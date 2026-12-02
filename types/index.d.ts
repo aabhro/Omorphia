@@ -51,7 +51,7 @@ export class UIVirtualList<T = unknown> extends HTMLElement {
   scrollToIndex(index: number): boolean; select(index: number): boolean;
 }
 export class UITagInput extends HTMLElement {
-  value: string[]; maxTags: number; disabled: boolean; add(value: string): boolean; remove(value: string | number): boolean; clear(): boolean;
+  value: string[]; maxTags: number; disabled: boolean; add(value: string): boolean; removeTag(value: string | number): boolean; clear(): boolean;
   checkValidity(): boolean; reportValidity(): boolean; focus(options?: FocusOptions): void;
 }
 export class UIFilterBuilder extends HTMLElement {
@@ -62,12 +62,12 @@ export class UIJsonViewer extends HTMLElement {
   value: unknown; readonly collapsedDepth: number; readonly maxDepth: number; readonly maxNodes: number; refresh(): void; expandAll(): void; collapseAll(): void;
 }
 export class UICodeBlock extends HTMLElement { value: string; language: string; lineNumbers: boolean; wrap: boolean; copy(): Promise<boolean>; }
-export class UIDiffViewer extends HTMLElement { before: string; after: string; mode: 'unified' | 'split'; refresh(): void; }
+export class UIDiffViewer extends HTMLElement { beforeText: string; afterText: string; mode: 'unified' | 'split'; refresh(): void; }
 export class UIDurationInput extends HTMLElement {
   value: number; disabled: boolean; checkValidity(): boolean; reportValidity(): boolean; commit(): boolean; focus(options?: FocusOptions): void;
   parseSeconds(value: string | number): number | null; formatSeconds(value: number): string;
 }
-export class UIActivityFeed extends HTMLElement { items: ActivityItem[]; readonly maxItems: number; add(item: ActivityItem): boolean; remove(id: string): boolean; clear(): boolean; }
+export class UIActivityFeed extends HTMLElement { items: ActivityItem[]; readonly maxItems: number; add(item: ActivityItem): boolean; removeItem(id: string): boolean; clear(): boolean; }
 
 export interface ComboboxOption { value: string; label?: string; text?: string; description?: string; disabled?: boolean; [key: string]: unknown; }
 export interface DataTableColumn<T = Record<string, unknown>> { key: keyof T | string; label?: string; sortable?: boolean; sortValue?: (row: T) => string | number | boolean | Date | null; format?: (value: unknown, row: T) => string | number | Node; }
