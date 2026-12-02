@@ -217,8 +217,8 @@
       by('#json-demo').value = payload;
     }
     if (by('#diff-demo')) {
-      by('#diff-demo').before = 'const status = "draft";\\nconst version = 1;';
-      by('#diff-demo').after = 'const status = "ready";\\nconst version = 2;\\nconst stable = true;';
+      by('#diff-demo').beforeText = 'const status = "draft";\\nconst version = 1;';
+      by('#diff-demo').afterText = 'const status = "ready";\\nconst version = 2;\\nconst stable = true;';
     }
     if (by('#table')) {
       by('#table').columns = [
