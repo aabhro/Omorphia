@@ -51,6 +51,10 @@
   },
   "types": "types/index.d.ts",
   "exports": {
+    "./authentication": {
+      "types": "./types/authentication.d.ts",
+      "import": "./dist/esm/authentication/index.js"
+    },
     ".": {
       "types": "./types/index.d.ts",
       "browser": "./dist/omorphia.min.js",
