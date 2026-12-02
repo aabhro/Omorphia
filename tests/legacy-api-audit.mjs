@@ -75,6 +75,8 @@ const passkeySource = read('src/js/authentication/methods/passkey.js');
 assert.match(passkeySource, /decodeBase64url/, 'passkey options use strict byte decoding');
 assert.match(passkeySource, /validateRpId/, 'passkey options validate the RP ID against the current host');
 assert.match(passkeySource, /ALLOWED_TRANSPORTS/, 'passkey descriptor transports are allow-listed');
+assert.match(passkeySource, /encodeCredentialBytes/, 'serialized WebAuthn credential buffers are length-bounded');
+assert.match(passkeySource, /credential\.id !== rawId/, 'credential ID must match canonical rawId bytes');
 assert.ok(read('SECURITY-AUTHENTICATION.md').includes('Omorphia does not contain an authentication server'), 'server boundary is documented honestly');
 
 console.log('Legacy API, lifecycle, theme, and security guard checks passed ('+tags.length+' elements).');
