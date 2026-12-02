@@ -302,7 +302,24 @@ assert.equal(JSON.parse(posted.options.body).email, 'person@example.test');
 
 assert.doesNotThrow(() => O.assessPasswordStrength('x'));
 
-
+const usernameControl = w.document.createElement('ui-auth-username');
+usernameControl.setAttribute('minlength', '3');
+usernameControl.setAttribute('maxlength', '8');
+w.document.body.append(usernameControl);
+usernameControl.value = 'abc';
+assert.equal(usernameControl.checkValidity(), true, 'the configured minimum length is accepted');
+usernameControl.setAttribute('minlength', '4');
+assert.equal(usernameControl.checkValidity(), false, 'changing minlength revalidates the current value');
+assert.match(usernameControl.status.textContent, /4–8/, 'the username hint reflects the updated bounds');
+usernameControl.value = 'abcd';
+assert.equal(usernameControl.checkValidity(), true, 'the updated minimum is enforced');
+usernameControl.setAttribute('maxlength', '5');
+usernameControl.value = 'abcdef';
+assert.equal(usernameControl.checkValidity(), false, 'changing maxlength revalidates overlong values');
+assert.match(usernameControl.status.textContent, /4–5/, 'the username hint reflects both configured bounds');
+usernameControl.value = 'abcde';
+assert.equal(usernameControl.checkValidity(), true, 'a value within the configured bounds remains valid');
+usernameControl.remove();
 
 console.log('Authentication module checks passed.');
 dom.window.close();
