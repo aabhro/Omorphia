@@ -81,7 +81,8 @@ for (const path of [
   'dist/omorphia.min.css',
   'types/index.d.ts',
   'README.md',
-  'MIGRATION-V2.md'
+  'MIGRATION-V2.md',
+  'RELEASE-NOTES-V2.md'
 ]) assert.ok(included.has(path), 'npm package includes ' + path);
 
 console.log('Package exports, modular imports, CSS paths, SRI hashes, and npm contents checks passed.');
