@@ -251,6 +251,8 @@ await test('plain inputs, textarea, choices and range restore initial values on 
  const root=mount('<form><ui-input name="title" value="Original"></ui-input><ui-textarea name="notes" value="First"></ui-textarea><ui-checkbox name="updates" checked></ui-checkbox><ui-radio name="plan" value="team" checked></ui-radio><ui-range name="volume" value="35"></ui-range></form>');
  const form=root.querySelector('form'), input=root.querySelector('ui-input'), textarea=root.querySelector('ui-textarea'), checkbox=root.querySelector('ui-checkbox'), radio=root.querySelector('ui-radio'), range=root.querySelector('ui-range');
  input.value='Changed'; textarea.value='Changed'; checkbox.checked=false; radio.checked=false; range.value=80;
+ assert.equal(input._defaultValue,'Original','editing current input value does not replace its reset baseline');
+ assert.equal(textarea._defaultValue,'First','editing current textarea value does not replace its reset baseline');
  form.reset(); await Promise.resolve();
  assert.equal(input.value,'Original'); assert.equal(textarea.value,'First'); assert.equal(checkbox.checked,true); assert.equal(radio.checked,true); assert.equal(range.value,35);
  root.remove();
