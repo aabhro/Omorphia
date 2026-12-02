@@ -105,6 +105,9 @@ export class UICommandPalette extends HTMLElement {
       this.own = [];
       this.active = 0;
       this.view = [];
+      this._commandStack = [];
+      this.breadcrumb = h('div', { class: 'ui-command-breadcrumb', hidden: true });
+      this.status = h('div', { class: 'ui-command-status', role: 'status', 'aria-live': 'polite', 'aria-atomic': 'true' });
 
       const lid = uid('ui-cmd-list');
       this.input = h('input', {
@@ -125,7 +128,9 @@ export class UICommandPalette extends HTMLElement {
 
       this.dialog = h('dialog', { class: 'ui-command', 'aria-label': 'Command palette' },
         h('div', { class: 'ui-command-head' }, icon('search'), this.input, k('Esc')),
+        this.breadcrumb,
         this.list,
+        this.status,
         h('div', { class: 'ui-command-foot' },
           h('span', {}, k('↑'), k('↓'), 'Navigate'),
           h('span', {}, k('↵'), 'Run'),
@@ -237,6 +242,7 @@ export class UICommandPalette extends HTMLElement {
   open() {
     if (this.isOpen || this.disabled) return;
     this._prev = this.ownerDocument?.activeElement || document.activeElement;
+    this._commandStack = [];
     this.input.value = '';
     this.active = 0;
     this.render();
@@ -270,8 +276,45 @@ export class UICommandPalette extends HTMLElement {
 
   toggle() { this.isOpen ? this.close() : this.open(); }
 
+  currentCommands() {
+    return this._commandStack.length
+      ? this._commandStack[this._commandStack.length - 1].children
+      : this.all();
+  }
+
+  announce(message) {
+    if (this.status) this.status.textContent = message;
+  }
+
+  renderBreadcrumb() {
+    if (!this.breadcrumb) return;
+    this.breadcrumb.hidden = !this._commandStack.length;
+    if (!this._commandStack.length) {
+      this.breadcrumb.replaceChildren();
+      return;
+    }
+    const current = this._commandStack[this._commandStack.length - 1];
+    const back = h('button', { type: 'button', class: 'ui-command-back', 'aria-label': 'Back to previous commands' },
+      icon('arrow-left'), h('span', { text: 'Back' }));
+    back.addEventListener('click', () => this.goBack());
+    this.breadcrumb.replaceChildren(back,
+      h('span', { class: 'ui-command-breadcrumb-current', text: current.label || 'Commands' }));
+    this.list.setAttribute('aria-label', current.label ? current.label + ' commands' : 'Nested commands');
+  }
+
+  goBack() {
+    if (!this._commandStack.length) return false;
+    this._commandStack.pop();
+    this.input.value = '';
+    this.active = 0;
+    this.render();
+    this.input.focus({ preventScroll: true });
+    this.announce(this.view.length + ' commands available.');
+    return true;
+  }
+
   filter(query) {
-    const cmds = this.all();
+    const cmds = this.currentCommands();
     if (!query.trim()) return cmds.map((command) => ({ c: command, ranges: [] }));
 
     const out = [];
@@ -289,6 +332,7 @@ export class UICommandPalette extends HTMLElement {
 
   render() {
     const query = this.input.value;
+    this.renderBreadcrumb();
     const results = this.filter(query);
     this.view = results.map((result) => result.c);
     this.list.replaceChildren();
@@ -303,6 +347,7 @@ export class UICommandPalette extends HTMLElement {
           : 'Check the spelling or try a broader term.')
       ));
       this.input.removeAttribute('aria-activedescendant');
+      this.announce(results.length ? results.length + ' commands available.' : 'No commands found.');
       return;
     }
 
@@ -324,12 +369,16 @@ export class UICommandPalette extends HTMLElement {
         'data-i': index,
         'aria-selected': 'false',
         'aria-disabled': c.disabled ? 'true' : null,
+        'aria-haspopup': Array.isArray(c.children) && c.children.length ? 'listbox' : null,
+        'aria-expanded': Array.isArray(c.children) && c.children.length ? 'false' : null,
       },
       c.icon && icon(c.icon),
       h('div', { class: 'ui-option-main' }, label, c.description && h('div', { class: 'ui-option-desc', text: c.description })),
-      keys));
+      keys,
+      Array.isArray(c.children) && c.children.length ? icon('chevron-right') : null));
     });
     this.setActive(Math.min(this.active, this.view.length - 1));
+    this.announce(results.length + (results.length === 1 ? ' command available.' : ' commands available.'));
   }
 
   setActive(index, scroll = true) {
@@ -355,6 +404,9 @@ export class UICommandPalette extends HTMLElement {
     } else if (event.key === 'PageUp') {
       event.preventDefault();
       if (count) this.setActive(Math.max(0, this.active - 6));
+    } else if (event.key === 'ArrowLeft' && this._commandStack.length) {
+      event.preventDefault();
+      this.goBack();
     } else if (event.key === 'Enter' && !event.isComposing) {
       event.preventDefault();
       this.run(this.view[this.active]);
@@ -363,6 +415,15 @@ export class UICommandPalette extends HTMLElement {
 
   run(command) {
     if (!command || command.disabled) return;
+    if (Array.isArray(command.children) && command.children.length) {
+      this._commandStack.push(command);
+      this.input.value = '';
+      this.active = 0;
+      this.render();
+      this.announce(command.label + ', ' + command.children.length +
+        (command.children.length === 1 ? ' command.' : ' commands.'));
+      return;
+    }
     this.close();
     emit(this, 'ui-command', { command });
     if (command.el) command.el.dispatchEvent(new CustomEvent('select', { bubbles: true }));
