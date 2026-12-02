@@ -324,6 +324,7 @@ export class UIFileUpload extends HTMLElement {
   connectedCallback() {
     if (this.input) {
       this.attachFormReset();
+      this.sync();
       return;
     }
     this._files = [];
