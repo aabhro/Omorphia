@@ -47,10 +47,10 @@ The color picker retains its color spectrum and user-selected swatches by design
 
 | Area | Audit outcome |
 | --- | --- |
-| Date picker | Correct gridcell wrapper/native button semantics, locale fallback, min/max consistency, required validity, and invalid form exclusion |
+| Date picker | Six explicit week rows, gridcell/native button semantics, locale fallback, fail-closed min/max bounds, disabled/required validity, and invalid form exclusion |
 | Rich text | Safe tag allowlist, safe URL protocols, clipboard sanitization, selection save/restore, listener cleanup, and reconnect behavior |
-| Data table | Non-empty unique stable row keys and column keys; page size bounded to 500 rendered rows |
-| Tree view | Unique normalized IDs, cycle/depth guard, disabled move guard, configurable visible-node budget with retained source data |
+| Data table | When `row-key` is supplied, row keys must be non-empty and unique; selection survives reorder/refresh. Without it, selection is positional. Column keys are unique, page size is bounded to 500, and at least one column stays visible |
+| Tree view | Unique normalized IDs, cycle/depth guard, disabled move guard, one roving tab stop, APG Left/Right behavior, configurable visible-node budget with retained source data |
 | Range slider | Pointer-specific drag ownership, global-listener cleanup, and rollback on cancel/disconnect |
 | Tour | Missing/hidden target handling, forward/back step scanning, target-removal observation, viewport fallback, listener/observer cleanup, and focus restoration |
 | Date-range picker | Ordered ISO date endpoints, bounds, required/disabled state, form exclusion while invalid |
