@@ -207,7 +207,7 @@ These may be reconsidered after v2 based on real usage, but they are not v2 rele
 
 - [ ] Keep authentication helpers optional and separable from the standard component bundle where practical.
 - [x] Validate consumed OAuth state records before exposing PKCE data: state/provider shape, finite non-future creation time, bounded base64url verifier, and same-origin HTTPS redirect URI. Malformed, future-dated, and expired records are one-time consumed and rejected.
-- [ ] Complete the wider OAuth state/PKCE threat review and provider callback error-path matrix, including issuer/nonce policy and backend exchange responsibilities.
+- [ ] Complete the wider OAuth state/PKCE threat review and provider integration matrix. Browser checks now cover access-denied, missing-code, expiry, malformed nonce/issuer records, duplicate callback fields, optional exact response-issuer matching, and passing `iss`/nonce to the backend; provider-specific live and backend integration testing remains open.
 - [ ] Verify WebAuthn challenge, RP ID, origin, attestation, and user-verification policy on the application server.
 - [x] Harden browser-side TOTP generation/verification input bounds. Server-side replay prevention, recovery-code atomic consumption, enrollment policy, and rate limiting remain application-server responsibilities.
 - [x] Document secure session establishment, Secure/HttpOnly/SameSite cookie expectations, CSRF, session rotation, and server-side authorization in `SECURITY-AUTHENTICATION.md`.
