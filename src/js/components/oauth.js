@@ -159,6 +159,7 @@ async function preparePkce(provider, config, view) {
     state,
     redirectUri: redirectUri.href,
     scope: config.scope,
+    ...(expectedIssuer ? { issuer: expectedIssuer } : {}),
     codeChallengeMethod: 'S256'
   };
 }
