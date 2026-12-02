@@ -557,13 +557,17 @@ export class UISplitPanel extends HTMLElement {
     if (view?.ResizeObserver) {
       this._collapseObserver = new view.ResizeObserver((entries) => {
         const width = entries[0]?.contentRect?.width ?? this.getBoundingClientRect().width;
-        this._updateCollapsedLayout(width <= threshold);
+        if (width > 0) this._updateCollapsedLayout(width <= threshold);
       });
       this._collapseObserver.observe(this);
     } else if (view) {
-      this._onCollapseResize = () => this._updateCollapsedLayout(this.getBoundingClientRect().width <= threshold);
+      this._onCollapseResize = () => {
+        const width = this.getBoundingClientRect().width;
+        if (width > 0) this._updateCollapsedLayout(width <= threshold);
+      };
       view.addEventListener('resize', this._onCollapseResize);
-      this._updateCollapsedLayout(this.getBoundingClientRect().width <= threshold);
+      const width = this.getBoundingClientRect().width;
+      if (width > 0) this._updateCollapsedLayout(width <= threshold);
     }
   }
   _updateCollapsedLayout(collapsed) {
