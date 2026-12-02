@@ -167,6 +167,8 @@ await test('tag input handles paste splitting, deduplication, limits and require
   assert.equal(tags.add('Delta'), false, 'maxTags is enforced');
   tags.clear();
   assert.equal(tags.checkValidity(), false);
+  assert.equal(typeof tags.remove, 'function', 'tag input preserves native Element.remove()');
+  assert.equal(tags.removeTag('Gamma'), true, 'tag data removal uses removeTag()');
   assert.equal(tags.reportValidity(), false);
   tags.remove();
 });
@@ -235,7 +237,9 @@ await test('code block escapes markup and delegates copy behavior', () => {
 await test('diff viewer computes a bounded line-based diff', () => {
   const diff = new O.UIDiffViewer();
   diff.beforeText = 'first\nremove me\nlast';
+  assert.equal(typeof diff.before, 'function', 'diff viewer preserves native Element.before()');
   diff.afterText = 'first\nadd me\nlast';
+  assert.equal(typeof diff.after, 'function', 'diff viewer preserves native Element.after()');
   mount(diff);
   assert.equal(diff.root.querySelectorAll('.is-remove').length, 1);
   assert.equal(diff.root.querySelectorAll('.is-add').length, 1);
@@ -276,6 +280,7 @@ await test('activity feed is bounded and rejects duplicate IDs', () => {
   feed.add({ id: 'c', title: 'Published' });
   assert.deepEqual(Array.from(feed.items, (item) => item.id), ['b','c']);
   assert.equal(feed.removeItem('b'), true);
+  assert.equal(typeof feed.remove, 'function', 'activity feed preserves native Element.remove()');
   assert.equal(feed.clear(), true);
   feed.remove();
 });
