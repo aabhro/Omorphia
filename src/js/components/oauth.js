@@ -106,6 +106,13 @@ async function preparePkce(provider, config, view) {
 
   const authorizationUrl = validateHttpsUrl(config.authorizationUrl, 'authorizationUrl');
   const redirectUri = validateHttpsUrl(config.redirectUri, 'redirectUri');
+  const expectedIssuer = config.issuer == null ? '' : String(config.issuer).trim();
+  if (expectedIssuer) {
+    const issuerUrl = validateHttpsUrl(expectedIssuer, 'issuer');
+    if (issuerUrl.search || issuerUrl.hash || issuerUrl.username || issuerUrl.password) {
+      throw new Error('issuer must not contain a query, fragment, or credentials.');
+    }
+  }
   if (redirectUri.origin !== view.location.origin) {
     throw new Error('redirectUri must use the same origin as the app so the PKCE verifier can be recovered securely after redirect.');
   }
@@ -117,7 +124,15 @@ async function preparePkce(provider, config, view) {
   const codeVerifier = randomToken(view, 48);
   const digest = await view.crypto.subtle.digest('SHA-256', new TextEncoder().encode(codeVerifier));
   const codeChallenge = base64Url(new Uint8Array(digest), view);
-  const nonce = config.nonce || (config.scope.split(' ').includes('openid') ? randomToken(view) : '');
+  let nonce = '';
+  if (config.nonce != null) {
+    if (typeof config.nonce !== 'string' || config.nonce.length < 16 || config.nonce.length > 256) {
+      throw new Error('nonce must be a random string between 16 and 256 characters.');
+    }
+    nonce = config.nonce;
+  } else if (config.scope.split(' ').includes('openid')) {
+    nonce = randomToken(view);
+  }
 
   const params = authorizationUrl.searchParams;
   params.set('response_type', 'code');
@@ -135,7 +150,8 @@ async function preparePkce(provider, config, view) {
   }
 
   saveRequest(view, state, {
-    provider, state, codeVerifier, redirectUri: redirectUri.href, nonce, createdAt: Date.now()
+    provider, state, codeVerifier, redirectUri: redirectUri.href, nonce,
+    issuer: expectedIssuer, createdAt: Date.now()
   });
   return {
     provider,
@@ -345,8 +361,16 @@ export const oauth = {
     const state = url.searchParams.get('state');
     const code = url.searchParams.get('code');
     const error = url.searchParams.get('error');
+    const responseIssuer = url.searchParams.get('iss') || '';
+    const duplicateParameter = ['state', 'code', 'error', 'iss'].some((key) => url.searchParams.getAll(key).length > 1);
     if (!state && !code && !error) return null;
     cleanUrl();
+    if (duplicateParameter) {
+      if (state) {
+        try { view.sessionStorage.removeItem(STORAGE_PREFIX + state); } catch {}
+      }
+      return { provider: null, error: 'duplicate_parameter', errorDescription: 'The OAuth callback contained duplicate security parameters.' };
+    }
     if (!state) {
       return { provider: null, error: 'missing_state', errorDescription: 'The OAuth callback did not include state.' };
     }
@@ -368,12 +392,18 @@ export const oauth = {
       record.createdAt <= now &&
       typeof record.codeVerifier === 'string' &&
       /^[A-Za-z0-9_-]{43,128}$/.test(record.codeVerifier) &&
-      typeof record.redirectUri === 'string';
+      typeof record.redirectUri === 'string' &&
+      (record.nonce === undefined || record.nonce === '' ||
+        (typeof record.nonce === 'string' && record.nonce.length >= 16 && record.nonce.length <= 256)) &&
+      (record.issuer === undefined || record.issuer === '' ||
+        (typeof record.issuer === 'string' && record.issuer.length <= 2048));
     if (validRecord) {
       try {
         providerKey(record.provider);
         const redirectUri = validateHttpsUrl(record.redirectUri, 'redirectUri');
-        validRecord = redirectUri.origin === view.location.origin;
+        const expectedIssuer = record.issuer ? validateHttpsUrl(record.issuer, 'issuer') : null;
+        validRecord = redirectUri.origin === view.location.origin &&
+          (!expectedIssuer || (!expectedIssuer.search && !expectedIssuer.hash && !expectedIssuer.username && !expectedIssuer.password));
       } catch {
         validRecord = false;
       }
@@ -384,21 +414,31 @@ export const oauth = {
     if (now - record.createdAt > STATE_TTL) {
       return { provider: record.provider, error: 'expired_state', errorDescription: 'The OAuth request expired. Start again.', state };
     }
+    if (record.issuer && responseIssuer !== record.issuer) {
+      return {
+        provider: record.provider, error: 'issuer_mismatch',
+        errorDescription: 'The authorization response issuer did not match the configured issuer.',
+        issuer: responseIssuer || undefined, state
+      };
+    }
     if (error) {
       return {
         provider: record.provider, error,
-        errorDescription: url.searchParams.get('error_description') || '', state
+        errorDescription: (url.searchParams.get('error_description') || '').slice(0, 1024),
+        issuer: responseIssuer || undefined, state
       };
     }
     if (!code) {
       return {
         provider: record.provider, error: 'missing_code',
-        errorDescription: 'The OAuth callback did not include an authorization code.', state
+        errorDescription: 'The OAuth callback did not include an authorization code.',
+        issuer: responseIssuer || undefined, state
       };
     }
     return {
       provider: record.provider, code, codeVerifier: record.codeVerifier,
-      redirectUri: record.redirectUri, nonce: record.nonce || undefined, state
+      redirectUri: record.redirectUri, nonce: record.nonce || undefined,
+      issuer: responseIssuer || undefined, state
     };
   },
 
