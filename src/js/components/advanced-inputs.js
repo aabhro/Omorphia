@@ -320,7 +320,7 @@ export class UIColorPicker extends HTMLElement {
 define('ui-color-picker', UIColorPicker);
 
 export class UIFileUpload extends HTMLElement {
-  static observedAttributes = ['name', 'accept', 'multiple', 'disabled', 'max-files', 'max-size', 'label', 'capture', 'hint'];
+  static observedAttributes = ['name', 'accept', 'multiple', 'disabled', 'required', 'max-files', 'max-size', 'label', 'capture', 'hint'];
   connectedCallback() {
     if (this.input) {
       this.attachFormReset();
@@ -366,6 +366,10 @@ export class UIFileUpload extends HTMLElement {
   get files() { return this._files ? [...this._files] : []; }
   get disabled() { return bool(this, 'disabled'); }
   set disabled(value) { this.toggleAttribute('disabled', !!value); }
+  get required() { return bool(this, 'required'); }
+  set required(value) { this.toggleAttribute('required', !!value); }
+  checkValidity() { return this.input?.checkValidity() ?? true; }
+  reportValidity() { return this.input?.reportValidity() ?? this.checkValidity(); }
   openPicker() { if (!this.disabled) this.input?.click(); }
   accepts(file) {
     const accept = valueAttr(this, 'accept').split(',').map((x) => x.trim().toLowerCase()).filter(Boolean);
@@ -444,8 +448,10 @@ export class UIFileUpload extends HTMLElement {
     this.hintNode.textContent = valueAttr(this, 'hint');
     this.hintNode.hidden = !valueAttr(this, 'hint');
     this.input.multiple = bool(this, 'multiple');
+    this.input.required = bool(this, 'required');
     this.input.disabled = this.disabled;
     this.input.name = this.disabled ? '' : valueAttr(this, 'name');
+    this.input.required = bool(this, 'required');
     this.trigger.disabled = this.disabled;
     this.dropZone.setAttribute('aria-disabled', String(this.disabled));
     this.formValue.name = '';
@@ -521,6 +527,10 @@ export class UICombobox extends HTMLElement {
   }
   get disabled() { return bool(this, 'disabled'); }
   set disabled(value) { this.toggleAttribute('disabled', !!value); }
+  get required() { return bool(this, 'required'); }
+  set required(value) { this.toggleAttribute('required', !!value); }
+  checkValidity() { return this.disabled || (this.input?.checkValidity() ?? true); }
+  reportValidity() { return this.disabled ? true : (this.input?.reportValidity() ?? this.checkValidity()); }
   sync() {
     if (!this.input) return;
     this.input.disabled = this.disabled;
@@ -773,14 +783,15 @@ export class UINumberInput extends HTMLElement {
 define('ui-number-input', UINumberInput);
 
 export class UIOtpInput extends HTMLElement {
-  static observedAttributes = ['length', 'value', 'name', 'disabled', 'mask', 'label', 'inputmode', 'autofocus'];
+  static observedAttributes = ['length', 'value', 'name', 'disabled', 'required', 'mask', 'label', 'inputmode', 'autofocus'];
   connectedCallback() {
     if (this.inputs) { this.attachFormReset(); this.sync(); return; }
     this._value = String(this._value ?? valueAttr(this, 'value'));
     this._defaultValue = this._value;
     this.group = h('div', { class: 'ui-otp-group', role: 'group', 'aria-label': valueAttr(this, 'label', 'Verification code') });
     this.hiddenValue = hiddenField(valueAttr(this, 'name'), this._value);
-    this.replaceChildren(this.group, this.hiddenValue);
+    this.validityProxy = createValidityProxy(this, valueAttr(this, 'label', 'Verification code'));
+    this.replaceChildren(this.group, this.hiddenValue, this.validityProxy);
     this.buildInputs();
     this.attachFormReset();
   }
@@ -857,7 +868,18 @@ export class UIOtpInput extends HTMLElement {
     this.group.setAttribute('aria-disabled', String(this.disabled));
     this.hiddenValue.name = this.disabled ? '' : valueAttr(this, 'name');
     this.hiddenValue.value = this.value;
+    const valid = this.checkValidity();
+    this.group.setAttribute('aria-invalid', String(!valid));
+    syncValidityProxy(this.validityProxy, { disabled: this.disabled, required: bool(this, 'required'), value: this.value.length === this.length, valid, message: 'Enter the complete verification code.' });
   }
+  checkValidity() { return this.disabled || this.validityProxy?.matches(':disabled') || !bool(this, 'required') || this.value.length === this.length; }
+  reportValidity() {
+    if (this.checkValidity()) return true;
+    this.group?.setAttribute('aria-invalid', 'true'); this.focus();
+    emit(this, 'ui-invalid', { value: this.value, reason: 'value-missing' }); return false;
+  }
+  get required() { return bool(this, 'required'); }
+  set required(value) { this.toggleAttribute('required', !!value); }
   focus(options) { (this.inputs || [])[0]?.focus(options); }
 }
 define('ui-otp-input', UIOtpInput);
@@ -906,7 +928,7 @@ function sanitizeHtml(value) {
 }
 
 export class UIRichTextEditor extends HTMLElement {
-  static observedAttributes = ['value', 'placeholder', 'name', 'disabled', 'readonly', 'label'];
+  static observedAttributes = ['value', 'placeholder', 'name', 'disabled', 'readonly', 'required', 'label'];
   connectedCallback() {
     if (this.editor) {
       if (!this._onSelectionChange) {
@@ -940,6 +962,7 @@ export class UIRichTextEditor extends HTMLElement {
     this.editor = h('div', { class: 'ui-rich-content', contenteditable: 'true', role: 'textbox', 'aria-multiline': 'true', 'aria-label': valueAttr(this, 'label', 'Rich text editor'), 'data-placeholder': valueAttr(this, 'placeholder', 'Write something…') });
     this.editor.innerHTML = sanitizeHtml(initial);
     this.hiddenValue = hiddenField(valueAttr(this, 'name'), this.editor.innerHTML);
+    this.validityProxy = createValidityProxy(this, valueAttr(this, 'label', 'Rich text editor'));
     this.editor.addEventListener('input', () => { this.saveSelection(); this.sync(true); });
     this.editor.addEventListener('mouseup', () => this.saveSelection());
     this.editor.addEventListener('pointerup', () => this.saveSelection());
@@ -953,7 +976,7 @@ export class UIRichTextEditor extends HTMLElement {
     });
     this._onSelectionChange = () => this.saveSelection();
     this.ownerDocument.addEventListener('selectionchange', this._onSelectionChange);
-    this.replaceChildren(this.toolbar, this.editor, this.hiddenValue);
+    this.replaceChildren(this.toolbar, this.editor, this.hiddenValue, this.validityProxy);
     this.sync(false);
     this.attachFormReset();
   }
@@ -1050,6 +1073,14 @@ export class UIRichTextEditor extends HTMLElement {
     } catch { return false; }
   }
   get disabled() { return bool(this, 'disabled'); }
+  get required() { return bool(this, 'required'); }
+  set required(value) { this.toggleAttribute('required', !!value); }
+  checkValidity() { return this.disabled || this.validityProxy?.matches(':disabled') || !bool(this, 'required') || !!this.textContentValue.trim(); }
+  reportValidity() {
+    if (this.checkValidity()) return true;
+    this.editor?.setAttribute('aria-invalid', 'true'); this.editor?.focus();
+    emit(this, 'ui-invalid', { value: this.value, reason: 'value-missing' }); return false;
+  }
   focus(options) { this.editor?.focus(options); }
   sync(notify) {
     if (!this.editor) return;
@@ -1062,7 +1093,10 @@ export class UIRichTextEditor extends HTMLElement {
     this.toolbar.querySelectorAll('button').forEach((button) => { button.disabled = blocked; });
     this.hiddenValue.name = this.disabled ? '' : valueAttr(this, 'name');
     this.hiddenValue.value = this.value;
-    if (notify) { emit(this, 'ui-input', { value: this.value }); emit(this, 'ui-change', { value: this.value }); }
+    const valid = this.checkValidity();
+    this.editor.setAttribute('aria-invalid', String(!valid));
+    syncValidityProxy(this.validityProxy, { disabled: this.disabled, required: bool(this, 'required'), value: !!this.textContentValue.trim(), valid, message: 'Enter some text.' });
+    if (notify { emit(this, 'ui-input', { value: this.value }); emit(this, 'ui-change', { value: this.value }); }
   }
 }
 define('ui-rich-text-editor', UIRichTextEditor);

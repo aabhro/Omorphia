@@ -13,7 +13,7 @@ export class UIDropdown extends UIPopover {}
 export class UIModal extends HTMLElement { open: boolean; show(): void; close(returnValue?: string): void; toggle(): void; }
 export class UICommandPalette extends HTMLElement { disabled: boolean; readonly isOpen: boolean; readonly commands: Command[]; open(): void; close(): void; toggle(): void; register(commands: Command|Command[]): () => void; all(): Command[]; filter(query: string): Array<{c:Command;ranges:number[][];score?:number}>; matches_hotkey(event: KeyboardEvent): boolean; }
 export class UIDatePicker extends HTMLElement { value: string; readonly date: Date|null; disabled: boolean; required: boolean; readonly open: boolean; show(): void; hide(): void; toggle(): void; isDisabled(date: Date): boolean; checkValidity(): boolean; reportValidity(): boolean; focus(options?: FocusOptions): void; }
-export class UITimePicker extends HTMLElement { value: string; disabled: boolean; readonly open: boolean; readonly is12Hour: boolean; show(): void; hide(): void; toggle(): void; focus(options?: FocusOptions): void; checkValidity(): boolean; reportValidity(): boolean; parseTypedTime(value: string): {hour:number;minute:number}|null; commitTypedInput(): boolean; }
+export class UITimePicker extends HTMLElement { value: string; disabled: boolean; required: boolean; readonly open: boolean; readonly is12Hour: boolean; show(): void; hide(): void; toggle(): void; focus(options?: FocusOptions): void; checkValidity(): boolean; reportValidity(): boolean; parseTypedTime(value: string): {hour:number;minute:number}|null; commitTypedInput(): boolean; }
 export class UIButton extends HTMLElement {}
 export class UICopyButton extends HTMLElement { value: string; target: string; disabled: boolean; copy(): Promise<boolean>; }
 export class UITooltip extends HTMLElement {}
@@ -23,14 +23,14 @@ export class UIPagination extends HTMLElement {}
 export class UISearch extends HTMLElement { data: unknown[]; value: string; clear(): void; }
 export class UISidebar extends HTMLElement { collapsed: boolean; toggle(): void; collapse(): void; expand(): void; openMobile(): void; closeMobile(): void; }
 export class UISidebarItem extends HTMLElement {}
-export class UIInput extends HTMLElement { value:string; disabled:boolean; focus(options?:FocusOptions):void; select():void; checkValidity():boolean; reportValidity():boolean; }
-export class UITextarea extends HTMLElement { value:string; disabled:boolean; focus(options?:FocusOptions):void; checkValidity():boolean; reportValidity():boolean; }
-export class UICheckbox extends HTMLElement { checked:boolean; disabled:boolean; }
-export class UIRadio extends HTMLElement { checked:boolean; disabled:boolean; }
-export class UISwitch extends HTMLElement { checked:boolean; disabled:boolean; }
+export class UIInput extends HTMLElement { value:string; disabled:boolean; required:boolean; focus(options?:FocusOptions):void; select():void; checkValidity():boolean; reportValidity():boolean; }
+export class UITextarea extends HTMLElement { value:string; disabled:boolean; required:boolean; focus(options?:FocusOptions):void; checkValidity():boolean; reportValidity():boolean; }
+export class UICheckbox extends HTMLElement { checked:boolean; disabled:boolean; required:boolean; checkValidity():boolean; reportValidity():boolean; focus(options?:FocusOptions):void; }
+export class UIRadio extends HTMLElement { checked:boolean; disabled:boolean; required:boolean; checkValidity():boolean; reportValidity():boolean; focus(options?:FocusOptions):void; }
+export class UISwitch extends HTMLElement { checked:boolean; disabled:boolean; required:boolean; checkValidity():boolean; reportValidity():boolean; focus(options?:FocusOptions):void; }
 export class UIRange extends HTMLElement { value:number; disabled:boolean; }
 export class UIOption extends HTMLElement { readonly value:string; readonly label:string; disabled:boolean; }
-export class UISelect extends HTMLElement { value:string|string[]; disabled:boolean; focus(options?:FocusOptions):void; choose(option:UIOption):void; }
+export class UISelect extends HTMLElement { value:string|string[]; disabled:boolean; focus(options?:FocusOptions):void; choose(option:UIOption):void; checkValidity():boolean; reportValidity():boolean; }
 export class UIDrawer extends HTMLElement { open:boolean; show():void; close(reason?:string):void; toggle():void; }
 export class UIAccordion extends HTMLElement {}
 export class UIAccordionItem extends HTMLElement { open:boolean; show():void; hide():void; toggle():void; }
@@ -64,7 +64,7 @@ export class UIJsonViewer extends HTMLElement {
 export class UICodeBlock extends HTMLElement { value: string; language: string; lineNumbers: boolean; wrap: boolean; copy(): Promise<boolean>; }
 export class UIDiffViewer extends HTMLElement { beforeText: string; afterText: string; mode: 'unified' | 'split'; refresh(): void; }
 export class UIDurationInput extends HTMLElement {
-  value: number; disabled: boolean; checkValidity(): boolean; reportValidity(): boolean; commit(): boolean; focus(options?: FocusOptions): void;
+  value: number; disabled: boolean; required: boolean; checkValidity(): boolean; reportValidity(): boolean; commit(): boolean; focus(options?: FocusOptions): void;
   parseSeconds(value: string | number): number | null; formatSeconds(value: number): string;
 }
 export class UIActivityFeed extends HTMLElement { items: ActivityItem[]; readonly maxItems: number; add(item: ActivityItem): boolean; removeItem(id: string): boolean; clear(): boolean; }
@@ -122,12 +122,12 @@ export class UIOAuthButton extends HTMLElement {
   start(): Promise<OAuthAuthorizationRequest | OAuthCode | null>;
 }
 export class UIColorPicker extends HTMLElement { value: string; color: string; disabled: boolean; setColor(value: string, notify?: boolean): boolean; show(): void; hide(): void; focus(options?: FocusOptions): void; }
-export class UIFileUpload extends HTMLElement { readonly files: File[]; disabled: boolean; openPicker(): void; addFiles(files: File[]): File[]; removeFile(index: number): boolean; }
-export class UICombobox extends HTMLElement { data: ComboboxOption[]; source: ((query: string, signal: AbortSignal) => Promise<ComboboxOption[]>) | null; value: string; disabled: boolean; search(query: string): Promise<void>; choose(item: ComboboxOption): void; create(label: string): void; close(): void; focus(options?: FocusOptions): void; }
+export class UIFileUpload extends HTMLElement { readonly files: File[]; disabled: boolean; required: boolean; openPicker(): void; addFiles(files: File[]): File[]; removeFile(index: number): boolean; checkValidity(): boolean; reportValidity(): boolean; }
+export class UICombobox extends HTMLElement { data: ComboboxOption[]; source: ((query: string, signal: AbortSignal) => Promise<ComboboxOption[]>) | null; value: string; disabled: boolean; required: boolean; search(query: string): Promise<void>; choose(item: ComboboxOption): void; create(label: string): void; close(): void; focus(options?: FocusOptions): void; checkValidity(): boolean; reportValidity(): boolean; }
 export class UIMultiSelect extends UISelect { removeValue(value: string): boolean; }
 export class UINumberInput extends HTMLElement { value: number; readonly min: number; readonly max: number; readonly step: number; disabled: boolean; stepBy(direction: -1 | 1): void; focus(options?: FocusOptions): void; }
-export class UIOtpInput extends HTMLElement { value: string; readonly length: number; disabled: boolean; setValue(value: string, notify?: boolean): void; focus(options?: FocusOptions): void; }
-export class UIRichTextEditor extends HTMLElement { value: string; readonly disabled: boolean; readonly textContentValue: string; get readonly(): boolean; getHTML(): string; setLink(url: string): boolean; exec(command: string, value?: string): boolean; focus(options?: FocusOptions): void; }
+export class UIOtpInput extends HTMLElement { value: string; readonly length: number; disabled: boolean; required: boolean; setValue(value: string, notify?: boolean): void; checkValidity(): boolean; reportValidity(): boolean; focus(options?: FocusOptions): void; }
+export class UIRichTextEditor extends HTMLElement { value: string; readonly disabled: boolean; required: boolean; checkValidity(): boolean; reportValidity(): boolean; readonly textContentValue: string; get readonly(): boolean; getHTML(): string; setLink(url: string): boolean; exec(command: string, value?: string): boolean; focus(options?: FocusOptions): void; }
 export class UIBreadcrumbs extends HTMLElement { items: Array<{ label: string; href?: string; current?: boolean }>; }
 export class UIProgressRing extends HTMLElement { value: number; max: number; }
 export class UISparkline extends HTMLElement { values: number[]; }

@@ -1,4 +1,4 @@
-import { bindFormReset, define, h, emit, uid } from '../core/index.js';
+import { bindFormReset, createValidityProxy, syncValidityProxy, define, h, emit, uid } from '../core/index.js';
 
 const text = (value) => String(value ?? '');
 const clamp = (value, min, max) => Math.min(max, Math.max(min, Number.isFinite(Number(value)) ? Number(value) : min));
@@ -26,7 +26,8 @@ export class UIDateRangePicker extends HTMLElement {
     this.fields = h('div', { class: 'ui-date-range__fields' }, this.startPicker, h('span', { class: 'ui-date-range__separator', 'aria-hidden': 'true' }, 'to'), this.endPicker);
     this.hiddenStart = h('input', { type: 'hidden', name: this.fieldName('start') });
     this.hiddenEnd = h('input', { type: 'hidden', name: this.fieldName('end') });
-    this.replaceChildren(this.fields, this.hiddenStart, this.hiddenEnd);
+    this.validityProxy = createValidityProxy(this, this.getAttribute('label') || 'Date range');
+    this.replaceChildren(this.fields, this.hiddenStart, this.hiddenEnd, this.validityProxy);
     this.startPicker.addEventListener('ui-change', () => this.onEndpoint('start'));
     this.endPicker.addEventListener('ui-change', () => this.onEndpoint('end'));
     this.sync();
@@ -125,11 +126,13 @@ export class UIDateRangePicker extends HTMLElement {
     this.hiddenEnd.name = this.disabled || !valid ? '' : this.fieldName('end');
     this.hiddenStart.value = this.start;
     this.hiddenEnd.value = this.end;
+    const valid = this.checkValidity();
     this.setAttribute('aria-label', this.getAttribute('label') || 'Date range');
-    this.setAttribute('aria-invalid', String(!this.checkValidity()));
+    this.setAttribute('aria-invalid', String(!valid));
+    syncValidityProxy(this.validityProxy, { disabled: this.disabled, required: this.required, value: !!(this.start && this.end), valid, message: 'Choose a valid date range.' });
   }
   checkValidity() {
-    if (this.disabled) return true;
+    if (this.disabled || this.validityProxy?.matches(':disabled')) return true;
     const minRaw = this.getAttribute('min') || '', maxRaw = this.getAttribute('max') || '';
     const min = minRaw ? isoDate(minRaw) : '', max = maxRaw ? isoDate(maxRaw) : '';
     if ((minRaw && !min) || (maxRaw && !max) || (min && max && min > max)) return false;
@@ -280,6 +283,7 @@ export class UITagInput extends HTMLElement {
     this.input = h('input', { class: 'ui-tag-input__control', type: 'text', autocomplete: 'off', placeholder: this.getAttribute('placeholder') || 'Add a tag', 'aria-label': this.getAttribute('label') || 'Add a tag' });
     this.field = h('div', { class: 'ui-tag-input__field' }, this.chips, this.input);
     this.values = h('div', { class: 'ui-tag-input__values' });
+    this.validityProxy = createValidityProxy(this, this.getAttribute('label') || 'Tags');
     this.input.addEventListener('keydown', (event) => {
       if (event.key === 'Enter' || event.key === ',') { event.preventDefault(); this.add(this.input.value); }
       else if (event.key === 'Backspace' && !this.input.value && this._value.length) this.removeTag(this._value.at(-1));
@@ -291,7 +295,7 @@ export class UITagInput extends HTMLElement {
       pasted.split(/[\n,;]/).forEach((part) => this.add(part));
     });
     this.field.addEventListener('click', (event) => { if (event.target === this.field || event.target === this.chips) this.input.focus(); });
-    this.replaceChildren(this.labelNode, this.field, this.values);
+    this.replaceChildren(this.labelNode, this.field, this.values, this.validityProxy);
     this.sync();
     this.attachFormReset();
   }
@@ -341,7 +345,7 @@ export class UITagInput extends HTMLElement {
     this.changed();
     return true;
   }
-  checkValidity() { return this.disabled || !this.hasAttribute('required') || this._value.length > 0; }
+  checkValidity() { return this.disabled || this.validityProxy?.matches(':disabled') || !this.hasAttribute('required') || this._value.length > 0; }
   reportValidity() {
     if (this.checkValidity()) return true;
     this.input?.focus();
@@ -369,7 +373,9 @@ export class UITagInput extends HTMLElement {
       return chip;
     }));
     this.values.replaceChildren(...this._value.map((tag) => h('input', { type: 'hidden', name: this.disabled ? '' : (this.getAttribute('name') || ''), value: tag })));
-    this.setAttribute('aria-invalid', String(!this.checkValidity()));
+    const valid = this.checkValidity();
+    this.setAttribute('aria-invalid', String(!valid));
+    syncValidityProxy(this.validityProxy, { disabled: this.disabled, required: this.hasAttribute('required'), value: this._value.length > 0, valid, message: 'Add at least one tag.' });
   }
 }
 define('ui-tag-input', UITagInput);
@@ -770,6 +776,8 @@ export class UIDurationInput extends HTMLElement {
   }
   get disabled() { return this.hasAttribute('disabled'); }
   set disabled(value) { this.toggleAttribute('disabled', !!value); }
+  get required() { return this.hasAttribute('required'); }
+  set required(value) { this.toggleAttribute('required', !!value); }
   clampValue(value) { return clamp(value, Number(this.getAttribute('min') || 0), Number(this.getAttribute('max') || Number.MAX_SAFE_INTEGER)); }
   onInput() {
     this._draft = this.input.value;
@@ -802,6 +810,7 @@ export class UIDurationInput extends HTMLElement {
     return true;
   }
   checkValidity() {
+    if (this.disabled || this.input?.matches(':disabled')) return true;
     const parsed = this._draft == null ? this._value : this.parseSeconds(this._draft);
     return parsed != null && (!this.hasAttribute('required') || parsed > 0) &&
       parsed >= Number(this.getAttribute('min') || 0) && parsed <= Number(this.getAttribute('max') || Number.MAX_SAFE_INTEGER);
@@ -817,9 +826,12 @@ export class UIDurationInput extends HTMLElement {
     this.input.disabled = this.disabled;
     this.input.value = this._draft ?? this.formatSeconds(this._value || 0);
     this.input.setAttribute('aria-label', this.getAttribute('label') || 'Duration');
-    this.hiddenValue.name = this.disabled || !this.checkValidity() ? '' : (this.getAttribute('name') || '');
+    const valid = this.checkValidity();
+    this.input.required = this.hasAttribute('required');
+    this.input.setCustomValidity(valid ? '' : 'Enter a valid duration within the allowed range.');
+    this.hiddenValue.name = this.disabled || !valid ? '' : (this.getAttribute('name') || '');
     this.hiddenValue.value = this.checkValidity() ? String(this._value || 0) : '';
-    this.input.setAttribute('aria-invalid', String(!this.checkValidity()));
+    this.input.setAttribute('aria-invalid', String(!valid));
   }
 }
 define('ui-duration-input', UIDurationInput);
