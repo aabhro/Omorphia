@@ -238,9 +238,15 @@ const aborted = await O.passkey.register({
 assert.equal(observedSignal, abortController.signal, 'the injected fetch receives the caller AbortSignal');
 assert.equal(aborted?.name, 'AbortError', 'network cancellation is not converted into a success response');
 
-const originalAuthenticate = O.passkey.authenticate;
+const originalControlFetch = w.fetch;
+const originalCredentialGet = w.navigator.credentials.get;
 let passkeyControlSignal = null;
-O.passkey.authenticate = ({ signal }) => new Promise((_resolve, reject) => {
+w.fetch = async () => ({
+  ok: true, status: 200,
+  headers: { get: () => 'application/json' },
+  json: async () => ({ publicKey: assertionOptions })
+});
+w.navigator.credentials.get = ({ signal }) => new Promise((_resolve, reject) => {
   passkeyControlSignal = signal;
   signal.addEventListener('abort', () => reject(new w.DOMException('Passkey control disconnected', 'AbortError')), { once: true });
 });
@@ -248,12 +254,14 @@ const passkeyDisconnectControl = w.document.createElement('ui-auth-passkey');
 passkeyDisconnectControl.setAttribute('options-url', '/authenticate/options');
 passkeyDisconnectControl.setAttribute('verify-url', '/authenticate/verify');
 w.document.body.append(passkeyDisconnectControl);
-const passkeyDisconnectControlRun = passkeyDisconnectControl.run();
-assert.ok(passkeyDisconnectControlSignal, 'the passkey component forwards an abort signal');
+const passkeyControlRun = passkeyDisconnectControl.run();
+await new Promise((resolve) => setTimeout(resolve, 0));
+assert.ok(passkeyControlSignal, 'the passkey component forwards an abort signal to the browser ceremony');
 passkeyDisconnectControl.remove();
-await passkeyDisconnectControlRun;
-assert.equal(passkeyDisconnectControlSignal.aborted, true, 'disconnecting the passkey control cancels its ceremony');
-O.passkey.authenticate = originalAuthenticate;
+await passkeyControlRun;
+assert.equal(passkeyControlSignal.aborted, true, 'disconnecting the passkey control cancels its ceremony');
+w.fetch = originalControlFetch;
+w.navigator.credentials.get = originalCredentialGet;
 
 const originalFetch = w.fetch;
 let verificationSignal = null;
