@@ -258,6 +258,8 @@ await test('data table filters, sorts, paginates, hides columns and selects rows
  const rankToggle=Array.from(el.columnOptions.querySelectorAll('ui-checkbox')).find(item=>item.getAttribute('label')==='Rank');
  assert.ok(rankToggle,'column visibility uses the custom checkbox');rankToggle.control.click();
  assert.equal(el._visible.has('rank'),false);assert.equal(el.table.querySelectorAll('thead th[aria-sort]').length,1);
+ assert.equal(el.setColumnVisible('name',false),false,'the final visible column cannot be hidden');
+ assert.equal(el._visible.has('name'),true,'the table retains one visible data column');
  el.go(2);assert.equal(el.page,2);
  const rowToggle=el.table.querySelector('tbody ui-checkbox');assert.ok(rowToggle,'row selection uses the custom checkbox');rowToggle.control.click();
  assert.equal(el.selectedRows.length,1);assert.equal(el.querySelectorAll('input[type=checkbox]').length,0);
@@ -270,6 +272,15 @@ await test('data table sorts custom values safely and keeps stable ties and null
  assert.deepEqual(el.filteredRows.map(({row})=>row.id),[2,3,1,4]);
  el._sort={key:'label',direction:'desc'};el.render();
  assert.deepEqual(el.filteredRows.map(({row})=>row.id),[1,2,3,4]);
+ el.remove();
+});
+await test('data table clamps page sizes and clears stale sorting when columns change',()=>{
+ const el=mount('<ui-data-table page-size="0"></ui-data-table>').querySelector('ui-data-table');
+ assert.equal(el.pageSize,1,'zero is clamped to one rather than falling back to the default');
+ el.setAttribute('page-size','9000');assert.equal(el.pageSize,500,'rendered pages remain bounded');
+ el.columns=[{key:'first'},{key:'second'}];el._sort={key:'removed',direction:'asc'};
+ el.columns=[{key:'first'}];assert.equal(el._sort,null,'sorting resets when its column disappears');
+ assert.equal(el.setColumnVisible('first',false),false,'the only column remains visible');
  el.remove();
 });
 await test('data table preserves selected rows by stable row key across data updates',()=>{
@@ -293,6 +304,8 @@ await test('tree view exposes multiselect semantics and follows the tree keyboar
  const el=mount('<ui-tree-view selectable multiple></ui-tree-view>').querySelector('ui-tree-view');
  el.data=[{id:'root',label:'Root',children:[{id:'one',label:'One'},{id:'two',label:'Two'}]}];
  assert.equal(el.root.getAttribute('aria-multiselectable'),'true');
+ assert.equal(el.root.querySelectorAll('[tabindex="0"]').length,1,'the tree keeps one roving tab stop');
+ assert.ok(Array.from(el.root.querySelectorAll('.ui-tree-row button')).every((button)=>button.tabIndex===-1),'nested tree buttons do not add tab stops');
  const press=(id,key)=>{
   const row=[...el.root.querySelectorAll('[data-node-id]')].find((item)=>item.dataset.nodeId===id);
   row.dispatchEvent(new w.KeyboardEvent('keydown',{key,bubbles:true,cancelable:true}));
@@ -339,6 +352,18 @@ await test('tree view normalizes null rows, IDs, and labels',()=>{
  ];
  assert.equal(el.move('locked-source','available'),false,'disabled source nodes cannot be moved');
  assert.equal(el.move('available','locked-target'),false,'nodes cannot be dropped onto disabled targets');
+});
+await test('large trees retain source data while bounding visible DOM nodes',()=>{
+ const el=mount('<ui-tree-view max-visible-nodes="80"></ui-tree-view>').querySelector('ui-tree-view');
+ el.data=Array.from({length:50000},(_,index)=>({id:'node-'+index,label:'Node '+index}));
+ assert.equal(el.data.length,50000,'the normalized source data is retained');
+ assert.equal(el.visibleNodes().length,80,'visible traversal obeys the configured budget');
+ assert.equal(el.root.querySelectorAll('[data-node-id]').length,80,'rendered tree rows obey the same budget');
+ assert.ok(el.root.textContent.includes('Visible item limit reached'));
+ assert.equal(el.find('node-49999').node.label,'Node 49999','items beyond the current visible window remain addressable');
+ const cyclic={id:'cycle',label:'Cycle'};cyclic.children=[cyclic];el.data=[cyclic];el.expanded=['cycle'];
+ assert.deepEqual(el.visibleNodes().map(({node})=>node.id),['cycle'],'cyclic source data is safely truncated');
+ el.remove();
 });
 await test('split panel supports bounded pointer and keyboard sizing with persistence',()=>{
  const el=mount('<ui-split-panel direction="horizontal" sizes="40,60" storage-key="test-panel"><div slot="start">Left</div><div slot="end">Right</div></ui-split-panel>').querySelector('ui-split-panel');
@@ -422,6 +447,23 @@ await test('tour portals its spotlight to the viewport and restores target state
  assert.equal(el.layer.isConnected,false);
  assert.ok(!target.classList.contains('ui-tour-target'));
  assert.equal(target.hasAttribute('aria-describedby'),false,'the original accessibility state is restored');
+});
+
+await test('tour skips targets hidden by CSS before opening the spotlight',()=>{
+ const root=mount('<div id="tour-hidden-display" style="display:none">Hidden</div><div id="tour-hidden-visibility" style="visibility:hidden">Hidden</div><div id="tour-visible">Visible</div><ui-tour></ui-tour>');
+ const el=root.querySelector('ui-tour');
+ let skipped=0;el.addEventListener('ui-step-missing',()=>skipped++);
+ el.steps=[
+  {selector:'#tour-hidden-display',title:'Hidden by display'},
+  {selector:'#tour-hidden-visibility',title:'Hidden by visibility'},
+  {selector:'#tour-visible',title:'Visible'}
+ ];
+ assert.equal(el.start(),true);
+ assert.equal(el._index,2,'the tour starts at the first visually available target');
+ assert.equal(skipped,2);
+ assert.equal(el.target.id,'tour-visible');
+ el.end();
+ root.remove();
 });
 
 await test('shortcut parser, formatter and binding cover platform modifiers and cleanup',()=>{
