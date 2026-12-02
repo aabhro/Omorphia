@@ -296,7 +296,7 @@ export class UICommandPalette extends HTMLElement {
     }
     const current = this._commandStack[this._commandStack.length - 1];
     const back = h('button', { type: 'button', class: 'ui-command-back', 'aria-label': 'Back to previous commands' },
-      icon('arrow-left'), h('span', { text: 'Back' }));
+      icon('chevron-left'), h('span', { text: 'Back' }));
     back.addEventListener('click', () => this.goBack());
     this.breadcrumb.replaceChildren(back,
       h('span', { class: 'ui-command-breadcrumb-current', text: current.label || 'Commands' }));
