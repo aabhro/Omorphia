@@ -27,11 +27,23 @@ define('ui-option', UIOption);
 export class UISelect extends HTMLElement {
   static observedAttributes = ['value', 'placeholder', 'disabled', 'multiple', 'searchable', 'name', 'label', 'placement', 'required'];
   connectedCallback() {
-    if (this.popoverElement) return;
+    if (this.popoverElement) {
+      this.attachFormReset();
+      this.sync();
+      return;
+    }
     const children = [...this.children];
     this.options = children.filter((child) => child.localName === 'ui-option');
     const selected = this.options.filter((option) => option.hasAttribute('selected')).map((option) => option.value);
-    this._value = this.hasAttribute('value') ? (bool(this, 'multiple') ? this.getAttribute('value').split(',').filter(Boolean) : this.getAttribute('value')) : (bool(this, 'multiple') ? selected : (selected[0] || ''));
+    const configuredValue = this._value;
+    this._value = configuredValue !== undefined
+      ? (bool(this, 'multiple')
+        ? (Array.isArray(configuredValue) ? configuredValue.map(String) : configuredValue == null || configuredValue === '' ? [] : [String(configuredValue)])
+        : String(configuredValue ?? ''))
+      : this.hasAttribute('value')
+        ? (bool(this, 'multiple') ? this.getAttribute('value').split(',').filter(Boolean) : this.getAttribute('value'))
+        : (bool(this, 'multiple') ? selected : (selected[0] || ''));
+    this._defaultValue = this.multiple ? [...this._value] : this._value;
     const trigger = h('button', { class: 'ui-select-trigger', type: 'button', slot: 'trigger', 'aria-label': this.getAttribute('label') || this.getAttribute('placeholder') || 'Choose an option' });
     this.trigger = trigger;
     this.valueLabel = h('span', { class: 'ui-select-value' });
@@ -63,7 +75,28 @@ export class UISelect extends HTMLElement {
       }
     });
     this.replaceChildren(this.popoverElement, this.formFields);
+    this.attachFormReset();
     this.sync();
+  }
+  attachFormReset() {
+    const form = this.closest('form');
+    if (this._formResetOwner === form) return;
+    if (this._formResetOwner && this._onFormReset) this._formResetOwner.removeEventListener('reset', this._onFormReset);
+    this._formResetOwner = form;
+    this._onFormReset = null;
+    if (!form) return;
+    this._onFormReset = () => {
+      Promise.resolve().then(() => {
+        if (this.isConnected) this.formResetCallback();
+      });
+    };
+    form.addEventListener('reset', this._onFormReset);
+  }
+  disconnectedCallback() {
+    if (this._formResetOwner && this._onFormReset) this._formResetOwner.removeEventListener('reset', this._onFormReset);
+    this._formResetOwner = null;
+    this._onFormReset = null;
+    this.popoverElement?.hide();
   }
   attributeChangedCallback(name) {
     if (!this.popoverElement) return;
@@ -164,6 +197,10 @@ export class UISelect extends HTMLElement {
     if (!this.multiple) { this.popoverElement.hide(); this.trigger.focus(); }
   }
   focus(options) { this.trigger?.focus(options); }
-  formResetCallback() { this.value = this.getAttribute('value') || ''; }
+  formResetCallback() {
+    this._value = this.multiple ? [...(this._defaultValue || [])] : (this._defaultValue ?? '');
+    this.sync();
+    emit(this, 'ui-reset', { value: this.value });
+  }
 }
 define('ui-select', UISelect);
