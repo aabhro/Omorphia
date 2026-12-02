@@ -951,7 +951,8 @@ export class UIRichTextEditor extends HTMLElement {
     const blocked = this.disabled || this.readonly;
     this.editor.contentEditable = blocked ? 'false' : 'true';
     this.editor.setAttribute('aria-label', valueAttr(this, 'label', 'Rich text editor'));
-    this.editor.setAttribute('aria-readonly', String(blocked));
+    this.editor.setAttribute('aria-disabled', String(this.disabled));
+    this.editor.setAttribute('aria-readonly', String(this.readonly));
     this.editor.setAttribute('data-placeholder', valueAttr(this, 'placeholder', 'Write something…'));
     this.toolbar.querySelectorAll('button').forEach((button) => { button.disabled = blocked; });
     this.hiddenValue.name = this.disabled ? '' : valueAttr(this, 'name');
