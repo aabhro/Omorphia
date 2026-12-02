@@ -291,6 +291,7 @@ export class UICommandPalette extends HTMLElement {
     this.breadcrumb.hidden = !this._commandStack.length;
     if (!this._commandStack.length) {
       this.breadcrumb.replaceChildren();
+      this.list.setAttribute('aria-label', 'Commands');
       return;
     }
     const current = this._commandStack[this._commandStack.length - 1];
