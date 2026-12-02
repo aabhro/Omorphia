@@ -165,10 +165,11 @@ await test('tag input handles paste splitting, deduplication, limits and require
   tags.input.dispatchEvent(paste);
   assert.deepEqual(Array.from(tags.value), ['Alpha', 'Beta', 'Gamma']);
   assert.equal(tags.add('Delta'), false, 'maxTags is enforced');
-  tags.clear();
-  assert.equal(tags.checkValidity(), false);
   assert.equal(typeof tags.remove, 'function', 'tag input preserves native Element.remove()');
   assert.equal(tags.removeTag('Gamma'), true, 'tag data removal uses removeTag()');
+  assert.deepEqual(Array.from(tags.value), ['Alpha', 'Beta']);
+  tags.clear();
+  assert.equal(tags.checkValidity(), false);
   assert.equal(tags.reportValidity(), false);
   tags.remove();
 });
