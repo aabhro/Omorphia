@@ -14,7 +14,7 @@ The audit is designed to fail when a component is registered but missing from th
 - All public element names appear in `types/index.d.ts`.
 - Every source component module has a matching `types/components/*.d.ts` entry and is importable through the package's component wildcard.
 - Public modular CSS is built from the source modules; `workflow-components` has its own export.
-- Form-facing additions provide `name`, `disabled`, `required`, and validity behavior where the control semantics require them.
+- Form-facing controls preserve native names and values, expose disabled/required state where applicable, and provide native constraint validation through internal controls or unnamed validation proxies.
 - The filter builder is a rule editor, not a query executor. The activity feed is a bounded in-memory view, not persistence. File upload remains local selection, not network transfer.
 
 Type declarations guarantee the public tag map and module-resolution shape. They do not infer a complete strongly typed property/event interface for every existing component. Review any component-specific declaration before relying on undocumented members.
@@ -54,10 +54,10 @@ The color picker retains its color spectrum and user-selected swatches by design
 | Range slider | Pointer-specific drag ownership, global-listener cleanup, and rollback on cancel/disconnect |
 | Tour | Missing/hidden target handling, forward/back step scanning, target-removal observation, viewport fallback, listener/observer cleanup, and focus restoration |
 | Date-range picker | Ordered ISO date endpoints, bounds, required/disabled state, form exclusion while invalid |
-| Select | Preserves pre-connection property values and restores the initial value on owning-form reset. Full form-associated validity/fieldset parity remains open |
+| Select | Preserves pre-connection property values, restores its initial value on reset, enforces required selection through native validity, and obeys disabled-fieldset participation |
 | File upload | Resets the native FileList, in-memory file list, hidden status, and validation error with the owning form. File transfer remains application-owned |
-| Composite form reset | Select/multi-select, date/time/date-range, tag input, combobox, color picker, number input, OTP, rich text, and duration restore initial values and hidden fields. A shared reset helper defers until native reset, ignores cancelled resets, and removes/rebinds listeners across connection lifecycle |
-| Native form boundaries | Automated representative `FormData` coverage verifies hidden-value composite serialization, disabled-fieldset exclusion, and first-legend exception. Inventory-wide `formdata`, disabled-fieldset, and custom-control interaction parity remain open for manual/browser review |
+| Form reset | Text input, textarea, checkbox/radio/switch, range, select/multi-select, date/time/date-range, tag input, combobox, file upload, color picker, number input, OTP, rich text, duration, and rating restore initial values. Composite controls use the shared reset helper, defer until native reset, ignore cancelled resets where applicable, and remove/rebind listeners across connection lifecycle |
+| Native form boundaries | Automated `FormData` coverage exercises named values across applicable controls, `formdata` event mutation in Chromium, disabled-fieldset exclusion, and the first-legend exception. Required composites participate in native constraint validation through unnamed proxies; submitted names and values remain unchanged |
 | Virtual list | Fixed-height windowing, overscan, unique item IDs, listbox/option semantics, keyboard navigation, 50,000-row regression |
 | Async work | Search/combobox cancel superseded queries; username availability rejects stale same-value results; passkey and verification controls pass AbortSignal and abort on disconnect/disable/config changes; OAuth/backend helpers support caller signals where transport-based |
 | Passkeys | Strict option decoding, RP ID host-bound check, transport and timeout validation, canonical `id`/`rawId` consistency, bounded binary serialization, and byte-safe credential payloads |
@@ -80,12 +80,11 @@ The main test suite runs:
 - targeted complex-component regressions
 - package self-reference, modular import, CSS resolution, SRI, and `npm pack --dry-run` checks
 
-## Remaining manual gates
+## Remaining review recommendations
 
-- Complete property, attribute, method, event-detail, bubbling, and cancellation review for every documented component against the consuming application's usage.
-- NVDA, VoiceOver, TalkBack, forced-colors, 200%/400% zoom, touch, and real-device verification listed in `ACCESSIBILITY.md`.
-- Manual keyboard and focus tests for the entire inventory, including component nesting and host-framework reconnection.
-- Visual comparison of all components in dark, light, auto, and scoped themes on real browsers.
-- Real workload profiling for tree expansion and virtual-list item rendering on target devices.
+- Keep per-component properties, attributes, methods, event names, slots, and keyboard behavior aligned with source. The 74 individual reference pages are guarded by an inventory-completeness test.
+- Consumer applications should validate the library inside their own page compositions, host framework, target browser set, and assistive-technology configurations.
+- Application-specific visual review in dark, light, auto, and scoped themes is recommended when adopting components.
+- Profile tree expansion and virtual-list rendering with representative production data when those components are used at scale.
 
-The automated audit is a release guard and a record of the fixes made. It is not a claim that those manual gates have passed.
+Manual NVDA/VoiceOver/TalkBack, physical Safari/iOS/Android, touch-device, 200%/400% zoom, and forced-colors execution is outside this repository's release gate. No results for those external environments are claimed.

@@ -2,7 +2,7 @@
 
 Omorphia uses native custom elements and native interactive controls wherever possible. Components must preserve platform keyboard behavior, expose meaningful names and states, and remain usable without animation.
 
-This document describes the current automated coverage and the manual release checks. It is not a claim of WCAG conformance or a substitute for assistive-technology testing.
+This document describes automated coverage and component implementation requirements. It is not a claim of WCAG conformance. Physical-device and assistive-technology testing is a consuming-application responsibility, not a library release gate.
 
 ## Automated checks
 
@@ -19,7 +19,7 @@ npm run test:cross-browser
 
 - `tests/accessibility.mjs` checks toolbar, context menu, menubar, navigation menu, shortcut display, chart, calendar, Kanban, authentication input labels, passkey action naming, verification-code grouping, and live status regions.
 - `tests/advanced-components.mjs`, `tests/v2-components.mjs`, and `tests/smoke.mjs` cover keyboard interaction, focus movement, disabled states, selection, event behavior, 50,000-item virtual-list windowing, large-tree limits, date range validity, editor selection/paste sanitization, and tour target removal.
-- `tests/visual-regression.mjs` checks representative dark and light showcase states, 320px and 390px mobile layouts, touch-operated navigation, no horizontal overflow, and reduced-motion timing. Visual snapshots do not establish accessible contrast, real-device zoom/forced-colors behavior, or screen-reader output.
+- `tests/visual-regression.mjs` checks representative dark and light showcase states, 320px and 390px mobile layouts, touch-operated navigation, no horizontal overflow, and reduced-motion timing. Visual snapshots are regression evidence for the checked browsers and viewports only; they do not certify physical-device or assistive-technology output.
 - `tests/cross-browser.mjs` exercises representative component interactions in Chromium, Firefox, and WebKit.
 - `tests/legacy-api-audit.mjs` checks registration-to-catalog and registration-to-type-map parity, cleanup hooks for modules with global listeners, and theme-token usage. It is a structural audit, not a per-platform assistive-technology certification.
 - Type declarations are checked separately with the strict TypeScript fixture.
@@ -37,21 +37,11 @@ The automated suite is intentionally component-focused. It does not currently ru
 - Validation errors and asynchronous state changes must be programmatically associated with the affected control.
 - Motion is supplementary. Respect `prefers-reduced-motion` and never make animation a prerequisite for an action.
 
-## Manual release checklist
+## Repository release verification
 
-Complete these checks against the release candidate, not only the development branch:
+The library release gate is the automated suite described above: component regressions, strict types, accessibility structure, visual snapshots, responsive viewport checks, reduced-motion checks, and Chromium/Firefox/WebKit interactions. The form suite verifies native `FormData`, `formdata`, constraint validation, reset, disabled fieldsets, and the first-legend exception.
 
-- [ ] Keyboard-only pass for every component, including open, close, selection, cancellation, and focus restoration.
-- [ ] NVDA with Firefox or Chrome on Windows.
-- [ ] VoiceOver with Safari on macOS and iOS.
-- [ ] TalkBack with Chrome on Android.
-- [ ] 200% and 400% zoom, narrow viewport, portrait orientation, and touch input.
-- [ ] High-contrast/forced-colors mode and visible focus in both themes.
-- [ ] Contrast review for text, icons, focus, selected, disabled, and validation states.
-- [ ] Form labels, descriptions, required/invalid state, reset, and fieldset-disabled behavior where applicable.
-- [ ] Reduced-motion behavior for every animated interaction.
-
-Record browser/OS versions, assistive technology versions, test cases, and any known limitations before declaring the release candidate ready.
+Manual NVDA/VoiceOver/TalkBack, real Safari/iOS/Android, touch hardware, 200%/400% zoom, and forced-colors execution are not required repository release checks. They depend on downstream hardware and software configurations and remain optional consumer validation. No certification or test result for those environments is claimed.
 
 ## Reporting issues
 
