@@ -37,12 +37,12 @@ export class UISelect extends HTMLElement {
     const selected = this.options.filter((option) => option.hasAttribute('selected')).map((option) => option.value);
     const configuredValue = this._value;
     this._value = configuredValue !== undefined
-      ? (bool(this, 'multiple')
+      ? (this.multiple
         ? (Array.isArray(configuredValue) ? configuredValue.map(String) : configuredValue == null || configuredValue === '' ? [] : [String(configuredValue)])
         : String(configuredValue ?? ''))
       : this.hasAttribute('value')
-        ? (bool(this, 'multiple') ? this.getAttribute('value').split(',').filter(Boolean) : this.getAttribute('value'))
-        : (bool(this, 'multiple') ? selected : (selected[0] || ''));
+        ? (this.multiple ? this.getAttribute('value').split(',').filter(Boolean) : this.getAttribute('value'))
+        : (this.multiple ? selected : (selected[0] || ''));
     this._defaultValue = this.multiple ? [...this._value] : this._value;
     const trigger = h('button', { class: 'ui-select-trigger', type: 'button', slot: 'trigger', 'aria-label': this.getAttribute('label') || this.getAttribute('placeholder') || 'Choose an option' });
     this.trigger = trigger;
