@@ -35,7 +35,8 @@ number.value = 2.5; number.stepBy(1);
 const otp: UIOtpInput = document.createElement('ui-otp-input');
 otp.value = '123456'; otp.setValue('654321', true);
 const editor: UIRichTextEditor = document.createElement('ui-rich-text-editor');
-editor.value = '<p>Text</p>'; editor.setLink('https://example.com'); editor.disabled = false;
+editor.value = '<p>Text</p>'; editor.setLink('https://example.com');
+const editorDisabled: boolean = editor.disabled;
 const ring: UIProgressRing = document.createElement('ui-progress-ring'); ring.value = 65; ring.max = 100;
 const spark: UISparkline = document.createElement('ui-sparkline'); spark.values = [1, 3, 2, 5];
 const stat: UIStatCard = document.createElement('ui-stat-card'); stat.value = '42';
@@ -60,7 +61,7 @@ const tourReversed: boolean = tour.previous();
 tour.start(); tour.end();
 const files: File[] = document.createElement('ui-file-upload').files;
 void color; void upload; void combo; void multi; void number; void otp; void editor;
-void treeSelected; void tourAdvanced; void tourReversed;
+void treeSelected; void tourAdvanced; void tourReversed; void editorDisabled;
 void ring; void spark; void stat; void table; void tree; void split; void stepper; void timeline; void rating; void skeleton; void empty; void tour; void files;
 
 import { oauth, UIOAuthButton, OAuthProviderConfig } from '../types';
