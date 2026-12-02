@@ -195,9 +195,9 @@ These may be reconsidered after v2 based on real usage, but they are not v2 rele
 
 - [x] Mechanically check the component catalog against source registrations, public tag declarations, and the 74-element inventory in the repository consistency suite. Full property/event API parity remains part of the broader public API audit.
 - [ ] Provide a consistent page for each component: purpose, import, markup, properties, attributes, methods, events, slots, keyboard behavior, accessibility, themes, and examples.
-- [ ] Add examples for composition and real application patterns.
+- [x] Add examples for composition and real application patterns. README and showcase include the composed sign-up flow, auth toolkit, filter/date-range workflows, navigation, data-table, tree, tour, and activity patterns. These examples avoid placeholder success and keep persistence/network behavior application-owned.
 - [x] Retain the component-browser showcase as a searchable/filterable documentation surface rather than a separate product. Existing showcase consistency checks cover its catalog and entry points.
-- [ ] Keep the showcase visually consistent with Omorphia and functional at mobile widths.
+- [x] Keep the showcase visually consistent with Omorphia and implement responsive breakpoints at 760px/420px with a mobile sidebar overlay and Escape/backdrop dismissal. Automated navigation and CSS checks are present; real-device layout and touch verification remain in `ACCESSIBILITY.md`.
 - [x] Add `MIGRATION-V2.md` and `RELEASE-NOTES-V2.md`, with release notes explicitly identifying this branch as RC preparation rather than a published stable release.
 - [x] Remove stale component counts and module references and add consistency guards for names, versioned package metadata, documentation entry points, and package paths.
 
