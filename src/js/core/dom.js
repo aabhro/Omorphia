@@ -10,6 +10,29 @@ export const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&a
 export const bool = (el, name) => el.hasAttribute(name) && el.getAttribute(name) !== 'false';
 export const isMac = () => /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent);
 
+/**
+ * Bind a component-owned reset handler to its nearest form.
+ * Runs after native controls reset and ignores prevented reset events.
+ * The returned disposer must be called when the component disconnects.
+ */
+export function bindFormReset(element, callback) {
+  const form = element?.closest?.('form');
+  if (!form || typeof callback !== 'function') return () => {};
+  let active = true;
+  const listener = (event) => {
+    Promise.resolve().then(() => {
+      if (!active || event.defaultPrevented || !element.isConnected || element.closest('form') !== form) return;
+      callback(event);
+    });
+  };
+  form.addEventListener('reset', listener);
+  return () => {
+    if (!active) return;
+    active = false;
+    form.removeEventListener('reset', listener);
+  };
+}
+
 export function h(tag, attrs = {}, ...kids) {
   const el = document.createElement(tag);
   for (const [k, v] of Object.entries(attrs || {})) {
