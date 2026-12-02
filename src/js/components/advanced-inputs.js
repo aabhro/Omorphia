@@ -70,8 +70,9 @@ function hsvToRgb(hue, saturation, value) {
 export class UIColorPicker extends HTMLElement {
   static observedAttributes = ['value', 'name', 'disabled', 'alpha', 'label', 'presets', 'placement'];
   connectedCallback() {
-    if (this.popoverElement) return;
+    if (this.popoverElement) { this.attachFormReset(); this.sync(); return; }
     this._value = normalizeColor(valueAttr(this, 'value', '#8b8b8b')) || '#8b8b8b';
+    this._defaultValue = this._value;
     this._hue = 0;
     this.formValue = hiddenField(valueAttr(this, 'name'), this._value);
     this.trigger = h('button', { type: 'button', class: 'ui-color-trigger', 'aria-label': valueAttr(this, 'label', 'Choose color'), 'aria-haspopup': 'dialog' });
@@ -132,8 +133,21 @@ export class UIColorPicker extends HTMLElement {
       } else this.classList.remove('is-invalid');
     });
     this.sync();
+    this.attachFormReset();
+  }
+  attachFormReset() {
+    this._formResetCleanup?.();
+    this._formResetCleanup = bindFormReset(this, () => this.formResetCallback());
+  }
+  formResetCallback() {
+    this._value = this._defaultValue;
+    this.setAttribute('value', this._defaultValue);
+    this.sync();
+    emit(this, 'ui-reset', { value: this.value });
   }
   disconnectedCallback() {
+    this._formResetCleanup?.();
+    this._formResetCleanup = null;
     this._dragCleanup?.();
   }
   attributeChangedCallback(name) {
@@ -662,8 +676,9 @@ define('ui-multi-select', UIMultiSelect);
 export class UINumberInput extends HTMLElement {
   static observedAttributes = ['value', 'min', 'max', 'step', 'precision', 'disabled', 'readonly', 'required', 'name', 'label', 'placeholder'];
   connectedCallback() {
-    if (this.input) return;
+    if (this.input) { this.attachFormReset(); this.sync(); return; }
     this._value = this.clamp(Number(valueAttr(this, 'value', '0')));
+    this._defaultValue = this._value;
     this.input = h('input', { id: uid('ui-number-input'), type: 'number', class: 'ui-number-control', min: valueAttr(this, 'min'), max: valueAttr(this, 'max'), step: valueAttr(this, 'step', '1'), disabled: bool(this, 'disabled'), readonly: bool(this, 'readonly'), required: bool(this, 'required'), placeholder: valueAttr(this, 'placeholder'), 'aria-label': valueAttr(this, 'label', 'Number') });
     this.input.value = String(this._value);
     this.decrement = h('button', { type: 'button', class: 'ui-number-step', 'aria-label': 'Decrease value' }, h('ui-icon', { name: 'minus', size: '14' }));
@@ -686,7 +701,19 @@ export class UINumberInput extends HTMLElement {
       emit(this, 'ui-change', { value: this.value });
     });
     this.sync();
+    this.attachFormReset();
   }
+  attachFormReset() {
+    this._formResetCleanup?.();
+    this._formResetCleanup = bindFormReset(this, () => this.formResetCallback());
+  }
+  formResetCallback() {
+    this._value = this._defaultValue;
+    this.setAttribute('value', String(this._defaultValue));
+    this.sync();
+    emit(this, 'ui-reset', { value: this.value });
+  }
+  disconnectedCallback() { this._formResetCleanup?.(); this._formResetCleanup = null; }
   attributeChangedCallback(name) {
     if (!this.input) return;
     if (name === 'value') this._value = this.clamp(Number(this.getAttribute('value')));
@@ -743,13 +770,24 @@ define('ui-number-input', UINumberInput);
 export class UIOtpInput extends HTMLElement {
   static observedAttributes = ['length', 'value', 'name', 'disabled', 'mask', 'label', 'inputmode', 'autofocus'];
   connectedCallback() {
-    if (this.inputs) return;
-    this._value = String(valueAttr(this, 'value'));
+    if (this.inputs) { this.attachFormReset(); this.sync(); return; }
+    this._value = String(this._value ?? valueAttr(this, 'value'));
+    this._defaultValue = this._value;
     this.group = h('div', { class: 'ui-otp-group', role: 'group', 'aria-label': valueAttr(this, 'label', 'Verification code') });
     this.hiddenValue = hiddenField(valueAttr(this, 'name'), this._value);
     this.replaceChildren(this.group, this.hiddenValue);
     this.buildInputs();
+    this.attachFormReset();
   }
+  attachFormReset() {
+    this._formResetCleanup?.();
+    this._formResetCleanup = bindFormReset(this, () => this.formResetCallback());
+  }
+  formResetCallback() {
+    this.setValue(this._defaultValue, false);
+    emit(this, 'ui-reset', { value: this.value });
+  }
+  disconnectedCallback() { this._formResetCleanup?.(); this._formResetCleanup = null; }
   attributeChangedCallback(name) {
     if (!this.group) return;
     if (name === 'length') this.buildInputs();
@@ -870,9 +908,12 @@ export class UIRichTextEditor extends HTMLElement {
         this._onSelectionChange = () => this.saveSelection();
         this.ownerDocument.addEventListener('selectionchange', this._onSelectionChange);
       }
+      this.attachFormReset();
+      this.sync(false);
       return;
     }
     const initial = this._value ?? valueAttr(this, 'value', this.innerHTML);
+    this._defaultValue = sanitizeHtml(initial);
     this._savedRange = null;
     this.toolbar = h('div', { class: 'ui-rich-toolbar', role: 'toolbar', 'aria-label': 'Text formatting' });
     [['bold','Bold','B'],['italic','Italic','I'],['underline','Underline','U'],['insertUnorderedList','Bulleted list','•'],['insertOrderedList','Numbered list','1.'],['formatBlock','Heading','H'],['createLink','Link','↗']].forEach(([command, label, glyph]) => {
@@ -909,8 +950,22 @@ export class UIRichTextEditor extends HTMLElement {
     this.ownerDocument.addEventListener('selectionchange', this._onSelectionChange);
     this.replaceChildren(this.toolbar, this.editor, this.hiddenValue);
     this.sync(false);
+    this.attachFormReset();
+  }
+  attachFormReset() {
+    this._formResetCleanup?.();
+    this._formResetCleanup = bindFormReset(this, () => this.formResetCallback());
+  }
+  formResetCallback() {
+    this._value = this._defaultValue;
+    this._savedRange = null;
+    if (this.editor) this.editor.innerHTML = this._defaultValue;
+    this.sync(false);
+    emit(this, 'ui-reset', { value: this.value });
   }
   disconnectedCallback() {
+    this._formResetCleanup?.();
+    this._formResetCleanup = null;
     if (this._onSelectionChange) this.ownerDocument.removeEventListener('selectionchange', this._onSelectionChange);
     this._onSelectionChange = null;
     this._savedRange = null;
