@@ -77,6 +77,7 @@ jobs:
             "omorphia.esm.min.js"
             "css/workflow-components.min.css"
             "esm/components/workflow-components.js"
+            "esm/authentication/index.js"
             "sri.json"
           )
           for asset in "${assets[@]}"; do
