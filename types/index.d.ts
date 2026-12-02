@@ -4,7 +4,7 @@ export interface ToastAction { label: string; onClick?: () => void; }
 export interface ToastOptions { title?: string; description?: string; variant?: 'success'|'danger'|'error'|'warning'|'info'|'neutral'; duration?: number; action?: ToastAction; onDismiss?: () => void; }
 export interface ToastHandle { dismiss(): void; element: HTMLElement; }
 export interface ConfirmOptions { title?: string; message?: string; confirmLabel?: string; cancelLabel?: string; destructive?: boolean; }
-export interface Command { id?: string; label: string; group?: string; description?: string; icon?: string; keywords?: string[]; shortcut?: string; href?: string; target?: string; onSelect?: (command: Command) => void; run?: (command: Command) => void; disabled?: boolean; }
+export interface Command { id?: string; label: string; group?: string; description?: string; icon?: string; keywords?: string[]; shortcut?: string; href?: string; target?: string; children?: Command[]; onSelect?: (command: Command) => void; run?: (command: Command) => void; disabled?: boolean; }
 export interface CommandRegistry { register(commands: Command|Command[]): () => void; unregister(id: string): void; clear(): void; list(): Command[]; }
 export interface IconRegistry { has(name: string): boolean; register(name: string, svg: string): void; registerAll(icons: Record<string,string>): void; load(name: string): Promise<boolean>; }
 export interface IconConfig { cdn: string; }
