@@ -1,4 +1,4 @@
-import { bindFormReset, define, h, emit, uid, bool, place } from '../core/index.js';
+import { bindFormReset, createValidityProxy, syncValidityProxy, define, h, emit, uid, bool, place } from '../core/index.js';
 
 export function matchPopoverWidth(popover, anchor, minWidth = 232, maxWidth = 380) {
   popover.reposition = () => {
@@ -58,6 +58,7 @@ export class UISelect extends HTMLElement {
     }
     this.list = h('div', { class: 'ui-select-list', role: 'listbox', 'aria-label': this.getAttribute('label') || 'Options' });
     this.formFields = h('span', { class: 'ui-sr-only', 'aria-hidden': 'true' });
+    this.validityProxy = createValidityProxy(this, this.getAttribute('label') || 'Select an option');
     this.list.addEventListener('click', (event) => {
       const item = event.target.closest('[data-ui-option-index]');
       if (item) this.choose(this.options[Number(item.dataset.uiOptionIndex)]);
@@ -108,6 +109,9 @@ export class UISelect extends HTMLElement {
     this.trigger.disabled = this.disabled;
     this.trigger.setAttribute('aria-disabled', String(this.disabled));
     this.trigger.setAttribute('aria-required', String(bool(this, 'required')));
+    const valid = this.checkValidity();
+    this.trigger.setAttribute('aria-invalid', String(!valid));
+    syncValidityProxy(this.validityProxy, { disabled: this.disabled, required: bool(this, 'required'), value: this.multiple ? this.value.length > 0 : !!this.value, valid, message: 'Choose an option.' });
     this.trigger.setAttribute('aria-haspopup', 'listbox');
     this.trigger.setAttribute('aria-expanded', String(this.popoverElement.open));
     this.list.setAttribute('aria-multiselectable', String(this.multiple));
@@ -127,7 +131,7 @@ export class UISelect extends HTMLElement {
   updateFormFields() {
     const name = this.disabled ? '' : (this.getAttribute('name') || '');
     const values = this.multiple ? this.value : (this.value ? [this.value] : []);
-    this.formFields.replaceChildren(...values.map((value) => h('input', { type: 'hidden', id: uid('ui-select-value'), name, value })));
+    this.formFields.replaceChildren(...values.map((value) => h('input', { type: 'hidden', id: uid('ui-select-value'), name, value })), this.validityProxy);
   }
   renderOptions() {
     if (!this.list) return;
@@ -184,6 +188,15 @@ export class UISelect extends HTMLElement {
     emit(this, 'ui-input', { value: this.value, option });
     emit(this, 'ui-change', { value: this.value, option, selectedOptions: this.selectedOptions });
     if (!this.multiple) { this.popoverElement.hide(); this.trigger.focus(); }
+  }
+  checkValidity() {
+    if (this.disabled || this.validityProxy?.matches(':disabled')) return true;
+    return !bool(this, 'required') || (this.multiple ? this.value.length > 0 : !!this.value);
+  }
+  reportValidity() {
+    if (this.checkValidity()) return true;
+    this.trigger?.setAttribute('aria-invalid', 'true'); this.trigger?.focus();
+    emit(this, 'ui-invalid', { value: this.value, reason: 'value-missing' }); return false;
   }
   focus(options) { this.trigger?.focus(options); }
   formResetCallback() {

@@ -1,4 +1,4 @@
-import { bindFormReset, define, h, emit, uid } from '../core/index.js';
+import { bindFormReset, createValidityProxy, syncValidityProxy, define, h, emit, uid } from '../core/index.js';
 import { pad, isoDate, parseDate, dateLabel, yearMonth, weekStartOf, shiftMonth, isDateWithinBounds, clampDateToBounds } from '../core/date.js';
 import { parseTime, defaultTime, parseTypedTime as parseTimeText, normalizeTimeStep } from '../core/time.js';
 
@@ -51,7 +51,8 @@ export class UIDatePicker extends HTMLElement {
     this.hiddenValue = h('input', { type: 'hidden', id: uid('ui-date-value'), name: this.getAttribute('name') || '', value: this._value });
     this.hiddenValue.hidden = true;
     this._defaultValue = this._value;
-    this.replaceChildren(this.popoverElement, this.hiddenValue);
+    this.validityProxy = createValidityProxy(this, this.getAttribute('label') || 'Choose date');
+    this.replaceChildren(this.popoverElement, this.hiddenValue, this.validityProxy);
     this.sync();
     this.attachFormReset();
   }
@@ -118,7 +119,7 @@ export class UIDatePicker extends HTMLElement {
     return (!minRaw || !!min) && (!maxRaw || !!max) && (!min || !max || min <= max);
   }
   checkValidity() {
-    if (this.disabled) return true;
+    if (this.disabled || this.validityProxy?.matches(':disabled')) return true;
     return this._boundsValid && (!this.required || !!this.value) &&
       (!this.value || isDateWithinBounds(this.date, this.getAttribute('min'), this.getAttribute('max')));
   }
@@ -152,6 +153,7 @@ export class UIDatePicker extends HTMLElement {
     this.todayButton.disabled = this.disabled || this.isDisabled(new Date());
     this.hiddenValue.name = this.disabled || !this.checkValidity() ? '' : (this.getAttribute('name') || '');
     this.hiddenValue.value = this.value;
+    syncValidityProxy(this.validityProxy, { disabled: this.disabled, required: this.required, value: !!this.value, valid: this.checkValidity(), message: 'Choose a valid date.' });
     this.renderCalendar();
   }
   renderCalendar() {
@@ -254,6 +256,7 @@ export class UITimePicker extends HTMLElement {
   connectedCallback() {
     if (this.popoverElement) { this.attachFormReset(); this.sync(); return; }
     this._time = parseTime(this.getAttribute('value')) || defaultTime();
+    this._hasValue = !!parseTime(this.getAttribute('value'));
     this._invalidValue = !!this.getAttribute('value') && !parseTime(this.getAttribute('value'));
     this._typedDraft = null;
     this._dialPart = 'hour';
@@ -359,7 +362,8 @@ export class UITimePicker extends HTMLElement {
     });
     this.hiddenValue.hidden = true;
     this._defaultValue = this.getAttribute('value') || '';
-    this.replaceChildren(this.popoverElement, this.hiddenValue);
+    this.validityProxy = createValidityProxy(this, this.getAttribute('label') || 'Choose time');
+    this.replaceChildren(this.popoverElement, this.hiddenValue, this.validityProxy);
     this.sync();
     this.attachFormReset();
   }
@@ -371,6 +375,7 @@ export class UITimePicker extends HTMLElement {
     this._typedDraft = null;
     const parsed = parseTime(this._defaultValue);
     this._invalidValue = !!this._defaultValue && !parsed;
+    this._hasValue = !!parsed;
     this._time = parsed || defaultTime();
     this.setAttribute('value', this._defaultValue);
     this.sync();
@@ -388,13 +393,14 @@ export class UITimePicker extends HTMLElement {
       this._typedDraft = null;
       const parsed = parseTime(newValue);
       this._invalidValue = !!newValue && !parsed;
+      this._hasValue = !!parsed;
       if (parsed) this._time = parsed;
       else if (!this._invalidValue) this._time = defaultTime();
     }
     this.sync();
   }
   get value() {
-    if (this._invalidValue) return '';
+    if (this._invalidValue || !this._hasValue) return '';
     const time = this._time || defaultTime();
     return pad(time.hour) + ':' + pad(time.minute);
   }
@@ -403,12 +409,15 @@ export class UITimePicker extends HTMLElement {
     const parsed = parseTime(raw);
     this._typedDraft = null;
     this._invalidValue = raw.trim() !== '' && !parsed;
+    this._hasValue = !!parsed;
     this._time = parsed || defaultTime();
     this.setAttribute('value', this._invalidValue ? raw : this.value);
     if (this.popoverElement) this.sync();
   }
   get disabled() { return this.hasAttribute('disabled'); }
   set disabled(value) { this.toggleAttribute('disabled', !!value); }
+  get required() { return this.hasAttribute('required'); }
+  set required(value) { this.toggleAttribute('required', !!value); }
   focus(options) { this.input?.focus(options); }
   get open() { return !!this.popoverElement?.open; }
   show() { this.popoverElement?.show(); }
@@ -438,8 +447,9 @@ export class UITimePicker extends HTMLElement {
     this.period.hidden = !this.is12Hour;
     this.period.disabled = this.disabled;
     this.period.textContent = hour < 12 ? 'AM' : 'PM';
-    this.hiddenValue.name = this.disabled || this._invalidValue ? '' : (this.getAttribute('name') || '');
-    this.hiddenValue.value = this.value;
+    this.hiddenValue.name = this.disabled || this._invalidValue || !this._hasValue ? '' : (this.getAttribute('name') || '');
+    this.hiddenValue.value = this._hasValue ? this.value : '';
+    syncValidityProxy(this.validityProxy, { disabled: this.disabled, required: this.required, value: this._hasValue, valid: this.checkValidity(), message: 'Enter a valid time.' });
     this.renderDial();
   }
   renderDial() {
@@ -665,6 +675,7 @@ export class UITimePicker extends HTMLElement {
       return;
     }
     this._invalidValue = false;
+    this._hasValue = true;
     this._time = parsed;
     this.hiddenValue.name = this.disabled ? '' : (this.getAttribute('name') || '');
     this.hiddenValue.value = this.value;
@@ -674,7 +685,7 @@ export class UITimePicker extends HTMLElement {
   get required() { return this.hasAttribute('required'); }
   set required(value) { this.toggleAttribute('required', !!value); }
   checkValidity() {
-    return this.disabled || (!this._invalidValue && (!this.required || !!this.value));
+    return this.disabled || this.validityProxy?.matches(':disabled') || (!this._invalidValue && (!this.required || this._hasValue));
   }
   reportValidity() {
     if (this.checkValidity()) return true;
@@ -697,6 +708,7 @@ export class UITimePicker extends HTMLElement {
     }
     this._typedDraft = null;
     this._invalidValue = false;
+    this._hasValue = true;
     this._time = parsed;
     this.setAttribute('value', this.value);
     this.sync();
@@ -707,6 +719,7 @@ export class UITimePicker extends HTMLElement {
   commit() {
     this._typedDraft = null;
     this._invalidValue = false;
+    this._hasValue = true;
     this.setAttribute('value', this.value);
     this.sync();
     this.focusDial();
