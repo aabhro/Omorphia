@@ -42,6 +42,7 @@ assert.equal(username.value, 'sample-user');
 assert.equal(username.status.dataset.state, 'success', 'username validates its format locally');
 username.value = 'bad username';
 assert.equal(username.status.dataset.state, 'error', 'username rejects invalid characters');
+username.setAttribute('availability-url', '/api/username/availability');
 const originalAvailabilityFetch = w.fetch;
 const availabilityRequests = [];
 w.fetch = async (_url, options) => new Promise((resolve) => availabilityRequests.push({ resolve, signal: options.signal }));
