@@ -52,6 +52,9 @@ for (const file of cssFiles) {
 }
 const workflowCss = read('src/css/workflow-components.css');
 assert.match(workflowCss, /var\(--ui-/);
+const authCss = read('src/css/authentication.css');
+assert.match(authCss, /var\(--ui-/);
+assert.doesNotMatch(authCss, /#[0-9a-fA-F]{3,8}\b|rgba?\(|hsla?\(/, 'authentication controls use the active semantic theme rather than fixed colors');
 assert.doesNotMatch(workflowCss, /#[0-9a-fA-F]{3,8}\b|rgba?\(|hsla?\(/, 'new components contain no fixed palette values');
 const advancedCss = read('src/css/advanced-components.css');
 const literalColorRules = advancedCss.split('}').filter((rule) => /#[0-9a-fA-F]{3,8}\b|rgba?\(|hsla?\(/.test(rule));
