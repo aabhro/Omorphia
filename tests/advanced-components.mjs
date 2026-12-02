@@ -273,6 +273,31 @@ await test('time picker restores its initial value on form reset',async()=>{
  assert.equal(picker.hiddenValue.value,'09:30');
  root.remove();
 });
+await test('color picker number input and OTP restore their initial values on form reset',async()=>{
+ const root=mount('<form><ui-color-picker name="accent" value="#b58bbf"></ui-color-picker><ui-number-input name="count" value="5"></ui-number-input><ui-otp-input name="code" length="6" value="123456"></ui-otp-input></form>');
+ const form=root.querySelector('form'),color=root.querySelector('ui-color-picker'),number=root.querySelector('ui-number-input'),otp=root.querySelector('ui-otp-input');
+ color.value='#d4d4d4';number.value=8;otp.value='654321';
+ assert.equal(color.formValue.value,'#d4d4d4');
+ assert.equal(number.hiddenValue.value,'8');
+ assert.equal(otp.hiddenValue.value,'654321');
+ const cancelReset=(event)=>event.preventDefault();
+ form.addEventListener('reset',cancelReset);
+ form.reset();
+ await Promise.resolve();
+ assert.equal(color.value,'#d4d4d4','a prevented form reset does not restore component state');
+ assert.equal(number.value,8);
+ assert.equal(otp.value,'654321');
+ form.removeEventListener('reset',cancelReset);
+ form.reset();
+ await Promise.resolve();
+ assert.equal(color.value,'#b58bbf');
+ assert.equal(color.formValue.value,'#b58bbf');
+ assert.equal(number.value,5);
+ assert.equal(number.hiddenValue.value,'5');
+ assert.equal(otp.value,'123456');
+ assert.equal(otp.hiddenValue.value,'123456');
+ root.remove();
+});
 await test('combobox handles local and abortable async results and creation',async()=>{
  const el=mount('<ui-combobox allow-create min-chars="1"></ui-combobox>').querySelector('ui-combobox');
  el.data=[{value:'prod',label:'Production'},{value:'stage',label:'Staging'}];await el.search('prod');assert.equal(el._results[0].value,'prod');
