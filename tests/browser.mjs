@@ -142,6 +142,25 @@ try {
   await send('Page.navigate', { url: pageUrl });
   await waitFor(`document.documentElement.dataset.browserReady === 'true' && document.querySelector('#region-test .ui-select-trigger') && document.querySelector('#date-test .ui-date-trigger') && document.querySelector('#time-test .ui-time-trigger')`, 'fixture custom elements and bundle initialize');
 
+
+  const nativeFormData = await evaluate(`(() => {
+    const form = document.createElement('form');
+    form.innerHTML = '<ui-select name="region" value="fra"><ui-option value="fra">Frankfurt</ui-option></ui-select><ui-date-picker name="release" value="2026-12-01"></ui-date-picker>';
+    const fieldset = document.createElement('fieldset'); fieldset.disabled = true;
+    fieldset.innerHTML = '<legend><ui-input name="legend" value="allowed"></ui-input></legend><ui-input name="blocked" value="excluded"></ui-input>';
+    form.append(fieldset); let seen = null;
+    form.addEventListener('formdata', event => { seen = Array.from(event.formData.entries()); event.formData.append('listener', 'fired'); });
+    document.body.append(form); const data = new FormData(form);
+    const result = { entries: Array.from(data.entries()), seen }; form.remove(); return result;
+  })()`);
+  assert.ok(nativeFormData.entries.some(([key,value])=>key==='region'&&value==='fra'), 'composite select native serialization');
+  assert.ok(nativeFormData.entries.some(([key,value])=>key==='release'&&value==='2026-12-01'), 'date picker native serialization');
+  assert.ok(nativeFormData.entries.some(([key,value])=>key==='legend'&&value==='allowed'), 'first legend exception');
+  assert.equal(nativeFormData.entries.some(([key])=>key==='blocked'), false, 'disabled fieldset descendants are excluded');
+  assert.ok(nativeFormData.entries.some(([key,value])=>key==='listener'&&value==='fired'), 'formdata listener can extend submission');
+  assert.ok(nativeFormData.seen.some(([key,value])=>key==='region'&&value==='fra'), 'formdata fires after native field construction');
+  console.log('  ✓ native formdata event and disabled-fieldset boundaries');
+
   await click('#choice-email .ui-choice-control');
   assert.equal(await evaluate(`document.querySelector('#choice-email').checked`), true, 'checkbox responds to pointer activation');
   assert.notEqual(await evaluate(`getComputedStyle(document.querySelector('#choice-email').indicator).backgroundColor`), 'rgba(0, 0, 0, 0)', 'checked checkbox indicator has a visible fill');

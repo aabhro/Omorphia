@@ -224,6 +224,38 @@ await test('composite controls serialize through native FormData and honor disab
  ],'native FormData includes enabled first-legend controls and composite tag values, but excludes disabled fieldset descendants');
  root.remove();
 });
+
+await test('native form serialization covers the form-value inventory and fieldset rules', () => {
+ const root=mount('<form><fieldset disabled><legend><ui-input name="legendText" value="allowed"></ui-input></legend><ui-input name="blockedText" value="blocked"></ui-input><ui-checkbox name="blockedCheck" value="yes" checked></ui-checkbox><ui-select name="blockedSelect" value="x"><ui-option value="x">X</ui-option></ui-select><ui-date-picker name="blockedDate" value="2026-12-01"></ui-date-picker><ui-tag-input name="blockedTags"></ui-tag-input></fieldset><ui-input name="text" value="hello"></ui-input><ui-textarea name="notes" value="body"></ui-textarea><ui-checkbox name="updates" value="yes" checked></ui-checkbox><ui-radio name="plan" value="team" checked></ui-radio><ui-switch name="enabled" value="yes" checked></ui-switch><ui-range name="volume" value="35"></ui-range><ui-select name="region" value="fra"><ui-option value="fra">Frankfurt</ui-option></ui-select><ui-date-picker name="release" value="2026-12-01"></ui-date-picker><ui-time-picker name="start" value="09:30"></ui-time-picker><ui-date-range-picker name="period" start="2026-12-01" end="2026-12-02"></ui-date-range-picker><ui-tag-input name="topics"></ui-tag-input><ui-combobox name="city" value="Dhaka"></ui-combobox><ui-number-input name="count" value="3"></ui-number-input><ui-otp-input name="code" value="123456"></ui-otp-input><ui-rich-text-editor name="content" value="&lt;p&gt;Hello&lt;/p&gt;"></ui-rich-text-editor><ui-duration-input name="duration" value="90"></ui-duration-input><ui-rating name="score" value="4"></ui-rating><ui-color-picker name="accent" value="#b58bbf"></ui-color-picker><ui-file-upload name="files"></ui-file-upload></form>');
+ const form=root.querySelector('form');
+ root.querySelector('ui-tag-input[name="topics"]').value=['design','systems'];
+ const entries=Array.from(new w.FormData(form).entries()), values=(name)=>entries.filter(([key])=>key===name).map(([,value])=>value);
+ assert.deepEqual(values('legendText'),['allowed'],'first legend remains enabled');
+ for(const name of ['blockedText','blockedCheck','blockedSelect','blockedDate','blockedTags']) assert.deepEqual(values(name),[],name+' is excluded by disabled fieldset');
+ for(const [name,expected] of [['text',['hello']],['notes',['body']],['updates',['yes']],['plan',['team']],['enabled',['yes']],['volume',['35']],['region',['fra']],['release',['2026-12-01']],['start',['09:30']],['period[start]',['2026-12-01']],['period[end]',['2026-12-02']],['topics',['design','systems']],['city',['Dhaka']],['count',['3']],['code',['123456']],['content',['<p>Hello</p>']],['duration',['90']],['score',['4']],['accent',['#b58bbf']]]) assert.deepEqual(values(name),expected,name+' serializes through native FormData');
+ root.remove();
+});
+
+await test('required composite fields participate in native constraint validation', () => {
+ const root=mount('<form><ui-checkbox name="consent" required></ui-checkbox><ui-select name="region" required></ui-select><ui-date-picker name="date" required></ui-date-picker><ui-date-range-picker name="period" required></ui-date-range-picker><ui-tag-input name="tags" required></ui-tag-input><ui-otp-input name="code" required></ui-otp-input><ui-rich-text-editor name="content" required></ui-rich-text-editor><ui-duration-input name="duration" required value="0"></ui-duration-input></form>');
+ const form=root.querySelector('form');
+ assert.equal(form.checkValidity(),false,'required empty composites block native submission');
+ const checkbox=root.querySelector('ui-checkbox'), select=root.querySelector('ui-select'), date=root.querySelector('ui-date-picker'), range=root.querySelector('ui-date-range-picker'), tags=root.querySelector('ui-tag-input'), otp=root.querySelector('ui-otp-input'), editor=root.querySelector('ui-rich-text-editor'), duration=root.querySelector('ui-duration-input');
+ for(const control of [checkbox,select,date,range,tags,otp,editor,duration]) assert.equal(control.checkValidity(),false,control.localName+' is invalid while required and empty');
+ checkbox.checked=true; select.value='x'; date.value='2026-12-02'; range.value={start:'2026-12-02',end:'2026-12-03'}; tags.value=['systems']; otp.value='123456'; editor.value='<p>Ready</p>'; duration.value=90;
+ assert.equal(form.checkValidity(),true,'valid composite values satisfy native validation proxies');
+ root.remove();
+});
+
+await test('plain inputs, textarea, choices and range restore initial values on form reset', async () => {
+ const root=mount('<form><ui-input name="title" value="Original"></ui-input><ui-textarea name="notes" value="First"></ui-textarea><ui-checkbox name="updates" checked></ui-checkbox><ui-radio name="plan" value="team" checked></ui-radio><ui-range name="volume" value="35"></ui-range></form>');
+ const form=root.querySelector('form'), input=root.querySelector('ui-input'), textarea=root.querySelector('ui-textarea'), checkbox=root.querySelector('ui-checkbox'), radio=root.querySelector('ui-radio'), range=root.querySelector('ui-range');
+ input.value='Changed'; textarea.value='Changed'; checkbox.checked=false; radio.checked=false; range.value=80;
+ form.reset(); await Promise.resolve();
+ assert.equal(input.value,'Original'); assert.equal(textarea.value,'First'); assert.equal(checkbox.checked,true); assert.equal(radio.checked,true); assert.equal(range.value,35);
+ root.remove();
+});
+
 await test('file upload validates and preserves a valid file on invalid replacement',()=>{
  const el=mount('<ui-file-upload name="docs" accept=".pdf" multiple max-files="2" max-size="100"></ui-file-upload>').querySelector('ui-file-upload');
  assert.equal(el.addFiles([{name:'guide.pdf',type:'application/pdf',size:50},{name:'pic.png',type:'image/png',size:20},{name:'large.pdf',type:'application/pdf',size:200}]).length,1);
