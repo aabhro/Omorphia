@@ -218,7 +218,7 @@ These may be reconsidered after v2 based on real usage, but they are not v2 rele
 ## Phase 8: release preparation
 
 - [ ] Freeze the public v2 API and migration guide.
-- [x] Run clean-install build, full unit/integration suite, browser suite, visual suite, type checks, and accessibility checks. CI run 46730980150 passed every job on the code-tested head.
+- [x] Run clean-install build, full unit/integration suite, browser suite, visual regression, strict type checks, accessibility, performance, and Chromium/Firefox/WebKit checks. The final merge-readiness CI run [46934699278](https://github.com/aabhro/Omorphia/actions/runs/46934699278) passed all jobs on commit `b55b4e06d3e3abe3dd0e1796404fef2fbf88e200`.
 - [ ] Review the complete diff and generated output.
 - [x] Verify the classic global bundle, complete ESM bundle, modular component/core imports, CSS export paths, package metadata, generated SRI hashes, and npm pack contents with the clean-install package smoke test.
 - [ ] Verify `v2.0.0-rc.1` jsDelivr URLs, propagation, and SRI after the RC branch runs. The workflow now compares the exact global CSS/JS, ESM bundle, workflow CSS/ESM module, and SRI manifest against the generated distribution, then recomputes every declared SHA-384 digest; this remains unexecuted until a release-candidate tag exists.
