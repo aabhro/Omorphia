@@ -256,6 +256,17 @@ await test('plain inputs, textarea, choices and range restore initial values on 
  root.remove();
 });
 
+await test('rating restores its initial value on form reset', async () => {
+ const root=mount('<form><ui-rating name="score" value="3"></ui-rating></form>');
+ const form=root.querySelector('form'), rating=root.querySelector('ui-rating');
+ rating.value=5;
+ assert.equal(rating.hiddenValue.value,'5');
+ form.reset(); await Promise.resolve();
+ assert.equal(rating.value,3);
+ assert.equal(rating.hiddenValue.value,'3');
+ root.remove();
+});
+
 await test('file upload validates and preserves a valid file on invalid replacement',()=>{
  const el=mount('<ui-file-upload name="docs" accept=".pdf" multiple max-files="2" max-size="100"></ui-file-upload>').querySelector('ui-file-upload');
  assert.equal(el.addFiles([{name:'guide.pdf',type:'application/pdf',size:50},{name:'pic.png',type:'image/png',size:20},{name:'large.pdf',type:'application/pdf',size:200}]).length,1);

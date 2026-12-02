@@ -9,7 +9,7 @@ const hiddenInput = (type, name, value) => {
 };
 
 export class UIInput extends HTMLElement {
-  static observedAttributes = ['type', 'value', 'placeholder', 'name', 'disabled', 'readonly', 'required', 'clearable', 'size', 'label', 'autocomplete', 'icon'];
+  static observedAttributes = ['type', 'value', 'placeholder', 'name', 'disabled', 'readonly', 'required', 'clearable', 'size', 'label', 'autocomplete', 'icon', 'min', 'max', 'minlength', 'maxlength', 'pattern', 'step', 'multiple', 'inputmode'];
   connectedCallback() {
     if (this.input) { this.attachFormReset(); this.sync(); return; }
     const initial = this.textContent;
@@ -23,6 +23,9 @@ export class UIInput extends HTMLElement {
       name: valueOf(this, 'name'),
       placeholder: valueOf(this, 'placeholder'),
       autocomplete: valueOf(this, 'autocomplete'),
+      min: valueOf(this, 'min'), max: valueOf(this, 'max'), minlength: valueOf(this, 'minlength'),
+      maxlength: valueOf(this, 'maxlength'), pattern: valueOf(this, 'pattern'), step: valueOf(this, 'step'),
+      multiple: truth(this, 'multiple'), inputmode: valueOf(this, 'inputmode'),
       required: truth(this, 'required'),
       disabled: truth(this, 'disabled'),
       readonly: truth(this, 'readonly'),
@@ -49,7 +52,7 @@ export class UIInput extends HTMLElement {
   disconnectedCallback() { this._formResetCleanup?.(); this._formResetCleanup = null; }
   attributeChangedCallback(name) {
     if (!this.input) return;
-    if (name === 'value') this.input.value = this.getAttribute('value') || '';
+    if (name === 'value') { this._defaultValue = this.getAttribute('value') || ''; this.input.value = this._defaultValue; }
     if (name === 'icon') this.syncIcon();
     this.sync();
   }
@@ -63,7 +66,7 @@ export class UIInput extends HTMLElement {
     const allowed = ['text', 'email', 'password', 'search', 'url', 'tel', 'number'];
     const type = valueOf(this, 'type', 'text');
     if (allowed.includes(type) && this.input.type !== type) this.input.type = type;
-    const attrs = ['placeholder', 'name', 'autocomplete', 'disabled', 'readonly', 'required', 'aria-label'];
+    const attrs = ['placeholder', 'name', 'autocomplete', 'min', 'max', 'minlength', 'maxlength', 'pattern', 'step', 'inputmode', 'multiple', 'disabled', 'readonly', 'required', 'aria-label'];
     for (const key of attrs) {
       const source = key === 'aria-label' ? (this.getAttribute('label') || this.getAttribute('placeholder') || 'Text input') : this.getAttribute(key);
       if (source == null || source === 'false') this.input.removeAttribute(key);
@@ -89,7 +92,7 @@ export class UIInput extends HTMLElement {
 define('ui-input', UIInput);
 
 export class UITextarea extends HTMLElement {
-  static observedAttributes = ['value', 'placeholder', 'name', 'disabled', 'readonly', 'required', 'rows', 'maxlength', 'resize', 'label', 'auto-grow'];
+  static observedAttributes = ['value', 'placeholder', 'name', 'disabled', 'readonly', 'required', 'rows', 'minlength', 'maxlength', 'resize', 'label', 'auto-grow'];
   connectedCallback() {
     if (this.textarea) { this.attachFormReset(); this.sync(); return; }
     const initial = this.textContent;
@@ -121,11 +124,11 @@ export class UITextarea extends HTMLElement {
   disconnectedCallback() { this._formResetCleanup?.(); this._formResetCleanup = null; }
   attributeChangedCallback(name) {
     if (!this.textarea) return;
-    if (name === 'value') this.textarea.value = this.getAttribute('value') || '';
+    if (name === 'value') { this._defaultValue = this.getAttribute('value') || ''; this.textarea.value = this._defaultValue; }
     this.sync();
   }
   sync() {
-    for (const key of ['placeholder', 'name', 'rows', 'maxlength', 'disabled', 'readonly', 'required']) {
+    for (const key of ['placeholder', 'name', 'rows', 'minlength', 'maxlength', 'disabled', 'readonly', 'required']) {
       const v = this.getAttribute(key);
       if (v == null || v === 'false') this.textarea.removeAttribute(key); else this.textarea.setAttribute(key, v);
     }
@@ -226,7 +229,7 @@ class UIChoice extends HTMLElement {
     if (!truth(this, 'required')) return true;
     if (this.role !== 'radio') return this.checked;
     const name = this.getAttribute('name'), scope = this.closest('form') || this.ownerDocument;
-    return [...scope.querySelectorAll('ui-radio')].filter((item) => item.getAttribute('name') === name).some((item) => item.checked && !item.disabled);
+    return [...scope.querySelectorAll('ui-radio')].filter((item) => item.getAttribute('name') === name && !item.disabled && !item.validityProxy?.matches(':disabled')).some((item) => item.checked);
   }
   reportValidity() { if (this.checkValidity()) return true; this.control?.setAttribute('aria-invalid', 'true'); this.control?.focus(); emit(this, 'ui-invalid', { checked: this.checked, role: this.role, reason: 'value-missing' }); return false; }
   get required() { return truth(this, 'required'); }

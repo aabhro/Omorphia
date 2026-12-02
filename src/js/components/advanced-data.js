@@ -1,4 +1,4 @@
-import { define, h, uid, emit, bool } from '../core/index.js';
+import { bindFormReset, define, h, uid, emit, bool } from '../core/index.js';
 
 const attr = (el, key, fallback = '') => el.getAttribute(key) ?? fallback;
 const hiddenField = (name, value = '') => h('input', { type: 'hidden', id: uid('ui-data-value'), name: name || '', value: String(value ?? '') });
@@ -783,15 +783,27 @@ define('ui-timeline', UITimeline);
 export class UIRating extends HTMLElement {
   static observedAttributes = ['value', 'max', 'step', 'allow-half', 'show-value', 'disabled', 'readonly', 'label', 'name'];
   connectedCallback() {
-    if (this.group) return;
+    if (this.group) { this.attachFormReset(); this.sync(); return; }
     this._value = clamp(Number(attr(this, 'value', '0')) || 0, 0, this.max);
+    this._defaultValue = this._value;
     this.group = h('div', { class: 'ui-rating-stars', role: 'radiogroup', 'aria-label': attr(this, 'label', 'Rating') });
     this.group.addEventListener('keydown', (event) => this.onKey(event));
     this.numeric = h('span', { class: 'ui-rating-value', 'aria-live': 'polite' });
     this.hiddenValue = hiddenField(attr(this, 'name'), this._value);
     this.replaceChildren(this.group, this.numeric, this.hiddenValue);
     this.sync();
+    this.attachFormReset();
   }
+  attachFormReset() {
+    this._formResetCleanup?.();
+    this._formResetCleanup = bindFormReset(this, () => {
+      this._value = this._defaultValue;
+      this.setAttribute('value', String(this._defaultValue));
+      this.sync();
+      emit(this, 'ui-reset', { value: this.value });
+    });
+  }
+  disconnectedCallback() { this._formResetCleanup?.(); this._formResetCleanup = null; }
   attributeChangedCallback(name) {
     if (!this.group) return;
     if (name === 'value') this._value = clamp(Number(this.getAttribute('value')) || 0, 0, this.max);

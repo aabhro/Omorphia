@@ -703,6 +703,7 @@ export class UITimePicker extends HTMLElement {
       this.input.setAttribute('aria-invalid', 'true');
       this.hiddenValue.value = '';
       this.hiddenValue.name = '';
+      this.sync();
       emit(this, 'ui-invalid', { value: raw, reason: 'bad-input' });
       return false;
     }
