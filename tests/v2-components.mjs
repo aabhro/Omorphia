@@ -234,8 +234,8 @@ await test('code block escapes markup and delegates copy behavior', () => {
 
 await test('diff viewer computes a bounded line-based diff', () => {
   const diff = new O.UIDiffViewer();
-  diff.before = 'first\nremove me\nlast';
-  diff.after = 'first\nadd me\nlast';
+  diff.beforeText = 'first\nremove me\nlast';
+  diff.afterText = 'first\nadd me\nlast';
   mount(diff);
   assert.equal(diff.root.querySelectorAll('.is-remove').length, 1);
   assert.equal(diff.root.querySelectorAll('.is-add').length, 1);
@@ -275,7 +275,7 @@ await test('activity feed is bounded and rejects duplicate IDs', () => {
   feed.add({ id: 'b', title: 'Updated' });
   feed.add({ id: 'c', title: 'Published' });
   assert.deepEqual(Array.from(feed.items, (item) => item.id), ['b','c']);
-  assert.equal(feed.remove('b'), true);
+  assert.equal(feed.removeItem('b'), true);
   assert.equal(feed.clear(), true);
   feed.remove();
 });
