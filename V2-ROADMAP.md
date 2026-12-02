@@ -123,20 +123,20 @@ These may be reconsidered after v2 based on real usage, but they are not v2 rele
 ### Existing component upgrades
 
 - [x] Data table: stable row identity and selection persistence across reorder/refresh.
-- [x] Data table: reject missing/duplicate row and column keys, retain stable selection identity, and cap page size at 500. Real datasets, advanced interaction review, and target-device profiling remain manual.
+- [x] Data table: validate supplied row keys and column keys, retain stable selection identity across reorder/refresh when `row-key` is set, keep at least one column visible, reset stale sorting, and clamp page size to 1–500. Real datasets and target-device profiling remain manual.
 - [x] Tree view: reject disabled source/target moves, self moves, and descendant cycles. Normalize duplicate IDs while preserving keyboard navigation and selection semantics.
-- [x] Tree view: normalize unique IDs, guard cycles, cap normalization depth at 100, and cap expanded visible nodes (default 5,000; configurable to 100,000) without dropping source data. Real workload profiling remains open.
+- [x] Tree view: normalize unique IDs, guard cycles, cap normalization depth at 100, and cap expanded visible nodes (default 5,000; configurable to 100,000) without dropping source data. A 50,000-node regression guards the DOM budget; nested buttons do not add tab stops, Right Arrow follows the APG expand-then-enter model, and focus enters on the selected node. Real-device profiling remains open.
 - [ ] Combobox and multi-select: async cancellation, creation, grouping, selected-value rendering, and popup geometry.
-- [x] Rich text editor: sanitize pasted and assigned markup to an allowlist, validate link protocols, preserve in-editor selection for toolbar commands, and clean up/reconnect document listeners. Browser/editor interoperability still needs manual testing.
+- [x] Rich text editor: sanitize pasted and assigned markup to an allowlist, validate link protocols, preserve in-editor selection for toolbar commands, expose distinct disabled/readonly semantics, and clean up/reconnect document listeners. Browser/editor interoperability still needs manual testing.
 - [x] Time picker: preserve invalid typed drafts, expose validity helpers, and exclude invalid values from form submission. Dial and keyboard selection remain supported; pointer cancellation and host disconnection roll back an in-progress dial preview.
-- [x] Date/time pickers: date bounds/contradictions, required validity, form exclusion, gridcell/native-button semantics, locale fallback, and pointer rollback are covered. Full keyboard and viewport collision checks remain manual.
+- [x] Date/time pickers: date bounds/contradictions fail closed, required/disabled validity and form exclusion are covered, the date grid has explicit week rows and native day buttons, locale fallback works, and pointer cancellation/disconnect rolls back. Full keyboard, focus, and viewport collision checks remain manual.
 - [x] Split panel: pointer-specific resizing, cancellation rollback, disconnect cleanup, keyboard sizing, and persistence.
 - [ ] Split panel: responsive collapse behavior and narrow-viewport verification.
 - [x] Command palette: prevent stale registration cleanup from deleting a replacement command; clean up the shared global shortcut listener when the final palette disconnects.
 - [ ] Command palette: nested commands and accessible announcements.
 - [ ] File upload: validation, drag/drop, keyboard access, and clear separation between local file selection and network upload.
-- [x] Tour: skip missing/hidden targets, scan to available steps, handle target removal, fall back when scrolling APIs fail, and clean up observers/listeners with focus restoration.
-- [ ] Authentication controls: consistency, theme parity, accessibility, and explicit server responsibilities.
+- [x] Tour: skip missing, CSS-hidden, and ARIA-hidden targets; scan to available steps; handle target removal; fall back when scrolling APIs fail; and clean up observers/listeners with focus restoration.
+- [ ] Authentication controls: broader theme/accessibility consistency remains open. Passkey option parsing, canonical credential identity, bounded serialization, injected-fetch abort/network handling, and server security boundaries are covered; consuming-backend review and penetration testing remain external gates.
 
 **Component admission checklist**
 
@@ -221,7 +221,7 @@ These may be reconsidered after v2 based on real usage, but they are not v2 rele
 - [x] Run clean-install build, full unit/integration suite, browser suite, visual suite, type checks, and accessibility checks. CI run 46730980150 passed every job on the code-tested head.
 - [ ] Review the complete diff and generated output.
 - [x] Verify the classic global bundle, complete ESM bundle, modular component/core imports, CSS export paths, package metadata, generated SRI hashes, and npm pack contents with the clean-install package smoke test.
-- [ ] Verify `v2.0.0-rc.1` jsDelivr URLs, propagation, and SRI after the workflow pushes the generated distribution and tag.
+- [ ] Verify `v2.0.0-rc.1` jsDelivr URLs, propagation, and SRI after the RC branch runs. The workflow now compares the exact global CSS/JS, ESM bundle, workflow CSS/ESM module, and SRI manifest against the generated distribution, then recomputes every declared SHA-384 digest; this remains unexecuted until a release-candidate tag exists.
 - [ ] Verify the showcase and documentation against the release candidate.
 - [ ] Build and publish a versioned `v2.0.0-rc.1` artifact/tag after the dedicated release-candidate workflow completes successfully.
 - [ ] Keep v1 CDN tags immutable and available.
