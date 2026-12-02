@@ -75,31 +75,15 @@ jobs:
             "omorphia.min.css"
             "omorphia.min.js"
             "omorphia.esm.min.js"
-            "css/core.min.css"
-            "css/button.min.css"
-            "css/forms.min.css"
-            "css/nav.min.css"
-            "css/nav-components.min.css"
-            "css/feedback.min.css"
-            "css/containers.min.css"
-            "css/advanced.min.css"
-            "css/advanced-components.min.css"
-            "css/data-components.min.css"
-            "css/workflow-components.min.css"
-            "css/overlays.min.css"
-            "css/oauth.min.css"
-            "css/authentication.min.css"
-            "esm/core/keyboard.js"
-            "esm/components/button.js"
-            "esm/components/advanced-inputs.js"
-            "esm/components/date-time-picker.js"
-            "esm/components/advanced-data.js"
-            "esm/components/navigation.js"
-            "esm/components/data-widgets.js"
-            "esm/components/workflow-components.js"
-            "esm/authentication/index.js"
-            "esm/authentication/controls.js"
             "sri.json"
+          )
+          # Validate every exported CSS module, ESM entry, and generated ESM chunk.
+          # This covers package wildcard exports and deep imports, not only representative files.
+          while IFS= read -r asset; do
+            assets+=("$asset")
+          done < <(
+            cd dist
+            find css esm -type f \( -name '*.min.css' -o -name '*.js' \) -print | sort
           )
           for asset in "${assets[@]}"; do
             mkdir -p "$(dirname "$temp_dir/$asset")"
