@@ -1,6 +1,6 @@
 export {
   UIOAuthButton, oauth,
-  UIAuthPassword, UIAuthEmail, UIAuthUsername, UIAuthPasskey, UIAuthVerification, UIAuthOtpInput,
+  UIAuthPassword, UIAuthEmail, UIAuthUsername, UIAuthPasskey, UIAuthVerification,
   passkey, requestMagicLink, consumeMagicLink,
   createTotpSecret, encodeBase32, decodeBase32, totpUri, generateTotp, verifyTotp,
   generateRecoveryCodes, hashRecoveryCode, prepareRecoveryCodes,
