@@ -96,7 +96,7 @@ assert.equal(O.passkey.supported(), false);
 assert.equal(await O.passkey.isUserVerifyingPlatformAuthenticatorAvailable(), false);
 
 const webauthnBytes = (length, seed = 1) => Uint8Array.from({ length }, (_, index) => (seed + index) & 255);
-const toBase64url = (bytes) => w.btoa(String.fromCharCode(...bytes)).replace(/\\+/g, '-').replace(/\\//g, '_').replace(/=+$/g, '');
+const toBase64url = (bytes) => w.btoa(String.fromCharCode(...bytes)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/g, '');
 const challenge = toBase64url(webauthnBytes(32, 11));
 const userId = toBase64url(webauthnBytes(24, 22));
 const credentialId = toBase64url(webauthnBytes(32, 33));
