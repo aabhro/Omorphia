@@ -22,7 +22,7 @@ export const icons = {
     const n = resolve(name); if (registry.has(n) || failed.has(n)) return Promise.resolve(registry.has(n));
     if (!pending.has(n)) pending.set(n, fetch(`${config.cdn}${n}.svg`).then((r) => { if (!r.ok) throw new Error(r.status); return r.text(); })
       .then((t) => { icons.register(n, t.replace(/<!--[\s\S]*?-->/g, '').replace(/<svg[^>]*>/, '').replace('</svg>', '').trim()); return true; })
-      .catch(() => { failed.add(n); console.warn(`[edgelit] Unknown icon "${name}".`); return false; }).finally(() => pending.delete(n)));
+      .catch(() => { failed.add(n); console.warn(`[omorphia] Unknown icon "${name}".`); return false; }).finally(() => pending.delete(n)));
     return pending.get(n);
   },
 };
