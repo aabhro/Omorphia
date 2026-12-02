@@ -14,7 +14,7 @@ const safeDateLabel = (date, locale) => {
 export class UIDatePicker extends HTMLElement {
   static observedAttributes = ['value', 'min', 'max', 'disabled', 'required', 'placeholder', 'locale', 'week-start', 'placement', 'name', 'label'];
   connectedCallback() {
-    if (this.popoverElement) return;
+    if (this.popoverElement) { this.attachFormReset(); this.sync(); return; }
     const initialValue = parseDate(this.getAttribute('value'));
     this._value = isDateWithinBounds(initialValue, this.getAttribute('min'), this.getAttribute('max')) ? isoDate(initialValue) : '';
     const initial = parseDate(this._value) || new Date();
@@ -53,14 +53,20 @@ export class UIDatePicker extends HTMLElement {
     this._defaultValue = this._value;
     this.replaceChildren(this.popoverElement, this.hiddenValue);
     this.sync();
-    this._formResetCleanup = bindFormReset(this, () => {
-      this._value = this._defaultValue;
-      this._activeDate = this._defaultValue;
-      this.view = new Date((parseDate(this._defaultValue) || new Date()).getFullYear(), (parseDate(this._defaultValue) || new Date()).getMonth(), 1);
-      this.setAttribute('value', this._defaultValue);
-      this.sync();
-      emit(this, 'ui-reset', { value: this.value });
-    });
+    this.attachFormReset();
+  }
+  attachFormReset() {
+    this._formResetCleanup?.();
+    this._formResetCleanup = bindFormReset(this, () => this.formResetCallback());
+  }
+  formResetCallback() {
+    this._value = this._defaultValue;
+    this._activeDate = this._defaultValue;
+    const initial = parseDate(this._defaultValue) || new Date();
+    this.view = new Date(initial.getFullYear(), initial.getMonth(), 1);
+    this.setAttribute('value', this._defaultValue);
+    this.sync();
+    emit(this, 'ui-reset', { value: this.value });
   }
   disconnectedCallback() { this._formResetCleanup?.(); this._formResetCleanup = null; }
   attributeChangedCallback(name, _oldValue, newValue) {
@@ -246,7 +252,7 @@ define('ui-date-picker', UIDatePicker);
 export class UITimePicker extends HTMLElement {
   static observedAttributes = ['value', 'disabled', 'required', 'placeholder', 'format', 'step', 'placement', 'label', 'name'];
   connectedCallback() {
-    if (this.popoverElement) return;
+    if (this.popoverElement) { this.attachFormReset(); this.sync(); return; }
     this._time = parseTime(this.getAttribute('value')) || defaultTime();
     this._invalidValue = !!this.getAttribute('value') && !parseTime(this.getAttribute('value'));
     this._typedDraft = null;
@@ -355,15 +361,20 @@ export class UITimePicker extends HTMLElement {
     this._defaultValue = this.getAttribute('value') || '';
     this.replaceChildren(this.popoverElement, this.hiddenValue);
     this.sync();
-    this._formResetCleanup = bindFormReset(this, () => {
-      this._typedDraft = null;
-      const parsed = parseTime(this._defaultValue);
-      this._invalidValue = !!this._defaultValue && !parsed;
-      this._time = parsed || defaultTime();
-      this.setAttribute('value', this._defaultValue);
-      this.sync();
-      emit(this, 'ui-reset', { value: this.value });
-    });
+    this.attachFormReset();
+  }
+  attachFormReset() {
+    this._formResetCleanup?.();
+    this._formResetCleanup = bindFormReset(this, () => this.formResetCallback());
+  }
+  formResetCallback() {
+    this._typedDraft = null;
+    const parsed = parseTime(this._defaultValue);
+    this._invalidValue = !!this._defaultValue && !parsed;
+    this._time = parsed || defaultTime();
+    this.setAttribute('value', this._defaultValue);
+    this.sync();
+    emit(this, 'ui-reset', { value: this.value });
   }
   disconnectedCallback() {
     this._formResetCleanup?.();
