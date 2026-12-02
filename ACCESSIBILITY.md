@@ -17,7 +17,7 @@ npm run test:visual
 npm run test:cross-browser
 ```
 
-- `tests/accessibility.mjs` checks the new toolbar, context menu, menubar, navigation menu, shortcut display, chart, calendar, and Kanban semantics and relationships.
+- `tests/accessibility.mjs` checks toolbar, context menu, menubar, navigation menu, shortcut display, chart, calendar, Kanban, authentication input labels, passkey action naming, verification-code grouping, and live status regions.
 - `tests/advanced-components.mjs`, `tests/v2-components.mjs`, and `tests/smoke.mjs` cover keyboard interaction, focus movement, disabled states, selection, event behavior, 50,000-item virtual-list windowing, large-tree limits, date range validity, editor selection/paste sanitization, and tour target removal.
 - `tests/visual-regression.mjs` checks representative dark and light showcase states. Visual snapshots do not establish accessible contrast or screen-reader output.
 - `tests/cross-browser.mjs` exercises representative component interactions in Chromium, Firefox, and WebKit.
