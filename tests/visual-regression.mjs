@@ -44,6 +44,8 @@ try {
   const page = await browser.newPage({
     viewport: { width: 1440, height: 960 },
     deviceScaleFactor: 1,
+    isMobile: true,
+    hasTouch: true,
     reducedMotion: 'reduce'
   });
   page.on('pageerror', (error) => errors.push(error.stack || error.message));
@@ -312,6 +314,27 @@ try {
   await mobile.locator('#mobile-menu').click();
   await mobile.mouse.click(360, 400);
   assert.equal(await mobile.locator('#sidebar').evaluate((element) => element.classList.contains('is-open')), false, 'backdrop closes mobile navigation');
+
+  await mobile.setViewportSize({ width: 320, height: 640 });
+  const narrowLayout = await mobile.evaluate(() => ({
+    viewport: document.documentElement.clientWidth,
+    document: document.documentElement.scrollWidth,
+    stage: document.querySelector('#stage').getBoundingClientRect().width
+  }));
+  assert.ok(narrowLayout.document <= narrowLayout.viewport + 1, '320px layout has no horizontal overflow');
+  assert.equal(narrowLayout.stage, 320, 'the stage adapts to a 320px viewport');
+  const reducedTransition = await mobile.locator('#mobile-menu').evaluate((element) => getComputedStyle(element).transitionDuration);
+  assert.ok(Number.parseFloat(reducedTransition) <= 0.001, 'reduced-motion mode removes meaningful control transition duration');
+
+  const menuBounds = await mobile.locator('#mobile-menu').boundingBox();
+  await mobile.touchscreen.tap(menuBounds.x + menuBounds.width / 2, menuBounds.y + menuBounds.height / 2);
+  assert.equal(await mobile.locator('#sidebar').evaluate((element) => element.classList.contains('is-open')), true, 'touch opens navigation at a narrow viewport');
+  const backdropBounds = await mobile.locator('#mobile-overlay').boundingBox();
+  await mobile.touchscreen.tap(backdropBounds.x + backdropBounds.width / 2, backdropBounds.y + backdropBounds.height / 2);
+  assert.equal(await mobile.locator('#sidebar').evaluate((element) => element.classList.contains('is-open')), false, 'touch on the backdrop closes navigation');
+  await mobile.locator('#idx').evaluate((tree) => tree.select('ui-input'));
+  const narrowComponentWidth = await mobile.evaluate(() => document.documentElement.scrollWidth);
+  assert.ok(narrowComponentWidth <= 321, 'component preview has no overflow at 320px');
 
   assert.deepEqual(errors, [], 'no uncaught browser errors');
   console.log('Playwright visual checks passed. Screenshots saved to test-results/visual/.');
