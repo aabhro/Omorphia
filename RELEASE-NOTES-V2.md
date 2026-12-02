@@ -34,10 +34,10 @@ The full checklist is in [SECURITY-AUTHENTICATION.md](SECURITY-AUTHENTICATION.md
 
 ## Compatibility and migration
 
-V2 keeps the framework-free custom-element runtime and current design system. Compatibility changes and supported imports are documented in [MIGRATION-V2.md](MIGRATION-V2.md). The public API should not be treated as frozen until the release-candidate review and manual release gates have passed.
+V2 keeps the framework-free custom-element runtime and current design system. Compatibility changes and supported imports are documented in [MIGRATION-V2.md](MIGRATION-V2.md). The public API remains in release-candidate review until the API freeze, final diff/generated-output review, showcase and component-reference review, and tagged CDN/SRI verification are complete. Physical-device, assistive-technology, and consuming-backend verification belongs to downstream applications.
 
 ## Release gates
 
 This branch is not a stable v2 release. Do not use the version-pinned `v2.0.0-rc.1` CDN URL until the dedicated release workflow has created the tag and completed byte-for-byte CDN/SRI validation.
 
-Remaining manual gates are documented in [ACCESSIBILITY.md](ACCESSIBILITY.md), [LEGACY-API-AUDIT.md](LEGACY-API-AUDIT.md), [SECURITY-AUTHENTICATION.md](SECURITY-AUTHENTICATION.md), and [V2-ROADMAP.md](V2-ROADMAP.md).
+Remaining release preparation is tracked in [V2-ROADMAP.md](V2-ROADMAP.md). Repository automation checks accessibility structure, responsive layouts, reduced motion, and Chromium/Firefox/WebKit interactions. Downstream applications should separately validate their target assistive technologies, physical devices, and authentication backend.
