@@ -75,7 +75,7 @@ The initial copy component added approximately 0.2 kB of CSS and 3.0 kB of JavaS
 
 ## Phase 2: component coverage
 
-Current v2 branch inventory: 65 registered custom elements, including the completed navigation and data additions below. The three data display primitives (progress ring, sparkline, and stat card) are implemented and integrated. Remaining work focuses on existing components and release foundations, not expanding the component count.
+Current v2 branch inventory: 74 registered custom elements, including the completed navigation and data additions below. The three data display primitives (progress ring, sparkline, and stat card) are implemented and integrated. Remaining work focuses on existing components and release foundations, not expanding the component count.
 
 New components are proposals until their API and implementation pass review. Each item must be checked against existing elements first. Similar elements should be composed rather than duplicated.
 
@@ -193,7 +193,7 @@ These may be reconsidered after v2 based on real usage, but they are not v2 rele
 
 ## Phase 6: documentation and showcase
 
-- [x] Mechanically check the component catalog against source registrations, public tag declarations, and the 65-element inventory in the repository consistency suite. Full property/event API parity remains part of the broader public API audit.
+- [x] Mechanically check the component catalog against source registrations, public tag declarations, and the 74-element inventory in the repository consistency suite. Full property/event API parity remains part of the broader public API audit.
 - [ ] Provide a consistent page for each component: purpose, import, markup, properties, attributes, methods, events, slots, keyboard behavior, accessibility, themes, and examples.
 - [ ] Add examples for composition and real application patterns.
 - [ ] Improve filtering and navigation without turning the showcase into a separate product.
