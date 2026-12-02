@@ -1,4 +1,4 @@
-import { define, h, emit, uid } from '../core/index.js';
+import { bindFormReset, define, h, emit, uid } from '../core/index.js';
 
 const text = (value) => String(value ?? '');
 const clamp = (value, min, max) => Math.min(max, Math.max(min, Number.isFinite(Number(value)) ? Number(value) : min));
@@ -17,9 +17,10 @@ const isoDate = (value) => {
 export class UIDateRangePicker extends HTMLElement {
   static observedAttributes = ['start', 'end', 'min', 'max', 'name', 'label', 'locale', 'week-start', 'disabled', 'required', 'placement'];
   connectedCallback() {
-    if (this.startPicker) return;
+    if (this.startPicker) { this.attachFormReset(); this.sync(); return; }
     this._start = isoDate(this.getAttribute('start') || this._start);
     this._end = isoDate(this.getAttribute('end') || this._end);
+    this._defaultRange = { start: this._start, end: this._end };
     this.startPicker = h('ui-date-picker', { label: 'Start date', placeholder: 'Start date' });
     this.endPicker = h('ui-date-picker', { label: 'End date', placeholder: 'End date' });
     this.fields = h('div', { class: 'ui-date-range__fields' }, this.startPicker, h('span', { class: 'ui-date-range__separator', 'aria-hidden': 'true' }, 'to'), this.endPicker);
@@ -29,7 +30,21 @@ export class UIDateRangePicker extends HTMLElement {
     this.startPicker.addEventListener('ui-change', () => this.onEndpoint('start'));
     this.endPicker.addEventListener('ui-change', () => this.onEndpoint('end'));
     this.sync();
+    this.attachFormReset();
   }
+  attachFormReset() {
+    this._formResetCleanup?.();
+    this._formResetCleanup = bindFormReset(this, () => this.formResetCallback());
+  }
+  formResetCallback() {
+    this._start = this._defaultRange.start;
+    this._end = this._defaultRange.end;
+    if (this._start) this.setAttribute('start', this._start); else this.removeAttribute('start');
+    if (this._end) this.setAttribute('end', this._end); else this.removeAttribute('end');
+    this.sync();
+    emit(this, 'ui-reset', { value: this.value });
+  }
+  disconnectedCallback() { this._formResetCleanup?.(); this._formResetCleanup = null; }
   attributeChangedCallback(name) {
     if (!this.startPicker) return;
     if (name === 'start') this._start = isoDate(this.getAttribute('start'));
@@ -257,8 +272,9 @@ define('ui-virtual-list', UIVirtualList);
 export class UITagInput extends HTMLElement {
   static observedAttributes = ['name', 'placeholder', 'label', 'disabled', 'max-tags', 'allow-duplicates', 'required'];
   connectedCallback() {
-    if (this.input) return;
+    if (this.input) { this.attachFormReset(); this.sync(); return; }
     this._value = Array.isArray(this._value) ? this._value : [];
+    this._defaultValue = [...this._value];
     this.labelNode = h('span', { class: 'ui-tag-input__label', text: this.getAttribute('label') || '' });
     this.chips = h('div', { class: 'ui-tag-input__chips', role: 'list', 'aria-label': 'Selected tags' });
     this.input = h('input', { class: 'ui-tag-input__control', type: 'text', autocomplete: 'off', placeholder: this.getAttribute('placeholder') || 'Add a tag', 'aria-label': this.getAttribute('label') || 'Add a tag' });
@@ -277,7 +293,18 @@ export class UITagInput extends HTMLElement {
     this.field.addEventListener('click', (event) => { if (event.target === this.field || event.target === this.chips) this.input.focus(); });
     this.replaceChildren(this.labelNode, this.field, this.values);
     this.sync();
+    this.attachFormReset();
   }
+  attachFormReset() {
+    this._formResetCleanup?.();
+    this._formResetCleanup = bindFormReset(this, () => this.formResetCallback());
+  }
+  formResetCallback() {
+    this._value = [...this._defaultValue];
+    this.sync();
+    emit(this, 'ui-reset', { value: this.value });
+  }
+  disconnectedCallback() { this._formResetCleanup?.(); this._formResetCleanup = null; }
   attributeChangedCallback() { if (this.input) this.sync(); }
   get value() { return [...this._value]; }
   set value(value) {
