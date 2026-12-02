@@ -72,6 +72,7 @@ The v2 package defines these public JavaScript entry points:
 - `omorphia`: the complete ES module API. The browser condition selects the classic global bundle.
 - `omorphia/components/*`: one typed ES module per file in src/js/components. For example, `omorphia/components/button` or `omorphia/components/data-widgets`.
 - `omorphia/core/keyboard`: the keyboard shortcut helpers.
+- `omorphia/authentication`: optional browser-side authentication controls and helpers. It deliberately does not re-export the generic OTP input, which remains part of the main component API.
 - `omorphia/style`: the complete stylesheet.
 - `omorphia/css/*`: individual CSS modules.
 
@@ -81,6 +82,7 @@ Import examples:
 import { UIButton } from 'omorphia/components/button';
 import { UIChart, UICalendar, UIKanban } from 'omorphia/components/data-widgets';
 import { bindShortcut } from 'omorphia/core/keyboard';
+import { passkey, oauth, UIAuthPassword } from 'omorphia/authentication';
 import 'omorphia/style';
 import 'omorphia/css/nav-components';
 ```
