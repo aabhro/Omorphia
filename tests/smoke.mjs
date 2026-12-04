@@ -115,7 +115,7 @@ await t('AI component catalog matches registered elements and every agent entry 
   const componentFiles = readdirSync('src/js/components')
     .filter((file) => file.endsWith('.js'))
     .map((file) => 'src/js/components/' + file)
-    .concat('src/js/icons.js', 'src/js/authentication/inputs/password-input.js', 'src/js/authentication/inputs/email-input.js', 'src/js/authentication/inputs/username-input.js', 'src/js/authentication/controls.js');
+    .concat('src/js/icons.js', 'src/js/authentication/inputs/email-input.js', 'src/js/authentication/inputs/username-input.js', 'src/js/authentication/controls.js');
   const registered = new Set();
   for (const file of componentFiles) {
     const source = readFileSync(file, 'utf8');
