@@ -84,6 +84,11 @@ assert.match(dateCSS, /\.ui-date-trigger\{min-width:0\}/, 'date triggers can shr
 assert.match(dateCSS, /ui-date-picker>ui-popover\{display:block;width:100%\}/, 'date picker popover fills its responsive host');
 assert.match(dateCSS, /ui-select>ui-popover,ui-date-picker>ui-popover\{display:block;width:100%\}/, 'custom select and date picker popovers fill their hosts');
 assert.match(dateCSS, /\.ui-date-calendar,\.ui-time-panel\{/, 'date picker calendar styles are namespaced away from the standalone calendar widget');
+assert.match(dateCSS, /\.ui-date-calendar,\.ui-time-panel\{width:320px;max-width:calc\(100vw - 24px\);padding:14px/, 'date picker calendar has a roomier but viewport-safe surface');
+assert.match(dateCSS, /\.ui-calendar-weekdays\{display:grid;grid-template-columns:repeat\(7,minmax\(0,1fr\)\);gap:5px\}/, 'calendar weekday columns have comfortable separation');
+assert.match(dateCSS, /\.ui-calendar-week\{display:grid;grid-template-columns:repeat\(7,minmax\(0,1fr\)\);gap:5px\}/, 'calendar date columns have comfortable separation');
+assert.match(dateCSS, /\.ui-calendar-days\{display:flex;flex-direction:column;gap:5px\}/, 'calendar weeks have comfortable vertical separation');
+assert.match(dateCSS, /\.ui-calendar-day\{[^}]*min-height:36px/, 'calendar date targets retain a comfortable minimum size');
 const kanbanCSS = read('src/css/data-components.css');
 assert.match(kanbanCSS, /\.ui-kanban__column\{[^}]*background:transparent/, 'Kanban columns have transparent surfaces');
 assert.match(kanbanCSS, /\.ui-kanban__card\{[^}]*background:transparent/, 'Kanban cards have transparent surfaces');
