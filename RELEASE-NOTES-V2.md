@@ -5,7 +5,7 @@
 ## Highlights
 
 - 68 registered custom elements with matching catalog and global TypeScript tag declarations.
-- Four showcase elements were removed after usefulness review: `ui-auth-password`, `ui-auth-passkey`, `ui-chart`, and `ui-sparkline`. Password-strength and passkey helper APIs remain available.
+- The sign-up form showcase composition was also removed because it duplicated the lower-level controls and implied a complete account flow. Four custom elements were removed after usefulness review: `ui-auth-password`, `ui-auth-passkey`, `ui-chart`, and `ui-sparkline`. Password-strength and passkey helper APIs remain available.
 - Seven focused workflow additions: date-range picker, tag input, filter builder, syntax-highlighted code block, diff viewer, duration input, and activity feed. The virtual list and JSON viewer were removed after reviewing their practical value in the showcase.
 - Expanded data and workflow controls, including a bounded data table, large-tree visible-node budget, responsive split panel, guided tour, and nested command palette.
 - Optional authentication import at `omorphia/authentication`, alongside the complete package entry. The generic OTP input remains in the core component entry, avoiding a duplicate constructor in the optional auth module.
