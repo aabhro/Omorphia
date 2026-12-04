@@ -27,7 +27,7 @@ const documented = new Set(
   [...inventory.matchAll(/&lt;(ui-[a-z-]+)&gt;/g)].map((match) => match[1])
 );
 
-assert.equal(documented.size, 72, 'catalog declares the expected number of custom elements');
+assert.equal(documented.size, 68, 'catalog declares the expected number of custom elements');
 assert.deepEqual(
   [...documented].filter((name) => !registered.has(name)).sort(),
   [],
@@ -49,10 +49,10 @@ const readme = read('README.md');
 assert.ok(readme.includes(`version-${packageJson.version}-`), 'README version badge matches package.json');
 
 const agents = read('AGENTS.md');
-assert.ok(agents.includes('72 registered custom elements'), 'agent instructions match the component inventory');
+assert.ok(agents.includes('68 registered custom elements'), 'agent instructions match the component inventory');
 assert.ok(!agents.includes('47 registered custom elements'), 'stale component count is removed');
 const legacyAudit = read('LEGACY-API-AUDIT.md');
-assert.ok(legacyAudit.includes('72-element') && legacyAudit.includes('72 registered elements'), 'legacy API audit matches the current component inventory');
+assert.ok(legacyAudit.includes('68-element') && legacyAudit.includes('68 registered elements'), 'legacy API audit matches the current component inventory');
 assert.doesNotMatch(legacyAudit, /74-element|Virtual list|virtual-list/, 'legacy audit contains no retired component inventory');
 const migration = read('MIGRATION-V2.md');
 assert.ok(migration.includes('seven focused workflow elements'), 'migration guide matches the retained workflow component count');
@@ -66,6 +66,16 @@ assert.doesNotMatch(performance, /ui-virtual-list|ui-json-viewer/, 'performance 
 assert.doesNotMatch(source, /define\(\s*['"]ui-(?:json-viewer|virtual-list)['"]/, 'retired components are not registered');
 assert.doesNotMatch(read('src/js/index.js'), /UIJsonViewer|UIVirtualList/, 'retired components are not exported');
 assert.doesNotMatch(read('src/css/workflow-components.css'), /ui-json-viewer|ui-virtual-list/, 'retired component styles are removed');
+for (const retired of ['ui-auth-password', 'ui-auth-passkey', 'ui-chart', 'ui-sparkline']) {
+  assert.ok(!registered.has(retired), retired + ' is no longer registered');
+  assert.ok(!documented.has(retired), retired + ' is removed from the component catalog');
+  assert.ok(!declarations.includes(retired), retired + ' is removed from the public tag map');
+}
+for (const retiredClass of ['UIAuthPassword', 'UIAuthPasskey', 'UIChart', 'UISparkline']) {
+  assert.ok(!declarations.includes(retiredClass), retiredClass + ' is removed from public TypeScript declarations');
+}
+assert.doesNotMatch(read('showcase/component-browser.js'), /ui-auth-password|ui-auth-passkey|ui-chart|ui-sparkline|Sign-up form/, 'retired controls and the sign-up example are removed from the showcase');
+
 const workflowCSS = read('src/css/workflow-components.css');
 assert.match(workflowCSS, /ui-date-range__fields[^}]*grid-template-columns:minmax\(0,1fr\)/, 'date range endpoints use shrink-safe grid tracks');
 assert.match(workflowCSS, /ui-code-block__token--keyword/, 'code block syntax token styles are bundled');
