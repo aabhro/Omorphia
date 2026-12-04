@@ -2,7 +2,7 @@
   "name": "Omorphia",
   "version": "2.0.0-rc.1",
   "files": {
-    "omorphia.min.css": "sha384-/uiZfsbzh6Xq7P6DMN2WiXEMBxEf3xID31uiJPR88ND/3fvLzNeEwqbFPn6AkKNE",
+    "omorphia.min.css": "sha384-fi8ORNq3U3J6VxWFxRbbO2HlPcOR/gGiaI37+lGTIpSdJyHFfdYLHoR4JFZqTTIr",
     "omorphia.min.js": "sha384-zeqzXDI4ds5MwY3eBkw6dQimRiketmwPcnWfjxySyKcLhoZ8wVhSpgtC19KGMMGH",
     "omorphia.esm.min.js": "sha384-5UKc34qMXVZtSBYuegGwj1Fbh16sB0mCksxCRtXJpP7ixY7oN7G5xwZQqQH0pSwB"
   }
