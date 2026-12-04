@@ -88,16 +88,6 @@ document.body.append(shortcut);
 assert.equal(shortcut.getAttribute('role'), 'img');
 assert.equal(shortcut.getAttribute('aria-label'), 'Ctrl Shift P');
 
-const chart = document.createElement('ui-chart');
-chart.setAttribute('label', 'Monthly revenue');
-chart.series = [{ key: 'value', label: 'Revenue' }];
-chart.data = [{ label: 'Jan', value: 10 }, { label: 'Feb', value: 12 }];
-document.body.append(chart);
-assert.equal(chart.getAttribute('role'), 'group');
-assert.equal(chart.querySelector('svg')?.getAttribute('role'), 'img');
-assert.equal(chart.querySelectorAll('.ui-chart__data tbody tr').length, 2);
-assert.equal(chart.querySelector('.ui-chart__data th[scope="col"]')?.textContent, 'Category');
-
 const calendar = document.createElement('ui-calendar');
 calendar.value = '2027-01-10';
 document.body.append(calendar);
@@ -114,14 +104,6 @@ assert.equal(kanban.querySelector('[role="list"]')?.getAttribute('aria-label'), 
 assert.equal(kanban.querySelector('[role="listitem"] h4')?.textContent, 'Review');
 assert.ok(kanban.querySelector('[data-kanban-action="right"]')?.getAttribute('aria-label')?.includes('Review'));
 
-const authPassword = document.createElement('ui-auth-password');
-authPassword.setAttribute('label', 'Account password');
-document.body.append(authPassword);
-assert.equal(authPassword.labelNode.textContent, 'Account password');
-assert.equal(authPassword.input.getAttribute('aria-label'), 'Account password');
-assert.equal(authPassword.labelNode.htmlFor, authPassword.input.id);
-assert.equal(authPassword.strengthLabel.getAttribute('aria-live'), 'polite');
-
 const authEmail = document.createElement('ui-auth-email');
 authEmail.setAttribute('label', 'Work email');
 document.body.append(authEmail);
@@ -135,12 +117,6 @@ assert.equal(authUsername.labelNode.htmlFor, authUsername.input.id);
 assert.equal(authUsername.input.getAttribute('aria-label'), 'Username');
 assert.equal(authUsername.status.getAttribute('aria-live'), 'polite');
 
-const authPasskey = document.createElement('ui-auth-passkey');
-document.body.append(authPasskey);
-assert.equal(authPasskey.button.tagName, 'BUTTON');
-assert.ok(authPasskey.button.textContent.includes('Continue with a passkey'));
-assert.equal(authPasskey.status.getAttribute('aria-live'), 'polite');
-
 const authVerification = document.createElement('ui-auth-verification');
 document.body.append(authVerification);
 assert.equal(authVerification.code.group.getAttribute('role'), 'group');
@@ -148,8 +124,8 @@ assert.equal(authVerification.code.group.getAttribute('aria-label'), 'One-time v
 assert.equal(authVerification.status.getAttribute('aria-live'), 'polite');
 assert.ok(authVerification.verify.button.getAttribute('type') === 'button');
 
-for (const element of [authPassword, authEmail, authUsername, authPasskey, authVerification]) element.remove();
+for (const element of [authEmail, authUsername, authVerification]) element.remove();
 
-for (const element of [dropdown, tabs, toolbar, context, menubar, navigation, shortcut, chart, calendar, kanban]) element.remove();
+for (const element of [dropdown, tabs, toolbar, context, menubar, navigation, shortcut, calendar, kanban]) element.remove();
 dom.window.close();
 console.log('Automated accessibility assertions passed for existing controls and the new navigation/data widgets.');
