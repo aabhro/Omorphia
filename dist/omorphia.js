@@ -3942,7 +3942,7 @@ var Omorphia = (() => {
       this.valueLabel = h("span", { class: "ui-date-value" });
       this.trigger.append(h("ui-icon", { name: "calendar" }), this.valueLabel, h("ui-icon", { name: "chevron-down", class: "ui-date-chevron" }));
       this.popoverElement = h("ui-popover", { placement: this.getAttribute("placement") || "bottom-start" }, this.trigger);
-      this.calendar = h("div", { class: "ui-calendar", role: "dialog", "aria-label": "Choose a date" });
+      this.calendar = h("div", { class: "ui-date-calendar", role: "dialog", "aria-label": "Choose a date" });
       this.header = h("div", { class: "ui-calendar-head" });
       this.prev = h("button", { class: "ui-calendar-nav", type: "button", "aria-label": "Previous month" }, h("ui-icon", { name: "chevron-left" }));
       this.monthLabel = h("strong", { class: "ui-calendar-month" });
