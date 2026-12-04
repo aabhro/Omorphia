@@ -24,9 +24,9 @@ const test = async (name, fn) => {
   }
 };
 
-await test('registers and exports all nine focused additions', () => {
-  const classes = ['UIDateRangePicker','UIVirtualList','UITagInput','UIFilterBuilder','UIJsonViewer','UICodeBlock','UIDiffViewer','UIDurationInput','UIActivityFeed'];
-  const tags = ['ui-date-range-picker','ui-virtual-list','ui-tag-input','ui-filter-builder','ui-json-viewer','ui-code-block','ui-diff-viewer','ui-duration-input','ui-activity-feed'];
+await test('registers and exports the seven retained workflow additions', () => {
+  const classes = ['UIDateRangePicker','UITagInput','UIFilterBuilder','UICodeBlock','UIDiffViewer','UIDurationInput','UIActivityFeed'];
+  const tags = ['ui-date-range-picker','ui-tag-input','ui-filter-builder','ui-code-block','ui-diff-viewer','ui-duration-input','ui-activity-feed'];
   for (const name of classes) assert.equal(typeof O[name], 'function', name);
   for (const name of tags) assert.ok(w.customElements.get(name), name);
 });
@@ -182,22 +182,6 @@ await test('tag input restores its pre-connection value on form reset', async ()
   form.remove();
 });
 
-await test('virtual list renders a bounded window for large collections', () => {
-  const list = new O.UIVirtualList();
-  list.setAttribute('height', '320');
-  list.setAttribute('item-height', '32');
-  list.renderItem = (item) => { const span = d.createElement('span'); span.textContent = item.label; return span; };
-  list.items = Array.from({ length: 50000 }, (_, index) => ({ label: 'Row ' + index }));
-  mount(list);
-  assert.ok(list.layer.children.length <= 18, 'only visible items plus overscan are in the DOM');
-  assert.equal(list.scrollToIndex(40000), true);
-  assert.equal(list.layer.querySelector('[data-index="40000"]').textContent, 'Row 40000');
-  assert.equal(list.layer.querySelector('[data-index="40000"]').getAttribute('aria-posinset'), '40001');
-  assert.equal(list.select(40000), true);
-  assert.equal(list.selectedIndex, 40000);
-  list.remove();
-});
-
 await test('duration input restores its initial seconds value on form reset', async () => {
   const form = d.createElement('form');
   form.innerHTML = '<ui-duration-input name="duration" value="90"></ui-duration-input>';
@@ -255,52 +239,30 @@ await test('filter builder validates fields and emits structured changes', () =>
   assert.equal(builder.updateRule(0, { value: 'Active' }), true);
   builder.matchMode = 'any';
   assert.equal(builder.matchMode, 'any');
+  assert.equal(builder.querySelectorAll('ui-select').length, 3, 'match mode, field, and operator use Omorphia custom selects');
+  assert.equal(builder.querySelector('select'), null, 'the filter builder contains no native dropdowns');
+  assert.ok(builder.querySelector('ui-input.ui-filter-builder__value'), 'filter values use the Omorphia input');
   assert.equal(builder.removeRule(0), true);
   assert.throws(() => { builder.fields = [{ key: 'x' }, { key: 'x' }]; }, /unique/);
   builder.remove();
 });
 
-await test('JSON viewer bounds large objects and represents cycles safely', () => {
-  const cyclic = { name: 'payload' };
-  cyclic.self = cyclic;
-  const viewer = new O.UIJsonViewer();
-  viewer.value = { cyclic, items: Array.from({ length: 700 }, (_, index) => index) };
-  viewer.setAttribute('max-children', '200');
-  mount(viewer);
-  viewer.expandAll();
-  assert.ok(viewer.textContent.includes('[Circular]'));
-  assert.ok(viewer.textContent.includes('Additional items not rendered'));
-  assert.ok(viewer.querySelectorAll('.ui-json-viewer__node').length < 210);
-  viewer.collapseAll();
-  assert.equal(viewer.querySelectorAll('[aria-expanded="true"]').length, 0);
-  const branching = new O.UIJsonViewer();
-  branching.setAttribute('max-nodes', '120');
-  branching.value = Array.from({ length: 20 }, (_, parent) => ({
-    parent,
-    children: Array.from({ length: 20 }, (_, child) => ({ parent, child }))
-  }));
-  mount(branching);
-  branching.expandAll();
-  assert.ok(branching.querySelectorAll('.ui-json-viewer__node').length <= 120);
-  assert.ok(branching.textContent.includes('Node limit reached'));
-  branching.remove();
-  const empty = new O.UIJsonViewer();
-  empty.value = { object: {}, array: [] };
-  mount(empty);
-  assert.ok(empty.textContent.includes('{}'), 'empty objects render as JSON objects');
-  assert.ok(empty.textContent.includes('[]'), 'empty arrays render as JSON arrays');
-  empty.remove();
-  viewer.remove();
-});
-
 await test('code block escapes markup and delegates copy behavior', () => {
   const block = new O.UICodeBlock();
   block.setAttribute('line-numbers', '');
-  block.value = '<script>window.pwned=true</script>\nconst safe = 1;';
+  block.language = 'js';
+  block.value = 'const safe = "text"; // comment\nconst count = 42;';
   mount(block);
   assert.equal(block.code.querySelector('script'), null);
-  assert.ok(block.code.textContent.includes('<script>'));
+  assert.ok(block.code.querySelector('.ui-code-block__token--keyword'), 'JavaScript keywords are highlighted');
+  assert.ok(block.code.querySelector('.ui-code-block__token--string'), 'strings are highlighted');
+  assert.ok(block.code.querySelector('.ui-code-block__token--number'), 'numbers are highlighted');
+  assert.ok(block.code.querySelector('.ui-code-block__token--comment'), 'comments are highlighted');
   assert.equal(block.code.querySelectorAll('.ui-code-block__line').length, 2);
+  block.language = 'html';
+  block.value = '<section data-value="safe">Content</section>';
+  assert.ok(block.code.querySelector('.ui-code-block__token--tag'), 'HTML tags are highlighted as escaped text');
+  assert.equal(block.code.querySelector('section'), null, 'highlighting never creates executable markup');
   assert.equal(block.header.hidden, false);
   block.remove();
 });
