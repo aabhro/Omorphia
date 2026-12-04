@@ -39,17 +39,15 @@ For every task that creates or changes interface markup:
 
 ## 2. Actual custom elements
 
-**These 72 names are registered by the current source.** Do not add names to this list from memory.
+**These 68 names are registered by the current source.** Do not add names to this list from memory.
 
 | Exact element | Use it for | Implementation |
 | --- | --- | --- |
 | <code>&lt;ui-button&gt;</code> | Buttons and button states | [button.js](../src/js/components/button.js) |
 | <code>&lt;ui-copy-button&gt;</code> | Copy a configured value or another element's value/text | [copy-button.js](../src/js/components/copy-button.js) |
 | <code>&lt;ui-oauth-button&gt;</code> | Configurable OAuth provider sign-in action | [oauth.js](../src/js/components/oauth.js) |
-| <code>&lt;ui-auth-password&gt;</code> | Password strength, requirements, reveal and secure generation | [controls.js](../src/js/authentication/controls.js) |
 | <code>&lt;ui-auth-email&gt;</code> | Email validation and domain typo correction | [controls.js](../src/js/authentication/controls.js) |
 | <code>&lt;ui-auth-username&gt;</code> | Live username validation and optional availability checking | [controls.js](../src/js/authentication/controls.js) |
-| <code>&lt;ui-auth-passkey&gt;</code> | WebAuthn passkey registration and sign-in control | [controls.js](../src/js/authentication/controls.js) |
 | <code>&lt;ui-auth-verification&gt;</code> | OTP verification flow with submit and resend states | [controls.js](../src/js/authentication/controls.js) |
 | <code>&lt;ui-icon&gt;</code> | Lucide icons | [icons.js](../src/js/icons.js) |
 | <code>&lt;ui-tooltip&gt;</code> | Hover/focus tooltip | [tooltip.js](../src/js/components/tooltip.js) |
@@ -70,11 +68,9 @@ For every task that creates or changes interface markup:
 | <code>&lt;ui-menubar&gt;</code> | Application menu bar with keyboard navigation | [navigation.js](../src/js/components/navigation.js) |
 | <code>&lt;ui-navigation-menu&gt;</code> | Safe links and nested navigation groups | [navigation.js](../src/js/components/navigation.js) |
 | <code>&lt;ui-shortcut&gt;</code> | Platform-aware keyboard shortcut display | [navigation.js](../src/js/components/navigation.js) |
-| <code>&lt;ui-chart&gt;</code> | Accessible SVG line, area, and bar chart with tabular data | [data-widgets.js](../src/js/components/data-widgets.js) |
 | <code>&lt;ui-calendar&gt;</code> | Locale-aware date grid with bounds and keyboard navigation | [data-widgets.js](../src/js/components/data-widgets.js) |
 | <code>&lt;ui-kanban&gt;</code> | Keyboard- and drag-operable task board | [data-widgets.js](../src/js/components/data-widgets.js) |
 | <code>&lt;ui-progress-ring&gt;</code> | Accessible determinate progress indicator | [data-visualization.js](../src/js/components/data-visualization.js) |
-| <code>&lt;ui-sparkline&gt;</code> | Compact accessible trend line | [data-visualization.js](../src/js/components/data-visualization.js) |
 | <code>&lt;ui-stat-card&gt;</code> | Metric, context, and optional trend | [data-visualization.js](../src/js/components/data-visualization.js) |
 | <code>&lt;ui-data-table&gt;</code> | Sortable, filterable, paginated data table | [advanced-data.js](../src/js/components/advanced-data.js) |
 | <code>&lt;ui-tree-view&gt;</code> | Expandable, selectable hierarchy with drag/drop | [advanced-data.js](../src/js/components/advanced-data.js) |
@@ -112,7 +108,7 @@ For every task that creates or changes interface markup:
 | <code>&lt;ui-drawer&gt;</code> | Off-canvas drawer/sheet | [drawer.js](../src/js/components/drawer.js) |
 | <code>&lt;ui-accordion&gt;</code> + <code>&lt;ui-accordion-item&gt;</code> | Animated disclosure sections | [accordion.js](../src/js/components/accordion.js) |
 
-There are 72 registered element names in this inventory. The authentication OTP entry point re-exports the existing `ui-otp-input` element rather than registering a duplicate. `ui-command` is a declarative child of `ui-command-palette`; `ui-option` is an option definition consumed by `ui-select`. They are registered custom elements, not standalone controls.
+There are 68 registered element names in this inventory. The former `ui-auth-password`, `ui-auth-passkey`, `ui-chart`, and `ui-sparkline` wrappers were removed after the final usefulness review. Password-strength assessment and the independent passkey API remain available without those custom elements. The authentication OTP entry point re-exports the existing `ui-otp-input` element rather than registering a duplicate. `ui-command` is a declarative child of `ui-command-palette`; `ui-option` is an option definition consumed by `ui-select`. They are registered custom elements, not standalone controls.
 
 ### Date ranges, collections, filters, and developer tools
 
