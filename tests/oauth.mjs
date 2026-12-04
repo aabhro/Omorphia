@@ -95,8 +95,83 @@ assert.equal(callback.codeVerifier.length, 64);
 assert.equal(O.oauth.consumeCallback(callbackUrl).error, 'invalid_state');
 assert.equal(O.oauth.consumeCallback('https://app.example.test/'), null);
 
+// Stored OAuth state is untrusted input. Malformed and future-dated records are rejected and consumed.
+for (const corrupt of [
+  (record) => { record.createdAt = 'yesterday'; },
+  (record) => { record.createdAt = Date.now() + 60_000; },
+  (record) => { record.codeVerifier = 'short'; },
+  (record) => { record.redirectUri = 'https://other.example.test/callback'; },
+  (record) => { record.nonce = 'short'; },
+  (record) => { record.issuer = 'javascript:alert(1)'; },
+  (record) => { record.provider = '../unexpected'; }
+]) {
+  const malformedRequest = await O.oauth.buildAuthorizationUrl('discord');
+  const storageKey = 'omorphia:oauth:' + malformedRequest.state;
+  const record = JSON.parse(w.sessionStorage.getItem(storageKey));
+  corrupt(record);
+  w.sessionStorage.setItem(storageKey, JSON.stringify(record));
+  const malformedResult = O.oauth.consumeCallback(
+    'https://app.example.test/auth/callback?code=bad&state=' + encodeURIComponent(malformedRequest.state)
+  );
+  assert.equal(malformedResult.error, 'invalid_state');
+  assert.equal(w.sessionStorage.getItem(storageKey), null, 'malformed state is consumed exactly once');
+  assert.equal(
+    O.oauth.consumeCallback('https://app.example.test/auth/callback?code=bad&state=' + encodeURIComponent(malformedRequest.state)).error,
+    'invalid_state'
+  );
+}
+
+const expiredRequest = await O.oauth.buildAuthorizationUrl('discord');
+const expiredKey = 'omorphia:oauth:' + expiredRequest.state;
+const expiredRecord = JSON.parse(w.sessionStorage.getItem(expiredKey));
+expiredRecord.createdAt = Date.now() - (10 * 60 * 1000) - 1;
+w.sessionStorage.setItem(expiredKey, JSON.stringify(expiredRecord));
+assert.equal(
+  O.oauth.consumeCallback('https://app.example.test/auth/callback?code=old&state=' + encodeURIComponent(expiredRequest.state)).error,
+  'expired_state'
+);
+assert.equal(w.sessionStorage.getItem(expiredKey), null, 'expired state is consumed exactly once');
+assert.equal(
+  O.oauth.consumeCallback('https://app.example.test/auth/callback?code=old&state=' + encodeURIComponent(expiredRequest.state)).error,
+  'invalid_state'
+);
+
+// Provider denial, duplicate response fields, issuer binding, and nonce storage are single-use.
+const deniedRequest = await O.oauth.buildAuthorizationUrl('discord');
+const denied = O.oauth.consumeCallback(
+  'https://app.example.test/auth/callback?error=access_denied&error_description=User%20cancelled&state=' + encodeURIComponent(deniedRequest.state)
+);
+assert.equal(denied.error, 'access_denied');
+assert.equal(denied.errorDescription, 'User cancelled');
+assert.equal(w.sessionStorage.getItem('omorphia:oauth:' + deniedRequest.state), null);
+
+const duplicateRequest = await O.oauth.buildAuthorizationUrl('discord');
+const duplicate = O.oauth.consumeCallback(
+  'https://app.example.test/auth/callback?code=one&code=two&state=' + encodeURIComponent(duplicateRequest.state)
+);
+assert.equal(duplicate.error, 'duplicate_parameter');
+assert.equal(w.sessionStorage.getItem('omorphia:oauth:' + duplicateRequest.state), null);
+
+const mismatchRequest = await O.oauth.buildAuthorizationUrl('discord', { issuer: 'https://issuer.example.test' });
+const mismatch = O.oauth.consumeCallback(
+  'https://app.example.test/auth/callback?code=wrong-issuer&state=' +
+  encodeURIComponent(mismatchRequest.state) + '&iss=https%3A%2F%2Fevil.example.test'
+);
+assert.equal(mismatch.error, 'issuer_mismatch');
+assert.equal(mismatch.issuer, 'https://evil.example.test');
+assert.equal(w.sessionStorage.getItem('omorphia:oauth:' + mismatchRequest.state), null);
+
+const nonceProbe = await O.oauth.buildAuthorizationUrl('discord', { scope: 'openid profile' });
+const nonceValue = new URL(nonceProbe.url).searchParams.get('nonce');
+assert.ok(nonceValue && nonceValue.length >= 16, 'OpenID requests receive a random nonce');
+
 // Callback URLs are cleaned after a same-tab state check, then delivered to the app backend.
-const requestForExchange = await O.oauth.buildAuthorizationUrl('discord');
+const requestForExchange = await O.oauth.buildAuthorizationUrl('discord', {
+  issuer: 'https://issuer.example.test',
+  scope: 'openid profile'
+});
+const exchangeNonce = new URL(requestForExchange.url).searchParams.get('nonce');
+assert.equal(requestForExchange.issuer, 'https://issuer.example.test');
 let postedExchange = null;
 w.fetch = async (url, options) => {
   postedExchange = { url, options };
@@ -107,7 +182,8 @@ w.fetch = async (url, options) => {
   };
 };
 const exchanged = await O.oauth.exchangeCallback(
-  'https://app.example.test/auth/callback?code=second-code&state=' + encodeURIComponent(requestForExchange.state)
+  'https://app.example.test/auth/callback?code=second-code&state=' + encodeURIComponent(requestForExchange.state) +
+  '&iss=https%3A%2F%2Fissuer.example.test'
 );
 assert.equal(postedExchange.url, 'https://app.example.test/api/auth/exchange');
 assert.equal(postedExchange.options.method, 'POST');
@@ -116,6 +192,9 @@ const postedBody = JSON.parse(postedExchange.options.body);
 assert.equal(postedBody.code, 'second-code');
 assert.equal(postedBody.provider, 'discord');
 assert.equal(postedBody.codeVerifier.length, 64);
+assert.equal(postedBody.nonce, exchangeNonce);
+assert.equal(postedBody.issuer, 'https://issuer.example.test');
+assert.equal(exchanged.issuer, 'https://issuer.example.test');
 assert.equal(exchanged.session.authenticated, true);
 
 const requestForCleanup = await O.oauth.buildAuthorizationUrl('discord');

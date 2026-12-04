@@ -1,0 +1,1 @@
+export { UICopyButton } from '../index';

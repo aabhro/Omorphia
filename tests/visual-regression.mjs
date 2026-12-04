@@ -44,9 +44,11 @@ try {
   const page = await browser.newPage({
     viewport: { width: 1440, height: 960 },
     deviceScaleFactor: 1,
+    isMobile: true,
+    hasTouch: true,
     reducedMotion: 'reduce'
   });
-  page.on('pageerror', (error) => errors.push(error.message));
+  page.on('pageerror', (error) => errors.push(error.stack || error.message));
 
   await page.goto('http://127.0.0.1:' + address.port + '/index.html', { waitUntil: 'domcontentloaded' });
   await page.waitForSelector('.landing');
@@ -87,6 +89,96 @@ try {
   assert.equal(await page.locator('.component-page h1').innerText(), 'ui-input');
   assert.ok(await page.locator('.component-page ui-input').isVisible());
   await page.screenshot({ path: resolve(output, 'component-preview-dark.png'), fullPage: true, animations: 'disabled' });
+
+  await page.locator('#idx').evaluate((tree) => tree.select('ui-copy-button'));
+  const copyButton = page.locator('.component-page ui-copy-button');
+  await copyButton.waitFor({ state: 'visible' });
+  const copyDark = await copyButton.evaluate((element) => {
+    const button = element.button;
+    return {
+      display: getComputedStyle(element).display,
+      parentDisplay: getComputedStyle(element.parentElement).display,
+      background: getComputedStyle(button).backgroundColor,
+      color: getComputedStyle(button).color,
+      variant: button.classList.contains('ui-btn--subtle'),
+      label: button.textContent.trim(),
+      live: element.status.getAttribute('aria-live')
+    };
+  });
+  assert.ok(['flex', 'inline-flex'].includes(copyDark.display), 'copy action keeps a flex-based control layout');
+  assert.equal(copyDark.parentDisplay, 'flex', 'copy action participates in the showcase flex stage');
+  assert.equal(copyDark.background, 'rgba(0, 0, 0, 0)', 'copy action keeps the transparent Omorphia button surface');
+  assert.equal(copyDark.variant, true, 'copy action uses the existing subtle button variant');
+  assert.equal(copyDark.label, 'Copy install command');
+  assert.equal(copyDark.live, 'polite', 'copy feedback has a polite live region');
+  await page.screenshot({ path: resolve(output, 'copy-button-dark.png'), fullPage: true, animations: 'disabled' });
+
+  await page.locator('#idx').evaluate((tree) => tree.select('ui-progress-ring'));
+  const progress = page.locator('.component-page ui-progress-ring');
+  await progress.waitFor({ state: 'visible' });
+  assert.equal(await progress.getAttribute('role'), 'progressbar');
+  assert.ok(['flex', 'inline-flex'].includes(await progress.evaluate((element) => getComputedStyle(element).display)), 'progress ring keeps a flex-based layout');
+  assert.ok(await progress.locator('.ui-progress-ring__track').evaluate((element) => getComputedStyle(element).backgroundImage.includes('conic-gradient')));
+  await page.screenshot({ path: resolve(output, 'progress-ring-dark.png'), fullPage: true, animations: 'disabled' });
+
+  await page.locator('#idx').evaluate((tree) => tree.select('ui-sparkline'));
+  const sparkline = page.locator('.component-page ui-sparkline');
+  assert.ok((await sparkline.locator('polyline').getAttribute('points')).split(' ').length >= 5);
+  await page.screenshot({ path: resolve(output, 'sparkline-dark.png'), fullPage: true, animations: 'disabled' });
+
+  await page.locator('#idx').evaluate((tree) => tree.select('ui-stat-card'));
+  assert.ok(await page.locator('.component-page .ui-stat-card__value').isVisible());
+  assert.equal(await page.locator('.component-page ui-stat-card').evaluate((element) => getComputedStyle(element).display), 'flex');
+  await page.screenshot({ path: resolve(output, 'stat-card-dark.png'), fullPage: true, animations: 'disabled' });
+
+  await page.locator('#idx').evaluate((tree) => tree.select('ui-breadcrumbs'));
+  assert.equal(await page.locator('.component-page ui-breadcrumbs [aria-current="page"]').count(), 1);
+  await page.screenshot({ path: resolve(output, 'breadcrumbs-dark.png'), fullPage: true, animations: 'disabled' });
+
+
+  await page.locator('#idx').evaluate((tree) => tree.select('ui-toolbar'));
+  assert.equal(await page.locator('.component-page ui-toolbar').getAttribute('role'), 'toolbar');
+  await page.screenshot({ path: resolve(output, 'toolbar-dark.png'), fullPage: true, animations: 'disabled' });
+
+  await page.locator('#idx').evaluate((tree) => tree.select('ui-context-menu'));
+  const contextMenu = page.locator('.component-page ui-context-menu');
+  await contextMenu.evaluate((element) => element.openAt(360, 280, document.querySelector('#context-target')));
+  await page.waitForFunction(() => document.querySelector('.component-page ui-context-menu')?.open === true);
+  const contextSurface = await contextMenu.evaluate((element) => ({
+    background: getComputedStyle(element.panel).backgroundColor,
+    borderWidth: getComputedStyle(element.panel).borderWidth
+  }));
+  assert.equal(contextSurface.background, 'rgb(10, 10, 10)', 'context menu uses the opaque dark overlay token');
+  assert.equal(contextSurface.borderWidth, '0px', 'context menu has no visible border');
+  await page.screenshot({ path: resolve(output, 'context-menu-dark.png'), fullPage: true, animations: 'disabled' });
+  await contextMenu.evaluate((element) => element.hide());
+
+  await page.locator('#idx').evaluate((tree) => tree.select('ui-menubar'));
+  assert.equal(await page.locator('.component-page ui-menubar').getAttribute('role'), 'menubar');
+  await page.screenshot({ path: resolve(output, 'menubar-dark.png'), fullPage: true, animations: 'disabled' });
+
+  await page.locator('#idx').evaluate((tree) => tree.select('ui-navigation-menu'));
+  assert.equal(await page.locator('.component-page ui-navigation-menu nav a[href]').count(), 4);
+  await page.screenshot({ path: resolve(output, 'navigation-menu-dark.png'), fullPage: true, animations: 'disabled' });
+
+  await page.locator('#idx').evaluate((tree) => tree.select('ui-shortcut'));
+  assert.equal(await page.locator('.component-page ui-shortcut kbd').count(), 3);
+  await page.screenshot({ path: resolve(output, 'shortcut-dark.png'), fullPage: true, animations: 'disabled' });
+
+  await page.locator('#idx').evaluate((tree) => tree.select('ui-chart'));
+  assert.ok(await page.locator('.component-page ui-chart svg').isVisible());
+  assert.equal(await page.locator('.component-page ui-chart table tbody tr').count(), 7);
+  await page.screenshot({ path: resolve(output, 'chart-dark.png'), fullPage: true, animations: 'disabled' });
+
+  await page.locator('#idx').evaluate((tree) => tree.select('ui-calendar'));
+  assert.equal(await page.locator('.component-page ui-calendar [role="gridcell"]').count(), 42);
+  assert.equal(await page.locator('.component-page ui-calendar [data-date][tabindex="0"]').count(), 1);
+  await page.screenshot({ path: resolve(output, 'calendar-dark.png'), fullPage: true, animations: 'disabled' });
+
+  await page.locator('#idx').evaluate((tree) => tree.select('ui-kanban'));
+  assert.equal(await page.locator('.component-page ui-kanban .ui-kanban__column').count(), 3);
+  assert.equal(await page.locator('.component-page ui-kanban [data-card-id]').count(), 4);
+  await page.screenshot({ path: resolve(output, 'kanban-dark.png'), fullPage: true, animations: 'disabled' });
 
   await page.locator('#idx').evaluate((tree) => tree.select('ui-oauth-button'));
   await page.waitForFunction(() => document.querySelector('.component-page ui-oauth-button .ui-btn-label'));
@@ -147,14 +239,56 @@ try {
 
   await page.locator('ui-button[icon="sun"]').first().click();
   await page.waitForFunction(() => document.documentElement.getAttribute('data-ui-theme') === 'light');
+  await page.mouse.move(900, 700);
+  await page.waitForTimeout(180);
   await page.screenshot({ path: resolve(output, 'browser-light.png'), fullPage: true, animations: 'disabled' });
 
-  const mobile = await browser.newPage({
+  await page.locator('#idx').evaluate((tree) => tree.select('ui-copy-button'));
+  const copyLight = await page.locator('.component-page ui-copy-button').evaluate((element) => ({
+    color: getComputedStyle(element.button).color,
+    background: getComputedStyle(element.button).backgroundColor
+  }));
+  assert.notEqual(copyLight.color, copyDark.color, 'copy button text adapts to the light theme');
+  assert.equal(copyLight.background, 'rgba(0, 0, 0, 0)', 'copy button remains transparent in the light theme');
+  await page.screenshot({ path: resolve(output, 'copy-button-light.png'), fullPage: true, animations: 'disabled' });
+
+  await page.locator('#idx').evaluate((tree) => tree.select('ui-progress-ring'));
+  const progressLight = await page.locator('.component-page ui-progress-ring').evaluate((element) => ({
+    text: getComputedStyle(element).color,
+    track: getComputedStyle(element.querySelector('.ui-progress-ring__track')).backgroundImage
+  }));
+  assert.notEqual(progressLight.text, copyDark.color, 'progress ring adapts its foreground to the light theme');
+  assert.ok(progressLight.track.includes('conic-gradient'), 'progress ring retains its theme-aware track in light mode');
+  await page.screenshot({ path: resolve(output, 'progress-ring-light.png'), fullPage: true, animations: 'disabled' });
+
+  await page.locator('#idx').evaluate((tree) => tree.select('ui-breadcrumbs'));
+  await page.screenshot({ path: resolve(output, 'breadcrumbs-light.png'), fullPage: true, animations: 'disabled' });
+
+
+  await page.locator('#idx').evaluate((tree) => tree.select('ui-chart'));
+  const lightChart = await page.locator('.component-page ui-chart .ui-chart__line').first().evaluate((element) => getComputedStyle(element).stroke);
+  assert.notEqual(lightChart, 'none', 'chart line remains visible in the light theme');
+  await page.screenshot({ path: resolve(output, 'chart-light.png'), fullPage: true, animations: 'disabled' });
+
+  await page.locator('#idx').evaluate((tree) => tree.select('ui-calendar'));
+  const lightCalendar = await page.locator('.component-page ui-calendar .ui-calendar__day.is-selected').evaluate((element) => getComputedStyle(element).backgroundColor);
+  assert.notEqual(lightCalendar, 'rgba(0, 0, 0, 0)', 'calendar selection has a visible theme-aware surface');
+  await page.screenshot({ path: resolve(output, 'calendar-light.png'), fullPage: true, animations: 'disabled' });
+
+  await page.locator('#idx').evaluate((tree) => tree.select('ui-kanban'));
+  const kanbanSurface = await page.locator('.component-page .ui-kanban__column').first().evaluate((element) => getComputedStyle(element).backgroundColor);
+  assert.notEqual(kanbanSurface, 'rgba(0, 0, 0, 0)', 'Kanban columns use a theme surface');
+  await page.screenshot({ path: resolve(output, 'kanban-light.png'), fullPage: true, animations: 'disabled' });
+
+  const mobileContext = await browser.newContext({
     viewport: { width: 390, height: 844 },
     deviceScaleFactor: 1,
+    isMobile: true,
+    hasTouch: true,
     reducedMotion: 'reduce'
   });
-  mobile.on('pageerror', (error) => errors.push(error.message));
+  const mobile = await mobileContext.newPage();
+  mobile.on('pageerror', (error) => errors.push(error.stack || error.message));
   await mobile.goto('http://127.0.0.1:' + address.port + '/index.html', { waitUntil: 'domcontentloaded' });
   await mobile.waitForSelector('.landing');
   await mobile.waitForFunction(() => document.querySelector('#idx')?.data?.length >= 5);
@@ -183,6 +317,27 @@ try {
   await mobile.locator('#mobile-menu').click();
   await mobile.mouse.click(360, 400);
   assert.equal(await mobile.locator('#sidebar').evaluate((element) => element.classList.contains('is-open')), false, 'backdrop closes mobile navigation');
+
+  await mobile.setViewportSize({ width: 320, height: 640 });
+  const narrowLayout = await mobile.evaluate(() => ({
+    viewport: document.documentElement.clientWidth,
+    document: document.documentElement.scrollWidth,
+    stage: document.querySelector('#stage').getBoundingClientRect().width
+  }));
+  assert.ok(narrowLayout.document <= narrowLayout.viewport + 1, '320px layout has no horizontal overflow');
+  assert.equal(narrowLayout.stage, 320, 'the stage adapts to a 320px viewport');
+  const reducedTransition = await mobile.locator('#mobile-menu').evaluate((element) => getComputedStyle(element).transitionDuration);
+  assert.ok(Number.parseFloat(reducedTransition) <= 0.001, 'reduced-motion mode removes meaningful control transition duration');
+
+  const menuBounds = await mobile.locator('#mobile-menu').boundingBox();
+  await mobile.touchscreen.tap(menuBounds.x + menuBounds.width / 2, menuBounds.y + menuBounds.height / 2);
+  assert.equal(await mobile.locator('#sidebar').evaluate((element) => element.classList.contains('is-open')), true, 'touch opens navigation at a narrow viewport');
+  const backdropBounds = await mobile.locator('#mobile-overlay').boundingBox();
+  await mobile.touchscreen.tap(backdropBounds.x + backdropBounds.width / 2, backdropBounds.y + backdropBounds.height / 2);
+  assert.equal(await mobile.locator('#sidebar').evaluate((element) => element.classList.contains('is-open')), false, 'touch on the backdrop closes navigation');
+  await mobile.locator('#idx').evaluate((tree) => tree.select('ui-input'));
+  const narrowComponentWidth = await mobile.evaluate(() => document.documentElement.scrollWidth);
+  assert.ok(narrowComponentWidth <= 321, 'component preview has no overflow at 320px');
 
   assert.deepEqual(errors, [], 'no uncaught browser errors');
   console.log('Playwright visual checks passed. Screenshots saved to test-results/visual/.');

@@ -1,0 +1,68 @@
+# ui-tooltip
+
+**Purpose:** Hover/focus tooltip.
+
+**Source:** [`src/js/components/tooltip.js`](../../src/js/components/tooltip.js)  
+**Verified inventory:** [AI/COMPONENT-CATALOG.md](../../AI/COMPONENT-CATALOG.md)
+
+## Import
+
+```js
+import { UITooltip } from 'omorphia/components/tooltip';
+```
+
+The complete browser bundle also registers this element. Use version-pinned asset URLs for CDN delivery.
+
+## Markup
+
+```html
+<ui-tooltip></ui-tooltip>
+```
+
+## Properties and TypeScript
+
+```ts
+export class UITooltip extends HTMLElement {}
+```
+
+## Attributes
+
+`content`
+
+The source's `observedAttributes` list is authoritative. Additional JavaScript properties and methods are listed in the TypeScript declaration above.
+
+## Events
+
+No direct custom event emission was found in this class body.
+
+Shared component events bubble and are composed by default. Only vetoable actions opt into cancellation. Event detail is component-specific; inspect the source dispatch for its exact payload.
+
+## Slots
+
+No named slot is declared in this component class.
+
+## Keyboard behavior
+
+No component-specific key handler was found in this class body. Internal native controls retain their browser keyboard behavior.
+
+## Accessibility
+
+**Internal roles:** `tooltip`
+
+**ARIA attributes:** `aria-describedby`
+
+Use the component's documented labels and values. Keep its disabled, invalid, and focus states intact when composing it with other controls.
+
+## Themes and visual behavior
+
+The component uses Omorphia's semantic theme contract. It inherits `dark`, `light`, `auto`, and scoped theme tokens from its host. Floating surfaces stay opaque and have no visible exterior border. Control borders use the restrained theme-aware tokens.
+
+See [THEME-TOKENS.md](../../THEME-TOKENS.md) and the component stylesheet under [`src/css/`](../../src/css/).
+
+## Example
+
+```html
+<ui-tooltip></ui-tooltip>
+```
+
+For data-driven components, assign their documented JavaScript properties after registration. Do not infer unsupported attributes from this minimal example.

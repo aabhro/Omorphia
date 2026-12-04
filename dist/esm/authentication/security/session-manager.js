@@ -1,2 +1,2 @@
-/*! Omorphia v1.5.0 | MIT | https://github.com/aabhro/Omorphia */
-import{e as t}from"../../chunks/chunk-T6NJUVXX.js";import"../../chunks/chunk-KV424F3Z.js";var e=class{constructor({listUrl:r,revokeUrl:s,revokeOthersUrl:i,fetch:o,signal:h}={}){Object.assign(this,{listUrl:r,revokeUrl:s,revokeOthersUrl:i,fetch:o,signal:h})}list(r={}){return t(this.listUrl,r,this)}revoke(r){if(!r)throw new TypeError("A session ID is required.");return t(this.revokeUrl,{sessionId:r},this)}revokeOthers(r){return t(this.revokeOthersUrl,{except:r||null},this)}};export{e as SessionManager};
+/*! Omorphia v2.0.0-rc.1 | MIT | https://github.com/aabhro/Omorphia */
+import{a}from"../../chunks/chunk-FCBCUT3B.js";import"../../chunks/chunk-5FFKR6IA.js";import"../../chunks/chunk-HO6XSJHP.js";export{a as SessionManager};

@@ -1,2 +1,2 @@
-/*! Omorphia v1.5.0 | MIT | https://github.com/aabhro/Omorphia */
-import{e as t}from"../../chunks/chunk-T6NJUVXX.js";import"../../chunks/chunk-KV424F3Z.js";var e=class{constructor({listUrl:r,trustUrl:s,revokeUrl:i,fetch:o,signal:u}={}){Object.assign(this,{listUrl:r,trustUrl:s,revokeUrl:i,fetch:o,signal:u})}list(){return t(this.listUrl,{},this)}trust(r,s=!0){if(!r)throw new TypeError("A device ID is required.");return t(this.trustUrl,{deviceId:r,trusted:!!s},this)}revoke(r){if(!r)throw new TypeError("A device ID is required.");return t(this.revokeUrl,{deviceId:r},this)}};export{e as DeviceManager};
+/*! Omorphia v2.0.0-rc.1 | MIT | https://github.com/aabhro/Omorphia */
+import{a}from"../../chunks/chunk-OGF7PIYH.js";import"../../chunks/chunk-5FFKR6IA.js";import"../../chunks/chunk-HO6XSJHP.js";export{a as DeviceManager};

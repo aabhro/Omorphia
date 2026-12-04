@@ -13,8 +13,8 @@ const E = w.Omorphia, d = w.document; const tick = (ms = 0) => new Promise((r) =
 let passed = 0; const t = async (name, fn) => { await fn(); passed++; console.log('  ✓', name); };
 const mount = (html) => { const c = d.createElement('div'); c.innerHTML = html; d.body.append(c); return c; };
 
-await t('exports Omorphia API', () => { assert.ok(E.version); for (const k of ['toast', 'confirm', 'commands', 'icons', 'theme', 'config', 'UIInput', 'UITextarea', 'UICheckbox', 'UIRadio', 'UISwitch', 'UIRange', 'UIOption', 'UISelect', 'UIDatePicker', 'UITimePicker', 'UIDrawer', 'UIAccordion', 'UIAccordionItem', 'UIMenuItem', 'UIColorPicker', 'UIFileUpload', 'UICombobox', 'UIMultiSelect', 'UINumberInput', 'UIOtpInput', 'UIRichTextEditor', 'UIDataTable', 'UITreeView', 'UISplitPanel', 'UIStepper', 'UIStep', 'UITimeline', 'UITimelineItem', 'UIRating', 'UISkeleton', 'UIEmptyState', 'UITour', 'oauth', 'UIOAuthButton', 'UIAuthPassword', 'UIAuthEmail', 'UIAuthUsername', 'UIAuthPasskey', 'UIAuthVerification', 'UIAuthOtpInput', 'passkey', 'requestMagicLink', 'consumeMagicLink', 'createTotpSecret', 'totpUri', 'generateTotp', 'verifyTotp', 'generateRecoveryCodes', 'hashRecoveryCode', 'prepareRecoveryCodes', 'assessPasswordStrength', 'SessionManager', 'DeviceManager', 'LoginHistory', 'LoginFlow', 'SignupFlow', 'requestPasswordReset', 'confirmPasswordReset', 'sendVerificationEmail', 'verifyEmail', 'startAccountRecovery', 'completeAccountRecovery', 'verifySecondFactor', 'resendSecondFactor', 'disableSecondFactor']) assert.ok(E[k], k); });
-await t('registers every custom element once', () => { for (const n of ['ui-button', 'ui-icon', 'ui-tooltip', 'ui-modal', 'ui-popover', 'ui-dropdown', 'ui-tabs', 'ui-tab', 'ui-pagination', 'ui-command-palette', 'ui-command', 'ui-search', 'ui-sidebar', 'ui-sidebar-item', 'ui-input', 'ui-textarea', 'ui-checkbox', 'ui-radio', 'ui-switch', 'ui-range', 'ui-option', 'ui-select', 'ui-date-picker', 'ui-time-picker', 'ui-drawer', 'ui-accordion', 'ui-accordion-item', 'ui-menu-item', 'ui-color-picker', 'ui-file-upload', 'ui-combobox', 'ui-multi-select', 'ui-number-input', 'ui-otp-input', 'ui-rich-text-editor', 'ui-data-table', 'ui-tree-view', 'ui-split-panel', 'ui-stepper', 'ui-step', 'ui-timeline', 'ui-timeline-item', 'ui-rating', 'ui-skeleton', 'ui-empty-state', 'ui-tour', 'ui-oauth-button', 'ui-auth-password', 'ui-auth-email', 'ui-auth-username', 'ui-auth-passkey', 'ui-auth-verification']) assert.ok(w.customElements.get(n), n); });
+await t('exports Omorphia API', () => { assert.ok(E.version); for (const k of ['toast', 'confirm', 'commands', 'icons', 'theme', 'config', 'parseShortcut', 'formatShortcut', 'formatShortcutParts', 'matchesShortcut', 'bindShortcut', 'normalizeShortcutKey', 'UIToolbar', 'UIContextMenu', 'UIMenubar', 'UINavigationMenu', 'UIShortcut', 'UIChart', 'UICalendar', 'UIKanban', 'UIInput', 'UITextarea', 'UICheckbox', 'UIRadio', 'UISwitch', 'UIRange', 'UIOption', 'UISelect', 'UIDatePicker', 'UITimePicker', 'UIDrawer', 'UIAccordion', 'UIAccordionItem', 'UIMenuItem', 'UIColorPicker', 'UIFileUpload', 'UICombobox', 'UIMultiSelect', 'UINumberInput', 'UIOtpInput', 'UIRichTextEditor', 'UIDataTable', 'UITreeView', 'UISplitPanel', 'UIStepper', 'UIStep', 'UITimeline', 'UITimelineItem', 'UIRating', 'UISkeleton', 'UIEmptyState', 'UITour', 'oauth', 'UIOAuthButton', 'UIAuthPassword', 'UIAuthEmail', 'UIAuthUsername', 'UIAuthPasskey', 'UIAuthVerification', 'UIAuthOtpInput', 'passkey', 'requestMagicLink', 'consumeMagicLink', 'createTotpSecret', 'totpUri', 'generateTotp', 'verifyTotp', 'generateRecoveryCodes', 'hashRecoveryCode', 'prepareRecoveryCodes', 'assessPasswordStrength', 'SessionManager', 'DeviceManager', 'LoginHistory', 'LoginFlow', 'SignupFlow', 'requestPasswordReset', 'confirmPasswordReset', 'sendVerificationEmail', 'verifyEmail', 'startAccountRecovery', 'completeAccountRecovery', 'verifySecondFactor', 'resendSecondFactor', 'disableSecondFactor']) assert.ok(E[k], k); });
+await t('registers every custom element once', () => { for (const n of ['ui-toolbar', 'ui-context-menu', 'ui-menubar', 'ui-navigation-menu', 'ui-shortcut', 'ui-chart', 'ui-calendar', 'ui-kanban', 'ui-button', 'ui-icon', 'ui-tooltip', 'ui-modal', 'ui-popover', 'ui-dropdown', 'ui-tabs', 'ui-tab', 'ui-pagination', 'ui-command-palette', 'ui-command', 'ui-search', 'ui-sidebar', 'ui-sidebar-item', 'ui-input', 'ui-textarea', 'ui-checkbox', 'ui-radio', 'ui-switch', 'ui-range', 'ui-option', 'ui-select', 'ui-date-picker', 'ui-time-picker', 'ui-drawer', 'ui-accordion', 'ui-accordion-item', 'ui-menu-item', 'ui-color-picker', 'ui-file-upload', 'ui-combobox', 'ui-multi-select', 'ui-number-input', 'ui-otp-input', 'ui-rich-text-editor', 'ui-data-table', 'ui-tree-view', 'ui-split-panel', 'ui-stepper', 'ui-step', 'ui-timeline', 'ui-timeline-item', 'ui-rating', 'ui-skeleton', 'ui-empty-state', 'ui-tour', 'ui-oauth-button', 'ui-auth-password', 'ui-auth-email', 'ui-auth-username', 'ui-auth-passkey', 'ui-auth-verification']) assert.ok(w.customElements.get(n), n); });
 await t('Modernimal neutral theme and opaque overlay defaults', () => {
   const css = readFileSync('dist/omorphia.css', 'utf8');
   assert.match(css, /--ui-bg:\s*#0a0a0a/);
@@ -128,7 +128,7 @@ await t('AI component catalog matches registered elements and every agent entry 
   const inventory = catalog.slice(inventoryStart, inventoryEnd);
   const documented = new Set([...inventory.matchAll(/&lt;(ui-[a-z-]+)&gt;/g)].map((match) => match[1]));
   assert.deepEqual([...documented].sort(), [...registered].sort(), 'catalog lists exactly the elements registered by source');
-  assert.equal(registered.size, 52, 'expected current Omorphia custom-element count');
+  assert.equal(registered.size, 74, 'expected current Omorphia custom-element count');
   for (const falseTag of ['ui-card', 'ui-alert', 'ui-badge', 'ui-avatar', 'ui-progress', 'ui-collapsible']) {
     assert.ok(catalog.includes('<code>&lt;' + falseTag + '&gt;</code>'), falseTag + ' is explicitly identified as a non-element');
   }
@@ -213,6 +213,32 @@ await t('custom range supports keyboard input, bounds, and form values', () => {
   range.track.dispatchEvent(new w.KeyboardEvent('keydown', { key: 'ArrowUp', bubbles: true, cancelable: true }));
   assert.equal(range.value, 10, 'range value is clamped to its maximum');
 });
+await t('select preserves pre-connection values and resets with its owning form', async () => {
+  const form = d.createElement('form');
+  const select = d.createElement('ui-select');
+  select.setAttribute('name', 'region');
+  const alpha = d.createElement('ui-option');
+  alpha.setAttribute('value', 'alpha');
+  alpha.setAttribute('selected', '');
+  alpha.textContent = 'Alpha';
+  const beta = d.createElement('ui-option');
+  beta.setAttribute('value', 'beta');
+  beta.textContent = 'Beta';
+  select.append(alpha, beta);
+  select.value = 'beta';
+  form.append(select);
+  d.body.append(form);
+  assert.equal(select.value, 'beta', 'a value assigned before connection survives initialization');
+  select.value = 'alpha';
+  assert.equal(select.formFields.querySelector('input').value, 'alpha');
+  form.reset();
+  await Promise.resolve();
+  assert.equal(select.value, 'beta', 'reset restores the initial custom-select value');
+  assert.equal(select.formFields.querySelector('input').value, 'beta', 'the hidden form field is synchronized after reset');
+  assert.equal(select.trigger.disabled, false);
+  form.remove();
+});
+
 await t('custom select, multi-select, and combobox keep natural popup sizing and selection states', async () => {
   const c = mount('<ui-select id="region" name="region" value="sin" searchable placeholder="Choose region"><ui-option value="fra" description="Europe">Frankfurt</ui-option><ui-option value="iad">Virginia</ui-option><ui-option value="sin">Singapore</ui-option></ui-select><ui-select id="topics" name="topics" multiple value="a,b"><ui-option value="a">Alpha</ui-option><ui-option value="b">Beta</ui-option><ui-option value="c" description="A new topic">Gamma</ui-option></ui-select><ui-combobox id="combo" min-chars="1" placeholder="Search cities"></ui-combobox>');
   const single = c.querySelector('#region'), multi = c.querySelector('#topics'), combo = c.querySelector('#combo');
@@ -383,7 +409,10 @@ await t('custom time picker supports 12-hour mode and hidden form value', () => 
   picker.input.dispatchEvent(new w.Event('input', { bubbles: true }));
   assert.equal(picker.input.getAttribute('aria-invalid'), 'true');
   picker.input.dispatchEvent(new w.Event('change', { bubbles: true }));
-  assert.equal(picker.input.value, '3:45 PM', 'invalid text restores the last valid time on commit');
+  assert.equal(picker.input.value, '25:90', 'invalid text remains visible so the user can correct it');
+  assert.equal(picker.value, '', 'invalid drafts do not become a valid public value');
+  assert.equal(picker.hiddenValue.value, '', 'invalid drafts are excluded from submission');
+  assert.equal(picker.checkValidity(), false);
   picker.show();
   assert.equal(picker.open, true, 'time picker opens through its shared popover');
   assert.equal(picker.popoverElement.panel.hasAttribute('data-open'), true);
@@ -559,6 +588,39 @@ await t('command palette: open, filter+highlight, keyboard, callback, empty/no-r
   p.input.value = 'zzzz'; p.input.dispatchEvent(new w.Event('input')); assert.ok(p.list.textContent.includes('No results for “zzzz”'));
   p.input.value = 'cr'; p.input.dispatchEvent(new w.Event('input')); p.input.dispatchEvent(new w.KeyboardEvent('keydown', { key: 'Enter', bubbles: true })); assert.equal(ran, 1); assert.ok(!p.isOpen);
   p.setAttribute('hotkey', 'meta+k'); d.dispatchEvent(new w.KeyboardEvent('keydown', { key: 'k', metaKey: true, bubbles: true })); assert.ok(p.isOpen); p.removeAttribute('hotkey'); p.input.dispatchEvent(new w.KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true })); assert.equal(p.active, 1); p.close(); off();
+
+  const nestedOff = E.commands.register({
+    id: 'workspace',
+    label: 'Workspace',
+    children: [{ id: 'create-note', label: 'Create note', onSelect: () => ran++ }]
+  });
+  p.open();
+  p.input.value = 'Workspace';
+  p.input.dispatchEvent(new w.Event('input'));
+  p.input.dispatchEvent(new w.KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true }));
+  assert.equal(p._commandStack.length, 1, 'Enter opens the nested command group');
+  assert.equal(p.list.querySelector('.ui-option-label').textContent, 'Create note');
+  assert.equal(p.list.getAttribute('aria-label'), 'Workspace commands');
+  assert.match(p.status.textContent, /Workspace, 1 command/);
+  p.input.dispatchEvent(new w.KeyboardEvent('keydown', { key: 'ArrowLeft', bubbles: true, cancelable: true }));
+  assert.equal(p._commandStack.length, 0, 'ArrowLeft returns to the parent command list');
+  assert.equal(p.list.getAttribute('aria-label'), 'Commands');
+  p.input.value = 'Workspace';
+  p.input.dispatchEvent(new w.Event('input'));
+  p.input.dispatchEvent(new w.KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true }));
+  p.input.dispatchEvent(new w.KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true }));
+  assert.equal(ran, 2, 'a nested leaf command executes once');
+  assert.equal(p.isOpen, false, 'executing a nested leaf closes the palette');
+  nestedOff();
+
+  const original = { id: 'registry-reuse', label: 'Original registration' };
+  const replacement = { id: 'registry-reuse', label: 'Replacement registration' };
+  const releaseOriginal = E.commands.register(original);
+  const releaseReplacement = E.commands.register(replacement);
+  releaseOriginal();
+  assert.equal(E.commands.list().find(command => command.id === replacement.id), replacement, 'disposing an older registration cannot remove its replacement');
+  releaseReplacement();
+  assert.equal(E.commands.list().some(command => command.id === replacement.id), false, 'the active registration disposer still removes its own command');
 });
 await t('command palette shortcut parsing, routing, and lifecycle', () => {
   const host = mount('<ui-command-palette id="first" hotkey="mod+shift+k"></ui-command-palette><ui-command-palette id="second" hotkey="ctrl+shift+p"></ui-command-palette><ui-command-palette id="disabled" hotkey="none"></ui-command-palette>');
@@ -703,7 +765,7 @@ await t('page fade utility keeps its offsets and non-interactive behavior', () =
   assert.match(browser, /height:\s*100dvh/, 'the component browser fills the viewport');
   assert.match(browser, /grid-template-columns:\s*var\(--browser-sidebar\)/, 'the sidebar has a fixed width');
   const build = readFileSync('scripts/build.mjs', 'utf8');
-  assert.match(build, /'advanced', 'advanced-components', 'overlays'/);
+  assert.match(build, /'advanced', 'advanced-components', 'data-components', 'workflow-components', 'overlays'/);
 });
 await t('fullscreen browser respects reduced motion and keeps native scrolling', () => {
   const showcase = readFileSync('showcase/component-browser.css', 'utf8');

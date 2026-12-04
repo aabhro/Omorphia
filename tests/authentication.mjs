@@ -42,6 +42,22 @@ assert.equal(username.value, 'sample-user');
 assert.equal(username.status.dataset.state, 'success', 'username validates its format locally');
 username.value = 'bad username';
 assert.equal(username.status.dataset.state, 'error', 'username rejects invalid characters');
+username.setAttribute('availability-url', '/api/username/availability');
+const originalAvailabilityFetch = w.fetch;
+const availabilityRequests = [];
+w.fetch = async (_url, options) => new Promise((resolve) => availabilityRequests.push({ resolve, signal: options.signal }));
+username.value = 'same-username';
+clearTimeout(username.timer);
+const staleAvailability = username.checkAvailability();
+const currentAvailability = username.checkAvailability();
+assert.equal(availabilityRequests[0].signal.aborted, true, 'a newer username check cancels the prior request');
+availabilityRequests[1].resolve({ ok: true, json: async () => ({ available: true }) });
+await currentAvailability;
+assert.equal(username.status.textContent, 'Username is available.');
+availabilityRequests[0].resolve({ ok: true, json: async () => ({ available: false }) });
+await staleAvailability;
+assert.equal(username.status.textContent, 'Username is available.', 'a stale response for the same value cannot overwrite the latest result');
+w.fetch = originalAvailabilityFetch;
 const passkeyControl = w.document.createElement('ui-auth-passkey');
 w.document.body.append(passkeyControl);
 assert.equal(passkeyControl.button.disabled, true, 'passkey control disables itself when WebAuthn is unavailable');
@@ -72,6 +88,13 @@ const secret = 'GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ';
 assert.equal(await O.generateTotp(secret, { timestamp: 59000, digits: 8 }), '94287082');
 assert.equal(await O.verifyTotp(secret, '94287082', { timestamp: 59000, digits: 8, window: 0 }), true);
 assert.equal(await O.verifyTotp(secret, '000000', { timestamp: 59000, digits: 8, window: 0 }), false);
+assert.equal(await O.verifyTotp(secret, '9428708', { timestamp: 59000, digits: 8, window: 0 }), false, 'codes must match the configured digit count');
+assert.equal(await O.verifyTotp(secret, '94287082', { timestamp: 59000, digits: 8, window: 0 }), true);
+assert.equal(await O.verifyTotp(secret, '94287082', { timestamp: 59000, digits: 8, window: 11 }).catch(error => error?.name === 'RangeError'), true, 'the verification drift window is bounded');
+assert.equal(await O.generateTotp('invalid-secret', { timestamp: 59000 }).catch(error => error?.name === 'TypeError'), true, 'malformed secrets are rejected');
+assert.equal(await O.generateTotp(secret, { timestamp: -1 }).catch(error => error?.name === 'RangeError'), true, 'negative timestamps are rejected');
+assert.throws(() => O.createTotpSecret(2), /between 10 and 64 random bytes/);
+assert.throws(() => O.totpUri({ secret, account: 'person@example.test', digits: 5 }), /digits must be 6, 7, or 8/);
 const generated = O.createTotpSecret();
 assert.match(generated, /^[A-Z2-7]+$/);
 assert.match(O.totpUri({ secret: generated, account: 'person@example.test' }), /^otpauth:\/\/totp\//);
@@ -86,6 +109,184 @@ assert.ok(prepared.hashes.every(hash => /^[a-f0-9]{64}$/.test(hash)));
 assert.equal(await O.hashRecoveryCode(codes[0]), await O.hashRecoveryCode(codes[0].toLowerCase().replaceAll('-', '')));
 
 assert.equal(O.passkey.supported(), false);
+assert.equal(await O.passkey.isUserVerifyingPlatformAuthenticatorAvailable(), false);
+
+const webauthnBytes = (length, seed = 1) => Uint8Array.from({ length }, (_, index) => (seed + index) & 255);
+const toBase64url = (bytes) => w.btoa(String.fromCharCode(...bytes)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/g, '');
+const challenge = toBase64url(webauthnBytes(32, 11));
+const userId = toBase64url(webauthnBytes(24, 22));
+const credentialId = toBase64url(webauthnBytes(32, 33));
+const registrationOptions = {
+  challenge,
+  rp: { id: 'example.test', name: 'Example' },
+  user: { id: userId, name: 'person@example.test', displayName: 'Example User' },
+  pubKeyCredParams: [{ type: 'public-key', alg: -7 }, { type: 'public-key', alg: -257 }],
+  timeout: 60000,
+  attestation: 'none',
+  authenticatorSelection: { residentKey: 'preferred', userVerification: 'required' },
+  excludeCredentials: [{ type: 'public-key', id: credentialId, transports: ['internal', 'hybrid'] }]
+};
+const assertionOptions = {
+  challenge,
+  rpId: 'example.test',
+  timeout: 60000,
+  userVerification: 'preferred',
+  allowCredentials: [{ type: 'public-key', id: credentialId, transports: ['internal'] }]
+};
+const fakeCredential = (registration = true) => {
+  const response = registration ? {
+    clientDataJSON: webauthnBytes(18, 44).buffer,
+    attestationObject: webauthnBytes(64, 55).buffer,
+    getTransports: () => ['internal', 'hybrid']
+  } : {
+    clientDataJSON: webauthnBytes(18, 44).buffer,
+    authenticatorData: webauthnBytes(37, 55).buffer,
+    signature: webauthnBytes(64, 66).buffer,
+    userHandle: webauthnBytes(24, 77).buffer
+  };
+  return {
+    id: credentialId,
+    rawId: webauthnBytes(32, 33).buffer,
+    type: 'public-key',
+    authenticatorAttachment: 'platform',
+    response,
+    getClientExtensionResults: () => ({ credProps: { rk: true } })
+  };
+};
+let createOptions, getOptions;
+Object.defineProperty(w, 'PublicKeyCredential', {
+  configurable: true,
+  value: class PublicKeyCredential {
+    static async isUserVerifyingPlatformAuthenticatorAvailable() { return true; }
+  }
+});
+Object.defineProperty(w.navigator, 'credentials', {
+  configurable: true,
+  value: {
+    create: async ({ publicKey, signal }) => { createOptions = { publicKey, signal }; return fakeCredential(true); },
+    get: async ({ publicKey, signal }) => { getOptions = { publicKey, signal }; return fakeCredential(false); }
+  }
+});
+let passkeyRequests = [];
+const passkeyFetch = async (url, options) => {
+  passkeyRequests.push({ url, options });
+  const body = url.endsWith('/register/options') ? { publicKey: registrationOptions }
+    : url.endsWith('/authenticate/options') ? { publicKey: assertionOptions }
+    : { verified: true };
+  return { ok: true, status: 200, headers: { get: () => 'application/json' }, json: async () => body };
+};
+assert.equal(O.passkey.supported(), true);
+assert.equal(await O.passkey.isUserVerifyingPlatformAuthenticatorAvailable(), true);
+const registered = await O.passkey.register({ optionsUrl: '/register/options', verifyUrl: '/register/verify', fetch: passkeyFetch });
+assert.equal(registered.verified, true);
+assert.equal(createOptions.publicKey.challenge instanceof w.Uint8Array, true);
+assert.equal(createOptions.publicKey.user.id instanceof w.Uint8Array, true);
+assert.equal(createOptions.publicKey.user.id.byteLength, 24);
+assert.equal(createOptions.publicKey.excludeCredentials[0].id.byteLength, 32);
+const registrationBody = JSON.parse(passkeyRequests.at(-1).options.body);
+assert.equal(registrationBody.credential.response.attestationObject.length > 20, true);
+assert.deepEqual(registrationBody.credential.response.transports, ['internal', 'hybrid']);
+const authenticated = await O.passkey.authenticate({ optionsUrl: '/authenticate/options', verifyUrl: '/authenticate/verify', fetch: passkeyFetch });
+assert.equal(authenticated.verified, true);
+assert.equal(getOptions.publicKey.challenge.byteLength, 32);
+assert.equal(getOptions.publicKey.allowCredentials[0].id.byteLength, 32);
+const assertionBody = JSON.parse(passkeyRequests.at(-1).options.body);
+assert.ok(assertionBody.credential.response.authenticatorData);
+assert.ok(assertionBody.credential.response.signature);
+assert.equal(await O.passkey.register({
+  optionsUrl: '/register/options', verifyUrl: '/register/verify', fetch: async () => ({
+    ok: true, status: 200, headers: { get: () => 'application/json' },
+    json: async () => ({ publicKey: { ...registrationOptions, challenge: 'bad!' } })
+  })
+}).catch(error => error?.code === 'invalid_options'), true, 'invalid challenge encodings are rejected before browser invocation');
+assert.equal(await O.passkey.register({
+  optionsUrl: '/register/options', verifyUrl: '/register/verify', fetch: async () => ({
+    ok: true, status: 200, headers: { get: () => 'application/json' },
+    json: async () => ({ publicKey: { ...registrationOptions, rp: { id: 'other.test', name: 'Wrong RP' } } })
+  })
+}).catch(error => error?.code === 'invalid_options'), true, 'a relying-party ID outside the current host is rejected');
+assert.equal(await O.passkey.authenticate({
+  optionsUrl: '/authenticate/options', verifyUrl: '/authenticate/verify',
+  fetch: async () => ({
+    ok: true, status: 200, headers: { get: () => 'application/json' },
+    json: async () => ({ publicKey: { ...assertionOptions, allowCredentials: [{ type: 'public-key', id: credentialId, transports: ['invalid'] }] } })
+  })
+}).catch(error => error?.code === 'invalid_options'), true, 'unsupported credential transports are rejected');
+assert.equal(await O.passkey.register({ optionsUrl: '/register/options' }).catch(error => error?.name === 'TypeError'), true, 'a verification endpoint is mandatory');
+
+const originalCreate = w.navigator.credentials.create;
+const malformedCredential = fakeCredential(true);
+malformedCredential.id = 'different-credential-id';
+w.navigator.credentials.create = async () => malformedCredential;
+const requestCount = passkeyRequests.length;
+assert.equal(await O.passkey.register({
+  optionsUrl: '/register/options', verifyUrl: '/register/verify', fetch: passkeyFetch
+}).catch(error => error?.code === 'invalid_credential'), true, 'credential.id must match the canonical rawId');
+assert.equal(passkeyRequests.length, requestCount + 1, 'a mismatched credential never reaches the verification endpoint');
+w.navigator.credentials.create = originalCreate;
+
+let observedSignal = null;
+const abortController = new w.AbortController();
+const aborted = await O.passkey.register({
+  optionsUrl: '/register/options', verifyUrl: '/register/verify',
+  signal: abortController.signal,
+  fetch: async (_url, options) => {
+    observedSignal = options.signal;
+    throw new w.DOMException('Request aborted', 'AbortError');
+  }
+}).catch(error => error);
+assert.equal(observedSignal, abortController.signal, 'the injected fetch receives the caller AbortSignal');
+assert.equal(aborted?.name, 'AbortError', 'network cancellation is not converted into a success response');
+
+const originalControlFetch = w.fetch;
+const originalCredentialGet = w.navigator.credentials.get;
+let passkeyControlSignal = null;
+w.fetch = async () => ({
+  ok: true, status: 200,
+  headers: { get: () => 'application/json' },
+  json: async () => ({ publicKey: assertionOptions })
+});
+w.navigator.credentials.get = ({ signal }) => new Promise((_resolve, reject) => {
+  passkeyControlSignal = signal;
+  signal.addEventListener('abort', () => reject(new w.DOMException('Passkey control disconnected', 'AbortError')), { once: true });
+});
+const passkeyDisconnectControl = w.document.createElement('ui-auth-passkey');
+passkeyDisconnectControl.setAttribute('options-url', '/authenticate/options');
+passkeyDisconnectControl.setAttribute('verify-url', '/authenticate/verify');
+w.document.body.append(passkeyDisconnectControl);
+const passkeyControlRun = passkeyDisconnectControl.run();
+await new Promise((resolve) => setTimeout(resolve, 0));
+assert.ok(passkeyControlSignal, 'the passkey component forwards an abort signal to the browser ceremony');
+passkeyDisconnectControl.remove();
+await passkeyControlRun;
+assert.equal(passkeyControlSignal.aborted, true, 'disconnecting the passkey control cancels its ceremony');
+w.fetch = originalControlFetch;
+w.navigator.credentials.get = originalCredentialGet;
+
+const originalFetch = w.fetch;
+let verificationSignal = null;
+w.fetch = async (_url, options) => new Promise((_resolve, reject) => {
+  verificationSignal = options.signal;
+  options.signal.addEventListener('abort', () => reject(new w.DOMException('Verification control disconnected', 'AbortError')), { once: true });
+});
+const verificationControl = w.document.createElement('ui-auth-verification');
+verificationControl.setAttribute('challenge-id', 'demo-challenge');
+verificationControl.setAttribute('verify-url', '/api/2fa/verify');
+w.document.body.append(verificationControl);
+verificationControl.value = '123456';
+const verificationRun = verificationControl.submit();
+assert.ok(verificationSignal, 'the verification control forwards an abort signal');
+verificationControl.remove();
+await verificationRun;
+assert.equal(verificationSignal.aborted, true, 'disconnecting the verification control cancels its backend request');
+w.fetch = originalFetch;
+
+const offline = new TypeError('Network unavailable');
+assert.equal(await O.passkey.register({
+  optionsUrl: '/register/options', verifyUrl: '/register/verify',
+  fetch: async () => { throw offline; }
+}).catch(error => error), offline, 'network failures remain visible to the caller');
+
 assert.throws(() => O.requestMagicLink('invalid', { url: '/api/magic' }), /valid email/i);
 assert.throws(() => O.verifySecondFactor({ challengeId: 'x' }, { url: '/api/2fa' }), /verification code/i);
 
@@ -100,5 +301,31 @@ assert.equal(posted.options.method, 'POST');
 assert.equal(JSON.parse(posted.options.body).email, 'person@example.test');
 
 assert.doesNotThrow(() => O.assessPasswordStrength('x'));
+
+const defaultUsernameControl = w.document.createElement('ui-auth-username');
+w.document.body.append(defaultUsernameControl);
+defaultUsernameControl.value = 'long_username_123';
+assert.equal(defaultUsernameControl.checkValidity(), true, 'the default username maximum remains 24 when maxlength is omitted');
+defaultUsernameControl.remove();
+
+const usernameControl = w.document.createElement('ui-auth-username');
+usernameControl.setAttribute('minlength', '3');
+usernameControl.setAttribute('maxlength', '8');
+w.document.body.append(usernameControl);
+usernameControl.value = 'abc';
+assert.equal(usernameControl.checkValidity(), true, 'the configured minimum length is accepted');
+usernameControl.setAttribute('minlength', '4');
+assert.equal(usernameControl.checkValidity(), false, 'changing minlength revalidates the current value');
+assert.match(usernameControl.status.textContent, /4–8/, 'the username hint reflects the updated bounds');
+usernameControl.value = 'abcd';
+assert.equal(usernameControl.checkValidity(), true, 'the updated minimum is enforced');
+usernameControl.setAttribute('maxlength', '5');
+usernameControl.value = 'abcdef';
+assert.equal(usernameControl.checkValidity(), false, 'changing maxlength revalidates overlong values');
+assert.match(usernameControl.status.textContent, /4–5/, 'the username hint reflects both configured bounds');
+usernameControl.value = 'abcde';
+assert.equal(usernameControl.checkValidity(), true, 'a value within the configured bounds remains valid');
+usernameControl.remove();
+
 console.log('Authentication module checks passed.');
 dom.window.close();

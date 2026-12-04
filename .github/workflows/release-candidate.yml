@@ -1,0 +1,124 @@
+name: Prepare Omorphia v2 release candidate
+
+on:
+  push:
+    branches:
+      - v2.0.0-rc.1
+
+permissions:
+  contents: write
+
+jobs:
+  verify-and-tag:
+    if: github.ref == 'refs/heads/v2.0.0-rc.1' && github.actor != 'github-actions[bot]'
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: v2.0.0-rc.1
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - name: Build and run the complete package suite
+        run: npm test
+      - name: Install Playwright and TypeScript
+        run: |
+          npm install --no-save --package-lock=false playwright@1.56.1 typescript@5.9.3
+          npx playwright install --with-deps chromium firefox webkit
+      - name: Run browser, type, accessibility, performance, visual, and cross-browser checks
+        run: |
+          node tests/browser.mjs
+          npm run test:types
+          npm run test:a11y
+          npm run test:performance
+          npm run test:visual
+          npm run test:cross-browser
+      - name: Commit generated CDN distribution
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add dist
+          if ! git diff --cached --quiet; then
+            git commit -m "build(release): generate Omorphia v2.0.0-rc.1 distribution"
+            git push origin HEAD:refs/heads/v2.0.0-rc.1
+          fi
+      - name: Create or verify immutable RC tag
+        run: |
+          VERSION="$(node -p "require('./package.json').version")"
+          test "$VERSION" = "2.0.0-rc.1"
+          TAG="v$VERSION"
+          CURRENT_SHA="$(git rev-parse HEAD)"
+          if git ls-remote --exit-code --tags origin "refs/tags/$TAG" >/dev/null 2>&1; then
+            git fetch origin "refs/tags/$TAG:refs/tags/$TAG"
+            TAGGED_SHA="$(git rev-parse "$TAG^{commit}")"
+            if [ "$TAGGED_SHA" != "$CURRENT_SHA" ]; then
+              echo "$TAG exists at $TAGGED_SHA, not $CURRENT_SHA. Refusing to move the immutable tag."
+              exit 1
+            fi
+            echo "$TAG already points to the verified release commit."
+          else
+            git tag -a "$TAG" -m "Omorphia $TAG"
+            git push origin "refs/tags/$TAG"
+          fi
+      - name: Verify version-pinned jsDelivr assets and SRI
+        env:
+          CDN_BASE: https://cdn.jsdelivr.net/gh/aabhro/Omorphia@v2.0.0-rc.1/dist
+        run: |
+          set -euo pipefail
+          temp_dir="$(mktemp -d)"
+          echo "TMP_DIR=$temp_dir" >> "$GITHUB_ENV"
+          export TMP_DIR="$temp_dir"
+          assets=(
+            "omorphia.min.css"
+            "omorphia.min.js"
+            "omorphia.esm.min.js"
+            "sri.json"
+          )
+          # Validate every exported CSS module, ESM entry, and generated ESM chunk.
+          # This covers package wildcard exports and deep imports, not only representative files.
+          while IFS= read -r asset; do
+            assets+=("$asset")
+          done < <(
+            cd dist
+            find css esm -type f \( -name '*.min.css' -o -name '*.js' \) -print | sort
+          )
+          for asset in "${assets[@]}"; do
+            mkdir -p "$(dirname "$temp_dir/$asset")"
+            verified=0
+            for attempt in $(seq 1 18); do
+              if curl --fail --silent --show-error --location --max-time 40 \
+                "$CDN_BASE/$asset?check=${GITHUB_RUN_ID}-${attempt}" \
+                --output "$temp_dir/$asset"; then
+                if cmp --silent "dist/$asset" "$temp_dir/$asset"; then
+                  verified=1
+                  break
+                fi
+              fi
+              sleep 5
+            done
+            if [ "$verified" -ne 1 ]; then
+              echo "jsDelivr did not serve the exact tagged bytes for $asset."
+              exit 1
+            fi
+          done
+          node --input-type=module <<'NODE'
+          import { createHash } from 'node:crypto';
+          import { readFileSync } from 'node:fs';
+          import { join } from 'node:path';
+          const directory = process.env.TMP_DIR;
+          const manifest = JSON.parse(readFileSync('dist/sri.json', 'utf8'));
+          const pkg = JSON.parse(readFileSync('package.json', 'utf8'));
+          if (manifest.version !== pkg.version) throw new Error('SRI manifest version does not match package.json.');
+          for (const [file, expected] of Object.entries(manifest.files)) {
+            const actual = 'sha384-' + createHash('sha384').update(readFileSync(join(directory, file))).digest('base64');
+            if (actual !== expected) throw new Error('SRI verification failed for ' + file);
+          }
+          console.log('The tagged jsDelivr bundles match the release files and SRI manifest.');
+          NODE
+      - name: Summarize release candidate
+        run: |
+          echo "## Omorphia v2.0.0-rc.1" >> "$GITHUB_STEP_SUMMARY"
+          echo "Generated distribution, SRI manifest, and immutable tag created after all release checks passed." >> "$GITHUB_STEP_SUMMARY"

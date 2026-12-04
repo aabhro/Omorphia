@@ -27,7 +27,7 @@ export class UIButton extends HTMLElement {
       const value = this.getAttribute(name);
       value == null ? b.removeAttribute(name) : b.setAttribute(name, value);
     }
-    if (!hasText && !label) console.warn('[edgelit] Icon-only <ui-button> needs a label attribute for screen readers.', this);
+    if (!hasText && !label) console.warn('[omorphia] Icon-only <ui-button> needs a label attribute for screen readers.', this);
     const start = this.getAttribute('icon'), end = this.getAttribute('icon-end');
     b.replaceChildren(...[start && icon(start), hasText && this.labelEl, end && icon(end)].filter(Boolean));
   }

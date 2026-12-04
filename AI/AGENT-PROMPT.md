@@ -13,6 +13,10 @@ Copy the complete JSON below into your AI agent when starting a project. Do not 
       "url": "https://github.com/aabhro/Omorphia",
       "inspect_first": [
         "README.md",
+        "MIGRATION-V2.md",
+        "ACCESSIBILITY.md",
+        "THEME-TOKENS.md",
+        "PERFORMANCE.md",
         "AGENTS.md",
         "AI/AGENT-PROMPT.md",
         "AI/COMPONENT-CATALOG.md",
@@ -66,6 +70,18 @@ Copy the complete JSON below into your AI agent when starting a project. Do not 
     ],
     "preferred_custom_elements": [
       "ui-button",
+      "ui-breadcrumbs",
+      "ui-toolbar",
+      "ui-context-menu",
+      "ui-menubar",
+      "ui-navigation-menu",
+      "ui-shortcut",
+      "ui-chart",
+      "ui-calendar",
+      "ui-kanban",
+      "ui-progress-ring",
+      "ui-sparkline",
+      "ui-stat-card",
       "ui-input",
       "ui-textarea",
       "ui-select",
@@ -144,3 +160,8 @@ Copy the complete JSON below into your AI agent when starting a project. Do not 
   }
 }
 ```
+
+
+## Shared lifecycle and focus
+
+Use `createLifecycleScope()` for component-owned listeners, observers, timers, animation frames, and abortable asynchronous work. Clear the scope on disconnection and recreate it on reconnection. Use `getFocusable()`, `focusFirst()`, and `restoreFocus()` for common focus behavior. Do not introduce duplicate lifecycle or focus helpers without a demonstrated gap.

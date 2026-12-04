@@ -1,2 +1,2 @@
-/*! Omorphia v1.5.0 | MIT | https://github.com/aabhro/Omorphia */
-import{e as o}from"../../chunks/chunk-T6NJUVXX.js";import"../../chunks/chunk-KV424F3Z.js";function f({url:r,fetch:i,signal:e}={}){return o(r,{},{fetch:i,signal:e})}function p(r,{url:i,fetch:e,signal:t}={}){if(!r)throw new TypeError("Verification token is required.");return o(i,{token:r},{fetch:e,signal:t})}export{f as sendVerificationEmail,p as verifyEmail};
+/*! Omorphia v2.0.0-rc.1 | MIT | https://github.com/aabhro/Omorphia */
+import{a,b}from"../../chunks/chunk-ASL5342W.js";import"../../chunks/chunk-5FFKR6IA.js";import"../../chunks/chunk-HO6XSJHP.js";export{a as sendVerificationEmail,b as verifyEmail};

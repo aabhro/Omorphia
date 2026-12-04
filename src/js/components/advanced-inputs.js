@@ -1,4 +1,4 @@
-import { define, h, uid, emit, bool } from '../core/index.js';
+import { bindFormReset, createValidityProxy, syncValidityProxy, define, h, uid, emit, bool } from '../core/index.js';
 import { UISelect, matchPopoverWidth } from './select.js';
 
 const valueAttr = (el, key, fallback = '') => el.getAttribute(key) ?? fallback;
@@ -70,8 +70,9 @@ function hsvToRgb(hue, saturation, value) {
 export class UIColorPicker extends HTMLElement {
   static observedAttributes = ['value', 'name', 'disabled', 'alpha', 'label', 'presets', 'placement'];
   connectedCallback() {
-    if (this.popoverElement) return;
+    if (this.popoverElement) { this.attachFormReset(); this.sync(); return; }
     this._value = normalizeColor(valueAttr(this, 'value', '#8b8b8b')) || '#8b8b8b';
+    this._defaultValue = this._value;
     this._hue = 0;
     this.formValue = hiddenField(valueAttr(this, 'name'), this._value);
     this.trigger = h('button', { type: 'button', class: 'ui-color-trigger', 'aria-label': valueAttr(this, 'label', 'Choose color'), 'aria-haspopup': 'dialog' });
@@ -132,8 +133,21 @@ export class UIColorPicker extends HTMLElement {
       } else this.classList.remove('is-invalid');
     });
     this.sync();
+    this.attachFormReset();
+  }
+  attachFormReset() {
+    this._formResetCleanup?.();
+    this._formResetCleanup = bindFormReset(this, () => this.formResetCallback());
+  }
+  formResetCallback() {
+    this._value = this._defaultValue;
+    this.setAttribute('value', this._defaultValue);
+    this.sync();
+    emit(this, 'ui-reset', { value: this.value });
   }
   disconnectedCallback() {
+    this._formResetCleanup?.();
+    this._formResetCleanup = null;
     this._dragCleanup?.();
   }
   attributeChangedCallback(name) {
@@ -306,9 +320,13 @@ export class UIColorPicker extends HTMLElement {
 define('ui-color-picker', UIColorPicker);
 
 export class UIFileUpload extends HTMLElement {
-  static observedAttributes = ['name', 'accept', 'multiple', 'disabled', 'max-files', 'max-size', 'label', 'capture', 'hint'];
+  static observedAttributes = ['name', 'accept', 'multiple', 'disabled', 'required', 'max-files', 'max-size', 'label', 'capture', 'hint'];
   connectedCallback() {
-    if (this.input) return;
+    if (this.input) {
+      this.attachFormReset();
+      this.sync();
+      return;
+    }
     this._files = [];
     this.formValue = hiddenField(valueAttr(this, 'name'));
     this.input = h('input', { id: uid('ui-file-native'), type: 'file', class: 'ui-file-native', name: valueAttr(this, 'name'), accept: valueAttr(this, 'accept'), capture: valueAttr(this, 'capture') || null, multiple: bool(this, 'multiple'), disabled: bool(this, 'disabled'), 'aria-label': valueAttr(this, 'label', 'Choose files') });
@@ -326,12 +344,32 @@ export class UIFileUpload extends HTMLElement {
     this.dropZone.addEventListener('drop', (e) => { e.preventDefault(); this.dropZone.classList.remove('is-dragging'); this.addFiles(Array.from(e.dataTransfer?.files || [])); });
     this.dropZone.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); this.openPicker(); } });
     this.replaceChildren(this.dropZone, this.fileList, this.error, this.input, this.formValue);
+    this.attachFormReset();
     this.sync();
+  }
+  attachFormReset() {
+    this._formResetCleanup?.();
+    this._formResetCleanup = bindFormReset(this, () => this.formResetCallback());
+  }
+  disconnectedCallback() {
+    this._formResetCleanup?.();
+    this._formResetCleanup = null;
+  }
+  formResetCallback() {
+    this._files = [];
+    if (this.input) this.input.value = '';
+    this.showErrors([]);
+    this.sync();
+    emit(this, 'ui-reset', { files: [] });
   }
   attributeChangedCallback() { if (this.input) this.sync(); }
   get files() { return this._files ? [...this._files] : []; }
   get disabled() { return bool(this, 'disabled'); }
   set disabled(value) { this.toggleAttribute('disabled', !!value); }
+  get required() { return bool(this, 'required'); }
+  set required(value) { this.toggleAttribute('required', !!value); }
+  checkValidity() { return this.input?.checkValidity() ?? true; }
+  reportValidity() { return this.input?.reportValidity() ?? this.checkValidity(); }
   openPicker() { if (!this.disabled) this.input?.click(); }
   accepts(file) {
     const accept = valueAttr(this, 'accept').split(',').map((x) => x.trim().toLowerCase()).filter(Boolean);
@@ -358,7 +396,8 @@ export class UIFileUpload extends HTMLElement {
       added = valid.slice(0, room);
       this._files = [...this._files, ...added];
     } else if (valid.length) {
-      added = [valid[valid.length - 1]];
+      if (valid.length > 1) errors.push('Only one file can be selected');
+      added = [valid[0]];
       this._files = added.slice();
     }
     this.showErrors(errors);
@@ -409,8 +448,10 @@ export class UIFileUpload extends HTMLElement {
     this.hintNode.textContent = valueAttr(this, 'hint');
     this.hintNode.hidden = !valueAttr(this, 'hint');
     this.input.multiple = bool(this, 'multiple');
+    this.input.required = bool(this, 'required');
     this.input.disabled = this.disabled;
     this.input.name = this.disabled ? '' : valueAttr(this, 'name');
+    this.input.required = bool(this, 'required');
     this.trigger.disabled = this.disabled;
     this.dropZone.setAttribute('aria-disabled', String(this.disabled));
     this.formValue.name = '';
@@ -437,10 +478,11 @@ define('ui-file-upload', UIFileUpload);
 export class UICombobox extends HTMLElement {
   static observedAttributes = ['value', 'name', 'disabled', 'placeholder', 'allow-create', 'min-chars', 'label', 'required'];
   connectedCallback() {
-    if (this.popoverElement) return;
+    if (this.popoverElement) { this.attachFormReset(); this.sync(); return; }
     this.data = this.data || [];
     this._results = [];
     this._value = valueAttr(this, 'value');
+    this._defaultValue = this._value;
     this.formValue = hiddenField(valueAttr(this, 'name'), this._value);
     this.hiddenValue = this.formValue;
     this.input = h('ui-input', { class: 'ui-combobox-input', label: valueAttr(this, 'label', 'Search options'), placeholder: valueAttr(this, 'placeholder', 'Search options') });
@@ -458,6 +500,22 @@ export class UICombobox extends HTMLElement {
     this.popoverElement.addEventListener('ui-close', () => this.input.setAttribute('aria-expanded', 'false'));
     this.replaceChildren(this.popoverElement, this.formValue);
     this.sync();
+    this.attachFormReset();
+  }
+  attachFormReset() {
+    this._formResetCleanup?.();
+    this._formResetCleanup = bindFormReset(this, () => this.formResetCallback());
+  }
+  formResetCallback() {
+    this._controller?.abort();
+    this._controller = null;
+    this._value = this._defaultValue;
+    this.setAttribute('value', this._defaultValue);
+    if (this.input) this.input.value = this._defaultValue;
+    if (this.formValue) this.formValue.value = this._defaultValue;
+    this.close();
+    this.sync();
+    emit(this, 'ui-reset', { value: this.value });
   }
   attributeChangedCallback() { if (this.input) this.sync(); }
   get value() { return this._value || ''; }
@@ -469,6 +527,10 @@ export class UICombobox extends HTMLElement {
   }
   get disabled() { return bool(this, 'disabled'); }
   set disabled(value) { this.toggleAttribute('disabled', !!value); }
+  get required() { return bool(this, 'required'); }
+  set required(value) { this.toggleAttribute('required', !!value); }
+  checkValidity() { return this.disabled || (this.input?.checkValidity() ?? true); }
+  reportValidity() { return this.disabled ? true : (this.input?.reportValidity() ?? this.checkValidity()); }
   sync() {
     if (!this.input) return;
     this.input.disabled = this.disabled;
@@ -557,13 +619,23 @@ export class UICombobox extends HTMLElement {
   }
   close() { this.popoverElement?.hide(); }
   focus(options) { this.input?.focus(options); }
-  disconnectedCallback() { this._controller?.abort(); }
+  disconnectedCallback() {
+    this._formResetCleanup?.();
+    this._formResetCleanup = null;
+    this._controller?.abort();
+    this._controller = null;
+    this.close();
+  }
 }
 define('ui-combobox', UICombobox);
 
 export class UIMultiSelect extends UISelect {
   connectedCallback() {
-    if (this.popoverElement) return;
+    if (this.popoverElement) {
+      this.attachFormReset();
+      this.sync();
+      return;
+    }
     this.chipBar = h('div', { class: 'ui-multi-chipbar', 'aria-label': 'Selected options' });
     super.connectedCallback();
     this.insertBefore(this.chipBar, this.popoverElement);
@@ -581,7 +653,7 @@ export class UIMultiSelect extends UISelect {
     if (!this.chipBar || !this.options) return;
     this.chipBar.replaceChildren(...this.selectedOptions.map((option) => {
       const chip = h('span', { class: 'ui-multi-chip' }, h('span', { text: option.label }));
-      const remove = h('button', { type: 'button', 'aria-label': 'Remove ' + option.label }, h('ui-icon', { name: 'x', size: '12' }));
+      const remove = h('button', { type: 'button', 'aria-label': 'Remove ' + option.label, disabled: this.disabled }, h('ui-icon', { name: 'x', size: '12' }));
       remove.addEventListener('click', () => this.removeValue(option.value));
       chip.append(remove);
       return chip;
@@ -606,10 +678,12 @@ export class UIMultiSelect extends UISelect {
     });
   }
   removeValue(value) {
+    if (this.disabled || !this.value.includes(value)) return false;
     this.value = this.value.filter((item) => item !== value);
     this.sync();
     emit(this, 'ui-input', { value: this.value, option: null });
     emit(this, 'ui-change', { value: this.value, option: null, selectedOptions: this.selectedOptions });
+    return true;
   }
 }
 define('ui-multi-select', UIMultiSelect);
@@ -617,8 +691,9 @@ define('ui-multi-select', UIMultiSelect);
 export class UINumberInput extends HTMLElement {
   static observedAttributes = ['value', 'min', 'max', 'step', 'precision', 'disabled', 'readonly', 'required', 'name', 'label', 'placeholder'];
   connectedCallback() {
-    if (this.input) return;
+    if (this.input) { this.attachFormReset(); this.sync(); return; }
     this._value = this.clamp(Number(valueAttr(this, 'value', '0')));
+    this._defaultValue = this._value;
     this.input = h('input', { id: uid('ui-number-input'), type: 'number', class: 'ui-number-control', min: valueAttr(this, 'min'), max: valueAttr(this, 'max'), step: valueAttr(this, 'step', '1'), disabled: bool(this, 'disabled'), readonly: bool(this, 'readonly'), required: bool(this, 'required'), placeholder: valueAttr(this, 'placeholder'), 'aria-label': valueAttr(this, 'label', 'Number') });
     this.input.value = String(this._value);
     this.decrement = h('button', { type: 'button', class: 'ui-number-step', 'aria-label': 'Decrease value' }, h('ui-icon', { name: 'minus', size: '14' }));
@@ -641,7 +716,19 @@ export class UINumberInput extends HTMLElement {
       emit(this, 'ui-change', { value: this.value });
     });
     this.sync();
+    this.attachFormReset();
   }
+  attachFormReset() {
+    this._formResetCleanup?.();
+    this._formResetCleanup = bindFormReset(this, () => this.formResetCallback());
+  }
+  formResetCallback() {
+    this._value = this._defaultValue;
+    this.setAttribute('value', String(this._defaultValue));
+    this.sync();
+    emit(this, 'ui-reset', { value: this.value });
+  }
+  disconnectedCallback() { this._formResetCleanup?.(); this._formResetCleanup = null; }
   attributeChangedCallback(name) {
     if (!this.input) return;
     if (name === 'value') this._value = this.clamp(Number(this.getAttribute('value')));
@@ -696,15 +783,27 @@ export class UINumberInput extends HTMLElement {
 define('ui-number-input', UINumberInput);
 
 export class UIOtpInput extends HTMLElement {
-  static observedAttributes = ['length', 'value', 'name', 'disabled', 'mask', 'label', 'inputmode', 'autofocus'];
+  static observedAttributes = ['length', 'value', 'name', 'disabled', 'required', 'mask', 'label', 'inputmode', 'autofocus'];
   connectedCallback() {
-    if (this.inputs) return;
-    this._value = String(valueAttr(this, 'value'));
+    if (this.inputs) { this.attachFormReset(); this.sync(); return; }
+    this._value = String(this._value ?? valueAttr(this, 'value'));
+    this._defaultValue = this._value;
     this.group = h('div', { class: 'ui-otp-group', role: 'group', 'aria-label': valueAttr(this, 'label', 'Verification code') });
     this.hiddenValue = hiddenField(valueAttr(this, 'name'), this._value);
-    this.replaceChildren(this.group, this.hiddenValue);
+    this.validityProxy = createValidityProxy(this, valueAttr(this, 'label', 'Verification code'));
+    this.replaceChildren(this.group, this.hiddenValue, this.validityProxy);
     this.buildInputs();
+    this.attachFormReset();
   }
+  attachFormReset() {
+    this._formResetCleanup?.();
+    this._formResetCleanup = bindFormReset(this, () => this.formResetCallback());
+  }
+  formResetCallback() {
+    this.setValue(this._defaultValue, false);
+    emit(this, 'ui-reset', { value: this.value });
+  }
+  disconnectedCallback() { this._formResetCleanup?.(); this._formResetCleanup = null; }
   attributeChangedCallback(name) {
     if (!this.group) return;
     if (name === 'length') this.buildInputs();
@@ -769,12 +868,32 @@ export class UIOtpInput extends HTMLElement {
     this.group.setAttribute('aria-disabled', String(this.disabled));
     this.hiddenValue.name = this.disabled ? '' : valueAttr(this, 'name');
     this.hiddenValue.value = this.value;
+    const valid = this.checkValidity();
+    this.group.setAttribute('aria-invalid', String(!valid));
+    syncValidityProxy(this.validityProxy, { disabled: this.disabled, required: bool(this, 'required'), value: this.value.length === this.length, valid, message: 'Enter the complete verification code.' });
   }
+  checkValidity() { return this.disabled || this.validityProxy?.matches(':disabled') || !bool(this, 'required') || this.value.length === this.length; }
+  reportValidity() {
+    if (this.checkValidity()) return true;
+    this.group?.setAttribute('aria-invalid', 'true'); this.focus();
+    emit(this, 'ui-invalid', { value: this.value, reason: 'value-missing' }); return false;
+  }
+  get required() { return bool(this, 'required'); }
+  set required(value) { this.toggleAttribute('required', !!value); }
   focus(options) { (this.inputs || [])[0]?.focus(options); }
 }
 define('ui-otp-input', UIOtpInput);
 
 const allowedTags = new Set(['P', 'BR', 'STRONG', 'B', 'EM', 'I', 'U', 'H2', 'H3', 'UL', 'OL', 'LI', 'BLOCKQUOTE', 'A']);
+function safeEditorHref(value) {
+  const href = String(value ?? '').trim();
+  try {
+    const url = new URL(href);
+    if (url.protocol === 'mailto:') return url.href;
+    if ((url.protocol === 'http:' || url.protocol === 'https:') && url.hostname && !url.username && !url.password) return url.href;
+  } catch {}
+  return '';
+}
 function sanitizeHtml(value) {
   const template = document.createElement('template');
   template.innerHTML = String(value ?? '');
@@ -783,54 +902,101 @@ function sanitizeHtml(value) {
       if (child.nodeType === 8) { child.remove(); return; }
       if (child.nodeType !== 1) return;
       if (!allowedTags.has(child.tagName)) {
-        if (['SCRIPT', 'STYLE', 'IFRAME', 'OBJECT', 'EMBED', 'SVG', 'MATH', 'TEMPLATE'].includes(child.tagName)) { child.remove(); return; }
+        if (['SCRIPT', 'STYLE', 'IFRAME', 'OBJECT', 'EMBED', 'SVG', 'MATH', 'TEMPLATE', 'NOSCRIPT'].includes(child.tagName)) {
+          child.remove();
+          return;
+        }
         clean(child);
         child.replaceWith(...child.childNodes);
         return;
       }
-      if (['SCRIPT', 'STYLE', 'IFRAME', 'OBJECT', 'EMBED', 'SVG', 'MATH'].includes(child.tagName)) { child.remove(); return; }
-      const href = child.tagName === 'A' ? (child.getAttribute('href') || '').trim() : '';
+      const href = child.tagName === 'A' ? safeEditorHref(child.getAttribute('href')) : '';
       [...child.attributes].forEach((attribute) => child.removeAttribute(attribute.name));
-      if (child.tagName === 'A' && /^(https?:|mailto:)/i.test(href)) {
-        child.setAttribute('href', href);
-        child.setAttribute('rel', 'noopener noreferrer');
+      if (child.tagName === 'A') {
+        if (href) {
+          child.setAttribute('href', href);
+          child.setAttribute('target', '_blank');
+          child.setAttribute('rel', 'noopener noreferrer');
+        }
       }
       clean(child);
+      if (child.tagName === 'A' && !href) child.replaceWith(...child.childNodes);
     });
   };
   clean(template.content);
-  template.content.querySelectorAll('a').forEach((anchor) => {
-    const raw = anchor.getAttribute('href') || '';
-    if (!/^(https?:|mailto:)/i.test(raw)) anchor.replaceWith(...anchor.childNodes);
-    else { anchor.setAttribute('target', '_blank'); anchor.setAttribute('rel', 'noopener noreferrer'); }
-  });
   return template.innerHTML;
 }
 
 export class UIRichTextEditor extends HTMLElement {
-  static observedAttributes = ['value', 'placeholder', 'name', 'disabled', 'readonly', 'label'];
+  static observedAttributes = ['value', 'placeholder', 'name', 'disabled', 'readonly', 'required', 'label'];
   connectedCallback() {
-    if (this.editor) return;
+    if (this.editor) {
+      if (!this._onSelectionChange) {
+        this._onSelectionChange = () => this.saveSelection();
+        this.ownerDocument.addEventListener('selectionchange', this._onSelectionChange);
+      }
+      this.attachFormReset();
+      this.sync(false);
+      return;
+    }
     const initial = this._value ?? valueAttr(this, 'value', this.innerHTML);
+    this._defaultValue = sanitizeHtml(initial);
+    this._savedRange = null;
     this.toolbar = h('div', { class: 'ui-rich-toolbar', role: 'toolbar', 'aria-label': 'Text formatting' });
     [['bold','Bold','B'],['italic','Italic','I'],['underline','Underline','U'],['insertUnorderedList','Bulleted list','•'],['insertOrderedList','Numbered list','1.'],['formatBlock','Heading','H'],['createLink','Link','↗']].forEach(([command, label, glyph]) => {
       const button = h('button', { type: 'button', class: 'ui-rich-tool', title: label, 'aria-label': label }, h('span', { text: glyph }));
+      button.addEventListener('mousedown', (event) => {
+        if (event.button === 0) event.preventDefault();
+        this.saveSelection();
+      });
       button.addEventListener('click', () => {
         if (command === 'formatBlock') this.exec(command, 'h3');
-        else if (command === 'createLink') { const url = window.prompt('Link URL'); if (url) this.setLink(url); }
-        else this.exec(command);
+        else if (command === 'createLink') {
+          const prompt = this.ownerDocument.defaultView?.prompt;
+          const url = prompt?.('Link URL');
+          if (url) this.setLink(url);
+        } else this.exec(command);
       });
       this.toolbar.append(button);
     });
     this.editor = h('div', { class: 'ui-rich-content', contenteditable: 'true', role: 'textbox', 'aria-multiline': 'true', 'aria-label': valueAttr(this, 'label', 'Rich text editor'), 'data-placeholder': valueAttr(this, 'placeholder', 'Write something…') });
     this.editor.innerHTML = sanitizeHtml(initial);
     this.hiddenValue = hiddenField(valueAttr(this, 'name'), this.editor.innerHTML);
-    this.editor.addEventListener('input', () => this.sync(true));
+    this.validityProxy = createValidityProxy(this, valueAttr(this, 'label', 'Rich text editor'));
+    this.editor.addEventListener('input', () => { this.saveSelection(); this.sync(true); });
+    this.editor.addEventListener('mouseup', () => this.saveSelection());
+    this.editor.addEventListener('pointerup', () => this.saveSelection());
+    this.editor.addEventListener('keyup', () => this.saveSelection());
+    this.editor.addEventListener('paste', (event) => this.onPaste(event));
     this.editor.addEventListener('keydown', (event) => {
-      if ((event.ctrlKey || event.metaKey) && ['b','i','u'].includes(event.key.toLowerCase())) { event.preventDefault(); this.exec(({b:'bold',i:'italic',u:'underline'})[event.key.toLowerCase()]); }
+      if ((event.ctrlKey || event.metaKey) && ['b','i','u'].includes(event.key.toLowerCase())) {
+        event.preventDefault();
+        this.exec(({b:'bold',i:'italic',u:'underline'})[event.key.toLowerCase()]);
+      }
     });
-    this.replaceChildren(this.toolbar, this.editor, this.hiddenValue);
+    this._onSelectionChange = () => this.saveSelection();
+    this.ownerDocument.addEventListener('selectionchange', this._onSelectionChange);
+    this.replaceChildren(this.toolbar, this.editor, this.hiddenValue, this.validityProxy);
     this.sync(false);
+    this.attachFormReset();
+  }
+  attachFormReset() {
+    this._formResetCleanup?.();
+    this._formResetCleanup = bindFormReset(this, () => this.formResetCallback());
+  }
+  formResetCallback() {
+    this._value = this._defaultValue;
+    this._savedRange = null;
+    if (this.editor) this.editor.innerHTML = this._defaultValue;
+    this.sync(false);
+    emit(this, 'ui-reset', { value: this.value });
+  }
+  disconnectedCallback() {
+    this._formResetCleanup?.();
+    this._formResetCleanup = null;
+    if (this._onSelectionChange) this.ownerDocument.removeEventListener('selectionchange', this._onSelectionChange);
+    this._onSelectionChange = null;
+    this._savedRange = null;
   }
   attributeChangedCallback(name) {
     if (!this.editor) return;
@@ -840,35 +1006,96 @@ export class UIRichTextEditor extends HTMLElement {
   get value() { return this.editor ? sanitizeHtml(this.editor.innerHTML) : sanitizeHtml(this._value || valueAttr(this, 'value')); }
   set value(value) {
     this._value = sanitizeHtml(value);
+    this._savedRange = null;
     if (this.editor) { this.editor.innerHTML = this._value; this.sync(false); }
   }
   get readonly() { return bool(this, 'readonly'); }
   get textContentValue() { return this.editor?.textContent || ''; }
   getHTML() { return this.value; }
-  setLink(url) {
-    const value = String(url || '').trim();
-    if (!/^(https?:\/\/|mailto:)/i.test(value)) return false;
-    if (this.editor) {
-      const selection = window.getSelection();
-      if (selection && selection.rangeCount && this.editor.contains(selection.anchorNode)) this.exec('createLink', value);
-    }
-    this.sync(true);
+  saveSelection() {
+    const selection = this.ownerDocument.getSelection?.();
+    if (!selection?.rangeCount || !this.editor) return false;
+    const range = selection.getRangeAt(0);
+    if (!this.editor.contains(range.startContainer) || !this.editor.contains(range.endContainer)) return false;
+    this._savedRange = range.cloneRange();
     return true;
+  }
+  restoreSelection() {
+    if (!this._savedRange || !this.editor?.contains(this._savedRange.commonAncestorContainer)) return false;
+    const selection = this.ownerDocument.getSelection?.();
+    if (!selection) return false;
+    selection.removeAllRanges();
+    selection.addRange(this._savedRange);
+    return true;
+  }
+  onPaste(event) {
+    if (this.disabled || this.readonly) { event.preventDefault(); return; }
+    const clipboard = event.clipboardData;
+    if (!clipboard) return;
+    const html = clipboard.getData('text/html');
+    const plain = clipboard.getData('text/plain');
+    event.preventDefault();
+    const template = this.ownerDocument.createElement('template');
+    const safe = sanitizeHtml(html);
+    if (safe) template.innerHTML = safe;
+    else template.content.append(this.ownerDocument.createTextNode(plain));
+    const selection = this.ownerDocument.getSelection?.();
+    let range = selection?.rangeCount ? selection.getRangeAt(0) : null;
+    if (!range || !this.editor.contains(range.commonAncestorContainer)) {
+      range = this.ownerDocument.createRange();
+      range.selectNodeContents(this.editor);
+      range.collapse(false);
+    }
+    range.deleteContents();
+    const fragment = template.content;
+    const last = fragment.lastChild;
+    range.insertNode(fragment);
+    if (last) range.setStartAfter(last);
+    range.collapse(true);
+    selection?.removeAllRanges();
+    selection?.addRange(range);
+    this.saveSelection();
+    this.sync(true);
+  }
+  setLink(url) {
+    const value = safeEditorHref(url);
+    if (!value || !this.editor || !this.saveSelection() && !this.restoreSelection()) return false;
+    return this.exec('createLink', value);
   }
   exec(command, value) {
     if (this.disabled || this.readonly || !this.editor) return false;
+    this.restoreSelection();
     this.editor.focus();
-    try { return document.execCommand(command, false, value) !== false; } catch { return false; }
+    try {
+      const result = this.ownerDocument.execCommand(command, false, value) !== false;
+      this.saveSelection();
+      return result;
+    } catch { return false; }
   }
   get disabled() { return bool(this, 'disabled'); }
+  get required() { return bool(this, 'required'); }
+  set required(value) { this.toggleAttribute('required', !!value); }
+  checkValidity() { return this.disabled || this.validityProxy?.matches(':disabled') || !bool(this, 'required') || !!this.textContentValue.trim(); }
+  reportValidity() {
+    if (this.checkValidity()) return true;
+    this.editor?.setAttribute('aria-invalid', 'true'); this.editor?.focus();
+    emit(this, 'ui-invalid', { value: this.value, reason: 'value-missing' }); return false;
+  }
   focus(options) { this.editor?.focus(options); }
   sync(notify) {
     if (!this.editor) return;
     const blocked = this.disabled || this.readonly;
     this.editor.contentEditable = blocked ? 'false' : 'true';
+    this.editor.setAttribute('aria-label', valueAttr(this, 'label', 'Rich text editor'));
+    this.editor.setAttribute('aria-disabled', String(this.disabled));
+    this.editor.setAttribute('aria-readonly', String(this.readonly));
+    this.editor.setAttribute('data-placeholder', valueAttr(this, 'placeholder', 'Write something…'));
     this.toolbar.querySelectorAll('button').forEach((button) => { button.disabled = blocked; });
     this.hiddenValue.name = this.disabled ? '' : valueAttr(this, 'name');
     this.hiddenValue.value = this.value;
+    const valid = this.checkValidity();
+    this.editor.setAttribute('aria-invalid', String(!valid));
+    syncValidityProxy(this.validityProxy, { disabled: this.disabled, required: bool(this, 'required'), value: !!this.textContentValue.trim(), valid, message: 'Enter some text.' });
     if (notify) { emit(this, 'ui-input', { value: this.value }); emit(this, 'ui-change', { value: this.value }); }
   }
 }

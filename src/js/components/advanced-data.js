@@ -1,25 +1,34 @@
-import { define, h, uid, emit, bool } from '../core/index.js';
+import { bindFormReset, define, h, uid, emit, bool } from '../core/index.js';
 
 const attr = (el, key, fallback = '') => el.getAttribute(key) ?? fallback;
 const hiddenField = (name, value = '') => h('input', { type: 'hidden', id: uid('ui-data-value'), name: name || '', value: String(value ?? '') });
 const clamp = (value, min, max) => Math.min(max, Math.max(min, Number.isFinite(Number(value)) ? Number(value) : min));
+const normalizePageSize = (value) => {
+  if (value == null || String(value).trim() === '') return 10;
+  const parsed = Number(value);
+  return Number.isFinite(parsed) ? clamp(parsed, 1, 500) : 10;
+};
 const isTreeText = (value) => (
   (typeof value === 'string' && value.trim() !== '' && !/^(null|undefined)$/i.test(value.trim())) ||
   (typeof value === 'number' && Number.isFinite(value))
 );
-const normalizeTreeNodes = (nodes, parentPath = 'root', ancestors = new WeakSet()) => {
-  if (!Array.isArray(nodes)) return [];
+const normalizeTreeNodes = (nodes, parentPath = 'root', ancestors = new WeakSet(), usedIds = new Set(), depth = 0) => {
+  if (!Array.isArray(nodes) || depth >= 100) return [];
   return nodes.flatMap((source, index) => {
     if (!source || typeof source !== 'object' || Array.isArray(source) || ancestors.has(source)) return [];
     ancestors.add(source);
     const path = parentPath + '-' + (index + 1);
     const suppliedId = isTreeText(source.id) ? String(source.id).trim() : '';
-    const id = suppliedId && suppliedId.toLowerCase() !== 'null' && suppliedId.toLowerCase() !== 'undefined'
+    const baseId = suppliedId && suppliedId.toLowerCase() !== 'null' && suppliedId.toLowerCase() !== 'undefined'
       ? suppliedId
       : 'tree-' + path;
+    let id = baseId;
+    let suffix = 2;
+    while (usedIds.has(id)) id = baseId + '-' + suffix++;
+    usedIds.add(id);
     const labelValue = [source.label, source.name, source.title, source.value].find(isTreeText);
     const label = labelValue === undefined ? id : String(labelValue).trim();
-    const children = normalizeTreeNodes(source.children, path, ancestors);
+    const children = normalizeTreeNodes(source.children, path, ancestors, usedIds, depth + 1);
     ancestors.delete(source);
     const { children: ignoredChildren, ...fields } = source;
     return [{ ...fields, id, label, children }];
@@ -27,13 +36,14 @@ const normalizeTreeNodes = (nodes, parentPath = 'root', ancestors = new WeakSet(
 };
 
 export class UIDataTable extends HTMLElement {
-  static observedAttributes = ['page-size', 'page', 'sortable', 'filterable', 'selectable', 'empty-label'];
+  static observedAttributes = ['page-size', 'page', 'sortable', 'filterable', 'selectable', 'empty-label', 'row-key'];
   connectedCallback() {
     if (this.table) return;
     this._data = this._data || [];
     this._columns = this._columns || [];
+    this.validateRowKeys(this._data);
     this._page = Math.max(1, Number(attr(this, 'page', '1')) || 1);
-    this._pageSize = Math.max(1, Number(attr(this, 'page-size', '10')) || 10);
+    this._pageSize = normalizePageSize(this.getAttribute('page-size'));
     this._filter = '';
     this._sort = null;
     this._visible = new Set();
@@ -62,22 +72,61 @@ export class UIDataTable extends HTMLElement {
   }
   attributeChangedCallback(name) {
     if (!this.table) return;
-    if (name === 'page-size') this._pageSize = Math.max(1, Number(attr(this, 'page-size', '10')) || 10);
+    if (name === 'row-key') {
+      this.validateRowKeys(this._data);
+      this._selected.clear();
+    }
+    if (name === 'page-size') this._pageSize = normalizePageSize(this.getAttribute('page-size'));
     if (name === 'page') this._page = Math.max(1, Number(attr(this, 'page', '1')) || 1);
     this.syncControls();
     this.render();
   }
   get data() { return this._data || []; }
-  set data(value) { this._data = Array.isArray(value) ? value.slice() : []; this._page = 1; this._selected.clear(); this.render(); }
+  get rowKey() { return attr(this, 'row-key', '').trim(); }
+  validateRowKeys(rows, keyName = this.rowKey) {
+    if (!keyName) return true;
+    const keys = new Set();
+    for (const row of rows) {
+      const key = row?.[keyName];
+      if (key == null || String(key).trim() === '') throw new TypeError('Every row needs a non-empty value for row-key="' + keyName + '".');
+      const identity = 'key:' + String(key);
+      if (keys.has(identity)) throw new TypeError('Data table row keys must be unique.');
+      keys.add(identity);
+    }
+    return true;
+  }
+  _rowIdentity(row, index) {
+    const value = this.rowKey ? row?.[this.rowKey] : null;
+    return value == null || value === '' ? 'index:' + index : 'key:' + String(value);
+  }
+  set data(value) {
+    const next = Array.isArray(value) ? value.slice() : [];
+    this.validateRowKeys(next);
+    this._selected = this._selected || new Set();
+    this._data = next;
+    this._page = 1;
+    if (this.rowKey) {
+      const valid = new Set(this._data.map((row, index) => this._rowIdentity(row, index)));
+      this._selected = new Set([...this._selected].filter((key) => valid.has(key)));
+    } else this._selected.clear();
+    this.render();
+  }
   get columns() { return this._columns || []; }
   set columns(value) {
-    this._columns = Array.isArray(value) ? value.map((column) => ({ ...column, key: String(column.key) })) : [];
+    const next = Array.isArray(value) ? value.map((column) => ({ ...column, key: String(column?.key ?? '').trim() })) : [];
+    const keys = new Set();
+    for (const column of next) {
+      if (!column.key || keys.has(column.key)) throw new TypeError('Data table columns need unique, non-empty keys.');
+      keys.add(column.key);
+    }
+    this._columns = next;
+    if (this._sort && !keys.has(this._sort.key)) this._sort = null;
     this._visible = new Set(this._columns.map((column) => column.key));
     this.render();
   }
   get page() { return this._page || 1; }
   get pageSize() { return this._pageSize || 10; }
-  get selectedRows() { return [...this._selected].map((index) => this.data[index]).filter((row) => row !== undefined); }
+  get selectedRows() { return this.data.filter((row, index) => this._selected.has(this._rowIdentity(row, index))); }
   get filteredRows() {
     const query = this._filter.trim().toLowerCase();
     const rows = this.data.map((row, index) => ({ row, index })).filter(({ row }) => {
@@ -86,14 +135,30 @@ export class UIDataTable extends HTMLElement {
     });
     if (this._sort) {
       const column = this.columns.find((item) => item.key === this._sort.key);
+      const direction = this._sort.direction === 'desc' ? -1 : 1;
+      const valueFor = (row) => column?.sortValue ? column.sortValue(row) : row?.[this._sort.key];
+      const compare = (left, right) => {
+        if (left === right) return 0;
+        if (left == null) return 1;
+        if (right == null) return -1;
+        if (left instanceof Date || right instanceof Date) {
+          const a = left instanceof Date ? left.getTime() : new Date(left).getTime();
+          const b = right instanceof Date ? right.getTime() : new Date(right).getTime();
+          if (Number.isFinite(a) && Number.isFinite(b)) return a - b;
+        }
+        if (typeof left === 'number' && typeof right === 'number') return left - right;
+        if (typeof left === 'boolean' && typeof right === 'boolean') return Number(left) - Number(right);
+        return String(left).localeCompare(String(right), undefined, { numeric: true, sensitivity: 'base' });
+      };
       rows.sort((a, b) => {
-        const left = a.row?.[this._sort.key], right = b.row?.[this._sort.key];
-        const result = typeof left === 'number' && typeof right === 'number'
-          ? left - right
-          : String(left ?? '').localeCompare(String(right ?? ''), undefined, { numeric: true, sensitivity: 'base' });
-        return this._sort.direction === 'desc' ? -result : result;
+        const left = valueFor(a.row), right = valueFor(b.row);
+        if (left == null || right == null) {
+          if (left == null && right == null) return a.index - b.index;
+          return left == null ? 1 : -1;
+        }
+        const result = compare(left, right);
+        return result ? result * direction : a.index - b.index;
       });
-      if (column?.sortValue) rows.sort((a, b) => (column.sortValue(a.row) - column.sortValue(b.row)) * (this._sort.direction === 'desc' ? -1 : 1));
     }
     return rows;
   }
@@ -112,8 +177,15 @@ export class UIDataTable extends HTMLElement {
   }
   setColumnVisible(key, visible) {
     const name = String(key);
+    if (!this.columns.some((column) => column.key === name)) return false;
+    if (!visible && this._visible.has(name) && this._visible.size <= 1) {
+      emit(this, 'ui-invalid', { reason: 'last-visible-column', key: name });
+      this.render();
+      return false;
+    }
     if (visible) this._visible.add(name); else this._visible.delete(name);
     this.render();
+    return true;
   }
   syncControls() {
     if (this.filterInput) this.filterInput.hidden = !bool(this, 'filterable');
@@ -161,14 +233,15 @@ export class UIDataTable extends HTMLElement {
       this.tbody.append(empty);
     } else visibleRows.forEach(({ row, index }) => {
       const cells = [];
+      const rowIdentity = this._rowIdentity(row, index);
       if (bool(this, 'selectable')) {
         const checkbox = h('ui-checkbox', {
           class: 'ui-table-row-checkbox',
-          checked: this._selected.has(index),
+          checked: this._selected.has(rowIdentity),
           label: 'Select row ' + (index + 1)
         });
         checkbox.addEventListener('ui-change', (event) => {
-          event.detail.checked ? this._selected.add(index) : this._selected.delete(index);
+          event.detail.checked ? this._selected.add(rowIdentity) : this._selected.delete(rowIdentity);
           emit(this, 'ui-selection-change', { rows: this.selectedRows });
         });
         cells.push(h('td', { class: 'ui-table-select-cell' }, checkbox));
@@ -194,7 +267,7 @@ export class UIDataTable extends HTMLElement {
 define('ui-data-table', UIDataTable);
 
 export class UITreeView extends HTMLElement {
-  static observedAttributes = ['selectable', 'multiple', 'drag-drop', 'label'];
+  static observedAttributes = ['selectable', 'multiple', 'drag-drop', 'label', 'max-visible-nodes'];
   connectedCallback() {
     if (this.root) return;
     this._data = this._data || [];
@@ -223,13 +296,15 @@ export class UITreeView extends HTMLElement {
     };
     return walk(this.data);
   }
+  get maxVisibleNodes() { return clamp(Number(attr(this, 'max-visible-nodes', '5000')) || 5000, 1, 100000); }
   visibleNodes() {
-    const rows = [];
+    const rows = [], limit = this.maxVisibleNodes;
     const walk = (nodes, parent = null, depth = 1) => {
-      nodes.forEach((node, index) => {
+      for (let index = 0; index < nodes.length && rows.length < limit; index++) {
+        const node = nodes[index];
         rows.push({ node, parent, siblings: nodes, depth, index });
         if ((node.children || []).length && this.expanded.includes(String(node.id))) walk(node.children, node, depth + 1);
-      });
+      }
     };
     walk(this.data);
     return rows;
@@ -255,7 +330,7 @@ export class UITreeView extends HTMLElement {
   move(sourceId, targetId) {
     if (!bool(this, 'drag-drop')) return false;
     const source = this.find(sourceId), target = this.find(targetId);
-    if (!source || !target || String(sourceId) === String(targetId)) return false;
+    if (!source || !target || source.node.disabled || target.node.disabled || String(sourceId) === String(targetId)) return false;
     const descendant = (node, id) => (node.children || []).some((child) => String(child.id) === String(id) || descendant(child, id));
     if (descendant(source.node, targetId)) return false;
     const at = source.siblings.indexOf(source.node);
@@ -268,18 +343,24 @@ export class UITreeView extends HTMLElement {
     emit(this, 'ui-move', { source: source.node, target: target.node });
     return true;
   }
-  renderNode(node, depth) {
+  renderNode(node, depth, budget = { count: 0, limit: this.maxVisibleNodes, truncated: false }) {
+    if (budget.count >= budget.limit) { budget.truncated = true; return null; }
+    budget.count++;
     const id = String(node.id);
     const children = Array.isArray(node.children) ? node.children : [];
     const expanded = this.expanded.includes(id);
-    const row = h('div', { class: 'ui-tree-row', role: 'treeitem', 'data-node-id': id, 'data-tree-id': id, 'aria-level': String(depth), 'aria-selected': String(this.value.includes(id)), 'aria-expanded': children.length ? String(expanded) : null, 'aria-disabled': String(!!node.disabled), tabindex: '-1', draggable: bool(this, 'drag-drop') && !node.disabled ? 'true' : null });
+    const row = h('div', { class: 'ui-tree-row', role: 'treeitem', 'data-node-id': id, 'data-tree-id': id, 'aria-level': String(depth), 'aria-selected': bool(this, 'selectable') ? String(this.value.includes(id)) : null, 'aria-expanded': children.length ? String(expanded) : null, 'aria-disabled': String(!!node.disabled), tabindex: '-1', draggable: bool(this, 'drag-drop') && !node.disabled ? 'true' : null });
     row.style.paddingLeft = (4 + (depth - 1) * 18) + 'px';
+    row.addEventListener('focus', () => {
+      this._activeId = id;
+      this.root?.querySelectorAll('[role="treeitem"]').forEach((item) => { item.tabIndex = item === row ? 0 : -1; });
+    });
     if (children.length) {
-      const toggle = h('button', { type: 'button', class: 'ui-tree-toggle', 'aria-label': (expanded ? 'Collapse ' : 'Expand ') + node.label }, h('ui-icon', { name: expanded ? 'chevron-down' : 'chevron-right', size: '13' }));
+      const toggle = h('button', { type: 'button', class: 'ui-tree-toggle', tabindex: '-1', 'aria-label': (expanded ? 'Collapse ' : 'Expand ') + node.label }, h('ui-icon', { name: expanded ? 'chevron-down' : 'chevron-right', size: '13' }));
       toggle.addEventListener('click', () => this.toggle(id));
       row.append(toggle);
     } else row.append(h('span', { class: 'ui-tree-indent' }));
-    const select = h('button', { type: 'button', class: 'ui-tree-select', disabled: !!node.disabled });
+    const select = h('button', { type: 'button', class: 'ui-tree-select', tabindex: '-1', disabled: !!node.disabled });
     if (node.icon) select.append(h('ui-icon', { name: node.icon, size: '15' }));
     select.append(h('span', { text: node.label }));
     if (node.count != null && !(typeof node.count === 'string' && /^(?:null|undefined)$/i.test(node.count.trim()))) {
@@ -295,39 +376,146 @@ export class UITreeView extends HTMLElement {
       row.addEventListener('drop', (event) => { event.preventDefault(); row.classList.remove('is-drop-target'); this.move(event.dataTransfer?.getData('text/plain'), id); });
     }
     const wrap = h('div', { class: 'ui-tree-node' }, row);
-    if (children.length && expanded) wrap.append(h('div', { class: 'ui-tree-children', role: 'group' }, ...children.map((child) => this.renderNode(child, depth + 1))));
+    if (children.length && expanded) {
+      const rendered = [];
+      for (const child of children) {
+        if (budget.count >= budget.limit) { budget.truncated = true; break; }
+        const element = this.renderNode(child, depth + 1, budget);
+        if (element) rendered.push(element);
+      }
+      if (budget.truncated) rendered.push(h('div', {
+        class: 'ui-tree-limit', role: 'treeitem', 'aria-level': String(depth + 1), 'aria-disabled': 'true', tabindex: '-1',
+        text: 'Visible item limit reached. Collapse branches to reduce the expanded tree.'
+      }));
+      wrap.append(h('div', { class: 'ui-tree-children', role: 'group' }, ...rendered));
+    }
     return wrap;
   }
   onKey(event, id) {
-    const rows = this.visibleNodes(), current = rows.findIndex((item) => String(item.node.id) === id);
-    const row = (index) => [...this.root.querySelectorAll('[data-node-id]')].find((item) => item.dataset.nodeId === String(rows[index]?.node.id || ''));
+    const rows = this.visibleNodes();
+    const current = rows.findIndex((item) => String(item.node.id) === id);
+    const focusId = (targetId) => {
+      const target = [...this.root.querySelectorAll('[data-node-id]')].find((item) => item.dataset.nodeId === String(targetId));
+      if (!target) return false;
+      this._activeId = String(targetId);
+      this.root.querySelectorAll('[role="treeitem"]').forEach((item) => { item.tabIndex = item === target ? 0 : -1; });
+      target.focus();
+      return true;
+    };
+    const item = this.find(id);
+    const children = item?.node.children || [];
     if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
-      event.preventDefault(); row(clamp(current + (event.key === 'ArrowDown' ? 1 : -1), 0, rows.length - 1))?.focus();
+      event.preventDefault();
+      const next = clamp(current + (event.key === 'ArrowDown' ? 1 : -1), 0, rows.length - 1);
+      focusId(rows[next]?.node.id);
     } else if (event.key === 'Home' || event.key === 'End') {
-      event.preventDefault(); row(event.key === 'Home' ? 0 : rows.length - 1)?.focus();
-    } else if (event.key === 'ArrowRight') {
-      if ((this.find(id)?.node.children || []).length && !this.expanded.includes(id)) { event.preventDefault(); this.toggle(id); row(current)?.focus(); }
+      event.preventDefault();
+      focusId(rows[event.key === 'Home' ? 0 : rows.length - 1]?.node.id);
+    } else if (event.key === 'ArrowRight' && children.length) {
+      event.preventDefault();
+      if (!this.expanded.includes(id)) {
+        this.toggle(id);
+        focusId(id);
+      } else {
+        focusId(children[0].id);
+      }
     } else if (event.key === 'ArrowLeft') {
-      const item = this.find(id);
-      if (this.expanded.includes(id)) { event.preventDefault(); this.toggle(id); }
-      else if (item?.parent) { event.preventDefault(); [...this.root.querySelectorAll('[data-node-id]')].find((node) => node.dataset.nodeId === String(item.parent.id))?.focus(); }
-    } else if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); this.select(id); }
+      if (children.length && this.expanded.includes(id)) {
+        event.preventDefault();
+        this.toggle(id);
+        focusId(id);
+      } else if (item?.parent) {
+        event.preventDefault();
+        focusId(item.parent.id);
+      }
+    } else if (event.key === ' ') {
+      if (bool(this, 'selectable')) {
+        event.preventDefault();
+        this.select(id);
+        focusId(id);
+      }
+    } else if (event.key === 'Enter') {
+      event.preventDefault();
+      if (children.length && !bool(this, 'selectable')) this.toggle(id);
+      else emit(this, 'ui-activate', { id, node: item?.node || null });
+      focusId(id);
+    }
   }
   render() {
     if (!this.root) return;
     this.root.setAttribute('aria-label', attr(this, 'label', 'Tree'));
-    this.root.replaceChildren(...this.data.map((node) => this.renderNode(node, 1)));
-    const first = this.root.querySelector('[role="treeitem"]');
-    if (first && !this.root.querySelector('[role="treeitem"][tabindex="0"]')) first.tabIndex = 0;
+    if (bool(this, 'selectable') && bool(this, 'multiple')) this.root.setAttribute('aria-multiselectable', 'true');
+    else this.root.removeAttribute('aria-multiselectable');
+    const budget = { count: 0, limit: this.maxVisibleNodes, truncated: false };
+    const rendered = [];
+    for (const node of this.data) {
+      if (budget.count >= budget.limit) { budget.truncated = true; break; }
+      const element = this.renderNode(node, 1, budget);
+      if (element) rendered.push(element);
+    }
+    if (budget.truncated && !rendered.some((element) => element.querySelector?.('.ui-tree-limit'))) {
+      rendered.push(h('div', { class: 'ui-tree-limit', role: 'treeitem', 'aria-level': '1', 'aria-disabled': 'true', tabindex: '-1',
+        text: 'Visible item limit reached. Collapse branches to reduce the expanded tree.' }));
+    }
+    this.root.replaceChildren(...rendered);
+    const rows = [...this.root.querySelectorAll('[role="treeitem"]')];
+    const active = rows.find((item) => item.dataset.nodeId === this._activeId) || rows[0];
+    rows.forEach((item) => { item.tabIndex = item === active ? 0 : -1; });
+    if (active) this._activeId = active.dataset.nodeId;
   }
-  focus(options) { this.root?.querySelector('[role="treeitem"]')?.focus(options); }
+  focus(options) {
+    const selected = new Set(this.value);
+    let selectedEntry = null;
+    const findSelected = (nodes) => {
+      for (const node of nodes) {
+        if (selected.has(String(node.id))) return { node, parent: null };
+        const child = findSelected(node.children || []);
+        if (child) return { node: child.node, parent: child.parent || node };
+      }
+      return null;
+    };
+    selectedEntry = findSelected(this.data);
+    if (selectedEntry) {
+      const ancestors = [];
+      let parent = selectedEntry.parent;
+      let depth = 0;
+      while (parent && depth++ < 100) {
+        const id = String(parent.id);
+        ancestors.push(id);
+        parent = this.find(id)?.parent || null;
+      }
+      const expanded = new Set(this.expanded);
+      const before = expanded.size;
+      ancestors.forEach((id) => expanded.add(id));
+      if (expanded.size !== before) this.expanded = [...expanded];
+    }
+
+    const rows = [...(this.root?.querySelectorAll('[data-node-id]') || [])];
+    const target = rows.find((item) => selected.has(item.dataset.nodeId)) ||
+      rows.find((item) => item.dataset.nodeId === this._activeId) ||
+      this.root?.querySelector('[role="treeitem"]');
+    if (target) {
+      this._activeId = target.dataset.nodeId;
+      rows.forEach((item) => { item.tabIndex = item === target ? 0 : -1; });
+      target.focus(options);
+    }
+  }
 }
 define('ui-tree-view', UITreeView);
 
+/** <ui-split-panel collapse-at="640" sizes="40,60"></ui-split-panel>
+ *  Add collapse-at to stack the panes and switch the separator to vertical sizing below a host width.
+ *  Properties: ratio. Methods: persist(). Events: ui-input and ui-change {ratio}. */
 export class UISplitPanel extends HTMLElement {
-  static observedAttributes = ['direction', 'sizes', 'min-size', 'max-size', 'storage-key', 'disabled'];
+  static observedAttributes = ['direction', 'sizes', 'min-size', 'max-size', 'storage-key', 'disabled', 'collapse-at'];
   connectedCallback() {
-    if (this.start) return;
+    if (this.start) {
+      this.observeCollapse();
+      this.sync();
+      return;
+    }
+    this._resizeCleanup = null;
+    this._collapsed = false;
     const sizes = attr(this, 'sizes', '50,50').split(',').map(Number);
     this._ratio = clamp(sizes[0] || 50, this.minSize, this.maxSize);
     const key = attr(this, 'storage-key');
@@ -347,10 +535,52 @@ export class UISplitPanel extends HTMLElement {
     this.replaceChildren(this.start, this.separator, this.end);
     this.separator.addEventListener('pointerdown', (event) => this.startResize(event));
     this.separator.addEventListener('keydown', (event) => this.onKey(event));
+    this.observeCollapse();
     this.sync();
   }
-  attributeChangedCallback() { if (this.start) this.sync(); }
+  attributeChangedCallback(name) {
+    if (!this.start) return;
+    if (name === 'collapse-at') this.observeCollapse();
+    this.sync();
+  }
   get vertical() { return attr(this, 'direction', 'horizontal') === 'vertical'; }
+  get layoutVertical() { return this.vertical || !!this._collapsed; }
+  observeCollapse() {
+    this._collapseObserver?.disconnect();
+    this._collapseObserver = null;
+    if (this._onCollapseResize) {
+      this.ownerDocument.defaultView?.removeEventListener('resize', this._onCollapseResize);
+      this._onCollapseResize = null;
+    }
+    const view = this.ownerDocument.defaultView;
+    const threshold = Number(attr(this, 'collapse-at', '0'));
+    if (!Number.isFinite(threshold) || threshold <= 0) {
+      this._updateCollapsedLayout(false);
+      return;
+    }
+    if (view?.ResizeObserver) {
+      this._collapseObserver = new view.ResizeObserver((entries) => {
+        const width = entries[0]?.contentRect?.width ?? this.getBoundingClientRect().width;
+        if (width > 0) this._updateCollapsedLayout(width <= threshold);
+      });
+      this._collapseObserver.observe(this);
+    } else if (view) {
+      this._onCollapseResize = () => {
+        const width = this.getBoundingClientRect().width;
+        if (width > 0) this._updateCollapsedLayout(width <= threshold);
+      };
+      view.addEventListener('resize', this._onCollapseResize);
+      const width = this.getBoundingClientRect().width;
+      if (width > 0) this._updateCollapsedLayout(width <= threshold);
+    }
+  }
+  _updateCollapsedLayout(collapsed) {
+    const next = Boolean(collapsed);
+    if (next === Boolean(this._collapsed)) return;
+    this._resizeCleanup?.('cancel');
+    this._collapsed = next;
+    this.sync();
+  }
   get minSize() { return clamp(Number(attr(this, 'min-size', '15')), 1, 49); }
   get maxSize() { return clamp(Number(attr(this, 'max-size', '85')), this.minSize + 1, 99); }
   get ratio() { return this._ratio ?? 50; }
@@ -358,40 +588,73 @@ export class UISplitPanel extends HTMLElement {
   sync() {
     if (!this.start) return;
     this.style.display = 'flex';
-    this.style.flexDirection = this.vertical ? 'column' : 'row';
+    this.style.flexDirection = this.layoutVertical ? 'column' : 'row';
     this.start.style.flex = '0 0 ' + this.ratio + '%';
     this.end.style.flex = '1 1 0';
     this.separator.tabIndex = bool(this, 'disabled') ? -1 : 0;
     this.separator.setAttribute('aria-valuenow', String(this.ratio));
-    this.separator.setAttribute('aria-orientation', this.vertical ? 'horizontal' : 'vertical');
-    this.dataset.direction = this.vertical ? 'vertical' : 'horizontal';
+    this.separator.setAttribute('aria-orientation', this.layoutVertical ? 'horizontal' : 'vertical');
+    this.dataset.direction = this.layoutVertical ? 'vertical' : 'horizontal';
+    this.toggleAttribute('data-collapsed', !!this._collapsed);
   }
   startResize(event) {
-    if (bool(this, 'disabled') || event.button !== 0) return;
+    if (bool(this, 'disabled') || event.button !== 0 || this._resizeCleanup) return;
     event.preventDefault();
+    const doc = this.ownerDocument;
     const rect = this.getBoundingClientRect();
-    const update = (e) => {
-      const size = this.vertical ? rect.height : rect.width;
-      const pos = this.vertical ? e.clientY - rect.top : e.clientX - rect.left;
+    const startRatio = this.ratio;
+    const pointerId = Number.isFinite(event.pointerId) ? event.pointerId : null;
+    const matchesPointer = (next) => pointerId === null || next.pointerId === pointerId;
+    const update = (next) => {
+      const size = this.layoutVertical ? rect.height : rect.width;
+      const pos = this.layoutVertical ? next.clientY - rect.top : next.clientX - rect.left;
       if (size > 0) this.ratio = (pos / size) * 100;
     };
-    update(event);
-    const move = (e) => update(e);
-    const end = () => {
-      document.removeEventListener('pointermove', move);
-      document.removeEventListener('pointerup', end);
-      document.removeEventListener('pointercancel', end);
-      this.persist();
-      emit(this, 'ui-change', { ratio: this.ratio });
+    const cleanup = (result = 'cancel', finalEvent = null) => {
+      if (!this._resizeCleanup) return;
+      doc.removeEventListener('pointermove', move);
+      doc.removeEventListener('pointerup', finish);
+      doc.removeEventListener('pointercancel', cancel);
+      this._resizeCleanup = null;
+      if (result === 'commit') {
+        if (finalEvent) update(finalEvent);
+        this.persist();
+        emit(this, 'ui-change', { ratio: this.ratio });
+      } else {
+        this._ratio = startRatio;
+        this.sync();
+      }
     };
-    document.addEventListener('pointermove', move);
-    document.addEventListener('pointerup', end, { once: true });
-    document.addEventListener('pointercancel', end, { once: true });
+    const move = (next) => {
+      if (!matchesPointer(next)) return;
+      next.preventDefault?.();
+      update(next);
+    };
+    const finish = (next) => {
+      if (matchesPointer(next)) cleanup('commit', next);
+    };
+    const cancel = (next) => {
+      if (matchesPointer(next)) cleanup('cancel');
+    };
+    this._resizeCleanup = cleanup;
+    update(event);
+    doc.addEventListener('pointermove', move);
+    doc.addEventListener('pointerup', finish);
+    doc.addEventListener('pointercancel', cancel);
+  }
+  disconnectedCallback() {
+    this._resizeCleanup?.('cancel');
+    this._collapseObserver?.disconnect();
+    this._collapseObserver = null;
+    if (this._onCollapseResize) {
+      this.ownerDocument.defaultView?.removeEventListener('resize', this._onCollapseResize);
+      this._onCollapseResize = null;
+    }
   }
   onKey(event) {
     if (bool(this, 'disabled')) return;
-    const decrement = this.vertical ? 'ArrowUp' : 'ArrowLeft';
-    const increment = this.vertical ? 'ArrowDown' : 'ArrowRight';
+    const decrement = this.layoutVertical ? 'ArrowUp' : 'ArrowLeft';
+    const increment = this.layoutVertical ? 'ArrowDown' : 'ArrowRight';
     let value = this.ratio;
     if (event.key === decrement) value -= event.shiftKey ? 10 : 2;
     else if (event.key === increment) value += event.shiftKey ? 10 : 2;
@@ -520,15 +783,27 @@ define('ui-timeline', UITimeline);
 export class UIRating extends HTMLElement {
   static observedAttributes = ['value', 'max', 'step', 'allow-half', 'show-value', 'disabled', 'readonly', 'label', 'name'];
   connectedCallback() {
-    if (this.group) return;
+    if (this.group) { this.attachFormReset(); this.sync(); return; }
     this._value = clamp(Number(attr(this, 'value', '0')) || 0, 0, this.max);
+    this._defaultValue = this._value;
     this.group = h('div', { class: 'ui-rating-stars', role: 'radiogroup', 'aria-label': attr(this, 'label', 'Rating') });
     this.group.addEventListener('keydown', (event) => this.onKey(event));
     this.numeric = h('span', { class: 'ui-rating-value', 'aria-live': 'polite' });
     this.hiddenValue = hiddenField(attr(this, 'name'), this._value);
     this.replaceChildren(this.group, this.numeric, this.hiddenValue);
     this.sync();
+    this.attachFormReset();
   }
+  attachFormReset() {
+    this._formResetCleanup?.();
+    this._formResetCleanup = bindFormReset(this, () => {
+      this._value = this._defaultValue;
+      this.setAttribute('value', String(this._defaultValue));
+      this.sync();
+      emit(this, 'ui-reset', { value: this.value });
+    });
+  }
+  disconnectedCallback() { this._formResetCleanup?.(); this._formResetCleanup = null; }
   attributeChangedCallback(name) {
     if (!this.group) return;
     if (name === 'value') this._value = clamp(Number(this.getAttribute('value')) || 0, 0, this.max);
@@ -674,7 +949,26 @@ export class UITour extends HTMLElement {
     this.ownerDocument.addEventListener('keydown', this._onTourKey, true);
     this._view?.addEventListener('resize', this._onTourViewport, { passive: true });
     this._view?.addEventListener('scroll', this._onTourViewport, { passive: true, capture: true });
-    if (!this.renderStep()) { this.removeTourListeners(); this._open = false; this._restoreFocus = null; return false; }
+    const Observer = this._view?.MutationObserver;
+    if (Observer && this.ownerDocument.documentElement) {
+      this._tourObserver = new Observer(() => {
+        if (this.open && this.target && !this.target.isConnected) this.end('target-removed');
+      });
+      this._tourObserver.observe(this.ownerDocument.documentElement, { childList: true, subtree: true });
+    }
+    let found = false;
+    for (let candidate = this._index; candidate < this.steps.length; candidate++) {
+      this._index = candidate;
+      if (this.renderStep()) { found = true; break; }
+    }
+    if (!found) {
+      this.removeTourListeners();
+      this.restoreTarget();
+      this.layer?.remove();
+      this._open = false;
+      this._restoreFocus = null;
+      return false;
+    }
     emit(this, 'ui-open', { index: this._index, step: this.steps[this._index] });
     this.closeButton?.focus({ preventScroll: true });
     return true;
@@ -713,7 +1007,14 @@ export class UITour extends HTMLElement {
     const step = this.steps[this._index];
     let target = null;
     try { target = step?.selector ? this.ownerDocument.querySelector(step.selector) : null; } catch {}
-    if (!target) {
+    let targetStyle = null;
+    try { targetStyle = target && this._view?.getComputedStyle?.(target); } catch {}
+    const visuallyHidden = !!targetStyle && (
+      targetStyle.display === 'none' ||
+      targetStyle.visibility === 'hidden' ||
+      targetStyle.visibility === 'collapse'
+    );
+    if (!target || !target.isConnected || target.closest?.('[hidden],[inert],[aria-hidden="true"]') || visuallyHidden) {
       emit(this, 'ui-step-missing', { index: this._index, step });
       emit(this, 'ui-error', { reason: 'target-not-found', step });
       return false;
@@ -732,7 +1033,9 @@ export class UITour extends HTMLElement {
     this.previousButton.disabled = this._index === 0;
     this.nextButton.textContent = this._index === this.steps.length - 1 ? 'Finish' : 'Next';
     const reducedMotion = !!this._view?.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-    target.scrollIntoView?.({ behavior: reducedMotion ? 'auto' : 'smooth', block: 'center', inline: 'nearest' });
+    try { target.scrollIntoView?.({ behavior: reducedMotion ? 'auto' : 'smooth', block: 'center', inline: 'nearest' }); } catch {
+      try { target.scrollIntoView?.(); } catch {}
+    }
     this.schedulePosition();
     emit(this, 'ui-step', { index: this._index, step, target });
     return true;
@@ -786,11 +1089,14 @@ export class UITour extends HTMLElement {
       this._view?.cancelAnimationFrame?.(this._positionFrame);
       this._positionFrame = null;
     }
+    this._tourObserver?.disconnect();
+    this._tourObserver = null;
     this._onTourKey = null;
     this._onTourViewport = null;
   }
   positionPanel() {
-    if (!this.target || !this.panel || !this.layer?.isConnected) return;
+    if (!this.panel || !this.layer?.isConnected) return;
+    if (!this.target?.isConnected) { this.end('target-removed'); return; }
     const view = this._view || this.ownerDocument.defaultView;
     const root = this.ownerDocument.documentElement;
     // getBoundingClientRect() and fixed-position layers use the layout viewport,
@@ -843,16 +1149,22 @@ export class UITour extends HTMLElement {
     this.target = null;
     this._targetState = null;
   }
+  moveTo(index, direction) {
+    for (let candidate = index; candidate >= 0 && candidate < this.steps.length; candidate += direction) {
+      this._index = candidate;
+      if (this.renderStep()) return true;
+    }
+    this.end(direction > 0 ? 'complete' : 'start');
+    return false;
+  }
   nextStep() {
-    if (!this.open) return;
-    if (this._index >= this.steps.length - 1) { this.end('complete'); return; }
-    this._index++;
-    if (!this.renderStep()) this.end('missing-target');
+    if (!this.open) return false;
+    if (this._index >= this.steps.length - 1) { this.end('complete'); return true; }
+    return this.moveTo(this._index + 1, 1);
   }
   previous() {
-    if (!this.open || this._index <= 0) return;
-    this._index--;
-    if (!this.renderStep()) this.end('missing-target');
+    if (!this.open || this._index <= 0) return false;
+    return this.moveTo(this._index - 1, -1);
   }
   end(reason = 'programmatic') {
     if (!this.open) return;

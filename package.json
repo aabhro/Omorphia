@@ -1,14 +1,17 @@
 {
   "name": "omorphia",
-  "version": "1.5.0",
+  "version": "2.0.0-rc.1",
   "description": "Dependency-free, CDN-first UI components and stylesheet with subtle theme-aware outlines.",
-  "main": "dist/omorphia.min.js",
+  "main": "dist/omorphia.esm.min.js",
   "scripts": {
     "icons": "node scripts/gen-icons.mjs",
     "build": "node scripts/gen-icons.mjs && node scripts/build.mjs",
-    "test": "npm run build && node tests/utilities.mjs && node tests/smoke.mjs && node tests/advanced-components.mjs && node tests/oauth.mjs && node tests/authentication.mjs && node tests/showcase.mjs && node tests/types.mjs && node tests/consistency.mjs",
+    "test": "npm run build && node tests/utilities.mjs && node tests/smoke.mjs && node tests/advanced-components.mjs && node tests/v2-components.mjs && node tests/legacy-api-audit.mjs && node tests/oauth.mjs && node tests/authentication.mjs && node tests/showcase.mjs && node tests/types.mjs && node tests/consistency.mjs && node tests/component-docs.mjs && node tests/package.mjs",
     "test:visual": "node tests/visual-regression.mjs",
-    "test:types": "tsc --noEmit --strict --lib DOM,ES2022 --moduleResolution bundler --module esnext tests/types.fixture.ts"
+    "test:types": "tsc --noEmit --strict --lib DOM,ES2022 --moduleResolution bundler --module esnext tests/types.fixture.ts",
+    "test:a11y": "node tests/accessibility.mjs",
+    "test:performance": "node tests/performance.mjs",
+    "test:cross-browser": "node tests/cross-browser.mjs"
   },
   "keywords": [
     "ui",
@@ -29,12 +32,62 @@
   "files": [
     "dist",
     "src",
-    "types"
+    "types",
+    "docs",
+    "README.md",
+    "MIGRATION-V2.md",
+    "ACCESSIBILITY.md",
+    "PERFORMANCE.md",
+    "THEME-TOKENS.md",
+    "LICENSE",
+    "LEGACY-API-AUDIT.md",
+    "SECURITY-AUTHENTICATION.md",
+    "V2-ROADMAP.md",
+    "V2-ARCHITECTURE.md",
+    "RELEASE-NOTES-V2.md"
   ],
   "type": "module",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/aabhro/Omorphia.git"
   },
-  "types": "types/index.d.ts"
+  "types": "types/index.d.ts",
+  "exports": {
+    "./authentication": {
+      "types": "./types/authentication.d.ts",
+      "import": "./dist/esm/authentication/index.js"
+    },
+    ".": {
+      "types": "./types/index.d.ts",
+      "browser": "./dist/omorphia.min.js",
+      "import": "./dist/omorphia.esm.min.js",
+      "default": "./dist/omorphia.esm.min.js"
+    },
+    "./core/keyboard": {
+      "types": "./types/core/keyboard.d.ts",
+      "import": "./dist/esm/core/keyboard.js"
+    },
+    "./components/navigation": {
+      "types": "./types/components/navigation.d.ts",
+      "import": "./dist/esm/components/navigation.js"
+    },
+    "./components/data-widgets": {
+      "types": "./types/components/data-widgets.d.ts",
+      "import": "./dist/esm/components/data-widgets.js"
+    },
+    "./css/*": {
+      "types": "./types/css.d.ts",
+      "default": "./dist/css/*.min.css"
+    },
+    "./style": {
+      "types": "./types/css.d.ts",
+      "default": "./dist/omorphia.min.css"
+    },
+    "./package.json": "./package.json",
+    "./components/*": {
+      "types": "./types/components/*.d.ts",
+      "import": "./dist/esm/components/*.js"
+    }
+  },
+  "browser": "dist/omorphia.min.js"
 }

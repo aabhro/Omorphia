@@ -5,7 +5,7 @@
   <p><strong>A framework-free UI component library for the browser.</strong></p>
   <p>Native custom elements. Plain CSS. CDN-first delivery.</p>
   <p>
-    <img src="https://img.shields.io/badge/version-1.5.0-111111?style=flat-square" alt="Version 1.5.0">
+    <img src="https://img.shields.io/badge/version-2.0.0-rc.1-111111?style=flat-square" alt="Version 2.0.0-rc.1">
     <img src="https://img.shields.io/badge/framework-free-111111?style=flat-square" alt="Framework free">
     <img src="https://img.shields.io/badge/license-MIT-111111?style=flat-square" alt="MIT license">
   </p>
@@ -49,12 +49,17 @@ Load the stylesheet and script, then use the components directly in your markup.
 | **Built-in icons** | A bundled Lucide icon set |
 | **Modular CSS** | A complete stylesheet or focused modules |
 | **Subtle outlines** | Thin, theme-aware borders that define controls without drawing attention |
+| **Core utilities** | Lifecycle cleanup, abortable work, focus discovery, and focus restoration for custom elements |
 
 <div align="center">
 
 [**Open the live demo**](https://aabhro.github.io/Omorphia/) · [Showcase source](index.html) · [Source styles](src/css/) · [Component logic](src/js/)
 
 </div>
+
+### Core utilities
+
+The ES module API also exports `createLifecycleScope()` for owning event listeners, observers, timers, animation frames, and `AbortController` instances across a component lifecycle. `getFocusable()`, `focusFirst()`, and `restoreFocus()` provide shared focus-management helpers. These utilities are opt-in and do not add framework dependencies.
 
 <h2 align="center" id="install-from-the-cdn"><img src="assets/icons/rocket.svg" width="18" height="18" alt="">&nbsp; Install from the CDN</h2>
 
@@ -129,7 +134,7 @@ Load <code>core.min.css</code> first. It contains the design tokens and base sty
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/aabhro/Omorphia@v1.5.0/dist/css/feedback.min.css">
 ~~~
 
-Available modules: <code>button</code>, <code>forms</code>, <code>nav</code>, <code>feedback</code>, <code>containers</code>, <code>advanced</code>, <code>overlays</code>, and <code>oauth</code>.
+Available modules: <code>core</code>, <code>button</code>, <code>forms</code>, <code>nav</code>, <code>nav-components</code>, <code>feedback</code>, <code>containers</code>, <code>advanced</code>, <code>advanced-components</code>, <code>data-components</code>, <code>workflow-components</code>, <code>overlays</code>, and <code>oauth</code>. Load <code>core</code> first, then only the modules your interface uses.
 
 The complete stylesheet is <a href="dist/omorphia.min.css"><code>dist/omorphia.min.css</code></a>. Integrity hashes for the published bundles are in <a href="dist/sri.json"><code>dist/sri.json</code></a>.
 
@@ -153,11 +158,44 @@ The stylesheet is split into focused modules. The JavaScript bundle registers th
 | <code>button</code> | Buttons and button groups |
 | <code>forms</code> | Custom input, textarea, select, checkbox, radio, switch, and range elements |
 | <code>nav</code> | Breadcrumbs, navigation links, tabs, and pagination |
+| <code>nav-components</code> | Toolbar, context menu, menubar, navigation menu, and shortcut display |
 | <code>feedback</code> | Tooltips, alerts, badges, status, progress, and toasts |
 | <code>containers</code> | Cards, avatars, dialogs, popovers, dropdowns, drawers, and animated accordions |
 | <code>advanced</code> | Command palette, search, date/time pickers, and side navigation |
 | <code>advanced-components</code> | File upload, color picker, combobox, multi-select, number and OTP inputs, rich text, data table, tree, split panel, stepper, timeline, rating, skeleton, empty state, and tour |
+| <code>data-components</code> | Accessible charts, calendar, and Kanban board |
+| <code>workflow-components</code> | Date ranges, virtual list, tag input, filter builder, JSON/code/diff viewers, duration input, and activity feed |
+
+See the [complete component reference](docs/components/README.md) for one source-linked API page for every registered element.
 | <code>oauth</code> | Configurable provider sign-in buttons and OAuth authorization helpers |
+
+### Workflow and developer components
+
+These additions address recurring application and developer-workflow needs without duplicating the existing picker, table, tree, chart, or selection components.
+
+```html
+<ui-date-range-picker name="period" label="Period" required min="2026-01-01" max="2026-12-31"></ui-date-range-picker>
+<ui-tag-input name="labels" label="Labels" max-tags="8" placeholder="Add a label"></ui-tag-input>
+<ui-duration-input name="timeout" label="Timeout" value="90" min="1" max="3600"></ui-duration-input>
+<ui-virtual-list id="results" height="320" item-height="40" label="Results"></ui-virtual-list>
+<ui-filter-builder id="filters"></ui-filter-builder>
+<ui-json-viewer id="payload" label="JSON payload"></ui-json-viewer>
+<ui-code-block language="js" title="Example" line-numbers></ui-code-block>
+<ui-diff-viewer mode="unified"></ui-diff-viewer>
+<ui-activity-feed id="activity" label="Activity"></ui-activity-feed>
+```
+
+- `ui-date-range-picker` composes the existing date picker and exposes an ISO-date `{ start, end }` value. It validates range order, bounds, and required values.
+- `ui-virtual-list` renders a fixed-height window with overscan. Assign `.items` and an optional `.renderItem(item, index)` function. It supports keyboard navigation, selection, and `.scrollToIndex(index)`. It is not a variable-height list or grid.
+- `ui-tag-input` supports Enter/comma creation, Backspace removal, delimited paste, case-insensitive duplicate prevention, and a maximum count. Use `removeTag(value)` to remove a tag; the native Element.remove() remains available to disconnect the element.
+- `ui-filter-builder` edits structured `{ field, operator, value }` rules using an `all` or `any` match mode. Your application evaluates the rules; the component does not execute queries.
+- `ui-json-viewer` renders object values as text, handles cycles, and caps depth and visible children.
+- `ui-code-block` safely displays code as text, optionally numbers lines, and delegates clipboard behavior to the existing copy button.
+- `ui-diff-viewer` provides a bounded line-based LCS diff. Set its `beforeText` and `afterText` properties. It is not an AST-aware or syntax-highlighted diff.
+- `ui-duration-input` accepts integer seconds, `mm:ss`, or `hh:mm:ss` and excludes invalid drafts from named form submission.
+- `ui-activity-feed` is a bounded semantic activity log. Use `removeItem(id)` to remove an entry. Persistence and live updates remain application-owned.
+
+For modular installs, import the stylesheet from `omorphia/css/workflow-components`. The full stylesheet already includes it.
 
 ### Advanced components
 
@@ -196,9 +234,11 @@ These elements are registered in the main JavaScript bundle and styled by the fu
 <ui-timeline><ui-timeline-item title="Created" time="09:30" status="complete">Workspace created.</ui-timeline-item></ui-timeline>
 ```
 
-Set table rows and columns with <code>.data</code> and <code>.columns</code>. The table supports filtering, sorting, pagination, column visibility, and row selection. Tree nodes are nested objects with <code>id</code>, <code>label</code>, and optional <code>children</code>. The tree supports expansion, keyboard navigation, selection, and drag/drop reparenting.
+Set table rows and columns with <code>.data</code> and <code>.columns</code>. The table supports filtering, sorting, pagination, column visibility, and row selection. A column may provide `sortValue(row)` to sort by a derived value. Sorting handles numbers, booleans, dates, and natural string order, preserves stable ties, and keeps null values last. Tree nodes are nested objects with <code>id</code>, <code>label</code>, and optional <code>children</code>. The tree supports expansion, keyboard navigation, selection, and drag/drop reparenting.
 
-The split panel supports pointer and keyboard resizing. A <code>storage-key</code> persists its ratio locally. The stepper supports linear progression and cancellable <code>ui-before-next</code> validation. Timeline items accept title, time, status, icon, and descriptive child content.
+The split panel supports pointer and keyboard resizing. A <code>storage-key</code> persists its ratio locally. The stepper supports linear progression and cancellable <code>ui-before-next</code> validation. Timeline items accept title, time, status, icon, and descriptive child content. The chart adds a semantic table alternative to its SVG visualization, the calendar uses a roving-focus date grid, and Kanban exposes keyboard move actions as well as drag and drop.
+
+When rows have stable unique identifiers, set `row-key="id"` (or another field name) to preserve selection across sorting, reordering, and data refreshes.
 
 </details>
 
@@ -233,6 +273,48 @@ Set <code>tour.steps</code> to selector/title/description objects, then call <co
 Variants: <code>primary</code>, <code>secondary</code>, <code>subtle</code>, and <code>destructive</code>. Sizes: <code>sm</code>, <code>md</code>, and <code>lg</code>.
 
 </details>
+
+### Breadcrumb navigation
+
+```html
+<ui-breadcrumbs id="breadcrumbs"></ui-breadcrumbs>
+```
+
+Provide the breadcrumb model through `.items`. Each item accepts `label`, an optional safe HTTP(S) or relative `href`, and optional `current`. The final item is current by default. Unsafe URL schemes are rendered as text.
+
+### Data display
+
+The data display primitives keep visual summaries lightweight and theme-aware.
+
+```html
+<ui-progress-ring value="68" max="100" label="Upload progress" show-value></ui-progress-ring>
+<ui-sparkline id="activity"></ui-sparkline>
+<ui-stat-card label="Active users" value="12,480" description="Compared with last week" trend="up" trend-label="8.4%"></ui-stat-card>
+```
+
+Set `.values` on `ui-sparkline` to provide its numeric series. Progress rings expose the standard progressbar role and value attributes. Stat cards use neutral text by default and semantic trend colors only when an explicit direction is supplied.
+
+### Copy action
+
+Use <code>ui-copy-button</code> to copy a literal value or the value/text content of another element. It uses the browser Clipboard API and reports success or failure through <code>ui-copy</code> and <code>ui-copy-error</code> events.
+
+<details>
+  <summary><strong>Markup</strong></summary>
+
+~~~html
+<ui-copy-button value="npm install omorphia" label="Copy install command"></ui-copy-button>
+<pre id="token">example-token</pre>
+<ui-copy-button target="#token"></ui-copy-button>
+~~~
+
+</details>
+
+Attributes: <code>value</code> (literal text), <code>target</code> (CSS selector for a field value or text content), <code>label</code>, <code>copied-label</code>, <code>disabled</code>, <code>variant</code>, <code>size</code>, and <code>timeout</code> (feedback duration in milliseconds, default 1600).
+
+The <code>target</code> attribute takes precedence over <code>value</code>. The <code>copy()</code> method returns a promise that resolves to <code>true</code> on success and <code>false</code> when copying fails or the control is disabled. The <code>ui-copy</code> event exposes the copied string as <code>event.detail.value</code>. The <code>ui-copy-error</code> event exposes a readable <code>event.detail.message</code>.
+
+The Clipboard API requires a secure context. The component does not use a deprecated document-command fallback.
+
 
 ### OAuth sign-in
 
@@ -552,6 +634,24 @@ Use one fixed gradient overlay to fade the entire page at the bottom of the view
 
 Place it once inside the content region it should cover. For layouts with a fixed sidebar, keep it inside the main content region and set <code>--ui-page-fade-left</code> to the sidebar width. Adjust its height with <code>--ui-page-fade-height</code> (default <code>144px</code>). Load <code>overlays.min.css</code> after <code>core.min.css</code> when using individual CSS modules.
 
+<h2 id="v2-navigation-data">Omorphia 2.0 navigation and data additions</h2>
+
+The following elements are part of the v2 development branch. They are not included in the published v1.5.0 CDN tag. Use the current branch or wait for the v2 release before loading them from a versioned CDN URL.
+
+```html
+<ui-toolbar label="Formatting"><ui-button icon="bold" label="Bold"></ui-button><ui-button icon="italic" label="Italic"></ui-button></ui-toolbar>
+<ui-context-menu for="#canvas"><ui-menu-item value="rename" label="Rename"></ui-menu-item></ui-context-menu>
+<div id="canvas" tabindex="0">Right-click or press Shift+F10</div>
+<ui-menubar label="Application"><ui-dropdown><ui-button slot="trigger">File</ui-button><ui-menu-item value="new" label="New"></ui-menu-item></ui-dropdown></ui-menubar>
+<ui-shortcut shortcut="mod+shift+k"></ui-shortcut>
+<ui-chart id="activity" type="line" label="Weekly activity"></ui-chart>
+<ui-calendar id="dates" value="2026-12-10"></ui-calendar>
+<ui-kanban id="tasks" label="Project tasks"></ui-kanban>
+```
+
+Set chart series/data, calendar date bounds, and Kanban columns through element properties. The keyboard-shortcut helpers are exported from the modular core keyboard entry point.
+
+Read the [migration guide](MIGRATION-V2.md), [accessibility notes](ACCESSIBILITY.md), [theme token reference](THEME-TOKENS.md), and [performance notes](PERFORMANCE.md) for the current v2 development contract.
 <h2 align="center" id="repository-map"><img src="assets/icons/terminal.svg" width="18" height="18" alt=""> Repository map</h2>
 
 | Path | Purpose |
@@ -572,11 +672,15 @@ Place it once inside the content region it should cover. For layouts with a fixe
 | [tests/](tests/) | Smoke tests and showcase checks |
 | [scripts/](scripts/) | Build and icon generation scripts |
 | [assets/](assets/) | Logo and README icons |
+| [MIGRATION-V2.md](MIGRATION-V2.md) | Migration guide for v2 additions and package paths |
+| [ACCESSIBILITY.md](ACCESSIBILITY.md) | Accessibility audit and release checklist |
+| [THEME-TOKENS.md](THEME-TOKENS.md) | Semantic theme token reference |
+| [PERFORMANCE.md](PERFORMANCE.md) | Bundle metrics and performance checks |
 | [LICENSE](LICENSE) | MIT license |
 
 <h2 align="center" id="browser-support"><img src="assets/icons/info.svg" width="18" height="18" alt=""> Browser support</h2>
 
-Targets current Chrome, Edge, Safari 16.4+, and Firefox. Omorphia uses custom elements, <code>color-mix()</code>, CSS masks, <code>:has()</code>, and native dialogs. Floating panels use the Popover API where available, with a fixed-position fallback.
+Omorphia targets current Chrome, Edge, Firefox, and Safari 16.4+. CI exercises Chromium, Firefox, and WebKit against the core navigation/data interactions. WebKit coverage is an automated compatibility signal, not a substitute for manual Safari checks. Omorphia uses custom elements, <code>color-mix()</code>, CSS masks, <code>:has()</code>, and native dialogs. Floating panels use the Popover API where available, with a fixed-position fallback.
 
 <h2 align="center" id="development"><img src="assets/icons/terminal.svg" width="18" height="18" alt=""> Development</h2>
 
@@ -594,16 +698,19 @@ The build regenerates the committed CDN bundles and integrity manifest. All sour
 
 The test command runs the build first, then the unit, component, showcase, type-declaration, and repository-consistency checks. After checks pass on <code>main</code>, CI commits refreshed files to <code>dist/</code> for CDN delivery.
 
-For the optional browser visual and TypeScript checks, install their tools locally:
+For the browser, accessibility, performance, and TypeScript checks, install the CI tools locally:
 
 ~~~bash
 npm install --no-save --package-lock=false playwright@1.56.1 typescript@5.9.3
-npx playwright install chromium
+npx playwright install chromium firefox webkit
 npm run test:types
+npm run test:a11y
+npm run test:performance
 npm run test:visual
+npm run test:cross-browser
 ~~~
 
-Playwright and TypeScript are CI-only tooling. They are not runtime dependencies and are not required for the standard <code>npm ci</code> and <code>npm test</code> workflow.
+Playwright and TypeScript are CI-only tooling. They are not runtime dependencies and are not required for the standard <code>npm ci</code> and <code>npm test</code> workflow. The v2 branch adds explicit typed module exports for individual component modules, the keyboard helper, and the optional authentication surface at <code>omorphia/authentication</code>. See <a href="MIGRATION-V2.md">MIGRATION-V2.md</a> for supported package paths and <a href="RELEASE-NOTES-V2.md">RELEASE-NOTES-V2.md</a> for the current candidate scope.
 
 </details>
 

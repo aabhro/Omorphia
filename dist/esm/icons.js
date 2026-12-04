@@ -1,2 +1,2 @@
-/*! Omorphia v1.5.0 | MIT | https://github.com/aabhro/Omorphia */
-import{a,b,c,d,e}from"./chunks/chunk-ZJ2FRBZM.js";import"./chunks/chunk-DZHHOWQP.js";import"./chunks/chunk-KV424F3Z.js";export{e as UIIcon,a as config,c as icon,d as icons,b as svgFor};
+/*! Omorphia v2.0.0-rc.1 | MIT | https://github.com/aabhro/Omorphia */
+import{a,b,c,d,e}from"./chunks/chunk-O2BDAVKC.js";import"./chunks/chunk-6H4BH7KC.js";import"./chunks/chunk-EI4IVWCW.js";import"./chunks/chunk-U2ZJCAOP.js";import"./chunks/chunk-HKDWUSW6.js";import"./chunks/chunk-6AVL2UGC.js";import"./chunks/chunk-VLI2GLNL.js";import"./chunks/chunk-HO6XSJHP.js";import"./chunks/chunk-JFCKKAIR.js";import"./chunks/chunk-WAEJM7W3.js";export{e as UIIcon,a as config,c as icon,d as icons,b as svgFor};

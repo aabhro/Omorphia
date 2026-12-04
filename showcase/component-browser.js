@@ -17,6 +17,8 @@
       ['ui-switch', 'Switch or toggle.', '<ui-switch label="Switch" checked></ui-switch>'],
       ['ui-range', 'Range slider.', '<ui-range label="Range" min="0" max="100" step="5" value="40"></ui-range>'],
       ['ui-number-input', 'Bounded decimal input with stepping.', '<ui-number-input label="Number" value="2" min="0" max="25" step="1"></ui-number-input>'],
+      ['ui-duration-input', 'Duration input with seconds as its numeric value.', '<ui-duration-input id="duration-demo" label="Timeout" value="90" name="timeout"></ui-duration-input>'],
+      ['ui-tag-input', 'Free-form tags with paste splitting, deduplication and limits.', '<ui-tag-input id="tags-demo" label="Tags" placeholder="Add a tag" max-tags="5" name="tags"></ui-tag-input>'],
       ['ui-otp-input', 'Segmented verification code input.', '<ui-otp-input label="Code" length="6"></ui-otp-input>'],
       ['ui-rating', 'Star rating with optional half steps.', '<ui-rating label="Rating" value="3.5" max="5" allow-half show-value></ui-rating>'],
       ['ui-rich-text-editor', 'Sanitized lightweight rich text editor.', '<ui-rich-text-editor label="Content" placeholder="Write…"></ui-rich-text-editor>'],
@@ -28,10 +30,12 @@
       ['ui-multi-select', 'Multi-choice with removable tags.', '<ui-multi-select label="Multi-select" placeholder="Choose">' + options + '</ui-multi-select>'],
       ['ui-combobox', 'Searchable selection with value creation.', '<ui-combobox id="combo" label="Combobox" placeholder="Search…" min-chars="1" allow-create></ui-combobox>'],
       ['ui-date-picker', 'Custom calendar date picker.', '<ui-date-picker label="Date" value="2026-11-30"></ui-date-picker>'],
+      ['ui-date-range-picker', 'Paired date inputs with ordering, required and boundary validation.', '<ui-date-range-picker id="date-range-demo" label="Booking period" name="period" required min="2026-12-01" max="2026-12-31" start="2026-12-05" end="2026-12-12"></ui-date-range-picker>'],
       ['ui-time-picker', 'Custom analog time picker with editable text.', '<ui-time-picker label="Time" value="14:30" format="12h" step="5"></ui-time-picker>']
     ]],
     ['Actions and overlays', [
       ['ui-button', 'Buttons and button states.', '<ui-button variant="primary">Primary</ui-button><ui-button>Secondary</ui-button><ui-button variant="subtle">Subtle</ui-button><ui-button variant="destructive">Destructive</ui-button><ui-button loading>Loading</ui-button>'],
+      ['ui-copy-button', 'Copy a value or the text/value of another element.', '<ui-copy-button value="npm install omorphia" label="Copy install command"></ui-copy-button>'],
       ['ui-icon', 'Bundled Lucide icons.', '<ui-icon name="search" label="Search"></ui-icon><ui-icon name="settings" label="Settings"></ui-icon><ui-icon name="trash-2" label="Delete"></ui-icon>'],
       ['ui-tooltip', 'Hover and focus tooltip.', '<ui-tooltip content="Copy to clipboard" placement="top"><ui-button icon="copy">Copy</ui-button></ui-tooltip>'],
       ['ui-modal', 'Dialog with body and footer.', '<ui-button onclick="document.getElementById(\'modal\').show()">Open modal</ui-button><ui-modal id="modal" heading="Modal">Dialog content.<div slot="footer"><ui-button variant="subtle" onclick="this.closest(\'ui-modal\').close()">Cancel</ui-button><ui-button variant="primary" onclick="this.closest(\'ui-modal\').close(\'ok\')">Confirm</ui-button></div></ui-modal>'],
@@ -42,6 +46,12 @@
       ['Omorphia.confirm()', 'Confirmation dialog API without a custom tag.', '<ui-button onclick="Omorphia.confirm({title:\'Confirm?\',message:\'Continue with this action?\',confirmLabel:\'Continue\',cancelLabel:\'Cancel\'})">Confirm</ui-button>']
     ]],
     ['Navigation', [
+      ['ui-breadcrumbs', 'Compact hierarchical navigation with a current-page announcement.', '<ui-breadcrumbs id="breadcrumbs-demo"></ui-breadcrumbs>'],
+      ['ui-toolbar', 'Roving-focus toolbar for related actions.', '<ui-toolbar label="Text formatting"><ui-button icon="bold" label="Bold"></ui-button><ui-button icon="italic" label="Italic"></ui-button><ui-button icon="underline" label="Underline"></ui-button></ui-toolbar>'],
+      ['ui-context-menu', 'Right-click or use Shift+F10 for a contextual action menu.', '<div class="ui-context-demo" id="context-target" tabindex="0">Right-click this surface or press Shift + F10</div><ui-context-menu id="context-menu-demo" for="#context-target"><ui-menu-item value="rename" label="Rename" icon="pencil"></ui-menu-item><ui-menu-item value="duplicate" label="Duplicate" icon="copy"></ui-menu-item><ui-menu-item value="delete" label="Delete" icon="trash-2" destructive></ui-menu-item></ui-context-menu>'],
+      ['ui-menubar', 'Application menu bar with keyboard navigation.', '<ui-menubar label="Application"><ui-dropdown><ui-button slot="trigger">File</ui-button><ui-menu-item value="new" label="New"></ui-menu-item><ui-menu-item value="open" label="Open"></ui-menu-item></ui-dropdown><ui-dropdown><ui-button slot="trigger">Edit</ui-button><ui-menu-item value="copy" label="Copy"></ui-menu-item><ui-menu-item value="paste" label="Paste"></ui-menu-item></ui-dropdown></ui-menubar>'],
+      ['ui-navigation-menu', 'Responsive navigation links with nested groups.', '<ui-navigation-menu id="navigation-menu-demo"></ui-navigation-menu>'],
+      ['ui-shortcut', 'Platform-aware keyboard shortcut display.', '<ui-shortcut shortcut="mod+shift+k"></ui-shortcut>'],
       ['ui-tabs / ui-tab', 'Tab navigation and panels.', '<ui-tabs value="a"><ui-tab label="First" value="a">First panel</ui-tab><ui-tab label="Second" value="b">Second panel</ui-tab><ui-tab label="Third" value="c">Third panel</ui-tab></ui-tabs>'],
       ['ui-pagination', 'Page navigation.', '<ui-pagination total="24" page="6"></ui-pagination>'],
       ['ui-accordion / ui-accordion-item', 'Animated disclosure sections.', '<ui-accordion><ui-accordion-item heading="First" open>First panel</ui-accordion-item><ui-accordion-item heading="Second">Second panel</ui-accordion-item></ui-accordion>'],
@@ -61,8 +71,22 @@
       ['Sign-up form', 'A composed account-creation form built from the authentication controls, with local validation and no fake backend success.', '<div class="auth-signup-demo" id="auth-signup-form"><header class="auth-signup-heading"><p class="ui-small ui-muted">CREATE AN ACCOUNT</p><h2>Create your account</h2><p class="ui-small ui-muted">A practical example combining email, username and password controls.</p></header><div class="auth-signup-fields"><ui-auth-email id="auth-signup-email" label="Email address" placeholder="you@example.com" required></ui-auth-email><ui-auth-username id="auth-signup-username" label="Username" placeholder="Choose a username" minlength="3" maxlength="24"></ui-auth-username><ui-auth-password id="auth-signup-password" label="Password" placeholder="Create a strong password" autocomplete="new-password" minlength="12" required></ui-auth-password></div><ui-button id="auth-signup-validate" variant="primary" block>Validate details</ui-button><p class="auth-signup-status" id="auth-signup-status" aria-live="polite">Complete the fields to validate the form locally.</p><p class="auth-signup-note">This preview does not create an account or send your details. Connect your own signup endpoint to finish the flow.</p></div>'],
       ['Authentication toolkit', 'Interactive password strength, TOTP, recovery-code and passkey capability demos, plus backend flow integration examples.', '<div class="auth-demo ui-stack ui-gap-4"><section class="auth-demo-section"><h3>Password strength</h3><ui-auth-password id="auth-strength-password" autocomplete="new-password" placeholder="Try a password"></ui-auth-password><p class="ui-small ui-muted" id="auth-strength-result" aria-live="polite">Strength and requirements update as you type.</p></section><section class="auth-demo-section"><h3>Authenticator codes (TOTP)</h3><p class="ui-small ui-muted">Generate a local demo secret and a time-based code. No secret is sent anywhere.</p><div class="auth-actions"><ui-button id="auth-totp-create" variant="subtle">Generate secret</ui-button><ui-button id="auth-totp-code" variant="subtle" disabled>Generate code</ui-button></div><ui-input id="auth-totp-secret" label="Base32 secret" readonly placeholder="Generate a secret first"></ui-input><ui-input id="auth-totp-output" label="Current code" readonly placeholder="6-digit code"></ui-input><ui-input id="auth-totp-verify" label="Verify a code" placeholder="Enter a 6-digit code" inputmode="numeric"></ui-input><ui-button id="auth-totp-check" variant="subtle" disabled>Verify code</ui-button><p class="ui-small ui-muted" id="auth-totp-result" aria-live="polite">Codes rotate every 30 seconds.</p></section><section class="auth-demo-section"><h3>Recovery codes</h3><p class="ui-small ui-muted">Generate one-time recovery codes and SHA-256 hashes for a backend integration example.</p><ui-button id="auth-recovery-generate" variant="subtle">Generate 8 recovery codes</ui-button><pre id="auth-recovery-output" class="auth-output" aria-live="polite">Codes will appear here. Treat generated codes as secrets.</pre></section><section class="auth-demo-section"><h3>Passkey support</h3><p class="ui-small ui-muted" id="auth-passkey-support" aria-live="polite">Checking browser support…</p></section><section class="auth-demo-section"><h3>Backend-connected flows</h3><p class="ui-small ui-muted">Login, signup, password reset, email verification, magic links, account recovery, second-factor verification, sessions, devices and login history are endpoint-driven. Configure your own HTTPS endpoints and server-side verification.</p><pre class="auth-output"><code>const login = new Omorphia.LoginFlow({ url: "/api/auth/login" });&#10;await login.submit({ identifier, password, remember: true });&#10;&#10;const signup = new Omorphia.SignupFlow({ url: "/api/auth/signup" });&#10;await signup.submit({ email, username, password });&#10;&#10;await Omorphia.requestMagicLink(email, { url: "/api/auth/magic-link" });&#10;await Omorphia.requestPasswordReset(email, { url: "/api/auth/password-reset" });&#10;await Omorphia.sendVerificationEmail(email, { url: "/api/auth/verify-email" });&#10;&#10;const sessions = new Omorphia.SessionManager({&#10;  listUrl: "/api/sessions",&#10;  revokeUrl: "/api/sessions/revoke",&#10;  revokeOthersUrl: "/api/sessions/revoke-others"&#10;});&#10;await sessions.list();</code></pre><p class="ui-small ui-muted">The demo intentionally does not send credentials or call placeholder endpoints. Your backend must validate credentials, challenges, TOTP, recovery-code use and session permissions.</p></section></div>']
     ]],
+    ['Developer tools', [
+      ['ui-code-block', 'Theme-aware code display with safe markup, line numbers and copy.', '<ui-code-block id="code-demo" language="js" title="Example" line-numbers></ui-code-block>'],
+      ['ui-json-viewer', 'Bounded, collapsible JSON inspection with cycle handling.', '<ui-json-viewer id="json-demo" label="Response payload" collapsed-depth="2"></ui-json-viewer>'],
+      ['ui-diff-viewer', 'Bounded line-based text comparison.', '<ui-diff-viewer id="diff-demo" mode="unified" label="Changes"></ui-diff-viewer>']
+    ]],
     ['Data and status', [
-      ['ui-data-table', 'Sortable, filterable, paginated table.', '<ui-data-table id="table" page-size="3" selectable sortable filterable label="Table"></ui-data-table>'],
+      ['ui-chart', 'Accessible SVG line, area, and bar charts with a tabular data alternative.', '<ui-chart id="chart-demo" label="Weekly activity" type="line"></ui-chart>'],
+      ['ui-calendar', 'Locale-aware date calendar with keyboard navigation and date bounds.', '<ui-calendar id="calendar-demo" label="Project calendar" value="2026-12-10" min="2026-12-01" max="2026-12-31"></ui-calendar>'],
+      ['ui-kanban', 'Task board with drag and keyboard card movement.', '<ui-kanban id="kanban-demo" label="Project tasks"></ui-kanban>'],
+      ['ui-progress-ring', 'Accessible determinate progress indicator.', '<ui-progress-ring value="68" max="100" label="Upload progress" show-value></ui-progress-ring>'],
+      ['ui-sparkline', 'Compact accessible trend line.', '<ui-sparkline id="sparkline-demo" label="Weekly activity"></ui-sparkline>'],
+      ['ui-stat-card', 'Compact metric with optional context and trend.', '<ui-stat-card label="Active users" value="12,480" description="Compared with previous week" trend="up" trend-label="8.4%"></ui-stat-card>'],
+      ['ui-data-table', 'Sortable, filterable, paginated table with stable row identity.', '<ui-data-table id="table" row-key="id" page-size="3" selectable sortable filterable label="Table"></ui-data-table>'],
+      ['ui-virtual-list', 'Windowed fixed-height list for very large collections.', '<ui-virtual-list id="virtual-demo" label="Large list" height="320" item-height="40"></ui-virtual-list>'],
+      ['ui-filter-builder', 'Structured all/any filter rules over application-defined fields.', '<ui-filter-builder id="filter-builder-demo" label="Filters"></ui-filter-builder>'],
+      ['ui-activity-feed', 'Bounded chronological activity log with semantic timestamps.', '<ui-activity-feed id="activity-demo" label="Recent activity"></ui-activity-feed>'],
       ['ui-tree-view', 'Expandable, selectable hierarchy.', '<ui-tree-view id="tree" label="Tree" selectable drag-drop></ui-tree-view>'],
       ['ui-split-panel', 'Resizable panes.', '<ui-split-panel direction="horizontal" sizes="40,60" min-size="20" max-size="80" style="height:160px"><div slot="start" class="split-sample">Start</div><div slot="end" class="split-sample">End</div></ui-split-panel>'],
       ['ui-stepper / ui-step', 'Multi-stage flow.', '<ui-stepper linear><ui-step label="One" value="one">First step.</ui-step><ui-step label="Two" value="two">Second step.</ui-step><ui-step label="Three" value="three">Third step.</ui-step></ui-stepper>'],
@@ -127,12 +151,75 @@
     });
 
     const by = (selector) => stage.querySelector(selector);
+    if (by('#breadcrumbs-demo')) by('#breadcrumbs-demo').items = [{ label: 'Home', href: '#' }, { label: 'Library', href: '#' }, { label: 'Components', current: true }];
+    if (by('#sparkline-demo')) by('#sparkline-demo').values = [12, 18, 15, 22, 19, 27, 25, 31];
+    if (by('#navigation-menu-demo')) by('#navigation-menu-demo').items = [
+      { label: 'Overview', href: '#overview', current: true },
+      { label: 'Projects', children: [{ label: 'Active', href: '#active' }, { label: 'Archived', href: '#archived' }] },
+      { label: 'Settings', href: '#settings' }
+    ];
+    if (by('#chart-demo')) {
+      by('#chart-demo').series = [{ key: 'visitors', label: 'Visitors' }, { key: 'signups', label: 'Signups' }];
+      by('#chart-demo').data = [
+        { label: 'Mon', visitors: 24, signups: 7 }, { label: 'Tue', visitors: 30, signups: 10 },
+        { label: 'Wed', visitors: 27, signups: 8 }, { label: 'Thu', visitors: 39, signups: 13 },
+        { label: 'Fri', visitors: 45, signups: 16 }, { label: 'Sat', visitors: 34, signups: 12 },
+        { label: 'Sun', visitors: 49, signups: 19 }
+      ];
+    }
+    if (by('#calendar-demo')) by('#calendar-demo').disabledDates = ['2026-12-12', '2026-12-19'];
+    if (by('#kanban-demo')) by('#kanban-demo').data = [
+      { id: 'backlog', title: 'Backlog', items: [{ id: 'audit', title: 'Audit components', description: 'Review keyboard and focus behavior' }, { id: 'docs', title: 'Update documentation' }] },
+      { id: 'progress', title: 'In progress', items: [{ id: 'calendar', title: 'Build calendar component' }] },
+      { id: 'done', title: 'Done', items: [{ id: 'tokens', title: 'Define semantic tokens' }] }
+    ];
     if (by('#combo')) by('#combo').data = [
       { value: 'a', label: 'Option A' },
       { value: 'b', label: 'Option B' },
       { value: 'c', label: 'Option C' }
     ];
     if (by('#search')) by('#search').data = ['Alpha', 'Beta', 'Gamma', 'Delta', 'Epsilon'].map((label) => ({ label }));
+    if (by('#date-range-demo')) {
+      by('#date-range-demo').value = { start: '2026-12-05', end: '2026-12-12' };
+    }
+    if (by('#duration-demo')) by('#duration-demo').value = 90;
+    if (by('#tags-demo')) by('#tags-demo').value = ['omorphia', 'v2'];
+    if (by('#virtual-demo')) {
+      by('#virtual-demo').renderItem = (item) => {
+        const row = document.createElement('span');
+        row.textContent = item.label;
+        return row;
+      };
+      by('#virtual-demo').items = Array.from({ length: 5000 }, (_, index) => ({ label: 'Item ' + String(index + 1).padStart(4, '0') }));
+    }
+    if (by('#filter-builder-demo')) {
+      by('#filter-builder-demo').fields = [
+        { key: 'status', label: 'Status', operators: ['equals', 'not-equals', 'contains'] },
+        { key: 'owner', label: 'Owner', operators: ['contains', 'equals'] },
+        { key: 'priority', label: 'Priority', operators: ['equals', 'starts-with'] }
+      ];
+      by('#filter-builder-demo').rules = [{ field: 'status', operator: 'equals', value: 'Active' }];
+    }
+    if (by('#activity-demo')) by('#activity-demo').items = [
+      { id: 'created', title: 'Project created', actor: 'Abhro', time: '09:20', datetime: '2026-12-02T09:20:00' },
+      { id: 'updated', title: 'Settings updated', description: 'Theme and accessibility preferences saved', actor: 'You', time: '10:05', datetime: '2026-12-02T10:05:00' },
+      { id: 'published', title: 'Release prepared', actor: 'System', time: '11:10', datetime: '2026-12-02T11:10:00' }
+    ];
+    if (by('#code-demo')) by('#code-demo').value = [
+      "import { UIVirtualList } from 'omorphia';",
+      '',
+      'const list = document.querySelector(\'#items\');',
+      'list.items = records;'
+    ].join('\\n');
+    if (by('#json-demo')) {
+      const payload = { status: 'ok', count: 3, items: [{ id: 1, label: 'Alpha' }, { id: 2, label: 'Beta' }, { id: 3, label: 'Gamma' }] };
+      payload.self = payload;
+      by('#json-demo').value = payload;
+    }
+    if (by('#diff-demo')) {
+      by('#diff-demo').beforeText = 'const status = "draft";\\nconst version = 1;';
+      by('#diff-demo').afterText = 'const status = "ready";\\nconst version = 2;\\nconst stable = true;';
+    }
     if (by('#table')) {
       by('#table').columns = [
         { key: 'name', label: 'Name' },
@@ -140,12 +227,12 @@
         { key: 'status', label: 'Status' }
       ];
       by('#table').data = [
-        ['Atlas', 'Web', 'Active'],
-        ['Meridian', 'Library', 'Review'],
-        ['Northstar', 'Mobile', 'Active'],
-        ['Orbit', 'API', 'Paused'],
-        ['Still', 'Desktop', 'Draft']
-      ].map(([name, type, status]) => ({ name, type, status }));
+        ['atlas', 'Atlas', 'Web', 'Active'],
+        ['meridian', 'Meridian', 'Library', 'Review'],
+        ['northstar', 'Northstar', 'Mobile', 'Active'],
+        ['orbit', 'Orbit', 'API', 'Paused'],
+        ['still', 'Still', 'Desktop', 'Draft']
+      ].map(([id, name, type, status]) => ({ id, name, type, status }));
     }
     if (by('#tree')) {
       by('#tree').data = [{

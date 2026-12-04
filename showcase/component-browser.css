@@ -261,3 +261,5 @@ html[data-theme="light"] .landing-mark { filter: invert(1); }
   min-width: 0;
 }
 .toast-demo-actions > ui-button { flex: 0 0 auto; }
+
+.ui-context-demo{display:grid;place-items:center;min-height:104px;padding:20px;border:1px dashed var(--ui-control-border);border-radius:8px;color:var(--ui-text-muted);font-size:var(--ui-text-sm);text-align:center;user-select:none}

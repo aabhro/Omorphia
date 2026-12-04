@@ -11,11 +11,12 @@ These instructions apply to coding agents, autonomous agents, pair-programming a
 ## Mandatory reading
 
 1. Read this file and the complete `AI/AGENT-PROMPT.md` before planning or editing.
-2. For every UI, component, styling, or showcase task, read the complete [verified Omorphia component catalog](AI/COMPONENT-CATALOG.md) before writing markup. Use it to identify the exact existing element or CSS primitive.
-3. For UI, component, styling, or showcase work, read the full [Modernimal Stylesheet](https://github.com/aabhro/Stylesheets/blob/main/Styles/Modernimal%20Stylesheet.md). Do not rely on the README excerpt or the reusable prompt alone.
-4. Inspect the canonical [Modernimal component reference](https://github.com/aabhro/Stylesheets/blob/main/Components/Modernimal.html).
-5. Inspect the complete [motion reference](https://github.com/aabhro/Stylesheets/tree/main/motion): read `README.md`, `SKILL.md`, and `catalog.md`; inspect `tokens.css`, `patterns.css`, and `motion.js`; use `demo.html` to verify behavior when relevant.
-6. Inspect the actual Omorphia files involved in the task, their imports, tests, build scripts, and existing behavior before changing them.
+2. Read the current API and delivery documents: `README.md`, `MIGRATION-V2.md`, `ACCESSIBILITY.md`, `THEME-TOKENS.md`, and `PERFORMANCE.md`. Treat the migration guide as a development-branch guide until a versioned v2 release is published.
+3. For every UI, component, styling, or showcase task, read the complete [verified Omorphia component catalog](AI/COMPONENT-CATALOG.md) before writing markup. Use it to identify the exact existing element or CSS primitive.
+4. For UI, component, styling, or showcase work, read the full [Modernimal Stylesheet](https://github.com/aabhro/Stylesheets/blob/main/Styles/Modernimal%20Stylesheet.md). Do not rely on the README excerpt or the reusable prompt alone.
+5. Inspect the canonical [Modernimal component reference](https://github.com/aabhro/Stylesheets/blob/main/Components/Modernimal.html).
+6. Inspect the complete [motion reference](https://github.com/aabhro/Stylesheets/tree/main/motion): read `README.md`, `SKILL.md`, and `catalog.md`; inspect `tokens.css`, `patterns.css`, and `motion.js`; use `demo.html` to verify behavior when relevant.
+7. Inspect the actual Omorphia files involved in the task, their imports, tests, build scripts, and existing behavior before changing them.
 
 **Public reference access:** `aabhro/Stylesheets` is public. Read the linked files directly from GitHub or clone the repository with `git clone --depth 1 https://github.com/aabhro/Stylesheets.git /tmp/aabhro-Stylesheets` for complete local inspection. No authentication or prior checkout is needed. If a temporary network or tooling issue blocks a file, retry through the public raw file URL or clone before reporting the exact limitation. Do not silently skip mandatory references or claim to have read files you did not inspect.
 
@@ -25,7 +26,7 @@ These instructions apply to coding agents, autonomous agents, pair-programming a
 > [!CAUTION]
 > **DO NOT WRITE OR GENERATE A REPLACEMENT COMPONENT BEFORE CHECKING THE OMORPHIA INVENTORY.**
 >
-> Omorphia now provides 52 registered custom elements, including custom text fields, textareas, selects, checkboxes, radios, switches, ranges, date/time pickers, menu items, drawers, and animated accordions. The complete verified list is in the catalog. Do not guess from CSS names or screenshots.
+> Omorphia now provides 74 registered custom elements, including custom text fields, textareas, selects, checkboxes, radios, switches, ranges, date/time pickers, menu items, drawers, and animated accordions. The complete verified list is in the catalog. Do not guess from CSS names or screenshots.
 
 Before implementing any interface:
 1. Read [AI/COMPONENT-CATALOG.md](AI/COMPONENT-CATALOG.md) in full.
@@ -88,3 +89,7 @@ Report which commands actually ran and any remaining gaps. Never claim a test, b
 ## Source of truth
 
 The detailed execution workflow, style-selection checkpoint, Modernimal rules, and verification checklist live in [`AI/AGENT-PROMPT.md`](AI/AGENT-PROMPT.md). Read it in full.
+
+## Shared lifecycle and focus primitives
+
+Use `createLifecycleScope()` from `src/js/core/lifecycle.js` to own component listeners, observers, timers, animation frames, and abort controllers. Create the scope when connecting and clear it when disconnecting. Recreate it on reconnection. Use `getFocusable()`, `focusFirst()`, and `restoreFocus()` from `src/js/core/focus.js` for common focus behavior. Do not leave global listeners, observers, timers, or async work attached after a component disconnects.

@@ -1,2 +1,2 @@
-/*! Omorphia v1.5.0 | MIT | https://github.com/aabhro/Omorphia */
-import{e as i}from"../../chunks/chunk-T6NJUVXX.js";import"../../chunks/chunk-KV424F3Z.js";function u(r,{url:e,fetch:t,signal:o}={}){if(!r)throw new TypeError("Email is required.");return i(e,{email:String(r).trim()},{fetch:t,signal:o})}function w({token:r,password:e},{url:t,fetch:o,signal:n}={}){if(!r||!e)throw new TypeError("Reset token and new password are required.");return i(t,{token:r,password:e},{fetch:o,signal:n})}export{w as confirmPasswordReset,u as requestPasswordReset};
+/*! Omorphia v2.0.0-rc.1 | MIT | https://github.com/aabhro/Omorphia */
+import{a,b}from"../../chunks/chunk-XDMKBNIZ.js";import"../../chunks/chunk-5FFKR6IA.js";import"../../chunks/chunk-HO6XSJHP.js";export{b as confirmPasswordReset,a as requestPasswordReset};

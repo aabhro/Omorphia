@@ -1,5 +1,6 @@
 import { spawn, spawnSync } from 'node:child_process';
 import { createServer } from 'node:http';
+import { createServer as createTcpServer } from 'node:net';
 import { existsSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { extname, join, resolve, sep } from 'node:path';
@@ -25,12 +26,22 @@ const server = createServer((request, response) => {
 await new Promise((resolvePromise) => server.listen(0, '127.0.0.1', resolvePromise));
 const serverPort = server.address().port;
 const pageUrl = `http://127.0.0.1:${serverPort}/tests/browser.html`;
-const debugPort = 15000 + (process.pid % 10000);
+const portProbe = createTcpServer();
+await new Promise((resolvePromise, reject) => {
+  portProbe.once('error', reject);
+  portProbe.listen(0, '127.0.0.1', resolvePromise);
+});
+const debugPort = portProbe.address().port;
+await new Promise((resolvePromise, reject) => portProbe.close((error) => error ? reject(error) : resolvePromise()));
+let chromeStderr = '';
+let spawnError = null;
 const child = spawn(browser, [
   '--headless=new', '--no-sandbox', '--disable-gpu', '--disable-dev-shm-usage',
   '--no-first-run', '--no-default-browser-check', `--remote-debugging-port=${debugPort}`, '--remote-debugging-address=127.0.0.1',
   '--remote-allow-origins=*', `--user-data-dir=${profile}`, pageUrl
-], { stdio: 'ignore' });
+], { stdio: ['ignore', 'ignore', 'pipe'] });
+child.stderr?.on('data', (chunk) => { chromeStderr = (chromeStderr + chunk.toString()).slice(-4000); });
+child.on('error', (error) => { spawnError = error; });
 
 let socket;
 let sequence = 0;
@@ -40,14 +51,18 @@ const delay = (ms) => new Promise((resolvePromise) => setTimeout(resolvePromise,
 
 try {
   let target;
-  for (let i = 0; i < 200; i++) {
+  for (let i = 0; i < 400; i++) {
     const response = await fetch(`http://127.0.0.1:${debugPort}/json/list`).catch(() => null);
     const targets = response?.ok ? await response.json() : [];
     target = targets.find((entry) => entry.type === 'page');
     if (target?.webSocketDebuggerUrl) break;
+    if (spawnError) throw new Error(`Chromium failed to start: ${spawnError.message}`);
+    if (child.exitCode !== null || child.signalCode !== null) {
+      throw new Error(`Chromium exited before exposing DevTools (exit code ${child.exitCode}, signal ${child.signalCode}). ${chromeStderr}`);
+    }
     await delay(50);
   }
-  assert.ok(target?.webSocketDebuggerUrl, 'Chromium exposes a DevTools page target');
+  assert.ok(target?.webSocketDebuggerUrl, `Chromium exposes a DevTools page target on reserved ephemeral port ${debugPort}. ${chromeStderr}`);
 
   socket = new WebSocket(target.webSocketDebuggerUrl);
   await new Promise((resolvePromise, reject) => {
@@ -126,6 +141,25 @@ try {
   await send('Runtime.enable');
   await send('Page.navigate', { url: pageUrl });
   await waitFor(`document.documentElement.dataset.browserReady === 'true' && document.querySelector('#region-test .ui-select-trigger') && document.querySelector('#date-test .ui-date-trigger') && document.querySelector('#time-test .ui-time-trigger')`, 'fixture custom elements and bundle initialize');
+
+
+  const nativeFormData = await evaluate(`(() => {
+    const form = document.createElement('form');
+    form.innerHTML = '<ui-select name="region" value="fra"><ui-option value="fra">Frankfurt</ui-option></ui-select><ui-date-picker name="release" value="2026-12-01"></ui-date-picker>';
+    const fieldset = document.createElement('fieldset'); fieldset.disabled = true;
+    fieldset.innerHTML = '<legend><ui-input name="legend" value="allowed"></ui-input></legend><ui-input name="blocked" value="excluded"></ui-input>';
+    form.append(fieldset); let seen = null;
+    form.addEventListener('formdata', event => { seen = Array.from(event.formData.entries()); event.formData.append('listener', 'fired'); });
+    document.body.append(form); const data = new FormData(form);
+    const result = { entries: Array.from(data.entries()), seen }; form.remove(); return result;
+  })()`);
+  assert.ok(nativeFormData.entries.some(([key,value])=>key==='region'&&value==='fra'), 'composite select native serialization');
+  assert.ok(nativeFormData.entries.some(([key,value])=>key==='release'&&value==='2026-12-01'), 'date picker native serialization');
+  assert.ok(nativeFormData.entries.some(([key,value])=>key==='legend'&&value==='allowed'), 'first legend exception');
+  assert.equal(nativeFormData.entries.some(([key])=>key==='blocked'), false, 'disabled fieldset descendants are excluded');
+  assert.ok(nativeFormData.entries.some(([key,value])=>key==='listener'&&value==='fired'), 'formdata listener can extend submission');
+  assert.ok(nativeFormData.seen.some(([key,value])=>key==='region'&&value==='fra'), 'formdata fires after native field construction');
+  console.log('  ✓ native formdata event and disabled-fieldset boundaries');
 
   await click('#choice-email .ui-choice-control');
   assert.equal(await evaluate(`document.querySelector('#choice-email').checked`), true, 'checkbox responds to pointer activation');

@@ -1,0 +1,1 @@
+export { UIBreadcrumbs } from '../index';

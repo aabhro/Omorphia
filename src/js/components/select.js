@@ -1,4 +1,4 @@
-import { define, h, emit, uid, bool, place } from '../core/index.js';
+import { bindFormReset, createValidityProxy, syncValidityProxy, define, h, emit, uid, bool, place } from '../core/index.js';
 
 export function matchPopoverWidth(popover, anchor, minWidth = 232, maxWidth = 380) {
   popover.reposition = () => {
@@ -27,11 +27,23 @@ define('ui-option', UIOption);
 export class UISelect extends HTMLElement {
   static observedAttributes = ['value', 'placeholder', 'disabled', 'multiple', 'searchable', 'name', 'label', 'placement', 'required'];
   connectedCallback() {
-    if (this.popoverElement) return;
+    if (this.popoverElement) {
+      this.attachFormReset();
+      this.sync();
+      return;
+    }
     const children = [...this.children];
     this.options = children.filter((child) => child.localName === 'ui-option');
     const selected = this.options.filter((option) => option.hasAttribute('selected')).map((option) => option.value);
-    this._value = this.hasAttribute('value') ? (bool(this, 'multiple') ? this.getAttribute('value').split(',').filter(Boolean) : this.getAttribute('value')) : (bool(this, 'multiple') ? selected : (selected[0] || ''));
+    const configuredValue = this._value;
+    this._value = configuredValue !== undefined
+      ? (this.multiple
+        ? (Array.isArray(configuredValue) ? configuredValue.map(String) : configuredValue == null || configuredValue === '' ? [] : [String(configuredValue)])
+        : String(configuredValue ?? ''))
+      : this.hasAttribute('value')
+        ? (this.multiple ? this.getAttribute('value').split(',').filter(Boolean) : this.getAttribute('value'))
+        : (this.multiple ? selected : (selected[0] || ''));
+    this._defaultValue = this.multiple ? [...this._value] : this._value;
     const trigger = h('button', { class: 'ui-select-trigger', type: 'button', slot: 'trigger', 'aria-label': this.getAttribute('label') || this.getAttribute('placeholder') || 'Choose an option' });
     this.trigger = trigger;
     this.valueLabel = h('span', { class: 'ui-select-value' });
@@ -46,6 +58,7 @@ export class UISelect extends HTMLElement {
     }
     this.list = h('div', { class: 'ui-select-list', role: 'listbox', 'aria-label': this.getAttribute('label') || 'Options' });
     this.formFields = h('span', { class: 'ui-sr-only', 'aria-hidden': 'true' });
+    this.validityProxy = createValidityProxy(this, this.getAttribute('label') || 'Select an option');
     this.list.addEventListener('click', (event) => {
       const item = event.target.closest('[data-ui-option-index]');
       if (item) this.choose(this.options[Number(item.dataset.uiOptionIndex)]);
@@ -62,8 +75,18 @@ export class UISelect extends HTMLElement {
         if (!this.search) this.focusSelected(event.key === 'ArrowUp' ? -1 : 1);
       }
     });
-    this.replaceChildren(this.popoverElement, this.formFields);
+    this.replaceChildren(this.popoverElement, this.formFields, this.validityProxy);
+    this.attachFormReset();
     this.sync();
+  }
+  attachFormReset() {
+    this._formResetCleanup?.();
+    this._formResetCleanup = bindFormReset(this, () => this.formResetCallback());
+  }
+  disconnectedCallback() {
+    this._formResetCleanup?.();
+    this._formResetCleanup = null;
+    this.popoverElement?.hide();
   }
   attributeChangedCallback(name) {
     if (!this.popoverElement) return;
@@ -86,6 +109,9 @@ export class UISelect extends HTMLElement {
     this.trigger.disabled = this.disabled;
     this.trigger.setAttribute('aria-disabled', String(this.disabled));
     this.trigger.setAttribute('aria-required', String(bool(this, 'required')));
+    const valid = this.checkValidity();
+    this.trigger.setAttribute('aria-invalid', String(!valid));
+    syncValidityProxy(this.validityProxy, { disabled: this.disabled, required: bool(this, 'required'), value: this.multiple ? this.value.length > 0 : !!this.value, valid, message: 'Choose an option.' });
     this.trigger.setAttribute('aria-haspopup', 'listbox');
     this.trigger.setAttribute('aria-expanded', String(this.popoverElement.open));
     this.list.setAttribute('aria-multiselectable', String(this.multiple));
@@ -163,7 +189,20 @@ export class UISelect extends HTMLElement {
     emit(this, 'ui-change', { value: this.value, option, selectedOptions: this.selectedOptions });
     if (!this.multiple) { this.popoverElement.hide(); this.trigger.focus(); }
   }
+  checkValidity() {
+    if (this.disabled || this.validityProxy?.matches(':disabled')) return true;
+    return !bool(this, 'required') || (this.multiple ? this.value.length > 0 : !!this.value);
+  }
+  reportValidity() {
+    if (this.checkValidity()) return true;
+    this.trigger?.setAttribute('aria-invalid', 'true'); this.trigger?.focus();
+    emit(this, 'ui-invalid', { value: this.value, reason: 'value-missing' }); return false;
+  }
   focus(options) { this.trigger?.focus(options); }
-  formResetCallback() { this.value = this.getAttribute('value') || ''; }
+  formResetCallback() {
+    this._value = this.multiple ? [...(this._defaultValue || [])] : (this._defaultValue ?? '');
+    this.sync();
+    emit(this, 'ui-reset', { value: this.value });
+  }
 }
 define('ui-select', UISelect);

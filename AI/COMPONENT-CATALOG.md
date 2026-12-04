@@ -7,6 +7,8 @@
 >
 > Do not invent component names, attributes, methods, events, or slots. Do not replace an existing Omorphia component with a hand-built equivalent. This catalog is an inventory, not permission to guess. The exact source and the version installed by the consuming project remain authoritative.
 
+The [individual component API reference](../docs/components/README.md) contains one source-linked page per registered element. This catalog remains the authoritative inventory.
+
 This document answers three questions for an AI agent:
 
 1. What custom elements actually exist?
@@ -37,11 +39,12 @@ For every task that creates or changes interface markup:
 
 ## 2. Actual custom elements
 
-**These 52 names are registered by the current source.** Do not add names to this list from memory.
+**These 74 names are registered by the current source.** Do not add names to this list from memory.
 
 | Exact element | Use it for | Implementation |
 | --- | --- | --- |
 | <code>&lt;ui-button&gt;</code> | Buttons and button states | [button.js](../src/js/components/button.js) |
+| <code>&lt;ui-copy-button&gt;</code> | Copy a configured value or another element's value/text | [copy-button.js](../src/js/components/copy-button.js) |
 | <code>&lt;ui-oauth-button&gt;</code> | Configurable OAuth provider sign-in action | [oauth.js](../src/js/components/oauth.js) |
 | <code>&lt;ui-auth-password&gt;</code> | Password strength, requirements, reveal and secure generation | [controls.js](../src/js/authentication/controls.js) |
 | <code>&lt;ui-auth-email&gt;</code> | Email validation and domain typo correction | [controls.js](../src/js/authentication/controls.js) |
@@ -61,6 +64,18 @@ For every task that creates or changes interface markup:
 | <code>&lt;ui-number-input&gt;</code> | Bounded decimal input with increment/decrement | [advanced-inputs.js](../src/js/components/advanced-inputs.js) |
 | <code>&lt;ui-otp-input&gt;</code> | Segmented verification code input | [advanced-inputs.js](../src/js/components/advanced-inputs.js) |
 | <code>&lt;ui-rich-text-editor&gt;</code> | Sanitized lightweight rich text editor | [advanced-inputs.js](../src/js/components/advanced-inputs.js) |
+| <code>&lt;ui-breadcrumbs&gt;</code> | Hierarchical navigation with current-page semantics | [breadcrumbs.js](../src/js/components/breadcrumbs.js) |
+| <code>&lt;ui-toolbar&gt;</code> | Grouped controls with roving keyboard focus | [navigation.js](../src/js/components/navigation.js) |
+| <code>&lt;ui-context-menu&gt;</code> | Pointer and keyboard context menu on a target | [navigation.js](../src/js/components/navigation.js) |
+| <code>&lt;ui-menubar&gt;</code> | Application menu bar with keyboard navigation | [navigation.js](../src/js/components/navigation.js) |
+| <code>&lt;ui-navigation-menu&gt;</code> | Safe links and nested navigation groups | [navigation.js](../src/js/components/navigation.js) |
+| <code>&lt;ui-shortcut&gt;</code> | Platform-aware keyboard shortcut display | [navigation.js](../src/js/components/navigation.js) |
+| <code>&lt;ui-chart&gt;</code> | Accessible SVG line, area, and bar chart with tabular data | [data-widgets.js](../src/js/components/data-widgets.js) |
+| <code>&lt;ui-calendar&gt;</code> | Locale-aware date grid with bounds and keyboard navigation | [data-widgets.js](../src/js/components/data-widgets.js) |
+| <code>&lt;ui-kanban&gt;</code> | Keyboard- and drag-operable task board | [data-widgets.js](../src/js/components/data-widgets.js) |
+| <code>&lt;ui-progress-ring&gt;</code> | Accessible determinate progress indicator | [data-visualization.js](../src/js/components/data-visualization.js) |
+| <code>&lt;ui-sparkline&gt;</code> | Compact accessible trend line | [data-visualization.js](../src/js/components/data-visualization.js) |
+| <code>&lt;ui-stat-card&gt;</code> | Metric, context, and optional trend | [data-visualization.js](../src/js/components/data-visualization.js) |
 | <code>&lt;ui-data-table&gt;</code> | Sortable, filterable, paginated data table | [advanced-data.js](../src/js/components/advanced-data.js) |
 | <code>&lt;ui-tree-view&gt;</code> | Expandable, selectable hierarchy with drag/drop | [advanced-data.js](../src/js/components/advanced-data.js) |
 | <code>&lt;ui-split-panel&gt;</code> | Resizable panes with optional persistent sizing | [advanced-data.js](../src/js/components/advanced-data.js) |
@@ -87,10 +102,33 @@ For every task that creates or changes interface markup:
 | <code>&lt;ui-select&gt;</code> | Custom single/multiple select | [select.js](../src/js/components/select.js) |
 | <code>&lt;ui-date-picker&gt;</code> | Custom calendar/date picker | [date-time-picker.js](../src/js/components/date-time-picker.js) |
 | <code>&lt;ui-time-picker&gt;</code> | Custom time picker | [date-time-picker.js](../src/js/components/date-time-picker.js) |
+| <code>&lt;ui-date-range-picker&gt;</code> | Ordered, bounded pair of date inputs | [workflow-components.js](../src/js/components/workflow-components.js) |
+| <code>&lt;ui-virtual-list&gt;</code> | Fixed-row virtualized list for large data sets | [workflow-components.js](../src/js/components/workflow-components.js) |
+| <code>&lt;ui-tag-input&gt;</code> | Free-form tags with paste splitting, deduplication, and limits | [workflow-components.js](../src/js/components/workflow-components.js) |
+| <code>&lt;ui-filter-builder&gt;</code> | Structured all/any filter-rule editor | [workflow-components.js](../src/js/components/workflow-components.js) |
+| <code>&lt;ui-json-viewer&gt;</code> | Bounded, collapsible JSON inspection with cycle handling | [workflow-components.js](../src/js/components/workflow-components.js) |
+| <code>&lt;ui-code-block&gt;</code> | Theme-aware, safely escaped code display with copy | [workflow-components.js](../src/js/components/workflow-components.js) |
+| <code>&lt;ui-diff-viewer&gt;</code> | Bounded line-based text comparison | [workflow-components.js](../src/js/components/workflow-components.js) |
+| <code>&lt;ui-duration-input&gt;</code> | Duration input with an integer-seconds value | [workflow-components.js](../src/js/components/workflow-components.js) |
+| <code>&lt;ui-activity-feed&gt;</code> | Bounded semantic activity log | [workflow-components.js](../src/js/components/workflow-components.js) |
 | <code>&lt;ui-drawer&gt;</code> | Off-canvas drawer/sheet | [drawer.js](../src/js/components/drawer.js) |
 | <code>&lt;ui-accordion&gt;</code> + <code>&lt;ui-accordion-item&gt;</code> | Animated disclosure sections | [accordion.js](../src/js/components/accordion.js) |
 
-There are 52 registered element names in this inventory. The auth OTP module re-exports the existing ui-otp-input element rather than registering a duplicate. `ui-command` is a declarative child of `ui-command-palette`; `ui-option` is an option definition consumed by `ui-select`. They are registered custom elements, not standalone controls.
+There are 74 registered element names in this inventory. The authentication OTP entry point re-exports the existing `ui-otp-input` element rather than registering a duplicate. `ui-command` is a declarative child of `ui-command-palette`; `ui-option` is an option definition consumed by `ui-select`. They are registered custom elements, not standalone controls.
+
+### Date ranges, collections, filters, and developer tools
+
+- `ui-date-range-picker`: set `value = { start, end }` with ISO local calendar dates, or call `setRange(start, end, { notify })`. Supports `min`, `max`, `required`, `disabled`, `name`, `locale`, and `week-start`. It composes two existing date pickers, rejects reversed or invalid ranges, and omits invalid ranges from named form fields. Events: `ui-input`, `ui-change`, `ui-invalid`. Methods: `checkValidity()`, `reportValidity()`, `focus()`.
+- `ui-virtual-list`: assign `items` and optionally `renderItem(item, index)`. Fixed-height virtualization uses `item-height`, `height`, and `overscan`. Supports `scrollToIndex()` and `select()`; emits `ui-active` and `ui-select`. Renderer output is presentational content inside an option; do not place nested interactive controls in it. This is not a variable-height grid.
+- `ui-tag-input`: assign `value: string[]`, set `name`, `max-tags`, `required`, `allow-duplicates`, and `disabled`. Enter, comma, Backspace, and delimited paste are supported. Methods: `add()`, `removeTag()`, `clear()`, `checkValidity()`, `reportValidity()`. The native Element.remove() method remains available for disconnecting the element. Events: `ui-input`, `ui-change`.
+- `ui-filter-builder`: assign `fields` descriptors with unique `key`, `label`, and optional `operators`; assign `rules` as `{ field, operator, value }`; set `matchMode` to `all` or `any`. Methods: `addRule()`, `removeRule(index)`, `updateRule(index, patch)`. Emits `ui-change`. It edits rules only; the consuming application evaluates them against data.
+- `ui-json-viewer`: assign `value`; configure `collapsed-depth`, `max-depth`, and `max-children`. Cycles are represented safely and deep/large branches are bounded. Methods: `refresh()`, `expandAll()`, `collapseAll()`. Values are rendered as text, not trusted HTML.
+- `ui-code-block`: assign `value`; configure `language`, `title`, `line-numbers`, `wrap`, and `label`. Code is rendered as text; clipboard support delegates to `ui-copy-button`. Method: `copy()`.
+- `ui-diff-viewer`: assign `beforeText` and `afterText`; `mode` is `unified` or `split`. This is a line-based LCS diff, bounded by `max-lines` and a 500,000-cell comparison budget. It does not syntax-highlight or perform semantic AST diffs.
+- `ui-duration-input`: numeric `value` is an integer number of seconds. The text field accepts seconds, `mm:ss`, or `hh:mm:ss`; supports `min`, `max`, `step`, `required`, `disabled`, and `name`. Invalid drafts remain visible and are omitted from form submission. Methods: `commit()`, `checkValidity()`, `reportValidity()`, `parseSeconds()`, `formatSeconds()`.
+- `ui-activity-feed`: assign `items` or call `add(item)`, `removeItem(id)`, and `clear()`. Items accept `id`, `title`, `description`, `actor`, `time`, `datetime`, `status`, and `icon`. `max-items` bounds retained/rendered entries. Emits `ui-add`.
+
+All nine components use existing Omorphia tokens and CSS. They remain browser-side UI primitives; the filter builder does not execute queries, the JSON viewer does not fetch data, and the activity feed does not persist records.
 
 ### Buttons and icons
 
@@ -421,7 +459,7 @@ The following are **not** registered custom elements. Keep them as static semant
 | <code>&lt;ui-alert&gt;</code> / <code>&lt;ui-badge&gt;</code> / <code>&lt;ui-avatar&gt;</code> | Native semantic element with the corresponding static `.ui-*` class |
 | <code>&lt;ui-progress&gt;</code> / <code>&lt;ui-spinner&gt;</code> | Static element with the corresponding `.ui-*` class |
 | <code>&lt;ui-collapsible&gt;</code> | No custom element is registered. Use <code>&lt;ui-accordion&gt;</code> and <code>&lt;ui-accordion-item&gt;</code> instead. Do not use native <code>&lt;details&gt;</code> for new UI. |
-| <code>&lt;ui-table&gt;</code> / <code>&lt;ui-calendar&gt;</code> / <code>&lt;ui-chart&gt;</code> | No element is registered under these exact names. Use <code>&lt;ui-data-table&gt;</code> for tabular data. |
+| <code>&lt;ui-table&gt;</code> | No element is registered under this exact name. Use <code>&lt;ui-data-table&gt;</code> for tabular data. |
 
 **Never assume a class name creates a custom element.** Any `<ui-...>` element not present in Section 2 must be verified in the current source before use.
 
