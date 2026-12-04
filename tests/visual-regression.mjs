@@ -119,6 +119,22 @@ try {
   assert.equal(await progress.getAttribute('role'), 'progressbar');
   assert.ok(['flex', 'inline-flex'].includes(await progress.evaluate((element) => getComputedStyle(element).display)), 'progress ring keeps a flex-based layout');
   assert.ok(await progress.locator('.ui-progress-ring__track').evaluate((element) => getComputedStyle(element).backgroundImage.includes('conic-gradient')));
+  const ringFit = await progress.evaluate((element) => {
+    element.setAttribute('size', '48');
+    element.setAttribute('thickness', '12');
+    element.setAttribute('value', '100');
+    element.setAttribute('show-value', '');
+    const track = element.querySelector('.ui-progress-ring__track');
+    const value = element.querySelector('.ui-progress-ring__value');
+    const trackRect = track.getBoundingClientRect();
+    const valueRect = value.getBoundingClientRect();
+    const thickness = parseFloat(getComputedStyle(element).getPropertyValue('--ui-progress-thickness')) || 0;
+    const captionRect = element.querySelector('.ui-progress-ring__label').getBoundingClientRect();
+    return { innerWidth: trackRect.width - thickness * 2, valueWidth: valueRect.width, scrollWidth: value.scrollWidth, clientWidth: value.clientWidth, trackBottom: trackRect.bottom, captionTop: captionRect.top };
+  });
+  assert.ok(ringFit.valueWidth <= ringFit.innerWidth - 1, 'progress value remains inside the ring interior at minimum size and maximum thickness');
+  assert.ok(ringFit.scrollWidth <= ringFit.clientWidth + 1, 'the 100% value remains readable instead of clipping');
+  assert.ok(ringFit.captionTop >= ringFit.trackBottom, 'the progress caption remains below the ring');
   await page.screenshot({ path: resolve(output, 'progress-ring-dark.png'), fullPage: true, animations: 'disabled' });
 
   await page.locator('#idx').evaluate((tree) => tree.select('ui-sparkline'));
