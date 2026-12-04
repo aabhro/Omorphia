@@ -1,5 +1,8 @@
 name: CI
-on: [push, pull_request]
+on:
+  push:
+    branches: [main]
+  pull_request:
 
 permissions:
   contents: write
@@ -19,7 +22,7 @@ jobs:
       - name: Generate the v2 distribution before package tests
         run: npm run build
       - name: Commit generated distribution on development branches
-        if: github.event_name == 'pull_request' || github.ref != 'refs/heads/main'
+        if: github.event_name == 'pull_request'
         run: |
           git add dist
           if ! git diff --cached --quiet; then
