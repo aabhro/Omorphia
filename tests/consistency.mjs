@@ -75,6 +75,9 @@ for (const retiredClass of ['UIAuthPassword', 'UIAuthPasskey', 'UIChart', 'UISpa
   assert.ok(!declarations.includes(retiredClass), retiredClass + ' is removed from public TypeScript declarations');
 }
 assert.doesNotMatch(read('showcase/component-browser.js'), /ui-auth-password|ui-auth-passkey|ui-chart|ui-sparkline|Sign-up form/, 'retired controls and the sign-up example are removed from the showcase');
+assert.doesNotMatch(read('src/js/authentication/index.js'), /UIAuthPassword|UIAuthPasskey/, 'authentication subpath does not re-export removed controls');
+assert.doesNotMatch(read('src/js/authentication/controls.js'), /define\(\s*['"]ui-auth-(?:password|passkey)['"]/, 'authentication controls do not register removed wrappers');
+assert.equal(existsSync('src/js/authentication/inputs/password-input.js'), false, 'legacy password component entry is removed');
 
 const workflowCSS = read('src/css/workflow-components.css');
 assert.match(workflowCSS, /ui-date-range__fields[^}]*grid-template-columns:minmax\(0,1fr\)/, 'date range endpoints use shrink-safe grid tracks');
