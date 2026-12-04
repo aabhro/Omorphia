@@ -88,8 +88,8 @@ await t('README links the canonical AI instructions and keeps its structure vali
   assert.ok(instructionsStart > 0 && instructionsStart < overviewStart, 'AI instructions appear before the overview');
   const instructions = readme.slice(instructionsStart, overviewStart);
   assert.ok(instructions.includes('AGENTS.md'), 'AI instructions link to repository rules');
-  assert.ok(instructions.includes('AI/AGENT-PROMPT.md'), 'AI instructions link to the canonical prompt');
-  assert.ok(instructions.includes('AI/COMPONENT-CATALOG.md'), 'AI instructions link to the verified component catalog');
+  assert.ok(instructions.includes('ai/agent-prompt.md'), 'AI instructions link to the canonical prompt');
+  assert.ok(instructions.includes('ai/component-catalog.md'), 'AI instructions link to the verified component catalog');
   assert.doesNotMatch(readme, /quick-copy-ai-prompt|~~~text/, 'README does not duplicate the canonical prompt');
   assert.doesNotMatch(readme, /<details\s+open/i);
   let depth = 0;
