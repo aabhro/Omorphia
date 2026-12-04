@@ -1,6 +1,6 @@
 # ui-code-block
 
-**Purpose:** A safe code sample renderer with optional line numbers, wrapping, and integrated copy behavior.
+**Purpose:** A safe code renderer with built-in syntax highlighting, optional line numbers, wrapping, and integrated copy behavior.
 
 **Source:** [`src/js/components/workflow-components.js`](../../src/js/components/workflow-components.js)  
 **Verified inventory:** [AI/COMPONENT-CATALOG.md](../../AI/COMPONENT-CATALOG.md)
@@ -64,4 +64,4 @@ See [THEME-TOKENS.md](../../THEME-TOKENS.md) and the styles under [`src/css/`](.
 <ui-code-block language="js" title="Example" line-numbers></ui-code-block>
 ```
 
-This component displays source text. It does not perform syntax highlighting or compile the provided code.
+Built-in highlighting covers JavaScript/TypeScript, JSON, HTML/XML, CSS, Python, and shell-style syntax. Unknown languages fall back to a neutral JavaScript-like token pass. Source is escaped before token markup is added. The component does not compile or execute code.

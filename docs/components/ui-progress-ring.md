@@ -1,6 +1,6 @@
 # ui-progress-ring
 
-**Purpose:** Accessible determinate progress indicator.
+**Purpose:** Accessible determinate progress indicator with a size-aware centered value and separate caption.
 
 **Source:** [`src/js/components/data-visualization.js`](../../src/js/components/data-visualization.js)  
 **Verified inventory:** [AI/COMPONENT-CATALOG.md](../../AI/COMPONENT-CATALOG.md)
@@ -52,6 +52,8 @@ No component-specific key handler was found in this class body. Internal native 
 **ARIA attributes:** `aria-hidden`, `aria-label`, `aria-valuemin`, `aria-valuemax`, `aria-valuenow`
 
 Preserve accessible names, status, focus, disabled, and invalid states when composing this element.
+
+The percentage label is constrained to the ring's inner diameter, uses a size-aware font, and cannot collide with the circular track. The optional descriptive label sits below the ring and wraps independently.
 
 ## Themes and visual behavior
 

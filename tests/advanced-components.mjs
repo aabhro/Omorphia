@@ -19,7 +19,11 @@ await test('breadcrumbs render safe links and announce the current page',()=>{
 await test('progress ring clamps values and exposes progress semantics',()=>{
  const ring=d.createElement('ui-progress-ring');ring.setAttribute('label','Upload');ring.setAttribute('show-value','');ring.value=120;ring.max=100;d.body.append(ring);
  assert.equal(ring.getAttribute('role'),'progressbar');assert.equal(ring.getAttribute('aria-valuenow'),'100');assert.equal(ring.valueNode.textContent,'100%');
- ring.value=-4;assert.equal(ring.getAttribute('aria-valuenow'),'0');ring.remove();
+ ring.value=-4;assert.equal(ring.getAttribute('aria-valuenow'),'0');
+ ring.setAttribute('size','28');ring.setAttribute('thickness','30');
+ assert.equal(ring.style.getPropertyValue('--ui-progress-size'),'48px','small rings retain enough inner diameter for their value');
+ assert.equal(ring.style.getPropertyValue('--ui-progress-thickness'),'12px','ring thickness is capped at one quarter of its diameter');
+ assert.equal(ring.valueNode.textContent,'0%');ring.remove();
 });
 await test('sparkline renders finite values and an accessible summary',()=>{
  const spark=d.createElement('ui-sparkline');spark.setAttribute('label','Weekly activity');spark.values=[2,5,3,8,4,NaN];d.body.append(spark);

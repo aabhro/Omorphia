@@ -94,19 +94,7 @@ document.querySelector('#copy').click();
 await new Promise((resolve) => setTimeout(resolve, 0));
 assert.ok(clipboardWrites.at(-1)?.includes('<ui-input'), 'copy writes the component markup');
 
-index.select('authentication-toolkit');
-const authToolkit = document.querySelector('.component-page .auth-demo');
-assert.ok(authToolkit, 'the authentication toolkit demo renders');
-assert.ok(authToolkit.querySelector('#auth-strength-password'), 'password strength demo renders');
-assert.ok(authToolkit.querySelector('#auth-totp-create'), 'TOTP demo renders');
-assert.ok(authToolkit.querySelector('#auth-recovery-generate'), 'recovery code demo renders');
-assert.ok(authToolkit.querySelector('#auth-passkey-support'), 'passkey support status renders');
-assert.match(authToolkit.textContent, /SessionManager/);
-assert.match(authToolkit.textContent, /LoginFlow/);
-const strengthField = authToolkit.querySelector('#auth-strength-password');
-strengthField.value = 'A-strong-demo-password-42!';
-strengthField.dispatchEvent(new window.CustomEvent('ui-input', { bubbles: true, detail: { value: strengthField.value } }));
-assert.match(authToolkit.querySelector('#auth-strength-result').textContent, /strong/i, 'password strength is assessed interactively');
+assert.ok(!index.data.flatMap(group => group.children || []).some(node => node.id === 'authentication-toolkit'), 'the redundant authentication toolkit page is removed');
 
 index.select('ui-auth-password');
 const authPassword = document.querySelector('.component-page ui-auth-password');
@@ -147,10 +135,40 @@ assert.equal(document.querySelector('#search').data.length, 5, 'search receives 
 index.select('ui-date-picker');
 const datePicker = document.querySelector('.component-page ui-date-picker');
 assert.equal(datePicker.value, '2026-11-30');
+const advancedStyles = readFileSync('src/css/advanced.css', 'utf8');
+const workflowStyles = readFileSync('src/css/workflow-components.css', 'utf8');
+const visualizationStyles = readFileSync('src/css/advanced-components.css', 'utf8');
+assert.match(advancedStyles, /ui-date-picker\{display:block[^}]*width:min\(100%,280px\)/, 'date picker host has a responsive width');
+assert.match(advancedStyles, /\.ui-date-trigger\{min-width:0\}/, 'date trigger does not force its host to overflow');
+assert.match(advancedStyles, /ui-date-picker>ui-popover\{display:block;width:100%\}/, 'date picker popover fills its host');
+
 datePicker.show();
 assert.equal(datePicker.open, true, 'date picker opens from its trigger');
 datePicker.hide();
 assert.equal(datePicker.open, false, 'date picker closes on request');
+
+index.select('ui-date-range-picker');
+const dateRange = document.querySelector('.component-page ui-date-range-picker');
+assert.equal(dateRange.start, '2026-12-05');
+assert.equal(dateRange.end, '2026-12-12');
+assert.match(workflowStyles, /ui-date-range__fields\{display:grid;grid-template-columns:minmax\(0,1fr\) auto minmax\(0,1fr\)/, 'date range endpoints use equal shrink-safe columns');
+assert.match(workflowStyles, /@media\(max-width:560px\)[\s\S]*?grid-template-columns:minmax\(0,1fr\)/, 'date range endpoints stack on narrow screens');
+
+index.select('ui-filter-builder');
+const filterBuilder = document.querySelector('.component-page ui-filter-builder');
+assert.equal(filterBuilder.querySelectorAll('ui-select').length, 3, 'filter builder uses Omorphia custom dropdowns for all choices');
+assert.equal(filterBuilder.querySelector('select'), null, 'filter builder has no native select elements');
+
+index.select('ui-code-block');
+const codeBlock = document.querySelector('.component-page ui-code-block');
+assert.ok(codeBlock.code.querySelector('.ui-code-block__token--keyword'), 'showcase code has syntax highlighting');
+assert.ok(codeBlock.code.querySelector('.ui-code-block__token--string'), 'showcase strings are highlighted');
+
+index.select('ui-progress-ring');
+const ring = document.querySelector('.component-page ui-progress-ring');
+assert.equal(ring.valueNode.textContent, '68%');
+assert.equal(ring.caption.textContent, 'Upload progress');
+assert.match(visualizationStyles, /\.ui-progress-ring__value\{[^}]*max-width:calc\(var\(--ui-progress-size/, 'progress value is constrained within its ring');
 
 index.select('ui-time-picker');
 const timePicker = document.querySelector('.component-page ui-time-picker');

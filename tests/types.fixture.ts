@@ -176,23 +176,19 @@ void packageButton; void packageChart;
 
 
 import {
-  UIDateRangePicker, UIVirtualList, UITagInput, UIFilterBuilder, UIJsonViewer,
+  UIDateRangePicker, UITagInput, UIFilterBuilder,
   UICodeBlock, UIDiffViewer, UIDurationInput, UIActivityFeed
 } from '../types';
 import type { FilterField, FilterRule, ActivityItem } from '../types';
 const range: UIDateRangePicker = document.createElement('ui-date-range-picker');
 range.value = { start: '2026-12-01', end: '2026-12-31' };
 range.setRange('2026-12-02', '2026-12-20'); range.checkValidity();
-const virtual = document.createElement('ui-virtual-list') as UIVirtualList<{ label: string }>;
-virtual.items = [{ label: 'row' }]; virtual.renderItem = (item) => item.label; virtual.scrollToIndex(0);
 const tags: UITagInput = document.createElement('ui-tag-input');
 tags.value = ['design']; tags.add('release'); tags.removeTag('design'); tags.checkValidity();
 const fields: FilterField[] = [{ key: 'status', operators: ['equals'] }];
 const rules: FilterRule[] = [{ field: 'status', operator: 'equals', value: 'ready' }];
 const filterBuilder: UIFilterBuilder = document.createElement('ui-filter-builder');
 filterBuilder.fields = fields; filterBuilder.rules = rules; filterBuilder.matchMode = 'any'; filterBuilder.addRule();
-const json: UIJsonViewer = document.createElement('ui-json-viewer');
-json.value = { active: true }; json.expandAll(); json.collapseAll();
 const code: UICodeBlock = document.createElement('ui-code-block');
 code.value = 'const ready = true;'; code.language = 'js'; code.lineNumbers = true;
 const diff: UIDiffViewer = document.createElement('ui-diff-viewer');
@@ -203,10 +199,9 @@ const activity: UIActivityFeed = document.createElement('ui-activity-feed');
 const activityItem: ActivityItem = { title: 'Released', time: '09:00' };
 activity.items = [activityItem]; activity.add(activityItem); activity.removeItem('item-id');
 tags.remove(); diff.before('old sibling'); diff.after('new sibling'); activity.remove();
-import { UIDateRangePicker as ModularRange, UIVirtualList as ModularVirtual } from 'omorphia/components/workflow-components';
+import { UIDateRangePicker as ModularRange } from 'omorphia/components/workflow-components';
 const modularRange: ModularRange = document.createElement('ui-date-range-picker');
-const modularVirtual: ModularVirtual = document.createElement('ui-virtual-list');
-void range; void virtual; void tags; void filterBuilder; void json; void code; void diff; void duration; void activity; void modularRange; void modularVirtual;
+void range; void tags; void filterBuilder; void code; void diff; void duration; void activity; void modularRange;
 
 import { passkey as modularPasskey, UIAuthPassword as ModularAuthPassword } from 'omorphia/authentication';
 import type { OAuthProviderConfig as ModularOAuthConfig, PasskeyOptions as ModularPasskeyOptions } from 'omorphia/authentication';

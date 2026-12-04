@@ -56,6 +56,8 @@ No component-specific key handler was found in this class body. Internal native 
 
 Preserve accessible names, status, focus, disabled, and invalid states when composing this element.
 
+Columns and cards use transparent surfaces with subtle borders. They do not introduce gray inset or filled card backgrounds.
+
 ## Themes and visual behavior
 
 Inherits Omorphia's semantic `dark`, `light`, `auto`, and scoped theme tokens. Floating surfaces remain opaque and borderless. Controls use restrained, theme-aware borders.

@@ -1,6 +1,6 @@
 # Omorphia component reference
 
-This is the source-linked API reference for all 74 registered custom elements. Each page documents purpose, imports, markup, public TypeScript surface, observed attributes, events, slots, keyboard behavior, accessibility, theme behavior, and an example.
+This is the source-linked API reference for all 72 registered custom elements. Each page documents purpose, imports, markup, public TypeScript surface, observed attributes, events, slots, keyboard behavior, accessibility, theme behavior, and an example.
 
 ## Component pages
 
@@ -36,7 +36,6 @@ This is the source-linked API reference for all 74 registered custom elements. E
 - [`<ui-filter-builder>`](./ui-filter-builder.md)
 - [`<ui-icon>`](./ui-icon.md)
 - [`<ui-input>`](./ui-input.md)
-- [`<ui-json-viewer>`](./ui-json-viewer.md)
 - [`<ui-kanban>`](./ui-kanban.md)
 - [`<ui-menu-item>`](./ui-menu-item.md)
 - [`<ui-menubar>`](./ui-menubar.md)
@@ -77,7 +76,6 @@ This is the source-linked API reference for all 74 registered custom elements. E
 - [`<ui-tooltip>`](./ui-tooltip.md)
 - [`<ui-tour>`](./ui-tour.md)
 - [`<ui-tree-view>`](./ui-tree-view.md)
-- [`<ui-virtual-list>`](./ui-virtual-list.md)
 
 ## Source of truth
 

@@ -2,19 +2,19 @@
   "version": "2.0.0-rc.1",
   "files": {
     "css": {
-      "bytes": 115703,
-      "gzip": 19202,
-      "brotli": 16514
+      "bytes": 115398,
+      "gzip": 19189,
+      "brotli": 16507
     },
     "javascript": {
-      "bytes": 332893,
-      "gzip": 86089,
-      "brotli": 71245
+      "bytes": 329148,
+      "gzip": 85859,
+      "brotli": 71103
     },
     "module": {
-      "bytes": 332296,
-      "gzip": 85877,
-      "brotli": 71045
+      "bytes": 328553,
+      "gzip": 85639,
+      "brotli": 70986
     }
   }
 }

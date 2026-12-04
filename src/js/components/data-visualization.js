@@ -27,8 +27,8 @@ export class UIProgressRing extends HTMLElement {
     const max = this.max, value = clamp(this.value, 0, max);
     const percent = value / max * 100;
     const label = this.getAttribute('label') || 'Progress';
-    const size = clamp(numberAttr(this, 'size', 64), 28, 240);
-    const thickness = clamp(numberAttr(this, 'thickness', 6), 2, size / 3);
+    const size = clamp(numberAttr(this, 'size', 64), 48, 240);
+    const thickness = clamp(numberAttr(this, 'thickness', 6), 2, size / 4);
     this.style.setProperty('--ui-progress-size', size + 'px');
     this.style.setProperty('--ui-progress-thickness', thickness + 'px');
     this.track.style.setProperty('--ui-progress-value', percent + '%');

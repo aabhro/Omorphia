@@ -119,6 +119,22 @@ try {
   assert.equal(await progress.getAttribute('role'), 'progressbar');
   assert.ok(['flex', 'inline-flex'].includes(await progress.evaluate((element) => getComputedStyle(element).display)), 'progress ring keeps a flex-based layout');
   assert.ok(await progress.locator('.ui-progress-ring__track').evaluate((element) => getComputedStyle(element).backgroundImage.includes('conic-gradient')));
+  const ringFit = await progress.evaluate((element) => {
+    element.setAttribute('size', '48');
+    element.setAttribute('thickness', '12');
+    element.setAttribute('value', '100');
+    element.setAttribute('show-value', '');
+    const track = element.querySelector('.ui-progress-ring__track');
+    const value = element.querySelector('.ui-progress-ring__value');
+    const trackRect = track.getBoundingClientRect();
+    const valueRect = value.getBoundingClientRect();
+    const thickness = parseFloat(getComputedStyle(element).getPropertyValue('--ui-progress-thickness')) || 0;
+    const captionRect = element.querySelector('.ui-progress-ring__label').getBoundingClientRect();
+    return { innerWidth: trackRect.width - thickness * 2, valueWidth: valueRect.width, scrollWidth: value.scrollWidth, clientWidth: value.clientWidth, trackBottom: trackRect.bottom, captionTop: captionRect.top };
+  });
+  assert.ok(ringFit.valueWidth <= ringFit.innerWidth - 1, 'progress value remains inside the ring interior at minimum size and maximum thickness');
+  assert.ok(ringFit.scrollWidth <= ringFit.clientWidth + 1, 'the 100% value remains readable instead of clipping');
+  assert.ok(ringFit.captionTop >= ringFit.trackBottom, 'the progress caption remains below the ring');
   await page.screenshot({ path: resolve(output, 'progress-ring-dark.png'), fullPage: true, animations: 'disabled' });
 
   await page.locator('#idx').evaluate((tree) => tree.select('ui-sparkline'));
@@ -275,9 +291,42 @@ try {
   assert.notEqual(lightCalendar, 'rgba(0, 0, 0, 0)', 'calendar selection has a visible theme-aware surface');
   await page.screenshot({ path: resolve(output, 'calendar-light.png'), fullPage: true, animations: 'disabled' });
 
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.locator('#idx').evaluate((tree) => tree.select('ui-date-picker'));
+  const singleDate = page.locator('.component-page ui-date-picker');
+  const singleDateBounds = await singleDate.boundingBox();
+  assert.ok(singleDateBounds && singleDateBounds.width > 0 && singleDateBounds.width <= 280, 'single date picker keeps a usable width on mobile');
+  await singleDate.evaluate((element) => element.show());
+  const singleCalendar = await page.locator('.ui-date-calendar').boundingBox();
+  assert.ok(singleCalendar && singleCalendar.x >= 0 && singleCalendar.x + singleCalendar.width <= 390, 'single date calendar stays within the mobile viewport');
+  await page.screenshot({ path: resolve(output, 'date-picker-mobile.png'), fullPage: true, animations: 'disabled' });
+
+  await page.locator('#idx').evaluate((tree) => tree.select('ui-date-range-picker'));
+  const rangeLayout = await page.locator('.component-page ui-date-range-picker').evaluate((element) => {
+    const start = element.startPicker.getBoundingClientRect();
+    const end = element.endPicker.getBoundingClientRect();
+    const fields = element.fields.getBoundingClientRect();
+    return { start: { x: start.x, y: start.y, width: start.width }, end: { x: end.x, y: end.y, width: end.width }, fields: { x: fields.x, width: fields.width } };
+  });
+  assert.ok(rangeLayout.start.width > 0 && rangeLayout.end.width > 0, 'both date range endpoints retain usable widths');
+  assert.ok(rangeLayout.end.y > rangeLayout.start.y, 'date range endpoints stack instead of squishing on mobile');
+  assert.ok(rangeLayout.start.x >= rangeLayout.fields.x && rangeLayout.end.x + rangeLayout.end.width <= rangeLayout.fields.x + rangeLayout.fields.width, 'date range endpoints stay inside their container');
+  await page.screenshot({ path: resolve(output, 'date-range-mobile.png'), fullPage: true, animations: 'disabled' });
+
+  await page.setViewportSize({ width: 1440, height: 960 });
   await page.locator('#idx').evaluate((tree) => tree.select('ui-kanban'));
-  const kanbanSurface = await page.locator('.component-page .ui-kanban__column').first().evaluate((element) => getComputedStyle(element).backgroundColor);
-  assert.notEqual(kanbanSurface, 'rgba(0, 0, 0, 0)', 'Kanban columns use a theme surface');
+  const kanbanSurface = await page.locator('.component-page .ui-kanban__column').first().evaluate((element) => ({
+    background: getComputedStyle(element).backgroundColor,
+    border: getComputedStyle(element).borderTopWidth
+  }));
+  const kanbanCard = await page.locator('.component-page .ui-kanban__card').first().evaluate((element) => ({
+    background: getComputedStyle(element).backgroundColor,
+    border: getComputedStyle(element).borderTopWidth
+  }));
+  assert.equal(kanbanSurface.background, 'rgba(0, 0, 0, 0)', 'Kanban columns stay transparent');
+  assert.equal(kanbanCard.background, 'rgba(0, 0, 0, 0)', 'Kanban cards stay transparent');
+  assert.notEqual(kanbanSurface.border, '0px', 'Kanban columns retain a subtle outline');
+  assert.notEqual(kanbanCard.border, '0px', 'Kanban cards retain a subtle outline');
   await page.screenshot({ path: resolve(output, 'kanban-light.png'), fullPage: true, animations: 'disabled' });
 
   const mobileContext = await browser.newContext({

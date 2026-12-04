@@ -1,6 +1,6 @@
 # ui-date-range-picker
 
-**Purpose:** A two-endpoint ISO local-date range picker with ordering, bounds, required validation, and form participation.
+**Purpose:** A responsive two-endpoint ISO local-date range picker with ordering, bounds, required validation, and form participation.
 
 **Source:** [`src/js/components/workflow-components.js`](../../src/js/components/workflow-components.js)  
 **Verified inventory:** [AI/COMPONENT-CATALOG.md](../../AI/COMPONENT-CATALOG.md)
@@ -50,7 +50,7 @@ No named slots.
 
 ## Keyboard behavior
 
-Both endpoint controls remain separately focusable and use the existing `ui-date-picker` keyboard behavior.
+Both endpoint controls remain separately focusable and use the existing `ui-date-picker` keyboard behavior. Wide layouts use equal, shrink-safe columns. Narrow layouts stack both controls at full width.
 
 ## Accessibility
 
@@ -58,7 +58,7 @@ The label is forwarded to endpoint controls. Invalid or incomplete required rang
 
 ## Themes and visual behavior
 
-Inherits Omorphia's semantic `dark`, `light`, `auto`, and scoped theme tokens. Floating surfaces remain opaque and borderless. Controls use restrained, theme-aware borders and respect reduced motion.
+Inherits Omorphia's semantic `dark`, `light`, `auto`, and scoped theme tokens. The endpoints use equal grid tracks with `minmax(0, 1fr)` so their triggers do not force the range container to overflow. Narrow layouts stack the endpoints. Floating surfaces remain opaque and borderless. Controls use restrained, theme-aware borders and respect reduced motion.
 
 See [THEME-TOKENS.md](../../THEME-TOKENS.md) and the styles under [`src/css/`](../../src/css/).
 

@@ -384,15 +384,13 @@ Initial decisions:
 The release candidate adds `workflow-components.js` and its paired `workflow-components.css`. The module groups distinct primitives that do not replace existing controls:
 
 - Date range composition over the existing date picker.
-- Fixed-height virtual list for large flat collections.
 - Tag input for free-form token sets.
 - Structured filter-rule editor, leaving evaluation to the consumer.
-- Bounded, cycle-safe JSON inspector.
-- Escaped code block that reuses the existing copy action.
+- Syntax-highlighted, escaped code block that reuses the existing copy action.
 - Bounded line-based diff viewer.
 - Integer-seconds duration input with typed-draft validity.
 - Bounded semantic activity feed.
 
 The stylesheet uses semantic `--ui-*` tokens. The source is exported from the global API and generated modular ESM path. The same component list is represented in the type map, the dedicated modular declaration, the component catalog, the showcase, and the package checks.
 
-Performance contracts are explicit: virtual list item heights are fixed; table page size is bounded; tree depth and visible-node count are capped; JSON traversal and diff calculation have bounded work. These controls avoid promising general-purpose virtualization or background processing that the runtime does not implement.
+Performance contracts are explicit: table page size is bounded; tree depth and visible-node count are capped; diff calculation has bounded work. The former JSON inspector and fixed-row virtual list were removed from the RC scope after showcase review.

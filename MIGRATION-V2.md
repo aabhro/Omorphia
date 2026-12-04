@@ -131,13 +131,11 @@ The workflow components avoid shadowing native Element methods. Use ui-tag-input
 
 ## New workflow and developer elements
 
-The v2 release candidate introduces nine standalone elements. None requires a framework dependency.
+The v2 release candidate retains seven focused workflow elements. The JSON viewer and fixed-row virtual list were removed after showcase review. None of the retained elements requires a framework dependency.
 
 - `ui-date-range-picker`: ISO local-date value `{ start, end }`, ordered endpoints, `min`/`max`, required/disabled state, form fields, and validity methods. Invalid or incomplete ranges do not submit.
-- `ui-virtual-list`: fixed-row virtualization with configurable `item-height`, `height`, and `overscan`. It is designed for large flat lists, not variable-height content or two-dimensional grids.
 - `ui-tag-input`: string-array values, Enter/comma, Backspace, paste splitting, duplicate control, max tags, and named hidden fields.
 - `ui-filter-builder`: field descriptors and structured rules with an `all`/`any` match mode. Evaluation and data access belong to the consuming application.
-- `ui-json-viewer`: bounded, cycle-safe object inspection. It renders data as text, with configurable collapsed depth, maximum depth, maximum children, and a global rendered-node budget (`max-nodes`, default 2,500 and maximum 20,000).
 - `ui-code-block`: text-safe code output, optional line numbers/wrapping, and the existing copy-button behavior.
 - `ui-diff-viewer`: bounded line-based comparison with unified/split modes. The implementation intentionally rejects oversized diff workloads rather than blocking the main thread indefinitely.
 - `ui-duration-input`: numeric seconds with `mm:ss`/`hh:mm:ss` entry. Invalid typed drafts remain visible and are excluded from named form submission.

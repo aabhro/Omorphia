@@ -28,7 +28,7 @@ import { UIToolbar, UIContextMenu, UIMenubar, UINavigationMenu, UIShortcut } fro
 import { UIChart, UICalendar, UIKanban } from './components/data-widgets.js';
 import { UIProgressRing, UISparkline, UIStatCard } from './components/data-visualization.js';
 import { UIDataTable, UITreeView, UISplitPanel, UIStepper, UIStep, UITimeline, UITimelineItem, UIRating, UISkeleton, UIEmptyState, UITour } from './components/advanced-data.js';
-import { UIDateRangePicker, UIVirtualList, UITagInput, UIFilterBuilder, UIJsonViewer, UICodeBlock, UIDiffViewer, UIDurationInput, UIActivityFeed } from './components/workflow-components.js';
+import { UIDateRangePicker, UITagInput, UIFilterBuilder, UICodeBlock, UIDiffViewer, UIDurationInput, UIActivityFeed } from './components/workflow-components.js';
 import { UIAuthPassword, UIAuthEmail, UIAuthUsername, UIAuthPasskey, UIAuthVerification } from './authentication/controls.js';
 import { UIAuthOtpInput } from './authentication/inputs/otp-input.js';
 import { passkey } from './authentication/methods/passkey.js';
@@ -53,7 +53,7 @@ export const theme = {
   toggle(el = document.documentElement) { theme.set(theme.get(el) === 'light' ? 'dark' : 'light', el); },
 };
 export {
-  config, createLifecycleScope, getFocusable, focusFirst, restoreFocus, parseShortcut, formatShortcut, formatShortcutParts, matchesShortcut, bindShortcut, normalizeShortcutKey, toast, confirm, commands, icons, icon, iconConfig, oauth, UIOAuthButton, UIButton, UICopyButton, UITooltip, UIModal, UIPopover, UIDropdown, UITabs, UITab, UIPagination, UICommandPalette, shortcutLabel, UISearch, UISidebar, UISidebarItem, UIInput, UITextarea, UICheckbox, UIRadio, UISwitch, UIRange, UIOption, UISelect, UIDatePicker, UITimePicker, UIDrawer, UIAccordion, UIAccordionItem, UIMenuItem, UIColorPicker, UIFileUpload, UICombobox, UIMultiSelect, UINumberInput, UIOtpInput, UIRichTextEditor, UIBreadcrumbs, UIProgressRing, UISparkline, UIStatCard, UIDataTable, UITreeView, UISplitPanel, UIStepper, UIStep, UITimeline, UITimelineItem, UIRating, UISkeleton, UIEmptyState, UITour, UIDateRangePicker, UIVirtualList, UITagInput, UIFilterBuilder, UIJsonViewer, UICodeBlock, UIDiffViewer, UIDurationInput, UIActivityFeed,
+  config, createLifecycleScope, getFocusable, focusFirst, restoreFocus, parseShortcut, formatShortcut, formatShortcutParts, matchesShortcut, bindShortcut, normalizeShortcutKey, toast, confirm, commands, icons, icon, iconConfig, oauth, UIOAuthButton, UIButton, UICopyButton, UITooltip, UIModal, UIPopover, UIDropdown, UITabs, UITab, UIPagination, UICommandPalette, shortcutLabel, UISearch, UISidebar, UISidebarItem, UIInput, UITextarea, UICheckbox, UIRadio, UISwitch, UIRange, UIOption, UISelect, UIDatePicker, UITimePicker, UIDrawer, UIAccordion, UIAccordionItem, UIMenuItem, UIColorPicker, UIFileUpload, UICombobox, UIMultiSelect, UINumberInput, UIOtpInput, UIRichTextEditor, UIBreadcrumbs, UIProgressRing, UISparkline, UIStatCard, UIDataTable, UITreeView, UISplitPanel, UIStepper, UIStep, UITimeline, UITimelineItem, UIRating, UISkeleton, UIEmptyState, UITour, UIDateRangePicker, UITagInput, UIFilterBuilder, UICodeBlock, UIDiffViewer, UIDurationInput, UIActivityFeed,
   UIToolbar, UIContextMenu, UIMenubar, UINavigationMenu, UIShortcut, UIChart, UICalendar, UIKanban,
   UIAuthPassword, UIAuthEmail, UIAuthUsername, UIAuthPasskey, UIAuthVerification, UIAuthOtpInput, passkey, requestMagicLink, consumeMagicLink,
   createTotpSecret, encodeBase32, decodeBase32, totpUri, generateTotp, verifyTotp, generateRecoveryCodes, hashRecoveryCode, prepareRecoveryCodes,

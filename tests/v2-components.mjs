@@ -24,9 +24,9 @@ const test = async (name, fn) => {
   }
 };
 
-await test('registers and exports all nine focused additions', () => {
-  const classes = ['UIDateRangePicker','UIVirtualList','UITagInput','UIFilterBuilder','UIJsonViewer','UICodeBlock','UIDiffViewer','UIDurationInput','UIActivityFeed'];
-  const tags = ['ui-date-range-picker','ui-virtual-list','ui-tag-input','ui-filter-builder','ui-json-viewer','ui-code-block','ui-diff-viewer','ui-duration-input','ui-activity-feed'];
+await test('registers and exports the seven retained workflow additions', () => {
+  const classes = ['UIDateRangePicker','UITagInput','UIFilterBuilder','UICodeBlock','UIDiffViewer','UIDurationInput','UIActivityFeed'];
+  const tags = ['ui-date-range-picker','ui-tag-input','ui-filter-builder','ui-code-block','ui-diff-viewer','ui-duration-input','ui-activity-feed'];
   for (const name of classes) assert.equal(typeof O[name], 'function', name);
   for (const name of tags) assert.ok(w.customElements.get(name), name);
 });
@@ -182,22 +182,6 @@ await test('tag input restores its pre-connection value on form reset', async ()
   form.remove();
 });
 
-await test('virtual list renders a bounded window for large collections', () => {
-  const list = new O.UIVirtualList();
-  list.setAttribute('height', '320');
-  list.setAttribute('item-height', '32');
-  list.renderItem = (item) => { const span = d.createElement('span'); span.textContent = item.label; return span; };
-  list.items = Array.from({ length: 50000 }, (_, index) => ({ label: 'Row ' + index }));
-  mount(list);
-  assert.ok(list.layer.children.length <= 18, 'only visible items plus overscan are in the DOM');
-  assert.equal(list.scrollToIndex(40000), true);
-  assert.equal(list.layer.querySelector('[data-index="40000"]').textContent, 'Row 40000');
-  assert.equal(list.layer.querySelector('[data-index="40000"]').getAttribute('aria-posinset'), '40001');
-  assert.equal(list.select(40000), true);
-  assert.equal(list.selectedIndex, 40000);
-  list.remove();
-});
-
 await test('duration input restores its initial seconds value on form reset', async () => {
   const form = d.createElement('form');
   form.innerHTML = '<ui-duration-input name="duration" value="90"></ui-duration-input>';
@@ -255,46 +239,45 @@ await test('filter builder validates fields and emits structured changes', () =>
   assert.equal(builder.updateRule(0, { value: 'Active' }), true);
   builder.matchMode = 'any';
   assert.equal(builder.matchMode, 'any');
+  assert.equal(builder.querySelectorAll('ui-select').length, 3, 'match mode, field, and operator use Omorphia custom selects');
+  assert.equal(builder.querySelector('select'), null, 'the filter builder contains no native dropdowns');
+  assert.ok(builder.querySelector('ui-input.ui-filter-builder__value'), 'filter values use the Omorphia input');
+  const fieldSelect = builder.querySelectorAll('ui-select')[1];
+  fieldSelect.choose(fieldSelect.options.find(option => option.value === 'owner'));
+  assert.equal(builder.rules[0].field, 'owner', 'custom field selection updates the rule');
+  assert.equal(d.activeElement, builder.querySelectorAll('ui-select')[1].trigger, 'focus remains on the field selector after its row rerenders');
+  const operatorSelect = builder.querySelectorAll('ui-select')[2];
+  operatorSelect.choose(operatorSelect.options.find(option => option.value === 'contains'));
+  assert.equal(builder.rules[0].operator, 'contains', 'custom operator selection updates the rule');
+  assert.equal(d.activeElement, builder.querySelectorAll('ui-select')[2].trigger, 'focus remains on the operator selector after its row rerenders');
+
   assert.equal(builder.removeRule(0), true);
   assert.throws(() => { builder.fields = [{ key: 'x' }, { key: 'x' }]; }, /unique/);
   builder.remove();
 });
 
-await test('JSON viewer bounds large objects and represents cycles safely', () => {
-  const cyclic = { name: 'payload' };
-  cyclic.self = cyclic;
-  const viewer = new O.UIJsonViewer();
-  viewer.value = { cyclic, items: Array.from({ length: 700 }, (_, index) => index) };
-  viewer.setAttribute('max-children', '200');
-  mount(viewer);
-  viewer.expandAll();
-  assert.ok(viewer.textContent.includes('[Circular]'));
-  assert.ok(viewer.textContent.includes('Additional items not rendered'));
-  assert.ok(viewer.querySelectorAll('.ui-json-viewer__node').length < 210);
-  viewer.collapseAll();
-  assert.equal(viewer.querySelectorAll('[aria-expanded="true"]').length, 0);
-  const branching = new O.UIJsonViewer();
-  branching.setAttribute('max-nodes', '120');
-  branching.value = Array.from({ length: 20 }, (_, parent) => ({
-    parent,
-    children: Array.from({ length: 20 }, (_, child) => ({ parent, child }))
-  }));
-  mount(branching);
-  branching.expandAll();
-  assert.ok(branching.querySelectorAll('.ui-json-viewer__node').length <= 120);
-  assert.ok(branching.textContent.includes('Node limit reached'));
-  branching.remove();
-  viewer.remove();
-});
-
 await test('code block escapes markup and delegates copy behavior', () => {
   const block = new O.UICodeBlock();
   block.setAttribute('line-numbers', '');
-  block.value = '<script>window.pwned=true</script>\nconst safe = 1;';
+  block.language = 'js';
+  block.value = 'const safe = "text"; // comment\nconst count = 42;';
   mount(block);
   assert.equal(block.code.querySelector('script'), null);
-  assert.ok(block.code.textContent.includes('<script>'));
+  assert.ok(block.code.querySelector('.ui-code-block__token--keyword'), 'JavaScript keywords are highlighted');
+  assert.ok(block.code.querySelector('.ui-code-block__token--string'), 'strings are highlighted');
+  assert.ok(block.code.querySelector('.ui-code-block__token--number'), 'numbers are highlighted');
+  assert.ok(block.code.querySelector('.ui-code-block__token--comment'), 'comments are highlighted');
   assert.equal(block.code.querySelectorAll('.ui-code-block__line').length, 2);
+  block.language = 'html';
+  block.value = '<!-- comment starts\ncontinues -->\n<section data-value="safe">Content</section>';
+  assert.equal(block.code.querySelectorAll('.ui-code-block__token--comment').length, 2, 'HTML comments remain highlighted across lines');
+  assert.ok(block.code.querySelector('.ui-code-block__token--tag'), 'HTML tags are highlighted as escaped text');
+  assert.equal(block.code.querySelector('section'), null, 'highlighting never creates executable markup');
+  block.language = 'json';
+  block.value = '{"return": true, "count": 42}';
+  assert.ok(block.code.querySelector('.ui-code-block__token--property'), 'JSON keys are highlighted as properties');
+  assert.ok(block.code.querySelector('.ui-code-block__token--literal'), 'JSON literals are highlighted');
+  assert.equal(block.code.querySelector('.ui-code-block__token--keyword'), null, 'JSON is not parsed with JavaScript keyword rules');
   assert.equal(block.header.hidden, false);
   block.remove();
 });
@@ -316,7 +299,10 @@ await test('diff viewer computes a bounded line-based diff', () => {
 });
 
 await test('duration input accepts raw seconds and keeps invalid drafts out of forms', () => {
-  const duration = mount(new O.UIDurationInput());
+  const form = d.createElement('form');
+  const duration = new O.UIDurationInput();
+  form.append(duration);
+  mount(form);
   assert.equal(duration.parseSeconds('90'), 90);
   assert.equal(duration.parseSeconds('01:30'), 90);
   assert.equal(duration.parseSeconds('1:02:03'), 3723);
@@ -331,7 +317,34 @@ await test('duration input accepts raw seconds and keeps invalid drafts out of f
   assert.equal(duration.commit(), true);
   assert.equal(duration.value, 90);
   assert.equal(duration.hiddenValue.name, 'timeout');
-  duration.remove();
+
+  duration.required = true;
+  duration.value = 0;
+  assert.equal(duration.checkValidity(), false, 'zero seconds remains invalid for a required duration');
+  assert.equal(duration.commit(), false, 'committing zero cannot bypass required-duration validation');
+  assert.equal(duration.reportValidity(), false);
+  assert.equal(form.checkValidity(), false, 'required zero-duration values block native form submission');
+
+  duration.required = false;
+  duration.setAttribute('min', '30');
+  duration.setAttribute('max', '120');
+  duration.input.value = '10';
+  duration.onInput();
+  assert.equal(duration.checkValidity(), false, 'out-of-range drafts fail validation');
+  assert.equal(duration.input.getAttribute('aria-invalid'), 'true');
+  assert.equal(duration.hiddenValue.name, '', 'out-of-range drafts are never submitted');
+  assert.equal(form.checkValidity(), false, 'out-of-range drafts fail native form validation');
+  assert.equal(new w.FormData(form).has('timeout'), false, 'out-of-range drafts are excluded from FormData');
+  assert.equal(duration.commit(), true, 'committing a syntactically valid duration clamps it to configured bounds');
+  assert.equal(duration.value, 30);
+  assert.equal(duration.hiddenValue.name, 'timeout');
+  assert.deepEqual(new w.FormData(form).getAll('timeout'), ['30']);
+
+  duration.setAttribute('min', '90');
+  duration.setAttribute('max', '20');
+  assert.equal(duration.checkValidity(), false, 'contradictory duration bounds are invalid');
+  assert.throws(() => { duration.value = 60; }, /min and max/);
+  form.remove();
 });
 
 await test('activity feed is bounded and rejects duplicate IDs', () => {
