@@ -390,6 +390,84 @@ export class UIFilterBuilder extends HTMLElement {
 }
 define('ui-filter-builder', UIFilterBuilder);
 
+const escapeCodeHTML = (value) => String(value).replace(/[&<>"']/g, (char) => ({
+  '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+}[char]));
+
+const syntaxKeywords = {
+  js: new Set('async await break case catch class const continue debugger default delete do else export extends finally for from function get if import in instanceof let new of return set static super switch this throw try typeof var void while with yield'.split(' ')),
+  ts: new Set('abstract any as asserts async await boolean break case catch class const constructor continue debugger declare default delete do else enum export extends finally for from global if implements import in infer instanceof interface is keyof let module namespace never new number object of package private protected public readonly require return set static string super switch this throw try type typeof undefined unique unknown var void while with yield'.split(' ')),
+  py: new Set('and as assert async await break class continue def del elif else except finally for from global if import in is lambda nonlocal not or pass raise return try while with yield'.split(' ')),
+  css: new Set('important inherit initial unset revert var calc rgb rgba hsl hsla url linear-gradient radial-gradient conic-gradient'.split(' ')),
+  html: new Set()
+};
+const languageAliases = { javascript: 'js', jsx: 'js', mjs: 'js', cjs: 'js', typescript: 'ts', tsx: 'ts', jsonc: 'json', html5: 'html', xml: 'html', svg: 'html', python: 'py', bash: 'sh', shell: 'sh', yml: 'yaml' };
+function highlightCodeLine(line, language, state) {
+  const lang = languageAliases[language] || language;
+  const keywords = syntaxKeywords[lang] || syntaxKeywords.js;
+  const commentHash = ['py', 'sh', 'yaml', 'ruby'].includes(lang);
+  const output = [];
+  let i = 0;
+  const add = (kind, value) => output.push(kind ? '<span class="ui-code-block__token ui-code-block__token--' + kind + '">' + escapeCodeHTML(value) + '</span>' : escapeCodeHTML(value));
+  while (i < line.length) {
+    if (state.blockComment) {
+      const end = line.indexOf('*/', i);
+      if (end < 0) { add('comment', line.slice(i)); break; }
+      add('comment', line.slice(i, end + 2)); i = end + 2; state.blockComment = false; continue;
+    }
+    if (line.startsWith('/*', i)) {
+      const end = line.indexOf('*/', i + 2);
+      if (end < 0) { add('comment', line.slice(i)); state.blockComment = true; break; }
+      add('comment', line.slice(i, end + 2)); i = end + 2; continue;
+    }
+    if ((line.startsWith('//', i) && !['css', 'html', 'json'].includes(lang)) || (commentHash && line[i] === '#') || (lang === 'html' && line.startsWith('<!--', i))) {
+      add('comment', line.slice(i)); break;
+    }
+    if (lang === 'html' && line[i] === '<') {
+      const tag = line.slice(i).match(/^<\/?[A-Za-z][^>]*>/);
+      if (tag) { add('tag', tag[0]); i += tag[0].length; continue; }
+    }
+    const char = line[i];
+    if (char === '"' || char === "'" || (char === String.fromCharCode(96) && ['js', 'ts'].includes(lang))) {
+      let end = i + 1;
+      while (end < line.length) {
+        if (line[end] === '\\') { end += 2; continue; }
+        if (line[end] === char) { end++; break; }
+        end++;
+      }
+      const value = line.slice(i, Math.min(end, line.length));
+      const rest = line.slice(Math.min(end, line.length)).trimStart();
+      add(lang === 'json' && rest.startsWith(':') ? 'property' : 'string', value);
+      i = Math.min(end, line.length); continue;
+    }
+    const number = line.slice(i).match(/^(?:0[xX][\da-fA-F]+|0[bB][01]+|\d+(?:\.\d+)?(?:[eE][+-]?\d+)?n?)/);
+    if (number) { add('number', number[0]); i += number[0].length; continue; }
+    const word = line.slice(i).match(/^[A-Za-z_$][\w$-]*/);
+    if (word) {
+      const value = word[0], rest = line.slice(i + value.length).trimStart();
+      let kind = '';
+      if (keywords.has(value)) kind = 'keyword';
+      else if (['true', 'false', 'null', 'undefined', 'NaN', 'Infinity', 'None', 'True', 'False'].includes(value)) kind = 'literal';
+      else if (lang === 'css' && rest.startsWith(':')) kind = 'property';
+      else if (rest.startsWith('(')) kind = 'function';
+      add(kind, value); i += value.length; continue;
+    }
+    if ('{}[]().,:;'.includes(char)) add('punctuation', char);
+    else add('', char);
+    i++;
+  }
+  return output.join('');
+}
+function highlightCode(value, language, lineNumbers) {
+  const state = { blockComment: false };
+  return String(value).split('\n').map((line, index) => {
+    const highlighted = highlightCodeLine(line, language, state);
+    return lineNumbers
+      ? '<span class="ui-code-block__line"><span class="ui-code-block__number" aria-hidden="true">' + (index + 1) + '</span><span class="ui-code-block__text">' + highlighted + '</span></span>'
+      : highlighted;
+  }).join('\n');
+}
+
 /** <ui-code-block language="js" line-numbers></ui-code-block>
  *  Properties: value, language, lineNumbers, wrap. Method: copy(). Uses ui-copy-button for clipboard behavior. */
 export class UICodeBlock extends HTMLElement {
@@ -424,12 +502,8 @@ export class UICodeBlock extends HTMLElement {
     this.pre.setAttribute('aria-label', this.getAttribute('label') || 'Code sample');
     this.pre.classList.toggle('has-lines', this.lineNumbers);
     this.pre.classList.toggle('is-wrapped', this.wrap);
-    this.code.textContent = this.value;
-    this.dataset.language = this.language;
-    if (this.lineNumbers) this.code.innerHTML = this.value.split('\n').map((line, index) =>
-      '<span class="ui-code-block__line"><span class="ui-code-block__number" aria-hidden="true">' + (index + 1) + '</span><span class="ui-code-block__text">' +
-      this.ownerDocument.createTextNode(line).textContent.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;') +
-      '</span></span>').join('\n');
+    this.dataset.language = (this.language || 'text').toLowerCase();
+    this.code.innerHTML = highlightCode(this.value, this.dataset.language, this.lineNumbers);
   }
   async copy() { return this.copyButton?.copy() || false; }
 }
