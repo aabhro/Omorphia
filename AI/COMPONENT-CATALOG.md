@@ -124,7 +124,7 @@ There are 72 registered element names in this inventory. The authentication OTP 
 - `ui-duration-input`: numeric `value` is an integer number of seconds. The text field accepts seconds, `mm:ss`, or `hh:mm:ss`; supports `min`, `max`, `step`, `required`, `disabled`, and `name`. Invalid drafts remain visible and are omitted from form submission. Methods: `commit()`, `checkValidity()`, `reportValidity()`, `parseSeconds()`, `formatSeconds()`.
 - `ui-activity-feed`: assign `items` or call `add(item)`, `removeItem(id)`, and `clear()`. Items accept `id`, `title`, `description`, `actor`, `time`, `datetime`, `status`, and `icon`. `max-items` bounds retained/rendered entries. Emits `ui-add`.
 
-All nine components use existing Omorphia tokens and CSS. They remain browser-side UI primitives; the filter builder does not execute queries, the JSON viewer does not fetch data, and the activity feed does not persist records.
+All seven retained workflow components use existing Omorphia tokens and CSS. They remain browser-side UI primitives; the filter builder does not execute queries, and the activity feed does not persist records.
 
 ### Buttons and icons
 
