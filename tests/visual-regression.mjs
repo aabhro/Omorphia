@@ -275,9 +275,42 @@ try {
   assert.notEqual(lightCalendar, 'rgba(0, 0, 0, 0)', 'calendar selection has a visible theme-aware surface');
   await page.screenshot({ path: resolve(output, 'calendar-light.png'), fullPage: true, animations: 'disabled' });
 
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.locator('#idx').evaluate((tree) => tree.select('ui-date-picker'));
+  const singleDate = page.locator('.component-page ui-date-picker');
+  const singleDateBounds = await singleDate.boundingBox();
+  assert.ok(singleDateBounds && singleDateBounds.width > 0 && singleDateBounds.width <= 280, 'single date picker keeps a usable width on mobile');
+  await singleDate.evaluate((element) => element.show());
+  const singleCalendar = await page.locator('.component-page .ui-calendar').boundingBox();
+  assert.ok(singleCalendar && singleCalendar.x >= 0 && singleCalendar.x + singleCalendar.width <= 390, 'single date calendar stays within the mobile viewport');
+  await page.screenshot({ path: resolve(output, 'date-picker-mobile.png'), fullPage: true, animations: 'disabled' });
+
+  await page.locator('#idx').evaluate((tree) => tree.select('ui-date-range-picker'));
+  const rangeLayout = await page.locator('.component-page ui-date-range-picker').evaluate((element) => {
+    const start = element.startPicker.getBoundingClientRect();
+    const end = element.endPicker.getBoundingClientRect();
+    const fields = element.fields.getBoundingClientRect();
+    return { start: { x: start.x, y: start.y, width: start.width }, end: { x: end.x, y: end.y, width: end.width }, fields: { x: fields.x, width: fields.width } };
+  });
+  assert.ok(rangeLayout.start.width > 0 && rangeLayout.end.width > 0, 'both date range endpoints retain usable widths');
+  assert.ok(rangeLayout.end.y > rangeLayout.start.y, 'date range endpoints stack instead of squishing on mobile');
+  assert.ok(rangeLayout.start.x >= rangeLayout.fields.x && rangeLayout.end.x + rangeLayout.end.width <= rangeLayout.fields.x + rangeLayout.fields.width, 'date range endpoints stay inside their container');
+  await page.screenshot({ path: resolve(output, 'date-range-mobile.png'), fullPage: true, animations: 'disabled' });
+
+  await page.setViewportSize({ width: 1440, height: 960 });
   await page.locator('#idx').evaluate((tree) => tree.select('ui-kanban'));
-  const kanbanSurface = await page.locator('.component-page .ui-kanban__column').first().evaluate((element) => getComputedStyle(element).backgroundColor);
-  assert.notEqual(kanbanSurface, 'rgba(0, 0, 0, 0)', 'Kanban columns use a theme surface');
+  const kanbanSurface = await page.locator('.component-page .ui-kanban__column').first().evaluate((element) => ({
+    background: getComputedStyle(element).backgroundColor,
+    border: getComputedStyle(element).borderTopWidth
+  }));
+  const kanbanCard = await page.locator('.component-page .ui-kanban__card').first().evaluate((element) => ({
+    background: getComputedStyle(element).backgroundColor,
+    border: getComputedStyle(element).borderTopWidth
+  }));
+  assert.equal(kanbanSurface.background, 'rgba(0, 0, 0, 0)', 'Kanban columns stay transparent');
+  assert.equal(kanbanCard.background, 'rgba(0, 0, 0, 0)', 'Kanban cards stay transparent');
+  assert.notEqual(kanbanSurface.border, '0px', 'Kanban columns retain a subtle outline');
+  assert.notEqual(kanbanCard.border, '0px', 'Kanban cards retain a subtle outline');
   await page.screenshot({ path: resolve(output, 'kanban-light.png'), fullPage: true, animations: 'disabled' });
 
   const mobileContext = await browser.newContext({
