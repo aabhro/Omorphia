@@ -56,7 +56,7 @@ No component-specific key handler was found in this class body. Internal native 
 
 Preserve accessible names, status, focus, disabled, and invalid states when composing this element.
 
-Columns and cards use transparent surfaces with subtle borders. They do not introduce gray inset or filled card backgrounds.
+Columns and cards use transparent surfaces without card-like outlines. A quiet column divider preserves grouping. Cards use a subtle hover surface, while move actions become clearer on hover or keyboard focus. Successful moves animate with a short FLIP transition; the animation is skipped when reduced motion is requested. Dragging lowers the source card's opacity without adding a drop-zone panel.
 
 ## Themes and visual behavior
 
