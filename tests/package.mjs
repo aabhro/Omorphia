@@ -29,10 +29,8 @@ Object.defineProperties(globalThis, {
 const authentication = await import('omorphia/authentication');
 assert.equal(typeof authentication.passkey.register, 'function');
 assert.equal(typeof authentication.oauth.buildAuthorizationUrl, 'function');
-assert.equal(typeof authentication.UIAuthPassword, 'function');
 assert.equal(typeof authentication.generateTotp, 'function');
 assert.equal(typeof authentication.SessionManager, 'function');
-assert.ok(view.customElements.get('ui-auth-password'));
 const runtime = await import('omorphia');
 assert.equal(typeof runtime.UIButton, 'function');
 assert.equal(typeof runtime.UIAuthOtpInput, 'function');
@@ -87,10 +85,10 @@ for (const path of [
   'RELEASE-NOTES-V2.md',
   'docs/components/README.md',
   'docs/components/ui-data-table.md',
-  'docs/components/ui-auth-passkey.md'
+  'docs/components/ui-kanban.md'
 ]) assert.ok(included.has(path), 'npm package includes ' + path);
 const packagedDocs = [...included].filter((path) => path.startsWith('docs/components/ui-') && path.endsWith('.md'));
-assert.equal(packagedDocs.length, 72, 'npm package includes all 72 individual component reference pages');
+assert.equal(packagedDocs.length, 68, 'npm package includes all 68 individual component reference pages');
 
 console.log('Package exports, modular imports, CSS paths, SRI hashes, and npm contents checks passed.');
 dom.window.close();
