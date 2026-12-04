@@ -140,6 +140,7 @@ const workflowStyles = readFileSync('src/css/workflow-components.css', 'utf8');
 const visualizationStyles = readFileSync('src/css/advanced-components.css', 'utf8');
 assert.match(advancedStyles, /ui-date-picker\{display:block[^}]*width:min\(100%,280px\)/, 'date picker host has a responsive width');
 assert.match(advancedStyles, /\.ui-date-trigger\{min-width:0\}/, 'date trigger does not force its host to overflow');
+assert.match(advancedStyles, /ui-date-picker>ui-popover\{display:block;width:100%\}/, 'date picker popover fills its host');
 
 datePicker.show();
 assert.equal(datePicker.open, true, 'date picker opens from its trigger');
