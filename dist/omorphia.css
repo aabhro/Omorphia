@@ -795,7 +795,7 @@ ui-kanban{display:block;min-width:0;color:var(--ui-text);font-family:var(--ui-fo
 @media(prefers-reduced-motion:reduce){.ui-calendar__nav,.ui-calendar__day{transition:none!important}}
 
 /* Omorphia · Workflow and developer components. All surfaces inherit the active theme. */
-ui-date-range-picker,ui-tag-input,ui-filter-builder,ui-code-block,ui-diff-viewer,ui-duration-input,ui-activity-feed{display:block;min-width:0;color:var(--ui-text);font-family:var(--ui-font)}
+ui-date-range-picker,ui-tag-input,ui-filter-builder,ui-code-block,ui-diff-viewer,ui-duration-input,ui-activity-feed{display:block;min-width:0;color:var(--ui-text);font-family:var(--ui-font)}ui-date-range-picker{width:100%}
 .ui-date-range__fields{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:10px;width:100%;min-width:0}
 .ui-date-range__fields ui-date-picker{display:block;flex:1 1 0;width:100%;max-width:none;min-width:0}.ui-date-range__fields .ui-date-trigger{min-width:0}
 .ui-date-range__separator{flex:0 0 auto;color:var(--ui-text-faint);font-size:var(--ui-text-xs)}
