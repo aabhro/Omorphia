@@ -17,7 +17,7 @@ npm run test:visual
 npm run test:cross-browser
 ```
 
-- `tests/accessibility.mjs` checks toolbar, context menu, menubar, navigation menu, shortcut display, chart, calendar, Kanban, authentication input labels, passkey action naming, verification-code grouping, and live status regions.
+- `tests/accessibility.mjs` checks toolbar, context menu, menubar, navigation menu, shortcut display, calendar, Kanban, authentication email/username labels, verification-code grouping, and live status regions.
 - `tests/advanced-components.mjs`, `tests/v2-components.mjs`, and `tests/smoke.mjs` cover keyboard interaction, focus movement, disabled states, selection, event behavior, large-tree limits, responsive date-picker/date-range layout, date range validity, editor selection/paste sanitization, and tour target removal.
 - `tests/visual-regression.mjs` checks representative dark and light showcase states, 320px and 390px mobile layouts, touch-operated navigation, no horizontal overflow, and reduced-motion timing. Visual snapshots are regression evidence for the checked browsers and viewports only; they do not certify physical-device or assistive-technology output.
 - `tests/cross-browser.mjs` exercises representative component interactions in Chromium, Firefox, and WebKit.
@@ -29,11 +29,11 @@ The automated suite is intentionally component-focused. It does not currently ru
 ## Component requirements
 
 - Every interactive control has a programmatic name. Icon-only controls require an accessible label.
-- Menus, menubars, toolbars, navigation, charts, grids, and progress indicators expose the appropriate role and state. Do not add redundant roles when native semantics are sufficient.
+- Menus, menubars, toolbars, navigation, grids, and progress indicators expose the appropriate role and state. Do not add redundant roles when native semantics are sufficient.
 - Keyboard interactions follow the relevant platform pattern. Focus remains visible, predictable, and within the active interaction.
 - Opening a floating surface provides a clear focus destination. Escape closes dismissible surfaces, and focus returns to the invoking element when it remains connected.
 - Disabled and unavailable items cannot be activated by pointer or keyboard.
-- Charts provide a text alternative through their data table. Calendar dates expose full localized labels and a single tab stop. Kanban cards provide keyboard movement controls in addition to drag and drop.
+Calendar dates expose full localized labels and a single tab stop. Kanban cards provide keyboard movement controls in addition to drag and drop.
 - Validation errors and asynchronous state changes must be programmatically associated with the affected control.
 - Motion is supplementary. Respect `prefers-reduced-motion` and never make animation a prerequisite for an action.
 
