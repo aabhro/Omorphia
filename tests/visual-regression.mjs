@@ -281,7 +281,7 @@ try {
   const singleDateBounds = await singleDate.boundingBox();
   assert.ok(singleDateBounds && singleDateBounds.width > 0 && singleDateBounds.width <= 280, 'single date picker keeps a usable width on mobile');
   await singleDate.evaluate((element) => element.show());
-  const singleCalendar = await page.locator('.ui-calendar').boundingBox();
+  const singleCalendar = await page.locator('.ui-date-calendar').boundingBox();
   assert.ok(singleCalendar && singleCalendar.x >= 0 && singleCalendar.x + singleCalendar.width <= 390, 'single date calendar stays within the mobile viewport');
   await page.screenshot({ path: resolve(output, 'date-picker-mobile.png'), fullPage: true, animations: 'disabled' });
 
