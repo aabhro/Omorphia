@@ -57,7 +57,6 @@ var Omorphia = (() => {
     UIFileUpload: () => UIFileUpload,
     UIFilterBuilder: () => UIFilterBuilder,
     UIInput: () => UIInput,
-    UIJsonViewer: () => UIJsonViewer,
     UIKanban: () => UIKanban,
     UIMenuItem: () => UIMenuItem,
     UIMenubar: () => UIMenubar,
@@ -98,7 +97,6 @@ var Omorphia = (() => {
     UITooltip: () => UITooltip,
     UITour: () => UITour,
     UITreeView: () => UITreeView,
-    UIVirtualList: () => UIVirtualList,
     assessPasswordStrength: () => assessPasswordStrength,
     bindShortcut: () => bindShortcut,
     commands: () => commands,
@@ -9037,143 +9035,6 @@ var Omorphia = (() => {
     }
   };
   define("ui-date-range-picker", UIDateRangePicker);
-  var UIVirtualList = class extends HTMLElement {
-    static observedAttributes = ["height", "item-height", "overscan", "label", "disabled"];
-    connectedCallback() {
-      if (this.viewport) return;
-      this._items = this._items || [];
-      this._listId = uid("ui-virtual-item");
-      this._activeIndex = -1;
-      this._selectedIndex = -1;
-      this.viewport = h("div", { class: "ui-virtual-list__viewport", role: "listbox", tabindex: "0", "aria-label": this.getAttribute("label") || "List" });
-      this.spacer = h("div", { class: "ui-virtual-list__spacer" });
-      this.layer = h("div", { class: "ui-virtual-list__items" });
-      this.viewport.append(this.spacer, this.layer);
-      this.viewport.addEventListener("scroll", () => this.renderWindow(), { passive: true });
-      this.viewport.addEventListener("keydown", (event) => this.onKey(event));
-      this.viewport.addEventListener("click", (event) => {
-        const row = event.target.closest("[data-index]");
-        if (row && this.layer.contains(row)) this.select(Number(row.dataset.index));
-      });
-      this.replaceChildren(this.viewport);
-      this.syncSize();
-      this.renderWindow();
-    }
-    attributeChangedCallback() {
-      if (this.viewport) {
-        this.syncSize();
-        this.renderWindow();
-      }
-    }
-    get items() {
-      return [...this._items || []];
-    }
-    set items(value) {
-      this._items = Array.isArray(value) ? value.slice() : [];
-      this._activeIndex = this._items.length ? clamp5(this._activeIndex, 0, this._items.length - 1) : -1;
-      this._selectedIndex = this._items.length ? clamp5(this._selectedIndex, -1, this._items.length - 1) : -1;
-      if (this.viewport) {
-        this.viewport.scrollTop = 0;
-        this.renderWindow();
-      }
-    }
-    get itemHeight() {
-      return clamp5(Number(this.getAttribute("item-height") || 40), 20, 240);
-    }
-    set itemHeight(value) {
-      this.setAttribute("item-height", String(value));
-    }
-    get overscan() {
-      return clamp5(Number(this.getAttribute("overscan") || 4), 0, 40);
-    }
-    set overscan(value) {
-      this.setAttribute("overscan", String(value));
-    }
-    get activeIndex() {
-      return this._activeIndex;
-    }
-    get selectedIndex() {
-      return this._selectedIndex;
-    }
-    syncSize() {
-      this.viewport.style.height = Math.max(80, Math.min(1200, Number(this.getAttribute("height")) || 320)) + "px";
-      this.viewport.setAttribute("aria-label", this.getAttribute("label") || "List");
-      this.viewport.setAttribute("aria-disabled", String(this.hasAttribute("disabled")));
-      this.viewport.tabIndex = this.hasAttribute("disabled") ? -1 : 0;
-    }
-    renderRow(item, index) {
-      if (typeof this.renderItem === "function") {
-        const result = this.renderItem(item, index);
-        if (result?.nodeType) return result;
-        return this.ownerDocument.createTextNode(text(result));
-      }
-      if (item && typeof item === "object") return this.ownerDocument.createTextNode(text(item.label ?? item.name ?? item.title ?? ""));
-      return this.ownerDocument.createTextNode(text(item));
-    }
-    renderWindow() {
-      if (!this.viewport || !this.layer) return;
-      const total = this._items.length, height = this.itemHeight;
-      const viewportHeight = this.viewport.clientHeight || Number(this.getAttribute("height")) || 320;
-      const first = Math.max(0, Math.floor(this.viewport.scrollTop / height) - this.overscan);
-      const last = Math.min(total, Math.ceil((this.viewport.scrollTop + viewportHeight) / height) + this.overscan);
-      this.spacer.style.height = total * height + "px";
-      this.layer.replaceChildren();
-      this.layer.style.transform = "translateY(" + first * height + "px)";
-      for (let index = first; index < last; index++) {
-        const row = h("div", {
-          class: "ui-virtual-list__item" + (index === this._selectedIndex ? " is-selected" : ""),
-          id: this._listId + "-" + index,
-          role: "option",
-          tabindex: "-1",
-          "data-index": String(index),
-          "aria-posinset": String(index + 1),
-          "aria-setsize": String(total),
-          "aria-selected": String(index === this._selectedIndex)
-        });
-        row.style.height = height + "px";
-        row.append(this.renderRow(this._items[index], index));
-        this.layer.append(row);
-      }
-      const activeRow = [...this.layer.children].find((row) => Number(row.dataset.index) === this._activeIndex);
-      if (activeRow) this.viewport.setAttribute("aria-activedescendant", activeRow.id);
-      else this.viewport.removeAttribute("aria-activedescendant");
-    }
-    scrollToIndex(index) {
-      if (!Number.isInteger(index) || index < 0 || index >= this._items.length || !this.viewport) return false;
-      this._activeIndex = index;
-      const top = index * this.itemHeight;
-      if (top < this.viewport.scrollTop) this.viewport.scrollTop = top;
-      else if (top + this.itemHeight > this.viewport.scrollTop + (this.viewport.clientHeight || Number(this.getAttribute("height")) || 320)) {
-        this.viewport.scrollTop = top + this.itemHeight - (this.viewport.clientHeight || Number(this.getAttribute("height")) || 320);
-      }
-      this.renderWindow();
-      emit(this, "ui-active", { index, item: this._items[index] });
-      return true;
-    }
-    select(index) {
-      if (this.hasAttribute("disabled") || !this.scrollToIndex(index)) return false;
-      this._selectedIndex = index;
-      this.renderWindow();
-      emit(this, "ui-select", { index, item: this._items[index] });
-      return true;
-    }
-    onKey(event) {
-      if (this.hasAttribute("disabled") || !this._items.length) return;
-      let index = this._activeIndex < 0 ? 0 : this._activeIndex;
-      if (event.key === "ArrowDown") index = Math.min(this.items.length - 1, index + 1);
-      else if (event.key === "ArrowUp") index = Math.max(0, index - 1);
-      else if (event.key === "Home") index = 0;
-      else if (event.key === "End") index = this.items.length - 1;
-      else if (event.key === "Enter" || event.key === " ") {
-        event.preventDefault();
-        this.select(index);
-        return;
-      } else return;
-      event.preventDefault();
-      this.scrollToIndex(index);
-    }
-  };
-  define("ui-virtual-list", UIVirtualList);
   var UITagInput = class extends HTMLElement {
     static observedAttributes = ["name", "placeholder", "label", "disabled", "max-tags", "allow-duplicates", "required"];
     connectedCallback() {
@@ -9315,19 +9176,17 @@ var Omorphia = (() => {
       this._rules = this._rules || [];
       this.root = h("div", { class: "ui-filter-builder" });
       this.mode = h("div", { class: "ui-filter-builder__mode" }, h("span", { class: "ui-filter-builder__label", text: "Match" }));
-      this.modeSelect = h(
-        "select",
-        { class: "ui-filter-builder__select", "aria-label": "Match rules" },
-        h("option", { value: "all", text: "All conditions" }),
-        h("option", { value: "any", text: "Any condition" })
-      );
+      this.modeSelect = this.createSelect("Match rules", [
+        { value: "all", label: "All conditions" },
+        { value: "any", label: "Any condition" }
+      ], this.matchMode);
       this.addButton = h("ui-button", { size: "sm", variant: "secondary", icon: "plus" }, "Add filter");
       this.mode.append(this.modeSelect, this.addButton);
       this.rows = h("div", { class: "ui-filter-builder__rows" });
       this.root.append(this.mode, this.rows);
       this.replaceChildren(this.root);
-      this.modeSelect.addEventListener("change", () => {
-        this.setAttribute("match-mode", this.modeSelect.value);
+      this.modeSelect.addEventListener("ui-change", (event) => {
+        this.setAttribute("match-mode", event.detail.value);
         this.changed();
       });
       this.addButton.addEventListener("click", () => this.addRule());
@@ -9335,6 +9194,12 @@ var Omorphia = (() => {
     }
     attributeChangedCallback() {
       if (this.root) this.sync();
+    }
+    createSelect(label, options, value) {
+      const select = h("ui-select", { class: "ui-filter-builder__select", label, placeholder: label });
+      select.append(...options.map((option) => h("ui-option", { value: option.value, label: option.label }, option.label)));
+      select.value = value;
+      return select;
     }
     get fields() {
       return (this._fields || []).map((field) => ({ ...field, operators: [...field.operators] }));
@@ -9422,28 +9287,26 @@ var Omorphia = (() => {
       this.addButton.disabled = this.hasAttribute("disabled") || !this._fields.length || this._rules.length >= this.maxRules;
       this.rows.replaceChildren(...this._rules.map((rule, index) => {
         const row = h("div", { class: "ui-filter-builder__row" });
-        const field = h(
-          "select",
-          { class: "ui-filter-builder__select", "aria-label": "Field for filter " + (index + 1) },
-          ...this._fields.map((item) => h("option", { value: item.key, text: item.label }))
+        const field = this.createSelect(
+          "Field for filter " + (index + 1),
+          this._fields.map((item) => ({ value: item.key, label: item.label })),
+          rule.field
         );
-        field.value = rule.field;
         const operators = this.fieldFor(rule.field)?.operators || ["equals"];
-        const operator = h(
-          "select",
-          { class: "ui-filter-builder__select", "aria-label": "Operator for filter " + (index + 1) },
-          ...operators.map((item) => h("option", { value: item, text: item.replaceAll("-", " ") }))
+        const operator = this.createSelect(
+          "Operator for filter " + (index + 1),
+          operators.map((item) => ({ value: item, label: item.replaceAll("-", " ") })),
+          rule.operator
         );
-        operator.value = rule.operator;
-        const input = h("input", { class: "ui-filter-builder__value", type: "text", value: rule.value, "aria-label": "Value for filter " + (index + 1) });
+        const input = h("ui-input", { class: "ui-filter-builder__value", value: rule.value, label: "Value for filter " + (index + 1) });
         const remove = h("ui-button", { size: "sm", variant: "subtle", icon: "x", label: "Remove filter " + (index + 1), disabled: this.hasAttribute("disabled") });
         field.disabled = operator.disabled = input.disabled = this.hasAttribute("disabled");
-        field.addEventListener("change", () => {
-          const selected = this.fieldFor(field.value);
-          this.updateRule(index, { field: field.value, operator: selected.operators[0], value: "" });
+        field.addEventListener("ui-change", (event) => {
+          const selected = this.fieldFor(event.detail.value);
+          this.updateRule(index, { field: event.detail.value, operator: selected.operators[0], value: "" });
         });
-        operator.addEventListener("change", () => this.updateRule(index, { operator: operator.value }));
-        input.addEventListener("change", () => this.updateRule(index, { value: input.value }));
+        operator.addEventListener("ui-change", (event) => this.updateRule(index, { operator: event.detail.value }));
+        input.addEventListener("ui-change", () => this.updateRule(index, { value: input.value }));
         input.addEventListener("keydown", (event) => {
           if (event.key === "Enter") {
             event.preventDefault();
@@ -9457,119 +9320,114 @@ var Omorphia = (() => {
     }
   };
   define("ui-filter-builder", UIFilterBuilder);
-  var UIJsonViewer = class extends HTMLElement {
-    static observedAttributes = ["label", "collapsed-depth", "max-depth", "max-children", "max-nodes"];
-    connectedCallback() {
-      if (this.root) return;
-      this._value = this._value ?? null;
-      this.root = h("div", { class: "ui-json-viewer", role: "tree", "aria-label": this.getAttribute("label") || "JSON value" });
-      this.replaceChildren(this.root);
-      this.refresh();
-    }
-    attributeChangedCallback() {
-      if (this.root) this.refresh();
-    }
-    get value() {
-      return this._value;
-    }
-    set value(value) {
-      this._value = value;
-      this.refresh();
-    }
-    get collapsedDepth() {
-      return clamp5(Number(this.getAttribute("collapsed-depth") ?? 2), 0, 20);
-    }
-    get maxDepth() {
-      return clamp5(Number(this.getAttribute("max-depth") ?? 12), 1, 30);
-    }
-    get maxNodes() {
-      return clamp5(Number(this.getAttribute("max-nodes") ?? 2500), 100, 2e4);
-    }
-    preview(value) {
-      if (value === null) return "null";
-      if (Array.isArray(value) && value.length === 0) return "[]";
-      if (value && typeof value === "object" && Object.keys(value).length === 0) return "{}";
-      if (typeof value === "string") return JSON.stringify(value);
-      if (typeof value === "undefined") return "undefined";
-      if (typeof value === "function") return "[Function]";
-      if (typeof value === "bigint") return value.toString() + "n";
-      if (typeof value === "number" && !Number.isFinite(value)) return String(value);
-      return String(value);
-    }
-    node(value, key, depth, ancestors, budget) {
-      if (budget.count >= budget.max) {
-        budget.truncated = true;
-        return h("div", { class: "ui-json-viewer__truncated", role: "treeitem", text: "Node limit reached" });
-      }
-      budget.count++;
-      const isObject = value !== null && typeof value === "object";
-      const isArray = Array.isArray(value);
-      const maxChildren = clamp5(Number(this.getAttribute("max-children") || 500), 1, 2e3);
-      const totalKeys = isArray ? value.length : 0;
-      const keys = isArray ? Array.from({ length: Math.min(totalKeys, maxChildren) }, (_, index) => String(index)) : [];
-      let hasMoreChildren = isArray && totalKeys > keys.length;
-      if (isObject && !isArray) {
-        for (const childKey in value) {
-          if (!Object.prototype.hasOwnProperty.call(value, childKey)) continue;
-          if (keys.length >= maxChildren) {
-            hasMoreChildren = true;
-            break;
-          }
-          keys.push(childKey);
-        }
-      }
-      const cycle = isObject && ancestors.has(value);
-      const branch = isObject && keys.length > 0 && !cycle;
-      const row = h("div", { class: "ui-json-viewer__node", role: "treeitem", "aria-level": String(depth + 1) });
-      if (!branch) {
-        row.append(h("span", { class: "ui-json-viewer__key", text: key == null ? "" : text(key) }), h("span", { class: "ui-json-viewer__value", text: cycle ? "[Circular]" : this.preview(value) }));
-        return row;
-      }
-      const expanded = this._expandAll === true || this._expandAll !== false && depth < this.collapsedDepth;
-      const toggle = h("button", { type: "button", class: "ui-json-viewer__toggle", "aria-expanded": String(expanded) }, expanded ? "\u25BE" : "\u25B8");
-      const label = h("span", { class: "ui-json-viewer__key", text: (key == null ? "" : text(key) + ": ") + (isArray ? "Array" : "Object") + " (" + keys.length + ")" });
-      const group = h("div", { class: "ui-json-viewer__children", role: "group", hidden: !expanded });
-      if (depth + 1 >= this.maxDepth) {
-        group.append(h("div", { class: "ui-json-viewer__truncated", role: "treeitem", text: "Maximum depth reached" }));
-      } else {
-        ancestors.add(value);
-        for (const childKey of keys) {
-          if (budget.count >= budget.max) {
-            budget.truncated = true;
-            break;
-          }
-          group.append(this.node(value[childKey], childKey, depth + 1, ancestors, budget));
-        }
-        if (hasMoreChildren || isObject && keys.length < (isArray ? value.length : keys.length) || budget.truncated) {
-          group.append(h("div", { class: "ui-json-viewer__truncated", role: "treeitem", text: budget.truncated ? "Node limit reached" : "Additional items not rendered" }));
-        }
-        ancestors.delete(value);
-      }
-      toggle.addEventListener("click", () => {
-        const open = group.hidden;
-        group.hidden = !open;
-        toggle.setAttribute("aria-expanded", String(open));
-        toggle.textContent = open ? "\u25BE" : "\u25B8";
-      });
-      row.append(toggle, label, group);
-      return row;
-    }
-    refresh() {
-      if (!this.root) return;
-      this.root.setAttribute("aria-label", this.getAttribute("label") || "JSON value");
-      const budget = { count: 0, max: this.maxNodes, truncated: false };
-      this.root.replaceChildren(this.node(this.value, null, 0, /* @__PURE__ */ new WeakSet(), budget));
-    }
-    expandAll() {
-      this._expandAll = true;
-      this.refresh();
-    }
-    collapseAll() {
-      this._expandAll = false;
-      this.refresh();
-    }
+  var escapeCodeHTML = (value) => String(value).replace(/[&<>"']/g, (char) => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#39;"
+  })[char]);
+  var syntaxKeywords = {
+    js: new Set("async await break case catch class const continue debugger default delete do else export extends finally for from function get if import in instanceof let new of return set static super switch this throw try typeof var void while with yield".split(" ")),
+    ts: new Set("abstract any as asserts async await boolean break case catch class const constructor continue debugger declare default delete do else enum export extends finally for from global if implements import in infer instanceof interface is keyof let module namespace never new number object of package private protected public readonly require return set static string super switch this throw try type typeof undefined unique unknown var void while with yield".split(" ")),
+    py: new Set("and as assert async await break class continue def del elif else except finally for from global if import in is lambda nonlocal not or pass raise return try while with yield".split(" ")),
+    css: new Set("important inherit initial unset revert var calc rgb rgba hsl hsla url linear-gradient radial-gradient conic-gradient".split(" ")),
+    html: /* @__PURE__ */ new Set()
   };
-  define("ui-json-viewer", UIJsonViewer);
+  var languageAliases = { javascript: "js", jsx: "js", mjs: "js", cjs: "js", typescript: "ts", tsx: "ts", jsonc: "json", html5: "html", xml: "html", svg: "html", python: "py", bash: "sh", shell: "sh", yml: "yaml" };
+  function highlightCodeLine(line, language, state) {
+    const lang = languageAliases[language] || language;
+    const keywords = syntaxKeywords[lang] || syntaxKeywords.js;
+    const commentHash = ["py", "sh", "yaml", "ruby"].includes(lang);
+    const output = [];
+    let i = 0;
+    const add = (kind, value) => output.push(kind ? '<span class="ui-code-block__token ui-code-block__token--' + kind + '">' + escapeCodeHTML(value) + "</span>" : escapeCodeHTML(value));
+    while (i < line.length) {
+      if (state.blockComment) {
+        const end = line.indexOf("*/", i);
+        if (end < 0) {
+          add("comment", line.slice(i));
+          break;
+        }
+        add("comment", line.slice(i, end + 2));
+        i = end + 2;
+        state.blockComment = false;
+        continue;
+      }
+      if (line.startsWith("/*", i)) {
+        const end = line.indexOf("*/", i + 2);
+        if (end < 0) {
+          add("comment", line.slice(i));
+          state.blockComment = true;
+          break;
+        }
+        add("comment", line.slice(i, end + 2));
+        i = end + 2;
+        continue;
+      }
+      if (line.startsWith("//", i) && !["css", "html", "json"].includes(lang) || commentHash && line[i] === "#" || lang === "html" && line.startsWith("<!--", i)) {
+        add("comment", line.slice(i));
+        break;
+      }
+      if (lang === "html" && line[i] === "<") {
+        const tag = line.slice(i).match(/^<\/?[A-Za-z][^>]*>/);
+        if (tag) {
+          add("tag", tag[0]);
+          i += tag[0].length;
+          continue;
+        }
+      }
+      const char = line[i];
+      if (char === '"' || char === "'" || char === String.fromCharCode(96) && ["js", "ts"].includes(lang)) {
+        let end = i + 1;
+        while (end < line.length) {
+          if (line[end] === "\\") {
+            end += 2;
+            continue;
+          }
+          if (line[end] === char) {
+            end++;
+            break;
+          }
+          end++;
+        }
+        const value = line.slice(i, Math.min(end, line.length));
+        const rest = line.slice(Math.min(end, line.length)).trimStart();
+        add(lang === "json" && rest.startsWith(":") ? "property" : "string", value);
+        i = Math.min(end, line.length);
+        continue;
+      }
+      const number = line.slice(i).match(/^(?:0[xX][\da-fA-F]+|0[bB][01]+|\d+(?:\.\d+)?(?:[eE][+-]?\d+)?n?)/);
+      if (number) {
+        add("number", number[0]);
+        i += number[0].length;
+        continue;
+      }
+      const word = line.slice(i).match(/^[A-Za-z_$][\w$-]*/);
+      if (word) {
+        const value = word[0], rest = line.slice(i + value.length).trimStart();
+        let kind = "";
+        if (keywords.has(value)) kind = "keyword";
+        else if (["true", "false", "null", "undefined", "NaN", "Infinity", "None", "True", "False"].includes(value)) kind = "literal";
+        else if (lang === "css" && rest.startsWith(":")) kind = "property";
+        else if (rest.startsWith("(")) kind = "function";
+        add(kind, value);
+        i += value.length;
+        continue;
+      }
+      if ("{}[]().,:;".includes(char)) add("punctuation", char);
+      else add("", char);
+      i++;
+    }
+    return output.join("");
+  }
+  function highlightCode(value, language, lineNumbers) {
+    const state = { blockComment: false };
+    return String(value).split("\n").map((line, index) => {
+      const highlighted = highlightCodeLine(line, language, state);
+      return lineNumbers ? '<span class="ui-code-block__line"><span class="ui-code-block__number" aria-hidden="true">' + (index + 1) + '</span><span class="ui-code-block__text">' + highlighted + "</span></span>" : highlighted;
+    }).join("\n");
+  }
   var UICodeBlock = class extends HTMLElement {
     static observedAttributes = ["language", "title", "line-numbers", "wrap", "label"];
     connectedCallback() {
@@ -9622,9 +9480,8 @@ var Omorphia = (() => {
       this.pre.setAttribute("aria-label", this.getAttribute("label") || "Code sample");
       this.pre.classList.toggle("has-lines", this.lineNumbers);
       this.pre.classList.toggle("is-wrapped", this.wrap);
-      this.code.textContent = this.value;
-      this.dataset.language = this.language;
-      if (this.lineNumbers) this.code.innerHTML = this.value.split("\n").map((line, index) => '<span class="ui-code-block__line"><span class="ui-code-block__number" aria-hidden="true">' + (index + 1) + '</span><span class="ui-code-block__text">' + this.ownerDocument.createTextNode(line).textContent.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;") + "</span></span>").join("\n");
+      this.dataset.language = (this.language || "text").toLowerCase();
+      this.code.innerHTML = highlightCode(this.value, this.dataset.language, this.lineNumbers);
     }
     async copy() {
       return this.copyButton?.copy() || false;
