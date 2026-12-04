@@ -36,16 +36,13 @@ try {
           '<ui-toolbar label="Formatting"><ui-button id="cb-bold">Bold</ui-button><ui-button id="cb-italic">Italic</ui-button></ui-toolbar>' +
           '<ui-context-menu id="cb-context" for="#cb-target"><ui-menu-item value="rename" label="Rename"></ui-menu-item></ui-context-menu>' +
           '<ui-navigation-menu id="cb-navigation"></ui-navigation-menu>' +
-          '<ui-chart id="cb-chart" label="Activity"></ui-chart>' +
+          '<ui-stat-card id="cb-stat" label="Activity" value="3"></ui-stat-card>' +
           '<ui-calendar id="cb-calendar" value="2027-01-10" min="2027-01-01" max="2027-01-31"></ui-calendar>' +
           '<ui-kanban id="cb-kanban"></ui-kanban>' +
           '<ui-shortcut shortcut="mod+shift+k"></ui-shortcut>';
         document.body.append(root);
         const nav = root.querySelector('#cb-navigation');
         nav.items = [{ label: 'Home', href: '/' }, { label: 'Group', children: [{ label: 'First', href: '/first' }] }];
-        const chart = root.querySelector('#cb-chart');
-        chart.series = [{ key: 'value', label: 'Value' }];
-        chart.data = [{ label: 'A', value: 1 }, { label: 'B', value: 2 }, { label: 'C', value: 3 }];
         const kanban = root.querySelector('#cb-kanban');
         kanban.data = [{ id: 'todo', title: 'To do', items: [{ id: 'one', title: 'One' }] }, { id: 'done', title: 'Done', items: [] }];
       });
@@ -66,8 +63,8 @@ try {
         const nav = root.querySelector('#cb-navigation');
         const navSafe = nav.querySelectorAll('nav a[href]').length === 2;
 
-        const chart = root.querySelector('#cb-chart');
-        const chartAccessible = !!chart.querySelector('svg[role="img"]') && !!chart.querySelector('table.ui-chart__data');
+        const stat = root.querySelector('#cb-stat');
+        const statCardVisible = stat.querySelector('.ui-stat-card__value')?.textContent === '3';
 
         const calendar = root.querySelector('#cb-calendar');
         const day = calendar.querySelector('[data-date="2027-01-10"]');
@@ -79,11 +76,11 @@ try {
         const kanbanMoves = kanban.moveCard('one', 'done') && kanban.data[1].items[0]?.id === 'one';
 
         const shortcut = root.querySelector('ui-shortcut');
-        return { toolbarMovesFocus, contextOpens, contextCloses: !context.open, navSafe, chartAccessible, calendarMovesFocus, kanbanMoves, shortcutLabel: shortcut.getAttribute('aria-label') };
+        return { toolbarMovesFocus, contextOpens, contextCloses: !context.open, navSafe, statCardVisible, calendarMovesFocus, kanbanMoves, shortcutLabel: shortcut.getAttribute('aria-label') };
       });
       assert.deepEqual(result, {
         toolbarMovesFocus: true, contextOpens: true, contextCloses: true, navSafe: true,
-        chartAccessible: true, calendarMovesFocus: true, kanbanMoves: true, shortcutLabel: result.shortcutLabel
+        statCardVisible: true, calendarMovesFocus: true, kanbanMoves: true, shortcutLabel: result.shortcutLabel
       }, name + ' component behavior');
       assert.match(result.shortcutLabel, /shift/i);
       assert.deepEqual(errors, [], name + ' has no uncaught browser exceptions');
