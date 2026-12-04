@@ -242,6 +242,15 @@ await test('filter builder validates fields and emits structured changes', () =>
   assert.equal(builder.querySelectorAll('ui-select').length, 3, 'match mode, field, and operator use Omorphia custom selects');
   assert.equal(builder.querySelector('select'), null, 'the filter builder contains no native dropdowns');
   assert.ok(builder.querySelector('ui-input.ui-filter-builder__value'), 'filter values use the Omorphia input');
+  const fieldSelect = builder.querySelectorAll('ui-select')[1];
+  fieldSelect.choose(fieldSelect.options.find(option => option.value === 'owner'));
+  assert.equal(builder.rules[0].field, 'owner', 'custom field selection updates the rule');
+  assert.equal(d.activeElement, builder.querySelectorAll('ui-select')[1].trigger, 'focus remains on the field selector after its row rerenders');
+  const operatorSelect = builder.querySelectorAll('ui-select')[2];
+  operatorSelect.choose(operatorSelect.options.find(option => option.value === 'contains'));
+  assert.equal(builder.rules[0].operator, 'contains', 'custom operator selection updates the rule');
+  assert.equal(d.activeElement, builder.querySelectorAll('ui-select')[2].trigger, 'focus remains on the operator selector after its row rerenders');
+
   assert.equal(builder.removeRule(0), true);
   assert.throws(() => { builder.fields = [{ key: 'x' }, { key: 'x' }]; }, /unique/);
   builder.remove();
