@@ -208,50 +208,12 @@ html[data-theme="light"] .landing-mark { filter: invert(1); }
 .auth-demo-section:last-child { padding-bottom: 0; border-bottom: 0; }
 .auth-demo-section h3 { margin: 0; color: var(--ui-text); font-size: 15px; font-weight: 550; letter-spacing: -.02em; }
 .auth-demo-section > p { margin: 0; max-width: 68ch; }
-.auth-demo-section > ui-auth-password, .auth-demo-section > ui-input { width: 100%; }
+.auth-demo-section > ui-input { width: 100%; }
 .auth-actions { display: flex; flex-wrap: wrap; gap: 8px; }
 .auth-meter { height: 3px; overflow: hidden; background: var(--ui-bg-inset); }
 .auth-meter span { display: block; width: 0; height: 100%; background: var(--ui-text); transition: width 160ms ease; }
 .auth-output { box-sizing: border-box; width: 100%; max-height: 260px; margin: 0; padding: 12px 14px; overflow: auto; background: var(--ui-bg-inset); color: var(--ui-text-muted); font: 12px/1.7 var(--ui-font-mono); white-space: pre-wrap; overflow-wrap: anywhere; border-radius: 5px; }
 .auth-demo-section ui-button { justify-self: start; }
-
-.auth-signup-demo {
-  display: grid;
-  gap: 17px;
-  box-sizing: border-box;
-  width: min(100%, 480px);
-  margin: 0 auto;
-  padding: 0;
-  border: 0;
-  border-radius: 0;
-  background: transparent;
-}
-.auth-signup-heading { display: grid; gap: 7px; }
-.auth-signup-heading > p { margin: 0; }
-.auth-signup-heading > p:first-child { letter-spacing: .08em; }
-.auth-signup-heading h2 {
-  margin: 0;
-  color: var(--ui-text);
-  font-size: clamp(21px, 3vw, 25px);
-  font-weight: 540;
-  letter-spacing: -.045em;
-}
-.auth-signup-fields { display: grid; gap: 15px; min-width: 0; }
-.auth-signup-demo ui-auth-email,
-.auth-signup-demo ui-auth-username,
-.auth-signup-demo ui-auth-password { width: 100%; }
-.auth-signup-demo > ui-button { width: 100%; }
-.auth-signup-status,
-.auth-signup-note {
-  margin: 0;
-  color: var(--ui-text-faint);
-  font-size: 12px;
-  line-height: 1.55;
-}
-.auth-signup-status[data-state="success"] { color: var(--ui-success); }
-.auth-signup-status[data-state="error"] { color: var(--ui-danger); }
-.auth-signup-note { padding-top: 12px; border-top: 1px solid var(--ui-border); }
-
 
 /* Toast examples stay grouped and compact rather than stretching across the page. */
 .toast-demo-actions {
