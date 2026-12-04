@@ -11,6 +11,10 @@ await test('registers and exports all advanced elements',()=>{
  for(const name of names)assert.equal(typeof O[name],'function',name);
  assert.equal(w.customElements.get('ui-chart'), undefined, 'retired chart is not registered');
  assert.equal(w.customElements.get('ui-sparkline'), undefined, 'retired sparkline is not registered');
+ assert.equal(O.UIChart, undefined, 'retired chart is not exported');
+ assert.equal(O.UISparkline, undefined, 'retired sparkline is not exported');
+ assert.equal(O.UIAuthPassword, undefined, 'retired password control is not exported');
+ assert.equal(O.UIAuthPasskey, undefined, 'retired passkey control is not exported');
  for(const tag of ['ui-toolbar','ui-context-menu','ui-menubar','ui-navigation-menu','ui-shortcut','ui-calendar','ui-kanban','ui-breadcrumbs','ui-progress-ring','ui-stat-card','ui-copy-button','ui-color-picker','ui-file-upload','ui-combobox','ui-multi-select','ui-number-input','ui-otp-input','ui-rich-text-editor','ui-data-table','ui-tree-view','ui-split-panel','ui-stepper','ui-step','ui-timeline','ui-timeline-item','ui-rating','ui-skeleton','ui-empty-state','ui-tour'])assert.ok(w.customElements.get(tag),tag);
 });
 await test('breadcrumbs render safe links and announce the current page',()=>{
@@ -776,6 +780,8 @@ await test('menubar opens dropdowns and moves focus between menu triggers',()=>{
  const root=mount('<ui-menubar label="Application"><ui-dropdown><ui-button slot="trigger">File</ui-button><ui-menu-item value="new" label="New"></ui-menu-item></ui-dropdown><ui-dropdown><ui-button slot="trigger">Edit</ui-button><ui-menu-item value="copy" label="Copy"></ui-menu-item></ui-dropdown></ui-menubar>');
  const bar=root.querySelector('ui-menubar'),menus=[...bar.children],triggers=menus.map(menu=>menu.trigger.querySelector('button'));
  assert.equal(bar.getAttribute('role'),'menubar');
+ assert.doesNotMatch(bar.textContent, /\\bnull\\b/, 'optional menu icon and shortcut slots never render literal null text');
+ assert.equal(menus[0].querySelector('ui-menu-item')?.textContent, 'New');
  assert.doesNotMatch(bar.textContent, /\\bnull\\b/, 'optional menu icon and shortcut slots never render literal null text');
  assert.equal(menus[0].querySelector('ui-menu-item')?.textContent, 'New');
  triggers[0].focus();
