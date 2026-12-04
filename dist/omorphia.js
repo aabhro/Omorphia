@@ -1,4 +1,4 @@
-/*! Omorphia v1.5.0 | MIT | https://github.com/aabhro/Omorphia */
+/*! Omorphia v2.0.0-rc.1 | MIT | https://github.com/aabhro/Omorphia */
 var Omorphia = (() => {
   var __defProp = Object.defineProperty;
   var __getOwnPropDesc = Object.getOwnPropertyDescriptor;
@@ -28,79 +28,111 @@ var Omorphia = (() => {
     SignupFlow: () => SignupFlow,
     UIAccordion: () => UIAccordion,
     UIAccordionItem: () => UIAccordionItem,
+    UIActivityFeed: () => UIActivityFeed,
     UIAuthEmail: () => UIAuthEmail,
     UIAuthOtpInput: () => UIOtpInput,
     UIAuthPasskey: () => UIAuthPasskey,
     UIAuthPassword: () => UIAuthPassword,
     UIAuthUsername: () => UIAuthUsername,
     UIAuthVerification: () => UIAuthVerification,
+    UIBreadcrumbs: () => UIBreadcrumbs,
     UIButton: () => UIButton,
+    UICalendar: () => UICalendar,
+    UIChart: () => UIChart,
     UICheckbox: () => UICheckbox,
+    UICodeBlock: () => UICodeBlock,
     UIColorPicker: () => UIColorPicker,
     UICombobox: () => UICombobox,
     UICommandPalette: () => UICommandPalette,
+    UIContextMenu: () => UIContextMenu,
+    UICopyButton: () => UICopyButton,
     UIDataTable: () => UIDataTable,
     UIDatePicker: () => UIDatePicker,
+    UIDateRangePicker: () => UIDateRangePicker,
+    UIDiffViewer: () => UIDiffViewer,
     UIDrawer: () => UIDrawer,
     UIDropdown: () => UIDropdown,
+    UIDurationInput: () => UIDurationInput,
     UIEmptyState: () => UIEmptyState,
     UIFileUpload: () => UIFileUpload,
+    UIFilterBuilder: () => UIFilterBuilder,
     UIInput: () => UIInput,
+    UIJsonViewer: () => UIJsonViewer,
+    UIKanban: () => UIKanban,
     UIMenuItem: () => UIMenuItem,
+    UIMenubar: () => UIMenubar,
     UIModal: () => UIModal,
     UIMultiSelect: () => UIMultiSelect,
+    UINavigationMenu: () => UINavigationMenu,
     UINumberInput: () => UINumberInput,
     UIOAuthButton: () => UIOAuthButton,
     UIOption: () => UIOption,
     UIOtpInput: () => UIOtpInput,
     UIPagination: () => UIPagination,
     UIPopover: () => UIPopover,
+    UIProgressRing: () => UIProgressRing,
     UIRadio: () => UIRadio,
     UIRange: () => UIRange,
     UIRating: () => UIRating,
     UIRichTextEditor: () => UIRichTextEditor,
     UISearch: () => UISearch,
     UISelect: () => UISelect,
+    UIShortcut: () => UIShortcut,
     UISidebar: () => UISidebar,
     UISidebarItem: () => UISidebarItem,
     UISkeleton: () => UISkeleton,
+    UISparkline: () => UISparkline,
     UISplitPanel: () => UISplitPanel,
+    UIStatCard: () => UIStatCard,
     UIStep: () => UIStep,
     UIStepper: () => UIStepper,
     UISwitch: () => UISwitch,
     UITab: () => UITab,
     UITabs: () => UITabs,
+    UITagInput: () => UITagInput,
     UITextarea: () => UITextarea,
     UITimePicker: () => UITimePicker,
     UITimeline: () => UITimeline,
     UITimelineItem: () => UITimelineItem,
+    UIToolbar: () => UIToolbar,
     UITooltip: () => UITooltip,
     UITour: () => UITour,
     UITreeView: () => UITreeView,
+    UIVirtualList: () => UIVirtualList,
     assessPasswordStrength: () => assessPasswordStrength,
+    bindShortcut: () => bindShortcut,
     commands: () => commands,
     completeAccountRecovery: () => completeAccountRecovery,
     config: () => config2,
     confirm: () => confirm,
     confirmPasswordReset: () => confirmPasswordReset,
     consumeMagicLink: () => consumeMagicLink,
+    createLifecycleScope: () => createLifecycleScope,
     createTotpSecret: () => createTotpSecret,
     decodeBase32: () => decodeBase32,
     disableSecondFactor: () => disableSecondFactor,
     encodeBase32: () => encodeBase32,
+    focusFirst: () => focusFirst,
+    formatShortcut: () => formatShortcut,
+    formatShortcutParts: () => formatShortcutParts,
     generateRecoveryCodes: () => generateRecoveryCodes,
     generateTotp: () => generateTotp,
+    getFocusable: () => getFocusable,
     hashRecoveryCode: () => hashRecoveryCode,
     icon: () => icon,
     iconConfig: () => config,
     icons: () => icons,
+    matchesShortcut: () => matchesShortcut,
+    normalizeShortcutKey: () => normalizeShortcutKey,
     oauth: () => oauth,
+    parseShortcut: () => parseShortcut,
     passkey: () => passkey,
     passwordStrength: () => passwordStrength,
     prepareRecoveryCodes: () => prepareRecoveryCodes,
     requestMagicLink: () => requestMagicLink,
     requestPasswordReset: () => requestPasswordReset,
     resendSecondFactor: () => resendSecondFactor,
+    restoreFocus: () => restoreFocus,
     sendVerificationEmail: () => sendVerificationEmail,
     shortcutLabel: () => shortcutLabel,
     startAccountRecovery: () => startAccountRecovery,
@@ -131,6 +163,24 @@ var Omorphia = (() => {
   };
   var bool = (el, name) => el.hasAttribute(name) && el.getAttribute(name) !== "false";
   var isMac = () => /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent);
+  function bindFormReset(element, callback) {
+    const form = element?.closest?.("form");
+    if (!form || typeof callback !== "function") return () => {
+    };
+    let active = true;
+    const listener = (event) => {
+      Promise.resolve().then(() => {
+        if (!active || event.defaultPrevented || !element.isConnected || element.closest("form") !== form) return;
+        callback(event);
+      });
+    };
+    form.addEventListener("reset", listener);
+    return () => {
+      if (!active) return;
+      active = false;
+      form.removeEventListener("reset", listener);
+    };
+  }
   function h(tag, attrs = {}, ...kids) {
     const el = document.createElement(tag);
     for (const [k, v] of Object.entries(attrs || {})) {
@@ -144,9 +194,34 @@ var Omorphia = (() => {
     return el;
   }
 
+  // src/js/core/form.js
+  function createValidityProxy(owner, label = "Form value") {
+    const proxy = h("input", {
+      type: "text",
+      class: "ui-sr-only",
+      tabindex: "-1",
+      autocomplete: "off",
+      "aria-hidden": "true",
+      "aria-label": label,
+      "data-ui-validity-proxy": ""
+    });
+    proxy.addEventListener("invalid", (event) => {
+      event.preventDefault();
+      owner.reportValidity?.();
+    });
+    return proxy;
+  }
+  function syncValidityProxy(proxy, { disabled = false, required = false, value = "", valid = true, message = "Complete this field." } = {}) {
+    if (!proxy) return;
+    proxy.disabled = !!disabled;
+    proxy.required = !!required && !disabled;
+    proxy.value = value ? "1" : "";
+    proxy.setCustomValidity(valid ? "" : message);
+  }
+
   // src/js/core/search.js
-  function fuzzy(text2, query) {
-    const t = text2.toLowerCase(), q = query.toLowerCase().trim();
+  function fuzzy(text3, query) {
+    const t = text3.toLowerCase(), q = query.toLowerCase().trim();
     if (!q) return { score: 0, ranges: [] };
     const i = t.indexOf(q);
     if (i >= 0) return { score: 100 - i - (t.length - q.length) * 0.1 + (i === 0 ? 20 : 0), ranges: [[i, i + q.length]] };
@@ -167,15 +242,15 @@ var Omorphia = (() => {
     }
     return { score, ranges };
   }
-  function highlight(text2, ranges = []) {
+  function highlight(text3, ranges = []) {
     const frag = document.createDocumentFragment();
     let pos = 0;
     for (const [a, b] of ranges) {
-      if (a > pos) frag.append(text2.slice(pos, a));
-      frag.append(h("mark", { class: "ui-mark", text: text2.slice(a, b) }));
+      if (a > pos) frag.append(text3.slice(pos, a));
+      frag.append(h("mark", { class: "ui-mark", text: text3.slice(a, b) }));
       pos = b;
     }
-    if (pos < text2.length) frag.append(text2.slice(pos));
+    if (pos < text3.length) frag.append(text3.slice(pos));
     return frag;
   }
 
@@ -480,6 +555,207 @@ var Omorphia = (() => {
     return run;
   };
 
+  // src/js/core/lifecycle.js
+  function createLifecycleScope() {
+    const cleanups = /* @__PURE__ */ new Set();
+    let disposed = false;
+    const add = (cleanup) => {
+      if (typeof cleanup !== "function") throw new TypeError("Lifecycle cleanup must be a function.");
+      if (disposed) {
+        cleanup();
+        return () => {
+        };
+      }
+      let active = true;
+      const dispose = () => {
+        if (!active) return;
+        active = false;
+        cleanups.delete(dispose);
+        cleanup();
+      };
+      cleanups.add(dispose);
+      return dispose;
+    };
+    const listen = (target, type, listener, options) => {
+      if (!target?.addEventListener || !target?.removeEventListener) throw new TypeError("A valid event target is required.");
+      target.addEventListener(type, listener, options);
+      return add(() => target.removeEventListener(type, listener, options));
+    };
+    const observe = (observer) => {
+      if (!observer || typeof observer.disconnect !== "function") throw new TypeError("A disconnectable observer is required.");
+      return add(() => observer.disconnect());
+    };
+    const timeout = (callback, delay = 0) => {
+      let id = setTimeout(() => {
+        cancel();
+        if (!disposed) callback();
+      }, delay);
+      const cancel = add(() => clearTimeout(id));
+      return cancel;
+    };
+    const interval = (callback, delay = 0) => {
+      const id = setInterval(() => {
+        if (!disposed) callback();
+      }, delay);
+      return add(() => clearInterval(id));
+    };
+    const frame = (callback) => {
+      const request = globalThis.requestAnimationFrame || ((fn) => setTimeout(() => fn(Date.now()), 16));
+      const cancelFrame = globalThis.cancelAnimationFrame || clearTimeout;
+      const id = request((time) => {
+        cancel();
+        if (!disposed) callback(time);
+      });
+      const cancel = add(() => cancelFrame(id));
+      return cancel;
+    };
+    const controller = () => {
+      const value = new AbortController();
+      add(() => value.abort());
+      return value;
+    };
+    const clear = () => {
+      if (disposed) return;
+      disposed = true;
+      const pending2 = [...cleanups].reverse();
+      cleanups.clear();
+      for (const cleanup of pending2) cleanup();
+    };
+    return Object.freeze({
+      add,
+      listen,
+      observe,
+      timeout,
+      interval,
+      frame,
+      controller,
+      clear,
+      get disposed() {
+        return disposed;
+      },
+      get size() {
+        return cleanups.size;
+      }
+    });
+  }
+
+  // src/js/core/focus.js
+  var FOCUSABLE = [
+    "a[href]",
+    "area[href]",
+    "button:not([disabled])",
+    'input:not([disabled]):not([type="hidden"])',
+    "select:not([disabled])",
+    "textarea:not([disabled])",
+    '[tabindex]:not([tabindex="-1"])',
+    "audio[controls]",
+    "video[controls]",
+    '[contenteditable="true"]'
+  ].join(",");
+  function getFocusable(container) {
+    if (!container?.querySelectorAll) return [];
+    return [...container.querySelectorAll(FOCUSABLE)].filter(
+      (element) => !element.hidden && !element.closest('[hidden], [inert], [aria-hidden="true"]') && element.getAttribute("aria-disabled") !== "true" && element.getClientRects().length > 0
+    );
+  }
+  function focusFirst(container, options) {
+    const target = getFocusable(container)[0];
+    if (!target) return false;
+    target.focus(options);
+    return true;
+  }
+  function restoreFocus(element, options) {
+    if (!element?.isConnected || typeof element.focus !== "function") return false;
+    element.focus(options);
+    return true;
+  }
+
+  // src/js/core/keyboard.js
+  var MODIFIERS = /* @__PURE__ */ new Set(["ctrl", "control", "meta", "cmd", "command", "alt", "option", "shift", "mod"]);
+  var KEY_ALIASES = { " ": "space", esc: "escape", return: "enter", spacebar: "space", del: "delete", up: "arrowup", down: "arrowdown", left: "arrowleft", right: "arrowright" };
+  function platformIsMac() {
+    const platform = globalThis.navigator?.userAgentData?.platform || globalThis.navigator?.platform || globalThis.navigator?.userAgent || "";
+    return /mac|iphone|ipad|ipod/i.test(platform);
+  }
+  function normalizeShortcutKey(value) {
+    const key = String(value ?? "").trim().toLowerCase();
+    return KEY_ALIASES[key] || key;
+  }
+  function parseShortcut(value) {
+    const parts = String(value ?? "").split("+").map((part) => part.trim().toLowerCase()).filter(Boolean);
+    if (!parts.length) return null;
+    const key = normalizeShortcutKey(parts.pop());
+    if (!key || MODIFIERS.has(key) || ["none", "off", "false"].includes(key)) return null;
+    const modifiers = /* @__PURE__ */ new Set();
+    for (const modifier of parts) {
+      if (!MODIFIERS.has(modifier)) return null;
+      modifiers.add({ control: "ctrl", cmd: "meta", command: "meta", option: "alt" }[modifier] || modifier);
+    }
+    return { key, modifiers };
+  }
+  function matchesShortcut(event, shortcut, options = {}) {
+    if (!event || event.defaultPrevented || event.isComposing || event.keyCode === 229) return false;
+    if (options.ignoreRepeat !== false && event.repeat) return false;
+    const parsed = typeof shortcut === "string" ? parseShortcut(shortcut) : shortcut;
+    if (!parsed) return false;
+    const mac = options.isMac ?? platformIsMac();
+    const wantsCtrl = parsed.modifiers.has("ctrl") || parsed.modifiers.has("mod") && !mac;
+    const wantsMeta = parsed.modifiers.has("meta") || parsed.modifiers.has("mod") && mac;
+    const wantsAlt = parsed.modifiers.has("alt");
+    const wantsShift = parsed.modifiers.has("shift");
+    const key = normalizeShortcutKey(event.key);
+    const code = String(event.code || "").toLowerCase();
+    const codeMatches = code === parsed.key || parsed.key.length === 1 && code === "key" + parsed.key;
+    const legacyMatches = parsed.key.length === 1 && event.keyCode === parsed.key.toUpperCase().charCodeAt(0);
+    return (key === parsed.key || codeMatches || legacyMatches) && event.ctrlKey === wantsCtrl && event.metaKey === wantsMeta && event.altKey === wantsAlt && event.shiftKey === wantsShift;
+  }
+  function formatShortcutParts(value, options = {}) {
+    const parsed = parseShortcut(value);
+    if (!parsed) return [];
+    const mac = options.isMac ?? platformIsMac();
+    const parts = [];
+    if (parsed.modifiers.has("mod")) parts.push(mac ? "\u2318" : "Ctrl");
+    if (parsed.modifiers.has("ctrl")) parts.push(mac ? "\u2303" : "Ctrl");
+    if (parsed.modifiers.has("meta")) parts.push(mac ? "\u2318" : "Win");
+    if (parsed.modifiers.has("alt")) parts.push(mac ? "\u2325" : "Alt");
+    if (parsed.modifiers.has("shift")) parts.push(mac ? "\u21E7" : "Shift");
+    const keyLabels = { escape: "Esc", enter: "Enter", space: "Space", tab: "Tab", backspace: "Backspace", delete: "Del", arrowup: "\u2191", arrowdown: "\u2193", arrowleft: "\u2190", arrowright: "\u2192", home: "Home", end: "End", pageup: "PgUp", pagedown: "PgDn" };
+    parts.push(keyLabels[parsed.key] || (parsed.key.length === 1 ? parsed.key.toUpperCase() : parsed.key.charAt(0).toUpperCase() + parsed.key.slice(1)));
+    return parts;
+  }
+  function formatShortcut(value, options = {}) {
+    return formatShortcutParts(value, options).join(options.separator ?? " ");
+  }
+  function bindShortcut(target, shortcut, callback, options = {}) {
+    if (!target?.addEventListener || !target?.removeEventListener) throw new TypeError("A valid event target is required.");
+    if (typeof callback !== "function") throw new TypeError("Shortcut callback must be a function.");
+    const parsed = parseShortcut(shortcut);
+    if (!parsed) throw new TypeError("Shortcut must include a key and valid modifiers.");
+    const handler = (event) => {
+      if (!options.allowInEditable) {
+        const path = event.composedPath?.() || [];
+        const active2 = target.ownerDocument?.activeElement || globalThis.document?.activeElement;
+        const editable = [...path, active2].some((node) => node?.matches?.('input,textarea,select,[contenteditable]:not([contenteditable="false"]),[role="textbox"]'));
+        if (editable) return;
+      }
+      if (!matchesShortcut(event, parsed, options)) return;
+      if (options.preventDefault !== false) event.preventDefault();
+      if (options.stopPropagation) event.stopPropagation();
+      callback(event);
+    };
+    target.addEventListener("keydown", handler, options.capture ?? false);
+    let active = true;
+    const cleanup = () => {
+      if (!active) return;
+      active = false;
+      target.removeEventListener("keydown", handler, options.capture ?? false);
+      options.signal?.removeEventListener("abort", cleanup);
+    };
+    if (options.signal?.aborted) cleanup();
+    else options.signal?.addEventListener("abort", cleanup, { once: true });
+    return cleanup;
+  }
+
   // src/js/icons.js
   var registry = new Map(Object.entries(ICONS));
   var pending = /* @__PURE__ */ new Map();
@@ -518,7 +794,7 @@ var Omorphia = (() => {
         return true;
       }).catch(() => {
         failed.add(n);
-        console.warn(`[edgelit] Unknown icon "${name}".`);
+        console.warn(`[omorphia] Unknown icon "${name}".`);
         return false;
       }).finally(() => pending.delete(n)));
       return pending.get(n);
@@ -727,7 +1003,7 @@ var Omorphia = (() => {
         const value = this.getAttribute(name);
         value == null ? b.removeAttribute(name) : b.setAttribute(name, value);
       }
-      if (!hasText && !label) console.warn("[edgelit] Icon-only <ui-button> needs a label attribute for screen readers.", this);
+      if (!hasText && !label) console.warn("[omorphia] Icon-only <ui-button> needs a label attribute for screen readers.", this);
       const start = this.getAttribute("icon"), end = this.getAttribute("icon-end");
       b.replaceChildren(...[start && icon(start), hasText && this.labelEl, end && icon(end)].filter(Boolean));
     }
@@ -751,6 +1027,118 @@ var Omorphia = (() => {
     }
   };
   define("ui-button", UIButton);
+
+  // src/js/components/copy-button.js
+  var UICopyButton = class extends HTMLElement {
+    static observedAttributes = ["value", "target", "label", "copied-label", "disabled", "variant", "size", "timeout"];
+    constructor() {
+      super();
+      this._copied = false;
+      this._timer = null;
+      this._onClick = () => this.copy();
+    }
+    connectedCallback() {
+      if (!this.button) {
+        this.button = h("button", { class: "ui-btn ui-btn--subtle ui-copy-button__control", type: "button" });
+        this.status = h("span", { class: "ui-sr-only", "aria-live": "polite", "aria-atomic": "true" });
+        this.append(this.button, this.status);
+      }
+      this.button.addEventListener("click", this._onClick);
+      this.render();
+    }
+    disconnectedCallback() {
+      this.button?.removeEventListener("click", this._onClick);
+      if (this._timer !== null) clearTimeout(this._timer);
+      this._timer = null;
+      this._copied = false;
+    }
+    attributeChangedCallback() {
+      if (this.isConnected) this.render();
+    }
+    render() {
+      if (!this.button) return;
+      const variant = ["primary", "secondary", "subtle", "destructive"].includes(this.getAttribute("variant")) ? this.getAttribute("variant") : "subtle";
+      const size = ["sm", "md", "lg"].includes(this.getAttribute("size")) ? this.getAttribute("size") : "md";
+      const label = this._copied ? this.getAttribute("copied-label") || "Copied" : this.getAttribute("label") || "Copy";
+      this.button.className = [
+        "ui-btn",
+        `ui-btn--${variant}`,
+        size !== "md" && `ui-btn--${size}`,
+        "ui-copy-button__control"
+      ].filter(Boolean).join(" ");
+      this.button.disabled = this.hasAttribute("disabled");
+      this.button.setAttribute("aria-label", label);
+      this.button.replaceChildren(icon(this._copied ? "check" : "copy"), document.createTextNode(label));
+    }
+    get value() {
+      return this.getAttribute("value") ?? "";
+    }
+    set value(value) {
+      this.setAttribute("value", String(value ?? ""));
+    }
+    get target() {
+      return this.getAttribute("target") || "";
+    }
+    set target(value) {
+      value ? this.setAttribute("target", value) : this.removeAttribute("target");
+    }
+    get disabled() {
+      return this.hasAttribute("disabled");
+    }
+    set disabled(value) {
+      this.toggleAttribute("disabled", Boolean(value));
+    }
+    _resolveValue() {
+      const selector = this.getAttribute("target");
+      if (selector) {
+        let target;
+        try {
+          const root = this.getRootNode();
+          target = root?.querySelector?.(selector) || document.querySelector(selector);
+        } catch {
+          throw new Error("The copy target selector is invalid.");
+        }
+        if (!target) throw new Error("The copy target could not be found.");
+        const value = "value" in target ? target.value : target.textContent;
+        return String(value ?? "");
+      }
+      if (this.hasAttribute("value")) return this.getAttribute("value") ?? "";
+      throw new Error("Set a value or target before copying.");
+    }
+    async copy() {
+      if (this.disabled) return false;
+      try {
+        const value = this._resolveValue();
+        if (!navigator.clipboard?.writeText) throw new Error("The Clipboard API is unavailable in this context.");
+        await navigator.clipboard.writeText(value);
+        if (!this.isConnected) return true;
+        if (this._timer !== null) clearTimeout(this._timer);
+        this._copied = true;
+        this.render();
+        if (this.status) this.status.textContent = this.getAttribute("copied-label") || "Copied";
+        emit(this, "ui-copy", { value });
+        const timeoutValue = this.getAttribute("timeout");
+        const requestedTimeout = timeoutValue === null ? 1600 : Number(timeoutValue);
+        const timeout = Number.isFinite(requestedTimeout) && requestedTimeout >= 0 ? requestedTimeout : 1600;
+        this._timer = setTimeout(() => {
+          this._timer = null;
+          this._copied = false;
+          this.render();
+          if (this.status) this.status.textContent = "";
+        }, timeout);
+        return true;
+      } catch (error) {
+        if (this.isConnected) {
+          this._copied = false;
+          this.render();
+          if (this.status) this.status.textContent = "Copy failed";
+          emit(this, "ui-copy-error", { message: error instanceof Error ? error.message : String(error) });
+        }
+        return false;
+      }
+    }
+  };
+  define("ui-copy-button", UICopyButton);
 
   // src/js/components/oauth.js
   var PROVIDERS = {
@@ -859,6 +1247,13 @@ var Omorphia = (() => {
     if (!config3.authorizationUrl) throw new Error('Missing authorizationUrl for OAuth provider "' + provider + '".');
     const authorizationUrl = validateHttpsUrl(config3.authorizationUrl, "authorizationUrl");
     const redirectUri = validateHttpsUrl(config3.redirectUri, "redirectUri");
+    const expectedIssuer = config3.issuer == null ? "" : String(config3.issuer).trim();
+    if (expectedIssuer) {
+      const issuerUrl = validateHttpsUrl(expectedIssuer, "issuer");
+      if (issuerUrl.search || issuerUrl.hash || issuerUrl.username || issuerUrl.password) {
+        throw new Error("issuer must not contain a query, fragment, or credentials.");
+      }
+    }
     if (redirectUri.origin !== view.location.origin) {
       throw new Error("redirectUri must use the same origin as the app so the PKCE verifier can be recovered securely after redirect.");
     }
@@ -869,7 +1264,15 @@ var Omorphia = (() => {
     const codeVerifier = randomToken(view, 48);
     const digest = await view.crypto.subtle.digest("SHA-256", new TextEncoder().encode(codeVerifier));
     const codeChallenge = base64Url(new Uint8Array(digest), view);
-    const nonce = config3.nonce || (config3.scope.split(" ").includes("openid") ? randomToken(view) : "");
+    let nonce = "";
+    if (config3.nonce != null) {
+      if (typeof config3.nonce !== "string" || config3.nonce.length < 16 || config3.nonce.length > 256) {
+        throw new Error("nonce must be a random string between 16 and 256 characters.");
+      }
+      nonce = config3.nonce;
+    } else if (config3.scope.split(" ").includes("openid")) {
+      nonce = randomToken(view);
+    }
     const params = authorizationUrl.searchParams;
     params.set("response_type", "code");
     params.set("client_id", String(config3.clientId));
@@ -889,6 +1292,7 @@ var Omorphia = (() => {
       codeVerifier,
       redirectUri: redirectUri.href,
       nonce,
+      issuer: expectedIssuer,
       createdAt: Date.now()
     });
     return {
@@ -897,6 +1301,7 @@ var Omorphia = (() => {
       state,
       redirectUri: redirectUri.href,
       scope: config3.scope,
+      ...expectedIssuer ? { issuer: expectedIssuer } : {},
       codeChallengeMethod: "S256"
     };
   }
@@ -985,26 +1390,26 @@ var Omorphia = (() => {
     }
     const scope = config3.scope || PROVIDERS.google.scope;
     const uxMode = config3.uxMode || "popup";
-    const options2 = { client_id: String(config3.clientId), scope, ux_mode: uxMode };
+    const options = { client_id: String(config3.clientId), scope, ux_mode: uxMode };
     if (uxMode === "redirect") {
       if (!config3.redirectUri) throw new Error("Google redirect mode requires redirectUri.");
       if (!config3.state) throw new Error("Google redirect mode requires a server-created, single-use state value.");
-      options2.redirect_uri = validateHttpsUrl(config3.redirectUri, "redirectUri").href;
-      options2.state = String(config3.state);
+      options.redirect_uri = validateHttpsUrl(config3.redirectUri, "redirectUri").href;
+      options.state = String(config3.state);
       const request = {
         provider,
         mode: uxMode,
-        state: options2.state,
-        redirectUri: options2.redirect_uri,
+        state: options.state,
+        redirectUri: options.redirect_uri,
         scope
       };
       if (source) emit(source, "ui-oauth-start", request);
-      gis.accounts.oauth2.initCodeClient(options2).requestCode();
+      gis.accounts.oauth2.initCodeClient(options).requestCode();
       return request;
     }
     if (uxMode !== "popup") throw new Error('Google uxMode must be "popup" or "redirect".');
     return new Promise((resolve2, reject) => {
-      options2.callback = async (response) => {
+      options.callback = async (response) => {
         if (!response || response.error || !response.code) {
           const error = new Error(response?.error_description || response?.error || "Google did not return an authorization code.");
           emitOAuthError(source, provider, error);
@@ -1021,14 +1426,14 @@ var Omorphia = (() => {
           reject(error);
         }
       };
-      options2.error_callback = (response) => {
+      options.error_callback = (response) => {
         const error = new Error(response?.message || response?.type || "Google sign-in was interrupted.");
         emitOAuthError(source, provider, error);
         reject(error);
       };
       if (source) emit(source, "ui-oauth-start", { provider, mode: "google-popup", scope });
       try {
-        gis.accounts.oauth2.initCodeClient(options2).requestCode();
+        gis.accounts.oauth2.initCodeClient(options).requestCode();
       } catch (error) {
         reject(error);
       }
@@ -1094,8 +1499,19 @@ var Omorphia = (() => {
       const state = url.searchParams.get("state");
       const code = url.searchParams.get("code");
       const error = url.searchParams.get("error");
+      const responseIssuer = url.searchParams.get("iss") || "";
+      const duplicateParameter = ["state", "code", "error", "iss"].some((key) => url.searchParams.getAll(key).length > 1);
       if (!state && !code && !error) return null;
       cleanUrl();
+      if (duplicateParameter) {
+        if (state) {
+          try {
+            view.sessionStorage.removeItem(STORAGE_PREFIX + state);
+          } catch {
+          }
+        }
+        return { provider: null, error: "duplicate_parameter", errorDescription: "The OAuth callback contained duplicate security parameters." };
+      }
       if (!state) {
         return { provider: null, error: "missing_state", errorDescription: "The OAuth callback did not include state." };
       }
@@ -1107,17 +1523,39 @@ var Omorphia = (() => {
       } catch {
         return { provider: null, error: "state_storage_unavailable", state };
       }
-      if (!record || record.state !== state) {
-        return { provider: null, error: "invalid_state", errorDescription: "The OAuth state did not match this browser session.", state };
+      const now = Date.now();
+      let validRecord = !!record && typeof record === "object" && !Array.isArray(record) && record.state === state && typeof record.provider === "string" && Number.isFinite(record.createdAt) && record.createdAt >= 0 && record.createdAt <= now && typeof record.codeVerifier === "string" && /^[A-Za-z0-9_-]{43,128}$/.test(record.codeVerifier) && typeof record.redirectUri === "string" && (record.nonce === void 0 || record.nonce === "" || typeof record.nonce === "string" && record.nonce.length >= 16 && record.nonce.length <= 256) && (record.issuer === void 0 || record.issuer === "" || typeof record.issuer === "string" && record.issuer.length <= 2048);
+      if (validRecord) {
+        try {
+          providerKey(record.provider);
+          const redirectUri = validateHttpsUrl(record.redirectUri, "redirectUri");
+          const expectedIssuer = record.issuer ? validateHttpsUrl(record.issuer, "issuer") : null;
+          validRecord = redirectUri.origin === view.location.origin && (!expectedIssuer || !expectedIssuer.search && !expectedIssuer.hash && !expectedIssuer.username && !expectedIssuer.password);
+        } catch {
+          validRecord = false;
+        }
       }
-      if (Date.now() - record.createdAt > STATE_TTL) {
+      if (!validRecord) {
+        return { provider: null, error: "invalid_state", errorDescription: "The OAuth state record is missing or malformed. Start sign-in again.", state };
+      }
+      if (now - record.createdAt > STATE_TTL) {
         return { provider: record.provider, error: "expired_state", errorDescription: "The OAuth request expired. Start again.", state };
+      }
+      if (record.issuer && responseIssuer !== record.issuer) {
+        return {
+          provider: record.provider,
+          error: "issuer_mismatch",
+          errorDescription: "The authorization response issuer did not match the configured issuer.",
+          issuer: responseIssuer || void 0,
+          state
+        };
       }
       if (error) {
         return {
           provider: record.provider,
           error,
-          errorDescription: url.searchParams.get("error_description") || "",
+          errorDescription: (url.searchParams.get("error_description") || "").slice(0, 1024),
+          issuer: responseIssuer || void 0,
           state
         };
       }
@@ -1126,6 +1564,7 @@ var Omorphia = (() => {
           provider: record.provider,
           error: "missing_code",
           errorDescription: "The OAuth callback did not include an authorization code.",
+          issuer: responseIssuer || void 0,
           state
         };
       }
@@ -1135,6 +1574,7 @@ var Omorphia = (() => {
         codeVerifier: record.codeVerifier,
         redirectUri: record.redirectUri,
         nonce: record.nonce || void 0,
+        issuer: responseIssuer || void 0,
         state
       };
     },
@@ -1767,7 +2207,7 @@ var Omorphia = (() => {
   // src/js/components/command-palette.js
   var registry2 = /* @__PURE__ */ new Map();
   var palettes = /* @__PURE__ */ new Set();
-  var hotkeyListenerInstalled = false;
+  var hotkeyScope = null;
   var commands = {
     register(cmds) {
       const list = [].concat(cmds);
@@ -1775,7 +2215,9 @@ var Omorphia = (() => {
         if (!command.id) command.id = uid("cmd");
         registry2.set(command.id, command);
       });
-      return () => list.forEach((command) => registry2.delete(command.id));
+      return () => list.forEach((command) => {
+        if (registry2.get(command.id) === command) registry2.delete(command.id);
+      });
     },
     unregister(id) {
       registry2.delete(id);
@@ -1838,16 +2280,16 @@ var Omorphia = (() => {
   }
   function connectPalette(palette) {
     palettes.add(palette);
-    if (!hotkeyListenerInstalled) {
-      window.addEventListener("keydown", handleGlobalHotkey, true);
-      hotkeyListenerInstalled = true;
+    if (!hotkeyScope) {
+      hotkeyScope = createLifecycleScope();
+      hotkeyScope.listen(window, "keydown", handleGlobalHotkey, true);
     }
   }
   function disconnectPalette(palette) {
     palettes.delete(palette);
-    if (!palettes.size && hotkeyListenerInstalled) {
-      window.removeEventListener("keydown", handleGlobalHotkey, true);
-      hotkeyListenerInstalled = false;
+    if (!palettes.size && hotkeyScope) {
+      hotkeyScope.clear();
+      hotkeyScope = null;
     }
   }
   var UICommandPalette = class extends HTMLElement {
@@ -1856,6 +2298,9 @@ var Omorphia = (() => {
         this.own = [];
         this.active = 0;
         this.view = [];
+        this._commandStack = [];
+        this.breadcrumb = h("div", { class: "ui-command-breadcrumb", hidden: true });
+        this.status = h("div", { class: "ui-command-status", role: "status", "aria-live": "polite", "aria-atomic": "true" });
         const lid = uid("ui-cmd-list");
         this.input = h("input", {
           id: uid("ui-command-search"),
@@ -1876,7 +2321,9 @@ var Omorphia = (() => {
           "dialog",
           { class: "ui-command", "aria-label": "Command palette" },
           h("div", { class: "ui-command-head" }, icon("search"), this.input, k("Esc")),
+          this.breadcrumb,
           this.list,
+          this.status,
           h(
             "div",
             { class: "ui-command-foot" },
@@ -1987,6 +2434,7 @@ var Omorphia = (() => {
     open() {
       if (this.isOpen || this.disabled) return;
       this._prev = this.ownerDocument?.activeElement || document.activeElement;
+      this._commandStack = [];
       this.input.value = "";
       this.active = 0;
       this.render();
@@ -2025,8 +2473,46 @@ var Omorphia = (() => {
     toggle() {
       this.isOpen ? this.close() : this.open();
     }
+    currentCommands() {
+      return this._commandStack.length ? this._commandStack[this._commandStack.length - 1].children : this.all();
+    }
+    announce(message) {
+      if (this.status) this.status.textContent = message;
+    }
+    renderBreadcrumb() {
+      if (!this.breadcrumb) return;
+      this.breadcrumb.hidden = !this._commandStack.length;
+      if (!this._commandStack.length) {
+        this.breadcrumb.replaceChildren();
+        this.list.setAttribute("aria-label", "Commands");
+        return;
+      }
+      const current = this._commandStack[this._commandStack.length - 1];
+      const back = h(
+        "button",
+        { type: "button", class: "ui-command-back", "aria-label": "Back to previous commands" },
+        icon("chevron-left"),
+        h("span", { text: "Back" })
+      );
+      back.addEventListener("click", () => this.goBack());
+      this.breadcrumb.replaceChildren(
+        back,
+        h("span", { class: "ui-command-breadcrumb-current", text: current.label || "Commands" })
+      );
+      this.list.setAttribute("aria-label", current.label ? current.label + " commands" : "Nested commands");
+    }
+    goBack() {
+      if (!this._commandStack.length) return false;
+      this._commandStack.pop();
+      this.input.value = "";
+      this.active = 0;
+      this.render();
+      this.input.focus({ preventScroll: true });
+      this.announce(this.view.length + " commands available.");
+      return true;
+    }
     filter(query) {
-      const cmds = this.all();
+      const cmds = this.currentCommands();
       if (!query.trim()) return cmds.map((command) => ({ c: command, ranges: [] }));
       const out = [];
       for (const command of cmds) {
@@ -2042,6 +2528,7 @@ var Omorphia = (() => {
     }
     render() {
       const query = this.input.value;
+      this.renderBreadcrumb();
       const results = this.filter(query);
       this.view = results.map((result) => result.c);
       this.list.replaceChildren();
@@ -2055,6 +2542,7 @@ var Omorphia = (() => {
           h("p", { class: "ui-empty-desc" }, none ? "Add commands with Omorphia.commands.register() or <ui-command> elements." : "Check the spelling or try a broader term.")
         ));
         this.input.removeAttribute("aria-activedescendant");
+        this.announce(results.length ? results.length + " commands available." : "No commands found.");
         return;
       }
       let group;
@@ -2074,22 +2562,26 @@ var Omorphia = (() => {
             id: this.list.id + "-" + index,
             "data-i": index,
             "aria-selected": "false",
-            "aria-disabled": c.disabled ? "true" : null
+            "aria-disabled": c.disabled ? "true" : null,
+            "aria-haspopup": Array.isArray(c.children) && c.children.length ? "listbox" : null,
+            "aria-expanded": Array.isArray(c.children) && c.children.length ? "false" : null
           },
           c.icon && icon(c.icon),
           h("div", { class: "ui-option-main" }, label, c.description && h("div", { class: "ui-option-desc", text: c.description })),
-          keys
+          keys,
+          Array.isArray(c.children) && c.children.length ? icon("chevron-right") : null
         ));
       });
       this.setActive(Math.min(this.active, this.view.length - 1));
+      this.announce(results.length + (results.length === 1 ? " command available." : " commands available."));
     }
     setActive(index, scroll = true) {
-      const options2 = [...this.list.querySelectorAll(".ui-option")];
-      if (!options2.length) return;
-      this.active = Math.max(0, Math.min(index, options2.length - 1));
-      options2.forEach((option, i) => option.setAttribute("aria-selected", String(i === this.active)));
-      this.input.setAttribute("aria-activedescendant", options2[this.active].id);
-      if (scroll) options2[this.active].scrollIntoView({ block: "nearest" });
+      const options = [...this.list.querySelectorAll(".ui-option")];
+      if (!options.length) return;
+      this.active = Math.max(0, Math.min(index, options.length - 1));
+      options.forEach((option, i) => option.setAttribute("aria-selected", String(i === this.active)));
+      this.input.setAttribute("aria-activedescendant", options[this.active].id);
+      if (scroll) options[this.active].scrollIntoView({ block: "nearest" });
     }
     key(event) {
       const count = this.view.length;
@@ -2105,6 +2597,9 @@ var Omorphia = (() => {
       } else if (event.key === "PageUp") {
         event.preventDefault();
         if (count) this.setActive(Math.max(0, this.active - 6));
+      } else if (event.key === "ArrowLeft" && this._commandStack.length) {
+        event.preventDefault();
+        this.goBack();
       } else if (event.key === "Enter" && !event.isComposing) {
         event.preventDefault();
         this.run(this.view[this.active]);
@@ -2112,6 +2607,14 @@ var Omorphia = (() => {
     }
     run(command) {
       if (!command || command.disabled) return;
+      if (Array.isArray(command.children) && command.children.length) {
+        this._commandStack.push(command);
+        this.input.value = "";
+        this.active = 0;
+        this.render();
+        this.announce(command.label + ", " + command.children.length + (command.children.length === 1 ? " command." : " commands."));
+        return;
+      }
       this.close();
       emit(this, "ui-command", { command });
       if (command.el) command.el.dispatchEvent(new CustomEvent("select", { bubbles: true }));
@@ -2552,10 +3055,15 @@ var Omorphia = (() => {
     return input;
   };
   var UIInput = class extends HTMLElement {
-    static observedAttributes = ["type", "value", "placeholder", "name", "disabled", "readonly", "required", "clearable", "size", "label", "autocomplete", "icon"];
+    static observedAttributes = ["type", "value", "placeholder", "name", "disabled", "readonly", "required", "clearable", "size", "label", "autocomplete", "icon", "min", "max", "minlength", "maxlength", "pattern", "step", "multiple", "inputmode"];
     connectedCallback() {
-      if (this.input) return;
+      if (this.input) {
+        this.attachFormReset();
+        this.sync();
+        return;
+      }
       const initial = this.textContent;
+      this._defaultValue = valueOf(this, "value", initial);
       const allowed = ["text", "email", "password", "search", "url", "tel", "number"];
       const type = allowed.includes(valueOf(this, "type", "text")) ? valueOf(this, "type", "text") : "text";
       this.input = h("input", {
@@ -2565,12 +3073,20 @@ var Omorphia = (() => {
         name: valueOf(this, "name"),
         placeholder: valueOf(this, "placeholder"),
         autocomplete: valueOf(this, "autocomplete"),
+        min: valueOf(this, "min"),
+        max: valueOf(this, "max"),
+        minlength: valueOf(this, "minlength"),
+        maxlength: valueOf(this, "maxlength"),
+        pattern: valueOf(this, "pattern"),
+        step: valueOf(this, "step"),
+        multiple: truth(this, "multiple"),
+        inputmode: valueOf(this, "inputmode"),
         required: truth(this, "required"),
         disabled: truth(this, "disabled"),
         readonly: truth(this, "readonly"),
         "aria-label": valueOf(this, "label") || valueOf(this, "placeholder") || "Text input"
       });
-      this.input.value = valueOf(this, "value", initial);
+      this.input.value = this._defaultValue;
       this.frame = h("div", { class: "ui-input-frame" });
       this.iconNode = this.hasAttribute("icon") ? h("ui-icon", { name: this.getAttribute("icon") }) : null;
       if (this.iconNode) this.frame.append(this.iconNode);
@@ -2591,6 +3107,19 @@ var Omorphia = (() => {
       });
       this.input.addEventListener("change", () => this.emitValue("ui-change"));
       this.sync();
+      this.attachFormReset();
+    }
+    attachFormReset() {
+      this._formResetCleanup?.();
+      this._formResetCleanup = bindFormReset(this, () => {
+        this.input.value = this._defaultValue;
+        this.sync();
+        emit(this, "ui-reset", { value: this.value });
+      });
+    }
+    disconnectedCallback() {
+      this._formResetCleanup?.();
+      this._formResetCleanup = null;
     }
     attributeChangedCallback(name) {
       if (!this.input) return;
@@ -2612,7 +3141,7 @@ var Omorphia = (() => {
       const allowed = ["text", "email", "password", "search", "url", "tel", "number"];
       const type = valueOf(this, "type", "text");
       if (allowed.includes(type) && this.input.type !== type) this.input.type = type;
-      const attrs = ["placeholder", "name", "autocomplete", "disabled", "readonly", "required", "aria-label"];
+      const attrs = ["placeholder", "name", "autocomplete", "min", "max", "minlength", "maxlength", "pattern", "step", "inputmode", "multiple", "disabled", "readonly", "required", "aria-label"];
       for (const key of attrs) {
         const source = key === "aria-label" ? this.getAttribute("label") || this.getAttribute("placeholder") || "Text input" : this.getAttribute(key);
         if (source == null || source === "false") this.input.removeAttribute(key);
@@ -2646,8 +3175,14 @@ var Omorphia = (() => {
     set disabled(value) {
       this.toggleAttribute("disabled", !!value);
     }
-    focus(options2) {
-      this.input?.focus(options2);
+    get required() {
+      return truth(this, "required");
+    }
+    set required(value) {
+      this.toggleAttribute("required", !!value);
+    }
+    focus(options) {
+      this.input?.focus(options);
     }
     select() {
       this.input?.select();
@@ -2661,10 +3196,15 @@ var Omorphia = (() => {
   };
   define("ui-input", UIInput);
   var UITextarea = class extends HTMLElement {
-    static observedAttributes = ["value", "placeholder", "name", "disabled", "readonly", "required", "rows", "maxlength", "resize", "label", "auto-grow"];
+    static observedAttributes = ["value", "placeholder", "name", "disabled", "readonly", "required", "rows", "minlength", "maxlength", "resize", "label", "auto-grow"];
     connectedCallback() {
-      if (this.textarea) return;
+      if (this.textarea) {
+        this.attachFormReset();
+        this.sync();
+        return;
+      }
       const initial = this.textContent;
+      this._defaultValue = valueOf(this, "value", initial);
       this.textarea = h("textarea", {
         class: "ui-textarea-control",
         name: valueOf(this, "name"),
@@ -2676,7 +3216,7 @@ var Omorphia = (() => {
         required: truth(this, "required"),
         "aria-label": valueOf(this, "label") || valueOf(this, "placeholder") || "Text area"
       });
-      this.textarea.value = valueOf(this, "value", initial);
+      this.textarea.value = this._defaultValue;
       this.frame = h("div", { class: "ui-textarea-frame" }, this.textarea);
       this.count = h("span", { class: "ui-textarea-count", "aria-live": "polite" });
       this.append(this.frame, this.count);
@@ -2686,6 +3226,19 @@ var Omorphia = (() => {
       });
       this.textarea.addEventListener("change", () => emit(this, "ui-change", { value: this.value }));
       this.sync();
+      this.attachFormReset();
+    }
+    attachFormReset() {
+      this._formResetCleanup?.();
+      this._formResetCleanup = bindFormReset(this, () => {
+        this.textarea.value = this._defaultValue;
+        this.sync();
+        emit(this, "ui-reset", { value: this.value });
+      });
+    }
+    disconnectedCallback() {
+      this._formResetCleanup?.();
+      this._formResetCleanup = null;
     }
     attributeChangedCallback(name) {
       if (!this.textarea) return;
@@ -2693,7 +3246,7 @@ var Omorphia = (() => {
       this.sync();
     }
     sync() {
-      for (const key of ["placeholder", "name", "rows", "maxlength", "disabled", "readonly", "required"]) {
+      for (const key of ["placeholder", "name", "rows", "minlength", "maxlength", "disabled", "readonly", "required"]) {
         const v = this.getAttribute(key);
         if (v == null || v === "false") this.textarea.removeAttribute(key);
         else this.textarea.setAttribute(key, v);
@@ -2725,8 +3278,14 @@ var Omorphia = (() => {
     set disabled(value) {
       this.toggleAttribute("disabled", !!value);
     }
-    focus(options2) {
-      this.textarea?.focus(options2);
+    get required() {
+      return truth(this, "required");
+    }
+    set required(value) {
+      this.toggleAttribute("required", !!value);
+    }
+    focus(options) {
+      this.textarea?.focus(options);
     }
     checkValidity() {
       return this.textarea?.checkValidity() ?? true;
@@ -2740,13 +3299,20 @@ var Omorphia = (() => {
     static observedAttributes = ["checked", "disabled", "name", "value", "label", "required"];
     role = "checkbox";
     connectedCallback() {
-      if (this.control) return;
+      if (this.control) {
+        this.attachFormReset();
+        this.sync();
+        return;
+      }
       const label = this.getAttribute("label") || this.textContent.trim();
+      this._defaultChecked = this.checked;
       this.control = h("button", { class: "ui-choice-control", type: "button", role: this.role, "aria-checked": "false", "aria-label": label || this.role, disabled: truth(this, "disabled") });
       this.indicator = h("span", { class: "ui-choice-indicator", "aria-hidden": "true" });
       this.text = h("span", { class: "ui-choice-label", text: label });
       this.formValue = hiddenInput("hidden", "", valueOf(this, "value", "on"));
-      this.replaceChildren(this.control, this.text, this.formValue);
+      this.validityProxy = createValidityProxy(this, label || this.role);
+      this.replaceChildren(this.control, this.text, this.formValue, this.validityProxy);
+      this.attachFormReset();
       this.control.addEventListener("click", () => this.toggle());
       this.text.addEventListener("click", () => {
         if (this.disabled) return;
@@ -2756,6 +3322,18 @@ var Omorphia = (() => {
       this.control.addEventListener("keydown", (event) => this.onKey(event));
       this.control.prepend(this.indicator);
       this.sync();
+    }
+    attachFormReset() {
+      this._formResetCleanup?.();
+      this._formResetCleanup = bindFormReset(this, () => {
+        this.checked = this._defaultChecked;
+        this.sync();
+        emit(this, "ui-reset", { checked: this.checked, value: valueOf(this, "value", "on") });
+      });
+    }
+    disconnectedCallback() {
+      this._formResetCleanup?.();
+      this._formResetCleanup = null;
     }
     attributeChangedCallback() {
       if (this.control) this.sync();
@@ -2807,6 +3385,35 @@ var Omorphia = (() => {
       this.control.setAttribute("aria-checked", String(this.checked));
       this.control.setAttribute("aria-disabled", String(this.disabled));
       this.control.setAttribute("aria-required", String(bool(this, "required")));
+      const radioName = this.getAttribute("name");
+      const radioScope = this.closest("form") || this.ownerDocument;
+      const radioGroup = this.role === "radio" && radioName ? [...radioScope.querySelectorAll("ui-radio")].filter((item) => item.getAttribute("name") === radioName && !item.disabled && !item.validityProxy?.matches(":disabled")) : [this];
+      const ownsRequiredProxy = this.role !== "radio" || !radioName || radioGroup[0] === this;
+      const groupRequired = this.role === "radio" && radioGroup.some((item) => bool(item, "required"));
+      const groupHasValue = this.role === "radio" && radioGroup.some((item) => item.checked);
+      const valid = this.checkValidity();
+      this.control.setAttribute("aria-invalid", String(!valid));
+      syncValidityProxy(this.validityProxy, {
+        disabled: this.disabled,
+        required: this.role === "radio" ? groupRequired && ownsRequiredProxy : bool(this, "required"),
+        value: this.role === "radio" ? groupHasValue : this.checked,
+        valid: this.role === "radio" && !ownsRequiredProxy ? true : valid,
+        message: this.role === "radio" ? "Choose an option." : "Enable this option to continue."
+      });
+      if (this.role === "radio" && radioName && radioGroup[0] !== this) {
+        const owner = radioGroup[0];
+        if (owner?.validityProxy) {
+          const groupValid = !groupRequired || groupHasValue;
+          syncValidityProxy(owner.validityProxy, {
+            disabled: owner.disabled,
+            required: groupRequired,
+            value: groupHasValue,
+            valid: groupValid,
+            message: "Choose an option."
+          });
+          owner.control?.setAttribute("aria-invalid", String(!groupValid));
+        }
+      }
       this.control.disabled = this.disabled;
       this.control.tabIndex = this.disabled ? -1 : 0;
       this.classList.toggle("is-checked", this.checked);
@@ -2818,12 +3425,33 @@ var Omorphia = (() => {
       this.formValue.disabled = this.disabled;
       if (this.text.textContent !== (this.getAttribute("label") || this.text.textContent)) this.text.textContent = this.getAttribute("label");
     }
+    checkValidity() {
+      if (this.disabled || this.validityProxy?.matches(":disabled")) return true;
+      if (this.role !== "radio") return !truth(this, "required") || this.checked;
+      const name = this.getAttribute("name"), scope = this.closest("form") || this.ownerDocument;
+      const group = name ? [...scope.querySelectorAll("ui-radio")].filter((item) => item.getAttribute("name") === name && !item.disabled && !item.validityProxy?.matches(":disabled")) : [this];
+      const required = group.some((item) => truth(item, "required"));
+      return !required || group.some((item) => item.checked);
+    }
+    reportValidity() {
+      if (this.checkValidity()) return true;
+      this.control?.setAttribute("aria-invalid", "true");
+      this.control?.focus();
+      emit(this, "ui-invalid", { checked: this.checked, role: this.role, reason: "value-missing" });
+      return false;
+    }
+    get required() {
+      return truth(this, "required");
+    }
+    set required(value) {
+      this.toggleAttribute("required", !!value);
+    }
     changed() {
       emit(this, "ui-input", { checked: this.checked, value: valueOf(this, "value", "on") });
       emit(this, "ui-change", { checked: this.checked, value: valueOf(this, "value", "on") });
     }
-    focus(options2) {
-      this.control?.focus(options2);
+    focus(options) {
+      this.control?.focus(options);
     }
   };
   var UICheckbox = class extends UIChoice {
@@ -2847,13 +3475,18 @@ var Omorphia = (() => {
   var UIRange = class extends HTMLElement {
     static observedAttributes = ["min", "max", "step", "value", "disabled", "name", "label"];
     connectedCallback() {
-      if (this.track) return;
+      if (this.track) {
+        this.attachFormReset();
+        this.sync();
+        return;
+      }
       this.min = Number(valueOf(this, "min", "0"));
       if (!Number.isFinite(this.min)) this.min = 0;
       this.max = Number(valueOf(this, "max", "100"));
       if (!Number.isFinite(this.max) || !(this.max > this.min)) this.max = this.min + 1;
       this.step = Math.max(1e-6, Number(valueOf(this, "step", "1")) || 1);
       this._value = this.clamp(Number(valueOf(this, "value", String(this.min))) || this.min);
+      this._defaultValue = this._value;
       this.track = h("div", { class: "ui-range-track", role: "slider", tabindex: truth(this, "disabled") ? -1 : 0, "aria-label": valueOf(this, "label", "Range"), "aria-valuemin": this.min, "aria-valuemax": this.max });
       this.fill = h("span", { class: "ui-range-fill" });
       this.thumb = h("span", { class: "ui-range-thumb", "aria-hidden": "true" });
@@ -2863,8 +3496,22 @@ var Omorphia = (() => {
       this.track.addEventListener("pointerdown", (e) => this.startDrag(e));
       this.track.addEventListener("keydown", (e) => this.onKey(e));
       this.sync();
+      this.attachFormReset();
     }
-    attributeChangedCallback() {
+    attachFormReset() {
+      this._formResetCleanup?.();
+      this._formResetCleanup = bindFormReset(this, () => {
+        this.value = this._defaultValue;
+        emit(this, "ui-reset", { value: this.value });
+      });
+    }
+    disconnectedCallback() {
+      this._formResetCleanup?.();
+      this._formResetCleanup = null;
+      this._dragCleanup?.("disconnect", true);
+    }
+    attributeChangedCallback(name) {
+      if (name === "disabled" && this.hasAttribute("disabled")) this._dragCleanup?.("disabled", true);
       if (this.track) this.sync();
     }
     clamp(value) {
@@ -2881,19 +3528,37 @@ var Omorphia = (() => {
       emit(this, "ui-input", { value: this.value });
     }
     startDrag(event) {
-      if (this.hasAttribute("disabled") || event.button !== 0) return;
+      if (this.hasAttribute("disabled") || event.button !== 0 || this._dragCleanup) return;
+      const doc = this.ownerDocument;
+      const pointerId = event.pointerId;
+      const initialValue = this.value;
+      const matchesPointer = (next) => pointerId == null || next.pointerId == null || next.pointerId === pointerId;
       this.track.focus();
       this.setFromPointer(event);
-      const move = (e) => this.setFromPointer(e);
-      const end = () => {
-        document.removeEventListener("pointermove", move);
-        document.removeEventListener("pointerup", end);
-        document.removeEventListener("pointercancel", end);
-        emit(this, "ui-change", { value: this.value });
+      const cleanup = (reason, rollback = false) => {
+        if (this._dragCleanup !== cleanup) return;
+        this._dragCleanup = null;
+        doc.removeEventListener("pointermove", move);
+        doc.removeEventListener("pointerup", up);
+        doc.removeEventListener("pointercancel", cancel);
+        if (rollback) {
+          this.value = initialValue;
+          emit(this, "ui-cancel", { value: this.value, reason });
+        } else emit(this, "ui-change", { value: this.value });
       };
-      document.addEventListener("pointermove", move);
-      document.addEventListener("pointerup", end, { once: true });
-      document.addEventListener("pointercancel", end, { once: true });
+      const move = (next) => {
+        if (matchesPointer(next)) this.setFromPointer(next);
+      };
+      const up = (next) => {
+        if (matchesPointer(next)) cleanup("pointerup");
+      };
+      const cancel = (next) => {
+        if (matchesPointer(next)) cleanup("pointercancel", true);
+      };
+      this._dragCleanup = cleanup;
+      doc.addEventListener("pointermove", move);
+      doc.addEventListener("pointerup", up);
+      doc.addEventListener("pointercancel", cancel);
     }
     onKey(event) {
       let next = this.value;
@@ -2941,8 +3606,14 @@ var Omorphia = (() => {
     set disabled(value) {
       this.toggleAttribute("disabled", !!value);
     }
-    focus(options2) {
-      this.track?.focus(options2);
+    checkValidity() {
+      return true;
+    }
+    reportValidity() {
+      return true;
+    }
+    focus(options) {
+      this.track?.focus(options);
     }
   };
   define("ui-range", UIRange);
@@ -2979,11 +3650,17 @@ var Omorphia = (() => {
   var UISelect = class extends HTMLElement {
     static observedAttributes = ["value", "placeholder", "disabled", "multiple", "searchable", "name", "label", "placement", "required"];
     connectedCallback() {
-      if (this.popoverElement) return;
+      if (this.popoverElement) {
+        this.attachFormReset();
+        this.sync();
+        return;
+      }
       const children = [...this.children];
       this.options = children.filter((child) => child.localName === "ui-option");
       const selected = this.options.filter((option) => option.hasAttribute("selected")).map((option) => option.value);
-      this._value = this.hasAttribute("value") ? bool(this, "multiple") ? this.getAttribute("value").split(",").filter(Boolean) : this.getAttribute("value") : bool(this, "multiple") ? selected : selected[0] || "";
+      const configuredValue = this._value;
+      this._value = configuredValue !== void 0 ? this.multiple ? Array.isArray(configuredValue) ? configuredValue.map(String) : configuredValue == null || configuredValue === "" ? [] : [String(configuredValue)] : String(configuredValue ?? "") : this.hasAttribute("value") ? this.multiple ? this.getAttribute("value").split(",").filter(Boolean) : this.getAttribute("value") : this.multiple ? selected : selected[0] || "";
+      this._defaultValue = this.multiple ? [...this._value] : this._value;
       const trigger = h("button", { class: "ui-select-trigger", type: "button", slot: "trigger", "aria-label": this.getAttribute("label") || this.getAttribute("placeholder") || "Choose an option" });
       this.trigger = trigger;
       this.valueLabel = h("span", { class: "ui-select-value" });
@@ -2998,6 +3675,7 @@ var Omorphia = (() => {
       }
       this.list = h("div", { class: "ui-select-list", role: "listbox", "aria-label": this.getAttribute("label") || "Options" });
       this.formFields = h("span", { class: "ui-sr-only", "aria-hidden": "true" });
+      this.validityProxy = createValidityProxy(this, this.getAttribute("label") || "Select an option");
       this.list.addEventListener("click", (event) => {
         const item = event.target.closest("[data-ui-option-index]");
         if (item) this.choose(this.options[Number(item.dataset.uiOptionIndex)]);
@@ -3023,8 +3701,18 @@ var Omorphia = (() => {
           if (!this.search) this.focusSelected(event.key === "ArrowUp" ? -1 : 1);
         }
       });
-      this.replaceChildren(this.popoverElement, this.formFields);
+      this.replaceChildren(this.popoverElement, this.formFields, this.validityProxy);
+      this.attachFormReset();
       this.sync();
+    }
+    attachFormReset() {
+      this._formResetCleanup?.();
+      this._formResetCleanup = bindFormReset(this, () => this.formResetCallback());
+    }
+    disconnectedCallback() {
+      this._formResetCleanup?.();
+      this._formResetCleanup = null;
+      this.popoverElement?.hide();
     }
     attributeChangedCallback(name) {
       if (!this.popoverElement) return;
@@ -3057,6 +3745,9 @@ var Omorphia = (() => {
       this.trigger.disabled = this.disabled;
       this.trigger.setAttribute("aria-disabled", String(this.disabled));
       this.trigger.setAttribute("aria-required", String(bool(this, "required")));
+      const valid = this.checkValidity();
+      this.trigger.setAttribute("aria-invalid", String(!valid));
+      syncValidityProxy(this.validityProxy, { disabled: this.disabled, required: bool(this, "required"), value: this.multiple ? this.value.length > 0 : !!this.value, valid, message: "Choose an option." });
       this.trigger.setAttribute("aria-haspopup", "listbox");
       this.trigger.setAttribute("aria-expanded", String(this.popoverElement.open));
       this.list.setAttribute("aria-multiselectable", String(this.multiple));
@@ -3142,11 +3833,24 @@ var Omorphia = (() => {
         this.trigger.focus();
       }
     }
-    focus(options2) {
-      this.trigger?.focus(options2);
+    checkValidity() {
+      if (this.disabled || this.validityProxy?.matches(":disabled")) return true;
+      return !bool(this, "required") || (this.multiple ? this.value.length > 0 : !!this.value);
+    }
+    reportValidity() {
+      if (this.checkValidity()) return true;
+      this.trigger?.setAttribute("aria-invalid", "true");
+      this.trigger?.focus();
+      emit(this, "ui-invalid", { value: this.value, reason: "value-missing" });
+      return false;
+    }
+    focus(options) {
+      this.trigger?.focus(options);
     }
     formResetCallback() {
-      this.value = this.getAttribute("value") || "";
+      this._value = this.multiple ? [...this._defaultValue || []] : this._defaultValue ?? "";
+      this.sync();
+      emit(this, "ui-reset", { value: this.value });
     }
   };
   define("ui-select", UISelect);
@@ -3209,10 +3913,28 @@ var Omorphia = (() => {
   }
 
   // src/js/components/date-time-picker.js
+  var safeDateFormatter = (locale, options) => {
+    try {
+      return new Intl.DateTimeFormat(locale || void 0, options);
+    } catch {
+      return new Intl.DateTimeFormat(void 0, options);
+    }
+  };
+  var safeDateLabel = (date, locale) => {
+    try {
+      return dateLabel(date, locale);
+    } catch {
+      return date.toDateString();
+    }
+  };
   var UIDatePicker = class extends HTMLElement {
-    static observedAttributes = ["value", "min", "max", "disabled", "placeholder", "locale", "week-start", "placement", "name", "label"];
+    static observedAttributes = ["value", "min", "max", "disabled", "required", "placeholder", "locale", "week-start", "placement", "name", "label"];
     connectedCallback() {
-      if (this.popoverElement) return;
+      if (this.popoverElement) {
+        this.attachFormReset();
+        this.sync();
+        return;
+      }
       const initialValue = parseDate(this.getAttribute("value"));
       this._value = isDateWithinBounds(initialValue, this.getAttribute("min"), this.getAttribute("max")) ? isoDate(initialValue) : "";
       const initial = parseDate(this._value) || /* @__PURE__ */ new Date();
@@ -3248,8 +3970,28 @@ var Omorphia = (() => {
       this.popoverElement.append(this.calendar);
       this.hiddenValue = h("input", { type: "hidden", id: uid("ui-date-value"), name: this.getAttribute("name") || "", value: this._value });
       this.hiddenValue.hidden = true;
-      this.replaceChildren(this.popoverElement, this.hiddenValue);
+      this._defaultValue = this._value;
+      this.validityProxy = createValidityProxy(this, this.getAttribute("label") || "Choose date");
+      this.replaceChildren(this.popoverElement, this.hiddenValue, this.validityProxy);
       this.sync();
+      this.attachFormReset();
+    }
+    attachFormReset() {
+      this._formResetCleanup?.();
+      this._formResetCleanup = bindFormReset(this, () => this.formResetCallback());
+    }
+    formResetCallback() {
+      this._value = this._defaultValue;
+      this._activeDate = this._defaultValue;
+      const initial = parseDate(this._defaultValue) || /* @__PURE__ */ new Date();
+      this.view = new Date(initial.getFullYear(), initial.getMonth(), 1);
+      this.setAttribute("value", this._defaultValue);
+      this.sync();
+      emit(this, "ui-reset", { value: this.value });
+    }
+    disconnectedCallback() {
+      this._formResetCleanup?.();
+      this._formResetCleanup = null;
     }
     attributeChangedCallback(name, _oldValue, newValue) {
       if (!this.popoverElement) return;
@@ -3260,16 +4002,16 @@ var Omorphia = (() => {
         if (date && this._value) this.view = new Date(date.getFullYear(), date.getMonth(), 1);
       } else if (name === "min" || name === "max") {
         const min = parseDate(this.getAttribute("min")), max = parseDate(this.getAttribute("max"));
-        if (min && max && min > max) this.view = new Date(min.getFullYear(), min.getMonth(), 1);
-        else {
+        if (this._boundsValid && min && max && min > max) this.view = new Date(min.getFullYear(), min.getMonth(), 1);
+        else if (this._boundsValid) {
           if (min && yearMonth(this.view) < yearMonth(min)) this.view = new Date(min.getFullYear(), min.getMonth(), 1);
           if (max && yearMonth(this.view) > yearMonth(max)) this.view = new Date(max.getFullYear(), max.getMonth(), 1);
         }
         const current = parseDate(this._value);
-        if (current && !isDateWithinBounds(current, this.getAttribute("min"), this.getAttribute("max"))) {
+        if (!this._boundsValid || current && !isDateWithinBounds(current, this.getAttribute("min"), this.getAttribute("max"))) {
           this._value = "";
           this._activeDate = "";
-          this.setAttribute("value", "");
+          if (this.getAttribute("value")) this.setAttribute("value", "");
         }
       }
       this.sync();
@@ -3279,7 +4021,7 @@ var Omorphia = (() => {
     }
     set value(value) {
       const parsed = parseDate(String(value || ""));
-      const valid = isDateWithinBounds(parsed, this.getAttribute("min"), this.getAttribute("max")) ? parsed : null;
+      const valid = this._boundsValid && isDateWithinBounds(parsed, this.getAttribute("min"), this.getAttribute("max")) ? parsed : null;
       this._value = valid ? isoDate(valid) : "";
       this._activeDate = this._value;
       if (valid) this.view = new Date(valid.getFullYear(), valid.getMonth(), 1);
@@ -3289,8 +4031,8 @@ var Omorphia = (() => {
     get date() {
       return parseDate(this.value);
     }
-    focus(options2) {
-      this.trigger?.focus(options2);
+    focus(options) {
+      this.trigger?.focus(options);
     }
     get open() {
       return !!this.popoverElement?.open;
@@ -3310,35 +4052,62 @@ var Omorphia = (() => {
     set disabled(value) {
       this.toggleAttribute("disabled", !!value);
     }
+    get required() {
+      return this.hasAttribute("required");
+    }
+    set required(value) {
+      this.toggleAttribute("required", !!value);
+    }
+    get _boundsValid() {
+      const minRaw = this.getAttribute("min"), maxRaw = this.getAttribute("max");
+      const min = parseDate(minRaw), max = parseDate(maxRaw);
+      return (!minRaw || !!min) && (!maxRaw || !!max) && (!min || !max || min <= max);
+    }
+    checkValidity() {
+      if (this.disabled || this.validityProxy?.matches(":disabled")) return true;
+      return this._boundsValid && (!this.required || !!this.value) && (!this.value || isDateWithinBounds(this.date, this.getAttribute("min"), this.getAttribute("max")));
+    }
+    reportValidity() {
+      if (this.checkValidity()) return true;
+      this.trigger?.setAttribute("aria-invalid", "true");
+      this.trigger?.focus();
+      emit(this, "ui-invalid", { value: this.value, reason: "value-missing" });
+      return false;
+    }
     isDisabled(date) {
-      const iso = isoDate(date);
-      const min = parseDate(this.getAttribute("min")), max = parseDate(this.getAttribute("max"));
+      const iso2 = isoDate(date);
+      const minRaw = this.getAttribute("min"), maxRaw = this.getAttribute("max");
+      const min = parseDate(minRaw), max = parseDate(maxRaw);
+      if (!this._boundsValid) return true;
       return this.disabled || !isDateWithinBounds(date, min ? isoDate(min) : "", max ? isoDate(max) : "");
     }
     sync() {
       this.trigger.disabled = this.disabled;
       this.trigger.setAttribute("aria-disabled", String(this.disabled));
-      this.valueLabel.textContent = this.date ? dateLabel(this.date, this.getAttribute("locale")) : this.getAttribute("placeholder") || "Choose date";
+      this.trigger.setAttribute("aria-required", String(this.required));
+      this.trigger.setAttribute("aria-invalid", String(!this.checkValidity()));
+      this.valueLabel.textContent = this.date ? safeDateLabel(this.date, this.getAttribute("locale")) : this.getAttribute("placeholder") || "Choose date";
       this.trigger.classList.toggle("is-placeholder", !this.value);
       this.trigger.setAttribute("aria-expanded", String(this.popoverElement.open));
       const min = parseDate(this.getAttribute("min")), max = parseDate(this.getAttribute("max"));
       const monthValue = yearMonth(this.view);
-      this.prev.disabled = this.disabled || !!(min && monthValue <= yearMonth(min));
-      this.next.disabled = this.disabled || !!(max && monthValue >= yearMonth(max));
+      this.prev.disabled = this.disabled || !this._boundsValid || !!(min && monthValue <= yearMonth(min));
+      this.next.disabled = this.disabled || !this._boundsValid || !!(max && monthValue >= yearMonth(max));
       this.clearButton.disabled = this.disabled || !this.value;
       this.todayButton.disabled = this.disabled || this.isDisabled(/* @__PURE__ */ new Date());
-      this.hiddenValue.name = this.disabled ? "" : this.getAttribute("name") || "";
+      this.hiddenValue.name = this.disabled || !this.checkValidity() ? "" : this.getAttribute("name") || "";
       this.hiddenValue.value = this.value;
+      syncValidityProxy(this.validityProxy, { disabled: this.disabled, required: this.required, value: !!this.value, valid: this.checkValidity(), message: "Choose a valid date." });
       this.renderCalendar();
     }
     renderCalendar() {
       const year = this.view.getFullYear(), month = this.view.getMonth();
-      this.monthLabel.textContent = new Intl.DateTimeFormat(this.getAttribute("locale") || void 0, { month: "long", year: "numeric" }).format(this.view);
+      this.monthLabel.textContent = safeDateFormatter(this.getAttribute("locale"), { month: "long", year: "numeric" }).format(this.view);
       const weekStart = weekStartOf(this.getAttribute("week-start"));
       const base = new Date(year, month, 1);
       const offset = (base.getDay() - weekStart + 7) % 7;
       const start = new Date(year, month, 1 - offset);
-      const formatter = new Intl.DateTimeFormat(this.getAttribute("locale") || void 0, { weekday: "short" });
+      const formatter = safeDateFormatter(this.getAttribute("locale"), { weekday: "short" });
       this.weekdays.replaceChildren(...Array.from({ length: 7 }, (_, i) => {
         const day = new Date(2024, 0, 7 + (weekStart + i) % 7);
         return h("span", { role: "columnheader", text: formatter.format(day) });
@@ -3348,26 +4117,29 @@ var Omorphia = (() => {
       const active = enabledDates.find((date) => isoDate(date) === this._activeDate) || enabledDates.find((date) => isoDate(date) === this.value) || enabledDates.find((date) => isoDate(date) === isoDate(/* @__PURE__ */ new Date())) || enabledDates[0];
       this._activeDate = active ? isoDate(active) : "";
       const items = dates.map((date) => {
-        const iso = isoDate(date), outside = date.getMonth() !== month, selected = iso === this.value;
+        const iso2 = isoDate(date), outside = date.getMonth() !== month, selected = iso2 === this.value;
         const button = h("button", {
           class: "ui-calendar-day" + (outside ? " is-outside" : "") + (selected ? " is-selected" : ""),
           type: "button",
-          role: "gridcell",
-          "data-date": iso,
-          "aria-label": dateLabel(date, this.getAttribute("locale")),
-          "aria-selected": String(selected),
-          "aria-current": iso === isoDate(/* @__PURE__ */ new Date()) ? "date" : null,
+          "data-date": iso2,
+          "aria-label": safeDateLabel(date, this.getAttribute("locale")),
+          "aria-current": iso2 === isoDate(/* @__PURE__ */ new Date()) ? "date" : null,
           disabled: this.isDisabled(date),
-          tabindex: iso === this._activeDate ? "0" : "-1"
+          tabindex: iso2 === this._activeDate ? "0" : "-1"
         }, String(date.getDate()));
-        return button;
+        return h("div", { role: "gridcell", "aria-selected": String(selected) }, button);
       });
-      this.days.replaceChildren(...items);
+      const weeks = Array.from(
+        { length: 6 },
+        (_, index) => h("div", { class: "ui-calendar-week", role: "row" }, ...items.slice(index * 7, index * 7 + 7))
+      );
+      this.days.replaceChildren(...weeks);
     }
     changeMonth(amount) {
       if (this.disabled) return;
       const target = new Date(this.view.getFullYear(), this.view.getMonth() + amount, 1);
       const min = parseDate(this.getAttribute("min")), max = parseDate(this.getAttribute("max"));
+      if (!this._boundsValid) return;
       if (min && max && min > max) return;
       if (min && yearMonth(target) < yearMonth(min)) return;
       if (max && yearMonth(target) > yearMonth(max)) return;
@@ -3378,7 +4150,7 @@ var Omorphia = (() => {
     syncNavigation() {
       if (!this.prev || !this.next) return;
       const min = parseDate(this.getAttribute("min")), max = parseDate(this.getAttribute("max"));
-      const month = yearMonth(this.view), invalidRange = !!(min && max && min > max);
+      const month = yearMonth(this.view), invalidRange = !this._boundsValid || !!(min && max && min > max);
       this.prev.disabled = this.disabled || invalidRange || !!(min && month <= yearMonth(min));
       this.next.disabled = this.disabled || invalidRange || !!(max && month >= yearMonth(max));
     }
@@ -3431,11 +4203,17 @@ var Omorphia = (() => {
   };
   define("ui-date-picker", UIDatePicker);
   var UITimePicker = class extends HTMLElement {
-    static observedAttributes = ["value", "disabled", "placeholder", "format", "step", "placement", "label", "name"];
+    static observedAttributes = ["value", "disabled", "required", "placeholder", "format", "step", "placement", "label", "name"];
     connectedCallback() {
-      if (this.popoverElement) return;
+      if (this.popoverElement) {
+        this.attachFormReset();
+        this.sync();
+        return;
+      }
       this._time = parseTime(this.getAttribute("value")) || defaultTime();
+      this._hasValue = !!parseTime(this.getAttribute("value"));
       this._invalidValue = !!this.getAttribute("value") && !parseTime(this.getAttribute("value"));
+      this._typedDraft = null;
       this._dialPart = "hour";
       this._dialDragCleanup = null;
       this._dialPointerId = null;
@@ -3533,31 +4311,55 @@ var Omorphia = (() => {
         value: this.value
       });
       this.hiddenValue.hidden = true;
-      this.replaceChildren(this.popoverElement, this.hiddenValue);
+      this._defaultValue = this.getAttribute("value") || "";
+      this.validityProxy = createValidityProxy(this, this.getAttribute("label") || "Choose time");
+      this.replaceChildren(this.popoverElement, this.hiddenValue, this.validityProxy);
       this.sync();
+      this.attachFormReset();
+    }
+    attachFormReset() {
+      this._formResetCleanup?.();
+      this._formResetCleanup = bindFormReset(this, () => this.formResetCallback());
+    }
+    formResetCallback() {
+      this._typedDraft = null;
+      const parsed = parseTime(this._defaultValue);
+      this._invalidValue = !!this._defaultValue && !parsed;
+      this._hasValue = !!parsed;
+      this._time = parsed || defaultTime();
+      this.setAttribute("value", this._defaultValue);
+      this.sync();
+      emit(this, "ui-reset", { value: this.value });
     }
     disconnectedCallback() {
-      this._dialDragCleanup?.();
+      this._formResetCleanup?.();
+      this._formResetCleanup = null;
+      if (this._dialDragCancel) this._dialDragCancel({ pointerId: this._dialPointerId });
+      else this._dialDragCleanup?.();
     }
     attributeChangedCallback(name, _oldValue, newValue) {
       if (!this.popoverElement) return;
       if (name === "value") {
+        this._typedDraft = null;
         const parsed = parseTime(newValue);
         this._invalidValue = !!newValue && !parsed;
+        this._hasValue = !!parsed;
         if (parsed) this._time = parsed;
         else if (!this._invalidValue) this._time = defaultTime();
       }
       this.sync();
     }
     get value() {
-      if (this._invalidValue) return "";
+      if (this._invalidValue || !this._hasValue) return "";
       const time = this._time || defaultTime();
       return pad(time.hour) + ":" + pad(time.minute);
     }
     set value(value) {
       const raw = String(value ?? "");
       const parsed = parseTime(raw);
+      this._typedDraft = null;
       this._invalidValue = raw.trim() !== "" && !parsed;
+      this._hasValue = !!parsed;
       this._time = parsed || defaultTime();
       this.setAttribute("value", this._invalidValue ? raw : this.value);
       if (this.popoverElement) this.sync();
@@ -3568,8 +4370,14 @@ var Omorphia = (() => {
     set disabled(value) {
       this.toggleAttribute("disabled", !!value);
     }
-    focus(options2) {
-      this.input?.focus(options2);
+    get required() {
+      return this.hasAttribute("required");
+    }
+    set required(value) {
+      this.toggleAttribute("required", !!value);
+    }
+    focus(options) {
+      this.input?.focus(options);
     }
     get open() {
       return !!this.popoverElement?.open;
@@ -3593,7 +4401,7 @@ var Omorphia = (() => {
       this.input.setAttribute("aria-label", this.getAttribute("label") || "Time");
       this.input.disabled = this.disabled;
       this.input.setAttribute("aria-invalid", String(!!this._invalidValue));
-      this.input.value = this._invalidValue ? this.getAttribute("value") || "" : (this.is12Hour ? String(displayHour) : pad(displayHour)) + ":" + pad(this._time.minute) + (this.is12Hour ? hour < 12 ? " AM" : " PM" : "");
+      this.input.value = this._invalidValue ? this._typedDraft ?? this.getAttribute("value") ?? "" : (this.is12Hour ? String(displayHour) : pad(displayHour)) + ":" + pad(this._time.minute) + (this.is12Hour ? hour < 12 ? " AM" : " PM" : "");
       this.trigger.disabled = this.disabled;
       this.trigger.setAttribute("aria-disabled", String(this.disabled));
       this.trigger.setAttribute("aria-expanded", String(this.popoverElement.open));
@@ -3606,8 +4414,9 @@ var Omorphia = (() => {
       this.period.hidden = !this.is12Hour;
       this.period.disabled = this.disabled;
       this.period.textContent = hour < 12 ? "AM" : "PM";
-      this.hiddenValue.name = this.disabled || this._invalidValue ? "" : this.getAttribute("name") || "";
-      this.hiddenValue.value = this.value;
+      this.hiddenValue.name = this.disabled || this._invalidValue || !this._hasValue ? "" : this.getAttribute("name") || "";
+      this.hiddenValue.value = this._hasValue ? this.value : "";
+      syncValidityProxy(this.validityProxy, { disabled: this.disabled, required: this.required, value: this._hasValue, valid: this.checkValidity(), message: "Enter a valid time." });
       this.renderDial();
     }
     renderDial() {
@@ -3630,10 +4439,10 @@ var Omorphia = (() => {
       this.dial.classList.toggle("is-24-hour", !this.is12Hour);
       this.dial.classList.toggle("is-minute", part === "minute");
       const labels = [];
-      const addLabel = (text2, radius, angle, ring, selected) => {
+      const addLabel = (text3, radius, angle, ring, selected) => {
         const label = h("span", {
           class: "ui-time-dial-label ui-time-dial-label--" + ring + (selected ? " is-selected" : ""),
-          text: text2
+          text: text3
         });
         label.style.left = center + Math.sin(angle) * radius + "px";
         label.style.top = center - Math.cos(angle) * radius + "px";
@@ -3702,6 +4511,7 @@ var Omorphia = (() => {
         this._time.minute = snapped >= 60 ? 0 : snapped;
       }
       this._invalidValue = false;
+      this._typedDraft = null;
       this.sync();
       return true;
     }
@@ -3711,6 +4521,8 @@ var Omorphia = (() => {
       const part = this._dialPart;
       this._dialDragPart = part;
       this._dialStartTime = { hour: this._time.hour, minute: this._time.minute };
+      this._dialStartInvalid = this._invalidValue;
+      this._dialStartDraft = this._typedDraft;
       this._dialPointerId = Number.isFinite(event.pointerId) ? event.pointerId : null;
       this._skipDialClick = true;
       this.pickDialAt(event.clientX, event.clientY, part);
@@ -3732,9 +4544,13 @@ var Omorphia = (() => {
       };
       const cancel = (cancelEvent) => {
         if (!matchesPointer(cancelEvent)) return;
+        const startTime = this._dialStartTime;
+        const startInvalid = this._dialStartInvalid;
+        const startDraft = this._dialStartDraft;
         cleanup();
-        this._time = this._dialStartTime || this._time;
-        this._invalidValue = false;
+        this._time = startTime || this._time;
+        this._invalidValue = !!startInvalid;
+        this._typedDraft = startDraft ?? null;
         this.sync();
         this._skipDialClick = false;
       };
@@ -3746,7 +4562,11 @@ var Omorphia = (() => {
         this._dialPointerId = null;
         this._dialDragPart = null;
         this._dialStartTime = null;
+        this._dialStartInvalid = null;
+        this._dialStartDraft = null;
+        this._dialDragCancel = null;
       };
+      this._dialDragCancel = cancel;
       this._dialDragCleanup = cleanup;
       doc.addEventListener("pointermove", move);
       doc.addEventListener("pointerup", finish);
@@ -3812,7 +4632,8 @@ var Omorphia = (() => {
       return parseTypedTime(raw);
     }
     handleTypedInput() {
-      const parsed = this.parseTypedTime(this.input.value);
+      this._typedDraft = this.input.value;
+      const parsed = this.parseTypedTime(this._typedDraft);
       this.input.setAttribute("aria-invalid", String(!parsed));
       if (!parsed) {
         this._invalidValue = true;
@@ -3821,28 +4642,56 @@ var Omorphia = (() => {
         return;
       }
       this._invalidValue = false;
+      this._hasValue = true;
       this._time = parsed;
       this.hiddenValue.name = this.disabled ? "" : this.getAttribute("name") || "";
       this.hiddenValue.value = this.value;
       this.renderDial();
       emit(this, "ui-input", { value: this.value });
     }
+    get required() {
+      return this.hasAttribute("required");
+    }
+    set required(value) {
+      this.toggleAttribute("required", !!value);
+    }
+    checkValidity() {
+      return this.disabled || this.validityProxy?.matches(":disabled") || !this._invalidValue && (!this.required || this._hasValue);
+    }
+    reportValidity() {
+      if (this.checkValidity()) return true;
+      this.input?.setAttribute("aria-invalid", "true");
+      this.input?.focus();
+      emit(this, "ui-invalid", { value: this.input?.value || "", reason: "bad-input" });
+      return false;
+    }
     commitTypedInput() {
-      const parsed = this.parseTypedTime(this.input.value);
+      const raw = this.input.value;
+      const parsed = this.parseTypedTime(raw);
       if (!parsed) {
-        this._invalidValue = false;
+        this._typedDraft = raw;
+        this._invalidValue = true;
+        this.input.setAttribute("aria-invalid", "true");
+        this.hiddenValue.value = "";
+        this.hiddenValue.name = "";
         this.sync();
-        return;
+        emit(this, "ui-invalid", { value: raw, reason: "bad-input" });
+        return false;
       }
+      this._typedDraft = null;
       this._invalidValue = false;
+      this._hasValue = true;
       this._time = parsed;
       this.setAttribute("value", this.value);
       this.sync();
       emit(this, "ui-input", { value: this.value });
       emit(this, "ui-change", { value: this.value });
+      return true;
     }
     commit() {
+      this._typedDraft = null;
       this._invalidValue = false;
+      this._hasValue = true;
       this.setAttribute("value", this.value);
       this.sync();
       this.focusDial();
@@ -4047,8 +4896,8 @@ var Omorphia = (() => {
         target.trigger.focus();
       }
     }
-    focus(options2) {
-      this.trigger?.focus(options2);
+    focus(options) {
+      this.trigger?.focus(options);
     }
     show() {
       if (!this.open && !this.disabled) this.toggle();
@@ -4230,8 +5079,13 @@ var Omorphia = (() => {
   var UIColorPicker = class extends HTMLElement {
     static observedAttributes = ["value", "name", "disabled", "alpha", "label", "presets", "placement"];
     connectedCallback() {
-      if (this.popoverElement) return;
+      if (this.popoverElement) {
+        this.attachFormReset();
+        this.sync();
+        return;
+      }
       this._value = normalizeColor(valueAttr(this, "value", "#8b8b8b")) || "#8b8b8b";
+      this._defaultValue = this._value;
       this._hue = 0;
       this.formValue = hiddenField(valueAttr(this, "name"), this._value);
       this.trigger = h("button", { type: "button", class: "ui-color-trigger", "aria-label": valueAttr(this, "label", "Choose color"), "aria-haspopup": "dialog" });
@@ -4287,8 +5141,21 @@ var Omorphia = (() => {
         } else this.classList.remove("is-invalid");
       });
       this.sync();
+      this.attachFormReset();
+    }
+    attachFormReset() {
+      this._formResetCleanup?.();
+      this._formResetCleanup = bindFormReset(this, () => this.formResetCallback());
+    }
+    formResetCallback() {
+      this._value = this._defaultValue;
+      this.setAttribute("value", this._defaultValue);
+      this.sync();
+      emit(this, "ui-reset", { value: this.value });
     }
     disconnectedCallback() {
+      this._formResetCleanup?.();
+      this._formResetCleanup = null;
       this._dragCleanup?.();
     }
     attributeChangedCallback(name) {
@@ -4347,8 +5214,8 @@ var Omorphia = (() => {
     hide() {
       this.popoverElement?.hide();
     }
-    focus(options2) {
-      this.trigger?.focus(options2);
+    focus(options) {
+      this.trigger?.focus(options);
     }
     setColor(value, notify = true) {
       const normalized = normalizeColor(value);
@@ -4481,9 +5348,13 @@ var Omorphia = (() => {
   };
   define("ui-color-picker", UIColorPicker);
   var UIFileUpload = class extends HTMLElement {
-    static observedAttributes = ["name", "accept", "multiple", "disabled", "max-files", "max-size", "label", "capture", "hint"];
+    static observedAttributes = ["name", "accept", "multiple", "disabled", "required", "max-files", "max-size", "label", "capture", "hint"];
     connectedCallback() {
-      if (this.input) return;
+      if (this.input) {
+        this.attachFormReset();
+        this.sync();
+        return;
+      }
       this._files = [];
       this.formValue = hiddenField(valueAttr(this, "name"));
       this.input = h("input", { id: uid("ui-file-native"), type: "file", class: "ui-file-native", name: valueAttr(this, "name"), accept: valueAttr(this, "accept"), capture: valueAttr(this, "capture") || null, multiple: bool(this, "multiple"), disabled: bool(this, "disabled"), "aria-label": valueAttr(this, "label", "Choose files") });
@@ -4518,7 +5389,23 @@ var Omorphia = (() => {
         }
       });
       this.replaceChildren(this.dropZone, this.fileList, this.error, this.input, this.formValue);
+      this.attachFormReset();
       this.sync();
+    }
+    attachFormReset() {
+      this._formResetCleanup?.();
+      this._formResetCleanup = bindFormReset(this, () => this.formResetCallback());
+    }
+    disconnectedCallback() {
+      this._formResetCleanup?.();
+      this._formResetCleanup = null;
+    }
+    formResetCallback() {
+      this._files = [];
+      if (this.input) this.input.value = "";
+      this.showErrors([]);
+      this.sync();
+      emit(this, "ui-reset", { files: [] });
     }
     attributeChangedCallback() {
       if (this.input) this.sync();
@@ -4531,6 +5418,18 @@ var Omorphia = (() => {
     }
     set disabled(value) {
       this.toggleAttribute("disabled", !!value);
+    }
+    get required() {
+      return bool(this, "required");
+    }
+    set required(value) {
+      this.toggleAttribute("required", !!value);
+    }
+    checkValidity() {
+      return this.input?.checkValidity() ?? true;
+    }
+    reportValidity() {
+      return this.input?.reportValidity() ?? this.checkValidity();
     }
     openPicker() {
       if (!this.disabled) this.input?.click();
@@ -4560,7 +5459,8 @@ var Omorphia = (() => {
         added = valid.slice(0, room);
         this._files = [...this._files, ...added];
       } else if (valid.length) {
-        added = [valid[valid.length - 1]];
+        if (valid.length > 1) errors.push("Only one file can be selected");
+        added = [valid[0]];
         this._files = added.slice();
       }
       this.showErrors(errors);
@@ -4611,8 +5511,10 @@ var Omorphia = (() => {
       this.hintNode.textContent = valueAttr(this, "hint");
       this.hintNode.hidden = !valueAttr(this, "hint");
       this.input.multiple = bool(this, "multiple");
+      this.input.required = bool(this, "required");
       this.input.disabled = this.disabled;
       this.input.name = this.disabled ? "" : valueAttr(this, "name");
+      this.input.required = bool(this, "required");
       this.trigger.disabled = this.disabled;
       this.dropZone.setAttribute("aria-disabled", String(this.disabled));
       this.formValue.name = "";
@@ -4638,10 +5540,15 @@ var Omorphia = (() => {
   var UICombobox = class extends HTMLElement {
     static observedAttributes = ["value", "name", "disabled", "placeholder", "allow-create", "min-chars", "label", "required"];
     connectedCallback() {
-      if (this.popoverElement) return;
+      if (this.popoverElement) {
+        this.attachFormReset();
+        this.sync();
+        return;
+      }
       this.data = this.data || [];
       this._results = [];
       this._value = valueAttr(this, "value");
+      this._defaultValue = this._value;
       this.formValue = hiddenField(valueAttr(this, "name"), this._value);
       this.hiddenValue = this.formValue;
       this.input = h("ui-input", { class: "ui-combobox-input", label: valueAttr(this, "label", "Search options"), placeholder: valueAttr(this, "placeholder", "Search options") });
@@ -4659,6 +5566,22 @@ var Omorphia = (() => {
       this.popoverElement.addEventListener("ui-close", () => this.input.setAttribute("aria-expanded", "false"));
       this.replaceChildren(this.popoverElement, this.formValue);
       this.sync();
+      this.attachFormReset();
+    }
+    attachFormReset() {
+      this._formResetCleanup?.();
+      this._formResetCleanup = bindFormReset(this, () => this.formResetCallback());
+    }
+    formResetCallback() {
+      this._controller?.abort();
+      this._controller = null;
+      this._value = this._defaultValue;
+      this.setAttribute("value", this._defaultValue);
+      if (this.input) this.input.value = this._defaultValue;
+      if (this.formValue) this.formValue.value = this._defaultValue;
+      this.close();
+      this.sync();
+      emit(this, "ui-reset", { value: this.value });
     }
     attributeChangedCallback() {
       if (this.input) this.sync();
@@ -4677,6 +5600,18 @@ var Omorphia = (() => {
     }
     set disabled(value) {
       this.toggleAttribute("disabled", !!value);
+    }
+    get required() {
+      return bool(this, "required");
+    }
+    set required(value) {
+      this.toggleAttribute("required", !!value);
+    }
+    checkValidity() {
+      return this.disabled || (this.input?.checkValidity() ?? true);
+    }
+    reportValidity() {
+      return this.disabled ? true : this.input?.reportValidity() ?? this.checkValidity();
     }
     sync() {
       if (!this.input) return;
@@ -4747,19 +5682,19 @@ var Omorphia = (() => {
       }
     }
     onListKey(event) {
-      const options2 = [...this.list.querySelectorAll("button:not(:disabled)")];
-      if (!options2.length) return;
-      const current = options2.indexOf(this.ownerDocument.activeElement);
+      const options = [...this.list.querySelectorAll("button:not(:disabled)")];
+      if (!options.length) return;
+      const current = options.indexOf(this.ownerDocument.activeElement);
       if (event.key === "ArrowDown" || event.key === "ArrowUp") {
         event.preventDefault();
         const direction = event.key === "ArrowDown" ? 1 : -1;
-        options2[(current + direction + options2.length) % options2.length]?.focus();
+        options[(current + direction + options.length) % options.length]?.focus();
       } else if (event.key === "Home") {
         event.preventDefault();
-        options2[0].focus();
+        options[0].focus();
       } else if (event.key === "End") {
         event.preventDefault();
-        options2.at(-1).focus();
+        options.at(-1).focus();
       } else if (event.key === "Escape") {
         event.preventDefault();
         this.close();
@@ -4787,17 +5722,25 @@ var Omorphia = (() => {
     close() {
       this.popoverElement?.hide();
     }
-    focus(options2) {
-      this.input?.focus(options2);
+    focus(options) {
+      this.input?.focus(options);
     }
     disconnectedCallback() {
+      this._formResetCleanup?.();
+      this._formResetCleanup = null;
       this._controller?.abort();
+      this._controller = null;
+      this.close();
     }
   };
   define("ui-combobox", UICombobox);
   var UIMultiSelect = class extends UISelect {
     connectedCallback() {
-      if (this.popoverElement) return;
+      if (this.popoverElement) {
+        this.attachFormReset();
+        this.sync();
+        return;
+      }
       this.chipBar = h("div", { class: "ui-multi-chipbar", "aria-label": "Selected options" });
       super.connectedCallback();
       this.insertBefore(this.chipBar, this.popoverElement);
@@ -4817,7 +5760,7 @@ var Omorphia = (() => {
       if (!this.chipBar || !this.options) return;
       this.chipBar.replaceChildren(...this.selectedOptions.map((option) => {
         const chip = h("span", { class: "ui-multi-chip" }, h("span", { text: option.label }));
-        const remove = h("button", { type: "button", "aria-label": "Remove " + option.label }, h("ui-icon", { name: "x", size: "12" }));
+        const remove = h("button", { type: "button", "aria-label": "Remove " + option.label, disabled: this.disabled }, h("ui-icon", { name: "x", size: "12" }));
         remove.addEventListener("click", () => this.removeValue(option.value));
         chip.append(remove);
         return chip;
@@ -4842,18 +5785,25 @@ var Omorphia = (() => {
       });
     }
     removeValue(value) {
+      if (this.disabled || !this.value.includes(value)) return false;
       this.value = this.value.filter((item) => item !== value);
       this.sync();
       emit(this, "ui-input", { value: this.value, option: null });
       emit(this, "ui-change", { value: this.value, option: null, selectedOptions: this.selectedOptions });
+      return true;
     }
   };
   define("ui-multi-select", UIMultiSelect);
   var UINumberInput = class extends HTMLElement {
     static observedAttributes = ["value", "min", "max", "step", "precision", "disabled", "readonly", "required", "name", "label", "placeholder"];
     connectedCallback() {
-      if (this.input) return;
+      if (this.input) {
+        this.attachFormReset();
+        this.sync();
+        return;
+      }
       this._value = this.clamp(Number(valueAttr(this, "value", "0")));
+      this._defaultValue = this._value;
       this.input = h("input", { id: uid("ui-number-input"), type: "number", class: "ui-number-control", min: valueAttr(this, "min"), max: valueAttr(this, "max"), step: valueAttr(this, "step", "1"), disabled: bool(this, "disabled"), readonly: bool(this, "readonly"), required: bool(this, "required"), placeholder: valueAttr(this, "placeholder"), "aria-label": valueAttr(this, "label", "Number") });
       this.input.value = String(this._value);
       this.decrement = h("button", { type: "button", class: "ui-number-step", "aria-label": "Decrease value" }, h("ui-icon", { name: "minus", size: "14" }));
@@ -4876,6 +5826,21 @@ var Omorphia = (() => {
         emit(this, "ui-change", { value: this.value });
       });
       this.sync();
+      this.attachFormReset();
+    }
+    attachFormReset() {
+      this._formResetCleanup?.();
+      this._formResetCleanup = bindFormReset(this, () => this.formResetCallback());
+    }
+    formResetCallback() {
+      this._value = this._defaultValue;
+      this.setAttribute("value", String(this._defaultValue));
+      this.sync();
+      emit(this, "ui-reset", { value: this.value });
+    }
+    disconnectedCallback() {
+      this._formResetCleanup?.();
+      this._formResetCleanup = null;
     }
     attributeChangedCallback(name) {
       if (!this.input) return;
@@ -4937,8 +5902,8 @@ var Omorphia = (() => {
       this.hiddenValue.name = this.disabled ? "" : valueAttr(this, "name");
       this.hiddenValue.value = preserveInput && this.input.value === "" ? "" : String(this.value);
     }
-    focus(options2) {
-      this.input?.focus(options2);
+    focus(options) {
+      this.input?.focus(options);
     }
     checkValidity() {
       if (this.input) return this.input.checkValidity();
@@ -4952,14 +5917,33 @@ var Omorphia = (() => {
   };
   define("ui-number-input", UINumberInput);
   var UIOtpInput = class extends HTMLElement {
-    static observedAttributes = ["length", "value", "name", "disabled", "mask", "label", "inputmode", "autofocus"];
+    static observedAttributes = ["length", "value", "name", "disabled", "required", "mask", "label", "inputmode", "autofocus"];
     connectedCallback() {
-      if (this.inputs) return;
-      this._value = String(valueAttr(this, "value"));
+      if (this.inputs) {
+        this.attachFormReset();
+        this.sync();
+        return;
+      }
+      this._value = String(this._value ?? valueAttr(this, "value"));
+      this._defaultValue = this._value;
       this.group = h("div", { class: "ui-otp-group", role: "group", "aria-label": valueAttr(this, "label", "Verification code") });
       this.hiddenValue = hiddenField(valueAttr(this, "name"), this._value);
-      this.replaceChildren(this.group, this.hiddenValue);
+      this.validityProxy = createValidityProxy(this, valueAttr(this, "label", "Verification code"));
+      this.replaceChildren(this.group, this.hiddenValue, this.validityProxy);
       this.buildInputs();
+      this.attachFormReset();
+    }
+    attachFormReset() {
+      this._formResetCleanup?.();
+      this._formResetCleanup = bindFormReset(this, () => this.formResetCallback());
+    }
+    formResetCallback() {
+      this.setValue(this._defaultValue, false);
+      emit(this, "ui-reset", { value: this.value });
+    }
+    disconnectedCallback() {
+      this._formResetCleanup?.();
+      this._formResetCleanup = null;
     }
     attributeChangedCallback(name) {
       if (!this.group) return;
@@ -4998,10 +5982,10 @@ var Omorphia = (() => {
         });
         input.addEventListener("keydown", (event) => this.onKey(event, index));
         input.addEventListener("paste", (event) => {
-          const text2 = event.clipboardData?.getData("text") || "";
-          if (!text2) return;
+          const text3 = event.clipboardData?.getData("text") || "";
+          if (!text3) return;
           event.preventDefault();
-          this.setValue(text2, true);
+          this.setValue(text3, true);
         });
         return input;
       });
@@ -5055,13 +6039,42 @@ var Omorphia = (() => {
       this.group.setAttribute("aria-disabled", String(this.disabled));
       this.hiddenValue.name = this.disabled ? "" : valueAttr(this, "name");
       this.hiddenValue.value = this.value;
+      const valid = this.checkValidity();
+      this.group.setAttribute("aria-invalid", String(!valid));
+      syncValidityProxy(this.validityProxy, { disabled: this.disabled, required: bool(this, "required"), value: this.value.length === this.length, valid, message: "Enter the complete verification code." });
     }
-    focus(options2) {
-      (this.inputs || [])[0]?.focus(options2);
+    checkValidity() {
+      return this.disabled || this.validityProxy?.matches(":disabled") || !bool(this, "required") || this.value.length === this.length;
+    }
+    reportValidity() {
+      if (this.checkValidity()) return true;
+      this.group?.setAttribute("aria-invalid", "true");
+      this.focus();
+      emit(this, "ui-invalid", { value: this.value, reason: "value-missing" });
+      return false;
+    }
+    get required() {
+      return bool(this, "required");
+    }
+    set required(value) {
+      this.toggleAttribute("required", !!value);
+    }
+    focus(options) {
+      (this.inputs || [])[0]?.focus(options);
     }
   };
   define("ui-otp-input", UIOtpInput);
   var allowedTags = /* @__PURE__ */ new Set(["P", "BR", "STRONG", "B", "EM", "I", "U", "H2", "H3", "UL", "OL", "LI", "BLOCKQUOTE", "A"]);
+  function safeEditorHref(value) {
+    const href = String(value ?? "").trim();
+    try {
+      const url = new URL(href);
+      if (url.protocol === "mailto:") return url.href;
+      if ((url.protocol === "http:" || url.protocol === "https:") && url.hostname && !url.username && !url.password) return url.href;
+    } catch {
+    }
+    return "";
+  }
   function sanitizeHtml(value) {
     const template = document.createElement("template");
     template.innerHTML = String(value ?? "");
@@ -5073,7 +6086,7 @@ var Omorphia = (() => {
         }
         if (child.nodeType !== 1) return;
         if (!allowedTags.has(child.tagName)) {
-          if (["SCRIPT", "STYLE", "IFRAME", "OBJECT", "EMBED", "SVG", "MATH", "TEMPLATE"].includes(child.tagName)) {
+          if (["SCRIPT", "STYLE", "IFRAME", "OBJECT", "EMBED", "SVG", "MATH", "TEMPLATE", "NOSCRIPT"].includes(child.tagName)) {
             child.remove();
             return;
           }
@@ -5081,42 +6094,49 @@ var Omorphia = (() => {
           child.replaceWith(...child.childNodes);
           return;
         }
-        if (["SCRIPT", "STYLE", "IFRAME", "OBJECT", "EMBED", "SVG", "MATH"].includes(child.tagName)) {
-          child.remove();
-          return;
-        }
-        const href = child.tagName === "A" ? (child.getAttribute("href") || "").trim() : "";
+        const href = child.tagName === "A" ? safeEditorHref(child.getAttribute("href")) : "";
         [...child.attributes].forEach((attribute) => child.removeAttribute(attribute.name));
-        if (child.tagName === "A" && /^(https?:|mailto:)/i.test(href)) {
-          child.setAttribute("href", href);
-          child.setAttribute("rel", "noopener noreferrer");
+        if (child.tagName === "A") {
+          if (href) {
+            child.setAttribute("href", href);
+            child.setAttribute("target", "_blank");
+            child.setAttribute("rel", "noopener noreferrer");
+          }
         }
         clean(child);
+        if (child.tagName === "A" && !href) child.replaceWith(...child.childNodes);
       });
     };
     clean(template.content);
-    template.content.querySelectorAll("a").forEach((anchor) => {
-      const raw = anchor.getAttribute("href") || "";
-      if (!/^(https?:|mailto:)/i.test(raw)) anchor.replaceWith(...anchor.childNodes);
-      else {
-        anchor.setAttribute("target", "_blank");
-        anchor.setAttribute("rel", "noopener noreferrer");
-      }
-    });
     return template.innerHTML;
   }
   var UIRichTextEditor = class extends HTMLElement {
-    static observedAttributes = ["value", "placeholder", "name", "disabled", "readonly", "label"];
+    static observedAttributes = ["value", "placeholder", "name", "disabled", "readonly", "required", "label"];
     connectedCallback() {
-      if (this.editor) return;
+      if (this.editor) {
+        if (!this._onSelectionChange) {
+          this._onSelectionChange = () => this.saveSelection();
+          this.ownerDocument.addEventListener("selectionchange", this._onSelectionChange);
+        }
+        this.attachFormReset();
+        this.sync(false);
+        return;
+      }
       const initial = this._value ?? valueAttr(this, "value", this.innerHTML);
+      this._defaultValue = sanitizeHtml(initial);
+      this._savedRange = null;
       this.toolbar = h("div", { class: "ui-rich-toolbar", role: "toolbar", "aria-label": "Text formatting" });
       [["bold", "Bold", "B"], ["italic", "Italic", "I"], ["underline", "Underline", "U"], ["insertUnorderedList", "Bulleted list", "\u2022"], ["insertOrderedList", "Numbered list", "1."], ["formatBlock", "Heading", "H"], ["createLink", "Link", "\u2197"]].forEach(([command, label, glyph]) => {
         const button = h("button", { type: "button", class: "ui-rich-tool", title: label, "aria-label": label }, h("span", { text: glyph }));
+        button.addEventListener("mousedown", (event) => {
+          if (event.button === 0) event.preventDefault();
+          this.saveSelection();
+        });
         button.addEventListener("click", () => {
           if (command === "formatBlock") this.exec(command, "h3");
           else if (command === "createLink") {
-            const url = window.prompt("Link URL");
+            const prompt = this.ownerDocument.defaultView?.prompt;
+            const url = prompt?.("Link URL");
             if (url) this.setLink(url);
           } else this.exec(command);
         });
@@ -5125,15 +6145,44 @@ var Omorphia = (() => {
       this.editor = h("div", { class: "ui-rich-content", contenteditable: "true", role: "textbox", "aria-multiline": "true", "aria-label": valueAttr(this, "label", "Rich text editor"), "data-placeholder": valueAttr(this, "placeholder", "Write something\u2026") });
       this.editor.innerHTML = sanitizeHtml(initial);
       this.hiddenValue = hiddenField(valueAttr(this, "name"), this.editor.innerHTML);
-      this.editor.addEventListener("input", () => this.sync(true));
+      this.validityProxy = createValidityProxy(this, valueAttr(this, "label", "Rich text editor"));
+      this.editor.addEventListener("input", () => {
+        this.saveSelection();
+        this.sync(true);
+      });
+      this.editor.addEventListener("mouseup", () => this.saveSelection());
+      this.editor.addEventListener("pointerup", () => this.saveSelection());
+      this.editor.addEventListener("keyup", () => this.saveSelection());
+      this.editor.addEventListener("paste", (event) => this.onPaste(event));
       this.editor.addEventListener("keydown", (event) => {
         if ((event.ctrlKey || event.metaKey) && ["b", "i", "u"].includes(event.key.toLowerCase())) {
           event.preventDefault();
           this.exec({ b: "bold", i: "italic", u: "underline" }[event.key.toLowerCase()]);
         }
       });
-      this.replaceChildren(this.toolbar, this.editor, this.hiddenValue);
+      this._onSelectionChange = () => this.saveSelection();
+      this.ownerDocument.addEventListener("selectionchange", this._onSelectionChange);
+      this.replaceChildren(this.toolbar, this.editor, this.hiddenValue, this.validityProxy);
       this.sync(false);
+      this.attachFormReset();
+    }
+    attachFormReset() {
+      this._formResetCleanup?.();
+      this._formResetCleanup = bindFormReset(this, () => this.formResetCallback());
+    }
+    formResetCallback() {
+      this._value = this._defaultValue;
+      this._savedRange = null;
+      if (this.editor) this.editor.innerHTML = this._defaultValue;
+      this.sync(false);
+      emit(this, "ui-reset", { value: this.value });
+    }
+    disconnectedCallback() {
+      this._formResetCleanup?.();
+      this._formResetCleanup = null;
+      if (this._onSelectionChange) this.ownerDocument.removeEventListener("selectionchange", this._onSelectionChange);
+      this._onSelectionChange = null;
+      this._savedRange = null;
     }
     attributeChangedCallback(name) {
       if (!this.editor) return;
@@ -5145,6 +6194,7 @@ var Omorphia = (() => {
     }
     set value(value) {
       this._value = sanitizeHtml(value);
+      this._savedRange = null;
       if (this.editor) {
         this.editor.innerHTML = this._value;
         this.sync(false);
@@ -5159,21 +6209,67 @@ var Omorphia = (() => {
     getHTML() {
       return this.value;
     }
-    setLink(url) {
-      const value = String(url || "").trim();
-      if (!/^(https?:\/\/|mailto:)/i.test(value)) return false;
-      if (this.editor) {
-        const selection = window.getSelection();
-        if (selection && selection.rangeCount && this.editor.contains(selection.anchorNode)) this.exec("createLink", value);
-      }
-      this.sync(true);
+    saveSelection() {
+      const selection = this.ownerDocument.getSelection?.();
+      if (!selection?.rangeCount || !this.editor) return false;
+      const range = selection.getRangeAt(0);
+      if (!this.editor.contains(range.startContainer) || !this.editor.contains(range.endContainer)) return false;
+      this._savedRange = range.cloneRange();
       return true;
+    }
+    restoreSelection() {
+      if (!this._savedRange || !this.editor?.contains(this._savedRange.commonAncestorContainer)) return false;
+      const selection = this.ownerDocument.getSelection?.();
+      if (!selection) return false;
+      selection.removeAllRanges();
+      selection.addRange(this._savedRange);
+      return true;
+    }
+    onPaste(event) {
+      if (this.disabled || this.readonly) {
+        event.preventDefault();
+        return;
+      }
+      const clipboard = event.clipboardData;
+      if (!clipboard) return;
+      const html = clipboard.getData("text/html");
+      const plain = clipboard.getData("text/plain");
+      event.preventDefault();
+      const template = this.ownerDocument.createElement("template");
+      const safe = sanitizeHtml(html);
+      if (safe) template.innerHTML = safe;
+      else template.content.append(this.ownerDocument.createTextNode(plain));
+      const selection = this.ownerDocument.getSelection?.();
+      let range = selection?.rangeCount ? selection.getRangeAt(0) : null;
+      if (!range || !this.editor.contains(range.commonAncestorContainer)) {
+        range = this.ownerDocument.createRange();
+        range.selectNodeContents(this.editor);
+        range.collapse(false);
+      }
+      range.deleteContents();
+      const fragment = template.content;
+      const last = fragment.lastChild;
+      range.insertNode(fragment);
+      if (last) range.setStartAfter(last);
+      range.collapse(true);
+      selection?.removeAllRanges();
+      selection?.addRange(range);
+      this.saveSelection();
+      this.sync(true);
+    }
+    setLink(url) {
+      const value = safeEditorHref(url);
+      if (!value || !this.editor || !this.saveSelection() && !this.restoreSelection()) return false;
+      return this.exec("createLink", value);
     }
     exec(command, value) {
       if (this.disabled || this.readonly || !this.editor) return false;
+      this.restoreSelection();
       this.editor.focus();
       try {
-        return document.execCommand(command, false, value) !== false;
+        const result = this.ownerDocument.execCommand(command, false, value) !== false;
+        this.saveSelection();
+        return result;
       } catch {
         return false;
       }
@@ -5181,18 +6277,41 @@ var Omorphia = (() => {
     get disabled() {
       return bool(this, "disabled");
     }
-    focus(options2) {
-      this.editor?.focus(options2);
+    get required() {
+      return bool(this, "required");
+    }
+    set required(value) {
+      this.toggleAttribute("required", !!value);
+    }
+    checkValidity() {
+      return this.disabled || this.validityProxy?.matches(":disabled") || !bool(this, "required") || !!this.textContentValue.trim();
+    }
+    reportValidity() {
+      if (this.checkValidity()) return true;
+      this.editor?.setAttribute("aria-invalid", "true");
+      this.editor?.focus();
+      emit(this, "ui-invalid", { value: this.value, reason: "value-missing" });
+      return false;
+    }
+    focus(options) {
+      this.editor?.focus(options);
     }
     sync(notify) {
       if (!this.editor) return;
       const blocked = this.disabled || this.readonly;
       this.editor.contentEditable = blocked ? "false" : "true";
+      this.editor.setAttribute("aria-label", valueAttr(this, "label", "Rich text editor"));
+      this.editor.setAttribute("aria-disabled", String(this.disabled));
+      this.editor.setAttribute("aria-readonly", String(this.readonly));
+      this.editor.setAttribute("data-placeholder", valueAttr(this, "placeholder", "Write something\u2026"));
       this.toolbar.querySelectorAll("button").forEach((button) => {
         button.disabled = blocked;
       });
       this.hiddenValue.name = this.disabled ? "" : valueAttr(this, "name");
       this.hiddenValue.value = this.value;
+      const valid = this.checkValidity();
+      this.editor.setAttribute("aria-invalid", String(!valid));
+      syncValidityProxy(this.validityProxy, { disabled: this.disabled, required: bool(this, "required"), value: !!this.textContentValue.trim(), valid, message: "Enter some text." });
       if (notify) {
         emit(this, "ui-input", { value: this.value });
         emit(this, "ui-change", { value: this.value });
@@ -5201,35 +6320,1249 @@ var Omorphia = (() => {
   };
   define("ui-rich-text-editor", UIRichTextEditor);
 
+  // src/js/components/breadcrumbs.js
+  var safeHref = (value) => {
+    const href = String(value || "").trim();
+    if (!href || /^(?:javascript|data|vbscript):/i.test(href)) return "";
+    try {
+      const url = new URL(href, document.baseURI);
+      return ["http:", "https:"].includes(url.protocol) ? href : "";
+    } catch {
+      return "";
+    }
+  };
+  var UIBreadcrumbs = class extends HTMLElement {
+    static observedAttributes = ["label", "separator"];
+    connectedCallback() {
+      if (this.nav) return;
+      this.nav = h("nav", { class: "ui-breadcrumbs__nav", "aria-label": this.getAttribute("label") || "Breadcrumb" });
+      this.list = h("ol", { class: "ui-breadcrumbs__list" });
+      this.nav.append(this.list);
+      this.replaceChildren(this.nav);
+      this.sync();
+    }
+    attributeChangedCallback(name) {
+      if (!this.nav) return;
+      if (name === "label") this.nav.setAttribute("aria-label", this.getAttribute("label") || "Breadcrumb");
+      this.sync();
+    }
+    get items() {
+      if (Array.isArray(this._items)) return this._items.map((item) => ({ ...item }));
+      try {
+        const value = JSON.parse(this.getAttribute("items") || "[]");
+        return Array.isArray(value) ? value : [];
+      } catch {
+        return [];
+      }
+    }
+    set items(value) {
+      this._items = Array.isArray(value) ? value.map((item) => ({ ...item })) : [];
+      this.sync();
+    }
+    sync() {
+      if (!this.list) return;
+      const items = this.items.filter((item) => item && typeof item === "object" && String(item.label || "").trim());
+      const explicitCurrent = items.reduce((last, item, index) => item.current === true ? index : last, -1);
+      const currentIndex = explicitCurrent >= 0 ? explicitCurrent : items.length - 1;
+      this.list.replaceChildren(...items.flatMap((item, index) => {
+        const current = index === currentIndex;
+        const label = String(item.label).trim();
+        const content = current || !safeHref(item.href) ? h("span", { class: "ui-breadcrumbs__current", text: label, ...current ? { "aria-current": "page" } : {} }) : h("a", { class: "ui-breadcrumbs__link", href: safeHref(item.href) }, label);
+        const row = h("li", { class: "ui-breadcrumbs__item" }, content);
+        if (index === items.length - 1) return [row];
+        const separator = h("li", { class: "ui-breadcrumbs__separator", "aria-hidden": "true", text: this.getAttribute("separator") || "/" });
+        return [row, separator];
+      }));
+      this.hidden = !items.length;
+    }
+  };
+  define("ui-breadcrumbs", UIBreadcrumbs);
+
+  // src/js/components/navigation.js
+  var SAFE_PROTOCOLS = /* @__PURE__ */ new Set(["http:", "https:"]);
+  var safeHref2 = (value) => {
+    const href = String(value ?? "").trim();
+    if (!href || /^(?:javascript|data|vbscript):/i.test(href)) return "";
+    try {
+      return SAFE_PROTOCOLS.has(new URL(href, document.baseURI).protocol) ? href : "";
+    } catch {
+      return "";
+    }
+  };
+  var unavailable = (element) => element.disabled || element.getAttribute("aria-disabled") === "true" || element.closest('[hidden],[inert],[aria-hidden="true"]');
+  var MENU_ITEMS = 'ui-menu-item,[role="menuitem"],a[href],button:not([disabled])';
+  var UIToolbar = class extends HTMLElement {
+    static observedAttributes = ["orientation", "label"];
+    connectedCallback() {
+      this.setAttribute("role", "toolbar");
+      this.setAttribute("aria-orientation", this.getAttribute("orientation") === "vertical" ? "vertical" : "horizontal");
+      this.setAttribute("aria-label", this.getAttribute("label") || "Toolbar");
+      if (!this._scope) {
+        this._scope = createLifecycleScope();
+        this._scope.listen(this, "keydown", (event) => this.onKey(event));
+        const observer = new MutationObserver(() => this.syncItems());
+        observer.observe(this, { childList: true, subtree: true, attributes: true, attributeFilter: ["disabled", "hidden", "aria-disabled"] });
+        this._scope.observe(observer);
+      }
+      this.syncItems();
+    }
+    disconnectedCallback() {
+      this._scope?.clear();
+      this._scope = null;
+      this.restoreItems();
+    }
+    attributeChangedCallback() {
+      if (!this.isConnected) return;
+      this.setAttribute("aria-orientation", this.getAttribute("orientation") === "vertical" ? "vertical" : "horizontal");
+      this.setAttribute("aria-label", this.getAttribute("label") || "Toolbar");
+    }
+    restoreItems() {
+      for (const [item, value] of this._savedTabs || []) {
+        if (value == null) item.removeAttribute("tabindex");
+        else item.setAttribute("tabindex", value);
+      }
+      this._savedTabs = /* @__PURE__ */ new Map();
+      this._items = [];
+    }
+    syncItems() {
+      const selector = 'button:not([disabled]),a[href],input:not([disabled]):not([type="hidden"]),select:not([disabled]),textarea:not([disabled]),[contenteditable]:not([contenteditable="false"]),[role="button"]:not([aria-disabled="true"]),[tabindex]:not([tabindex="-1"])';
+      const next = [...this.querySelectorAll(selector)].filter((item) => !item.closest("ui-toolbar ui-toolbar") && !unavailable(item));
+      const focused = next.includes(this.ownerDocument.activeElement) ? this.ownerDocument.activeElement : null;
+      const active = focused || (this._activeItem && next.includes(this._activeItem) && this.ownerDocument.activeElement === this._activeItem ? this._activeItem : next[0]);
+      this.restoreItems();
+      this._items = next;
+      this._savedTabs = /* @__PURE__ */ new Map();
+      for (const item of next) {
+        this._savedTabs.set(item, item.getAttribute("tabindex"));
+        item.tabIndex = item === active ? 0 : -1;
+      }
+      this._activeItem = active || null;
+    }
+    onKey(event) {
+      const editable = event.target.closest?.('input:not([type="button"]):not([type="submit"]):not([type="reset"]):not([type="checkbox"]):not([type="radio"]),textarea,select,[contenteditable]:not([contenteditable="false"]),[role="slider"],[role="spinbutton"]');
+      if (editable) return;
+      const vertical = this.getAttribute("orientation") === "vertical";
+      const forward = vertical ? "ArrowDown" : "ArrowRight";
+      const backward = vertical ? "ArrowUp" : "ArrowLeft";
+      const active = event.target.closest?.('button,a[href],input,select,textarea,[role="button"],[tabindex]') || this.ownerDocument.activeElement;
+      const index = this._items.indexOf(active);
+      let next = -1;
+      if (event.key === forward) next = (index + 1) % this._items.length;
+      else if (event.key === backward) next = (index - 1 + this._items.length) % this._items.length;
+      else if (event.key === "Home") next = 0;
+      else if (event.key === "End") next = this._items.length - 1;
+      else return;
+      if (!this._items.length) return;
+      event.preventDefault();
+      this._items.forEach((item, i) => {
+        item.tabIndex = i === next ? 0 : -1;
+      });
+      this._activeItem = this._items[next];
+      this._activeItem.focus({ preventScroll: true });
+    }
+  };
+  var UIContextMenu = class extends HTMLElement {
+    static observedAttributes = ["for", "label"];
+    connectedCallback() {
+      if (!this.panel) {
+        const content = [...this.childNodes];
+        this.panel = floatEl(h("div", { class: "ui-context-menu-panel", role: "menu", "aria-label": this.getAttribute("label") || "Context menu", id: uid("ui-context-menu"), tabindex: "-1", hidden: true }));
+        this.panel.append(...content);
+        this.append(this.panel);
+        this.panel.addEventListener("click", (event) => this.onSelect(event));
+      }
+      this.panel.setAttribute("aria-label", this.getAttribute("label") || "Context menu");
+      if (!this._scope) {
+        this._scope = createLifecycleScope();
+        this._scope.listen(this.panel, "keydown", (event) => this.key(event));
+        this.bindTarget();
+        const targetObserver = new MutationObserver(() => {
+          if (this.resolveTarget() !== this._triggerTarget) this.bindTarget();
+        });
+        targetObserver.observe(this.ownerDocument.documentElement, { childList: true, subtree: true });
+        this._scope.observe(targetObserver);
+      }
+    }
+    resolveTarget() {
+      const selector = this.getAttribute("for");
+      if (!selector) return this;
+      try {
+        return this.ownerDocument.querySelector(selector) || this;
+      } catch {
+        return this;
+      }
+    }
+    restoreTargetAttributes() {
+      if (!this._triggerTarget || !this._triggerAttributes) return;
+      for (const [name, value] of this._triggerAttributes) {
+        if (value == null) this._triggerTarget.removeAttribute(name);
+        else this._triggerTarget.setAttribute(name, value);
+      }
+      this._triggerAttributes = null;
+    }
+    bindTarget() {
+      if (!this._scope) return;
+      this._targetOff?.();
+      this._keyOff?.();
+      this.restoreTargetAttributes();
+      this._triggerTarget = this.resolveTarget();
+      this._triggerAttributes = new Map(["aria-haspopup", "aria-controls", "aria-expanded", "tabindex"].map((name) => [name, this._triggerTarget.getAttribute(name)]));
+      this._triggerTarget.setAttribute("aria-haspopup", "menu");
+      this._triggerTarget.setAttribute("aria-controls", this.panel.id);
+      this._triggerTarget.setAttribute("aria-expanded", String(this.open));
+      const hasFocusableDescendant = this._triggerTarget.querySelector?.('a[href],button,input,select,textarea,summary,[tabindex],[contenteditable]:not([contenteditable="false"])');
+      if (this._triggerTarget !== this && !hasFocusableDescendant && !this._triggerTarget.matches('a[href],button,input,select,textarea,summary,[tabindex],[contenteditable]:not([contenteditable="false"])')) {
+        this._triggerTarget.setAttribute("tabindex", "0");
+      }
+      this._targetOff = this._scope.listen(this._triggerTarget, "contextmenu", (event) => {
+        event.preventDefault();
+        this.openAt(event.clientX, event.clientY, event.target);
+      });
+      this._keyOff = this._scope.listen(this._triggerTarget, "keydown", (event) => {
+        if (event.key === "F10" && event.shiftKey || event.key === "ContextMenu") {
+          event.preventDefault();
+          const rect = event.target.getBoundingClientRect?.() || this.getBoundingClientRect();
+          this.openAt(rect.left, rect.bottom, event.target);
+        }
+      });
+    }
+    disconnectedCallback() {
+      this._off?.();
+      this._off = null;
+      this._scope?.clear();
+      this._scope = null;
+      if (this.open) this.hide();
+      else if (this.panel?._uiFloatMode) hideFloat(this.panel);
+      if (this.panel) this.panel.hidden = true;
+      this.restoreTargetAttributes();
+      this._triggerTarget = null;
+    }
+    attributeChangedCallback(name) {
+      if (!this.isConnected) return;
+      if (name === "label" && this.panel) this.panel.setAttribute("aria-label", this.getAttribute("label") || "Context menu");
+      if (name === "for") {
+        this.disconnectedCallback();
+        this.connectedCallback();
+      }
+    }
+    get open() {
+      return !!this.panel?.hasAttribute("data-open");
+    }
+    get items() {
+      return [...this.panel?.querySelectorAll(MENU_ITEMS) || []].filter((item) => !unavailable(item));
+    }
+    reposition() {
+      if (!this.panel || !this._point) return;
+      const width = this.panel.offsetWidth || 200, height = this.panel.offsetHeight || 120;
+      const viewportWidth = document.documentElement.clientWidth || window.innerWidth;
+      const viewportHeight = document.documentElement.clientHeight || window.innerHeight;
+      this.panel.style.left = Math.round(Math.max(8, Math.min(this._point.x, viewportWidth - width - 8))) + "px";
+      this.panel.style.top = Math.round(Math.max(8, Math.min(this._point.y, viewportHeight - height - 8))) + "px";
+    }
+    openAt(x, y, origin = this.ownerDocument.activeElement) {
+      if (this.open) this.hide();
+      if (!this.panel) return false;
+      this._origin = origin;
+      this._point = { x: Number(x) || 0, y: Number(y) || 0 };
+      this.panel.hidden = false;
+      inheritTheme(this, this.panel);
+      showFloat(this.panel);
+      this.reposition();
+      this._triggerTarget?.setAttribute("aria-expanded", "true");
+      this._off = whileOpen({
+        anchor: this._triggerTarget || this,
+        floating: this.panel,
+        escape: true,
+        reposition: () => this.reposition(),
+        onClose: (reason) => {
+          this.hide();
+          if (reason === "escape") this._origin?.focus?.({ preventScroll: true });
+        }
+      });
+      (this.items[0] || this.panel).focus?.({ preventScroll: true });
+      emit(this, "ui-open", { x: this._point.x, y: this._point.y });
+      return true;
+    }
+    hide() {
+      if (!this.open) return;
+      this._off?.();
+      this._off = null;
+      this._triggerTarget?.setAttribute("aria-expanded", "false");
+      hideFloat(this.panel);
+      this.panel.hidden = true;
+      emit(this, "ui-close");
+    }
+    onSelect(event) {
+      const item = event.target.closest?.(MENU_ITEMS);
+      if (!item || !this.panel.contains(item) || unavailable(item)) return;
+      const value = item.getAttribute("value") ?? item.dataset.value ?? item.textContent.trim();
+      const selection = emit(this, "ui-select", { item, value }, true);
+      if (!selection.defaultPrevented) {
+        this.hide();
+        this._origin?.focus?.({ preventScroll: true });
+      }
+    }
+    key(event) {
+      const items = this.items;
+      const current = items.indexOf(event.target.closest?.(MENU_ITEMS) || this.ownerDocument.activeElement);
+      const focus = (index) => {
+        if (!items.length) return;
+        event.preventDefault();
+        items[(index + items.length) % items.length]?.focus();
+      };
+      if (event.key === "ArrowDown") focus(current + 1);
+      else if (event.key === "ArrowUp") focus(current - 1);
+      else if (event.key === "Home") focus(0);
+      else if (event.key === "End") focus(items.length - 1);
+      else if (event.key.length === 1 && !event.ctrlKey && !event.metaKey && !event.altKey) {
+        this._typeahead = (this._typeahead || "") + event.key.toLowerCase();
+        clearTimeout(this._typeaheadTimer);
+        this._typeaheadTimer = setTimeout(() => {
+          this._typeahead = "";
+        }, 650);
+        items.find((item) => item.textContent.trim().toLowerCase().startsWith(this._typeahead))?.focus();
+      }
+    }
+  };
+  var UIMenubar = class extends HTMLElement {
+    static observedAttributes = ["label"];
+    connectedCallback() {
+      this.setAttribute("role", "menubar");
+      this.setAttribute("aria-label", this.getAttribute("label") || "Menu bar");
+      if (!this._scope) {
+        this._scope = createLifecycleScope();
+        this._scope.listen(this, "keydown", (event) => this.onKey(event));
+        this._scope.listen(this, "ui-open", (event) => this._focusTarget(event.target)?.setAttribute("aria-expanded", "true"));
+        this._scope.listen(this, "ui-close", (event) => this._focusTarget(event.target)?.setAttribute("aria-expanded", "false"));
+        const observer = new MutationObserver(() => this.sync());
+        observer.observe(this, { childList: true, subtree: true });
+        this._scope.observe(observer);
+      }
+      this.sync();
+    }
+    disconnectedCallback() {
+      this._scope?.clear();
+      this._scope = null;
+      this.restore();
+    }
+    attributeChangedCallback() {
+      if (this.isConnected) this.setAttribute("aria-label", this.getAttribute("label") || "Menu bar");
+    }
+    _menus() {
+      return [...this.children].filter((item) => item.localName === "ui-dropdown" || item.matches('[role="menuitem"],ui-button,button,a[href]'));
+    }
+    _focusTarget(menu) {
+      if (!menu) return null;
+      const trigger = menu.trigger || menu;
+      return trigger.querySelector?.("button,[tabindex]") || trigger;
+    }
+    restore() {
+      for (const [item, values] of this._saved || []) {
+        for (const [name, value] of Object.entries(values)) {
+          if (value == null) item.removeAttribute(name);
+          else item.setAttribute(name, value);
+        }
+      }
+      this._saved = /* @__PURE__ */ new Map();
+    }
+    sync() {
+      const menus = this._menus();
+      this.restore();
+      this._targets = menus.map((menu) => {
+        const target = this._focusTarget(menu);
+        if (!target || target.disabled || target.getAttribute("aria-disabled") === "true") return null;
+        this._saved.set(target, Object.fromEntries(["tabindex", "role", "aria-haspopup", "aria-expanded"].map((name) => [name, target.getAttribute(name)])));
+        target.tabIndex = -1;
+        target.setAttribute("role", "menuitem");
+        if (menu.localName === "ui-dropdown" || menu.localName === "ui-context-menu") {
+          target.setAttribute("aria-haspopup", "menu");
+          target.setAttribute("aria-expanded", String(!!menu.open));
+        }
+        return target;
+      }).filter(Boolean);
+      const active = this._targets.includes(this._active) ? this._active : this._targets.includes(this.ownerDocument.activeElement) ? this.ownerDocument.activeElement : this._targets[0];
+      if (active) {
+        active.tabIndex = 0;
+        this._active = active;
+      }
+    }
+    onKey(event) {
+      const menus = this._menus();
+      const entries = menus.map((menu) => ({ menu, target: this._focusTarget(menu) })).filter(({ target }) => target && !target.disabled && target.getAttribute("aria-disabled") !== "true");
+      const targets = entries.map((entry) => entry.target);
+      const active = event.target.closest?.('button,[role="menuitem"],a[href]') || this.ownerDocument.activeElement;
+      let index = targets.indexOf(active);
+      if (index < 0) index = targets.indexOf(this._active);
+      const move = (next) => {
+        if (!targets.length) return;
+        event.preventDefault();
+        index = (next + targets.length) % targets.length;
+        targets.forEach((target, i) => {
+          target.tabIndex = i === index ? 0 : -1;
+        });
+        this._active = targets[index];
+        this._active.focus({ preventScroll: true });
+      };
+      if (event.key === "ArrowRight") move(index + 1);
+      else if (event.key === "ArrowLeft") move(index - 1);
+      else if (event.key === "Home") move(0);
+      else if (event.key === "End") move(targets.length - 1);
+      else if (event.key === "ArrowDown" || event.key === "Enter" || event.key === " ") {
+        const menu = entries[index]?.menu;
+        if (menu?.localName === "ui-dropdown") {
+          event.preventDefault();
+          menu.show();
+        } else if (menu?.localName === "ui-context-menu") {
+          event.preventDefault();
+          const rect = this._active.getBoundingClientRect();
+          menu.openAt(rect.left, rect.bottom, this._active);
+        } else if (event.key !== "ArrowDown") this._active?.click();
+      } else if (event.key === "Escape") {
+        const menu = entries.find((entry) => entry.menu.open)?.menu;
+        if (menu) {
+          event.preventDefault();
+          menu.hide?.();
+          this._active?.focus();
+        }
+      }
+    }
+  };
+  var UINavigationMenu = class extends HTMLElement {
+    static observedAttributes = ["label", "orientation", "items"];
+    connectedCallback() {
+      if (!this.nav) {
+        this.nav = h("nav", { class: "ui-navigation-menu", "aria-label": this.getAttribute("label") || "Primary navigation" });
+        this.list = h("ul", { class: "ui-navigation-menu__list", role: "list" });
+        this.nav.append(this.list);
+        this.replaceChildren(this.nav);
+      }
+      this._scope ||= createLifecycleScope();
+      this._scope.listen(this.nav, "keydown", (event) => this.onKey(event));
+      this.render();
+    }
+    disconnectedCallback() {
+      this._scope?.clear();
+      this._scope = null;
+    }
+    attributeChangedCallback(name) {
+      if (!this.nav) return;
+      this.nav.setAttribute("aria-label", this.getAttribute("label") || "Primary navigation");
+      this.nav.dataset.orientation = this.getAttribute("orientation") === "vertical" ? "vertical" : "horizontal";
+      if (name === "items") {
+        this._items = null;
+        this.render();
+      }
+    }
+    get items() {
+      if (Array.isArray(this._items)) return [...this._items];
+      try {
+        const parsed = JSON.parse(this.getAttribute("items") || "[]");
+        return Array.isArray(parsed) ? parsed : [];
+      } catch {
+        return [];
+      }
+    }
+    set items(value) {
+      this._items = Array.isArray(value) ? [...value] : [];
+      this.render();
+    }
+    renderItems(items, parent = this.list, visited = /* @__PURE__ */ new WeakSet()) {
+      const fragment = document.createDocumentFragment();
+      for (const item of items) {
+        if (!item || typeof item !== "object" || visited.has(item) || !String(item.label || "").trim()) continue;
+        visited.add(item);
+        const label = String(item.label).trim();
+        const children = Array.isArray(item.children) ? item.children : [];
+        const li = h("li", { class: "ui-navigation-menu__item" });
+        let control;
+        if (children.length) {
+          const id = uid("ui-nav-group");
+          control = h("button", { type: "button", class: "ui-navigation-menu__trigger", "aria-expanded": "false", "aria-controls": id }, label);
+          const sub = h("ul", { class: "ui-navigation-menu__sublist", id, role: "list", hidden: true });
+          this.renderItems(children, sub, visited);
+          control.addEventListener("click", () => {
+            const open = control.getAttribute("aria-expanded") !== "true";
+            control.setAttribute("aria-expanded", String(open));
+            sub.hidden = !open;
+          });
+          li.append(control, sub);
+        } else {
+          const href = safeHref2(item.href);
+          control = href ? h("a", { class: "ui-navigation-menu__link", href, ...item.current ? { "aria-current": "page" } : {} }, label) : h("span", { class: "ui-navigation-menu__label" }, label);
+          li.append(control);
+        }
+        if (item.disabled) {
+          control.setAttribute("aria-disabled", "true");
+          if (control.localName === "a") control.removeAttribute("href");
+          if (control.localName === "button") control.disabled = true;
+        }
+        if (item.icon) control.prepend(h("ui-icon", { name: String(item.icon), size: "15" }));
+        fragment.append(li);
+      }
+      parent.replaceChildren(fragment);
+    }
+    render() {
+      if (!this.list) return;
+      this.nav.setAttribute("aria-label", this.getAttribute("label") || "Primary navigation");
+      this.nav.dataset.orientation = this.getAttribute("orientation") === "vertical" ? "vertical" : "horizontal";
+      this.renderItems(this.items);
+    }
+    onKey(event) {
+      const target = event.target.closest?.("a,button");
+      if (!target) return;
+      const inSubmenu = !!target.closest(".ui-navigation-menu__sublist");
+      const vertical = this.getAttribute("orientation") === "vertical";
+      const forward = vertical || inSubmenu ? "ArrowDown" : "ArrowRight";
+      const backward = vertical || inSubmenu ? "ArrowUp" : "ArrowLeft";
+      const openKey = vertical || inSubmenu ? "ArrowRight" : "ArrowDown";
+      const items = [...this.nav.querySelectorAll("a[href],button:not([disabled])")].filter((item) => !item.closest("[hidden]") && item.getAttribute("aria-disabled") !== "true");
+      const current = items.indexOf(target);
+      if (current < 0) return;
+      const focus = (index) => {
+        if (!items.length) return;
+        event.preventDefault();
+        items[(index + items.length) % items.length]?.focus({ preventScroll: true });
+      };
+      if (event.key === "Escape" || event.key === "ArrowLeft" && inSubmenu) {
+        const sublist = target.closest(".ui-navigation-menu__sublist");
+        const trigger = sublist?.previousElementSibling;
+        if (trigger) {
+          event.preventDefault();
+          trigger.setAttribute("aria-expanded", "false");
+          sublist.hidden = true;
+          trigger.focus({ preventScroll: true });
+        }
+      } else if (event.key === forward) focus(current + 1);
+      else if (event.key === backward) focus(current - 1);
+      else if (event.key === "Home") focus(0);
+      else if (event.key === "End") focus(items.length - 1);
+      else if (event.key === openKey) {
+        const button = target.closest("button[aria-controls]");
+        if (!button || button.disabled) return;
+        event.preventDefault();
+        const sublist = button.nextElementSibling;
+        if (button.getAttribute("aria-expanded") !== "true") button.click();
+        sublist?.querySelector("a[href],button:not([disabled])")?.focus({ preventScroll: true });
+      }
+    }
+  };
+  var UIShortcut = class extends HTMLElement {
+    static observedAttributes = ["shortcut", "label"];
+    connectedCallback() {
+      this.render();
+    }
+    attributeChangedCallback() {
+      this.render();
+    }
+    get shortcut() {
+      return this.getAttribute("shortcut") || "";
+    }
+    set shortcut(value) {
+      this.setAttribute("shortcut", String(value ?? ""));
+    }
+    render() {
+      const parts = formatShortcutParts(this.shortcut);
+      this.setAttribute("aria-label", this.getAttribute("label") || parts.join(" ") || "Keyboard shortcut");
+      this.setAttribute("role", "img");
+      this.replaceChildren(...parts.map((part) => h("kbd", { class: "ui-shortcut__key" }, part)));
+      this.hidden = !parts.length;
+    }
+  };
+  define("ui-toolbar", UIToolbar);
+  define("ui-context-menu", UIContextMenu);
+  define("ui-menubar", UIMenubar);
+  define("ui-navigation-menu", UINavigationMenu);
+  define("ui-shortcut", UIShortcut);
+
+  // src/js/components/data-widgets.js
+  var NS = "http://www.w3.org/2000/svg";
+  var svgNode = (tag, attrs = {}) => {
+    const node = document.createElementNS(NS, tag);
+    for (const [key, value] of Object.entries(attrs)) if (value != null) node.setAttribute(key, String(value));
+    return node;
+  };
+  var clamp2 = (value, min, max) => Math.min(max, Math.max(min, value));
+  var safeLocale = (locale, options) => {
+    try {
+      return new Intl.DateTimeFormat(locale || void 0, options);
+    } catch {
+      return new Intl.DateTimeFormat(void 0, options);
+    }
+  };
+  var UIChart = class extends HTMLElement {
+    static observedAttributes = ["type", "label", "height", "locale"];
+    connectedCallback() {
+      this._data ||= [];
+      this._series ||= [{ key: "value", label: "Value" }];
+      this.render();
+    }
+    attributeChangedCallback() {
+      if (this.isConnected) this.render();
+    }
+    get data() {
+      return this._data.map((item) => ({ ...item }));
+    }
+    set data(value) {
+      this._data = Array.isArray(value) ? value.filter((item) => item != null).map((item, index) => {
+        if (typeof item === "number") return { label: String(index + 1), value: item };
+        return { ...item, label: String(item.label ?? item.x ?? index + 1) };
+      }) : [];
+      this.render();
+    }
+    get series() {
+      return this._series.map((item) => ({ ...item }));
+    }
+    set series(value) {
+      const next = Array.isArray(value) ? value.filter((item) => item && item.key != null).map((item) => ({ key: String(item.key), label: String(item.label || item.key) })).filter((item, index, all) => all.findIndex((candidate) => candidate.key === item.key) === index) : [];
+      this._series = next.length ? next : [{ key: "value", label: "Value" }];
+      this.render();
+    }
+    get type() {
+      return ["line", "bar", "area"].includes(this.getAttribute("type")) ? this.getAttribute("type") : "line";
+    }
+    set type(value) {
+      this.setAttribute("type", value);
+    }
+    render() {
+      if (!this.isConnected) return;
+      const width = 640, height = clamp2(Number(this.getAttribute("height")) || 240, 140, 520);
+      const pad2 = { top: 16, right: 16, bottom: 36, left: 44 };
+      const plotW = width - pad2.left - pad2.right, plotH = height - pad2.top - pad2.bottom;
+      const data = this._data || [], series = this._series || [{ key: "value", label: "Value" }];
+      let min = Infinity, max = -Infinity;
+      for (const row of data) for (const item of series) {
+        const raw = row[item.key];
+        const value = raw == null || raw === "" ? NaN : Number(raw);
+        if (Number.isFinite(value)) {
+          min = Math.min(min, value);
+          max = Math.max(max, value);
+        }
+      }
+      const hasValues = Number.isFinite(min) && Number.isFinite(max);
+      if (!hasValues) {
+        min = 0;
+        max = 1;
+      }
+      if (this.type === "bar") {
+        min = Math.min(0, min);
+        max = Math.max(0, max);
+      }
+      if (min === max) {
+        min = Math.min(0, min);
+        max = max || 1;
+      }
+      const span = max - min || 1;
+      const x = (index) => pad2.left + (data.length <= 1 ? plotW / 2 : index / (data.length - 1) * plotW);
+      const y = (value) => pad2.top + (max - value) / span * plotH;
+      const root = h("figure", { class: "ui-chart__figure" });
+      const graphic = svgNode("svg", { class: "ui-chart__svg", viewBox: `0 0 ${width} ${height}`, role: "img", "aria-label": this.getAttribute("label") || "Data chart", focusable: "false" });
+      const grid = svgNode("g", { class: "ui-chart__grid" });
+      const numberFormatter = (() => {
+        try {
+          return new Intl.NumberFormat(this.getAttribute("locale") || void 0, { maximumFractionDigits: 1 });
+        } catch {
+          return new Intl.NumberFormat(void 0, { maximumFractionDigits: 1 });
+        }
+      })();
+      for (let tick = 0; tick <= 4; tick++) {
+        const value = max - span * tick / 4;
+        const py = pad2.top + plotH * tick / 4;
+        grid.append(svgNode("line", { x1: pad2.left, y1: py, x2: width - pad2.right, y2: py }));
+        const text3 = svgNode("text", { x: pad2.left - 9, y: py + 4, "text-anchor": "end" });
+        text3.textContent = numberFormatter.format(value);
+        grid.append(text3);
+      }
+      graphic.append(grid);
+      if (hasValues) {
+        const sampleCount = Math.min(data.length, 240);
+        const sampleIndexes = Array.from({ length: sampleCount }, (_, i) => sampleCount === 1 ? 0 : Math.round(i * (data.length - 1) / (sampleCount - 1)));
+        if (this.type === "bar") {
+          const groupWidth = plotW / Math.max(1, data.length);
+          const barWidth = Math.max(1, Math.min(28, groupWidth * 0.72 / series.length));
+          series.forEach((item, seriesIndex) => {
+            const bars = svgNode("g", { class: "ui-chart__bars", "data-series": seriesIndex % 6 + 1 });
+            sampleIndexes.forEach((dataIndex) => {
+              const raw = data[dataIndex][item.key];
+              const value = raw == null || raw === "" ? NaN : Number(raw);
+              if (!Number.isFinite(value)) return;
+              const zeroY = y(0), valueY = y(value);
+              const offset = (seriesIndex - (series.length - 1) / 2) * barWidth;
+              bars.append(svgNode("rect", { x: x(dataIndex) - barWidth / 2 + offset, y: Math.min(zeroY, valueY), width: Math.max(1, barWidth - 1), height: Math.max(1, Math.abs(zeroY - valueY)), rx: 2 }));
+            });
+            graphic.append(bars);
+          });
+        } else {
+          series.forEach((item, seriesIndex) => {
+            const points = sampleIndexes.map((index) => ({ index, raw: data[index][item.key] })).map((point) => ({ index: point.index, value: point.raw == null || point.raw === "" ? NaN : Number(point.raw) })).filter((point) => Number.isFinite(point.value));
+            if (!points.length) return;
+            const d = points.map((point, index) => (index ? "L" : "M") + x(point.index).toFixed(2) + " " + y(point.value).toFixed(2)).join(" ");
+            const group = svgNode("g", { class: "ui-chart__series", "data-series": seriesIndex % 6 + 1 });
+            if (this.type === "area" && seriesIndex === 0) {
+              const first = points[0], last = points[points.length - 1];
+              group.append(svgNode("path", { class: "ui-chart__area", d: d + ` L ${x(last.index)} ${y(min)} L ${x(first.index)} ${y(min)} Z` }));
+            }
+            group.append(svgNode("path", { class: "ui-chart__line", d }));
+            if (sampleIndexes.length <= 36) {
+              for (const point of points) group.append(svgNode("circle", { class: "ui-chart__point", cx: x(point.index), cy: y(point.value), r: 2.5 }));
+            }
+            graphic.append(group);
+          });
+        }
+        const ticks = Math.min(5, data.length);
+        for (let tick = 0; tick < ticks; tick++) {
+          const index = Math.round(tick * (data.length - 1) / Math.max(1, ticks - 1));
+          const label = svgNode("text", { class: "ui-chart__x-label", x: x(index), y: height - 10, "text-anchor": tick === 0 ? "start" : tick === ticks - 1 ? "end" : "middle" });
+          label.textContent = data[index].label.slice(0, 18);
+          graphic.append(label);
+        }
+      } else {
+        const empty = svgNode("text", { class: "ui-chart__empty", x: width / 2, y: height / 2, "text-anchor": "middle" });
+        empty.textContent = "No chart data";
+        graphic.append(empty);
+      }
+      root.append(graphic);
+      const table = h("table", { class: "ui-chart__data ui-sr-only" });
+      const head = h("tr", {}, h("th", { scope: "col", text: "Category" }), ...series.map((item) => h("th", { scope: "col", text: item.label })));
+      table.append(h("thead", {}, head));
+      table.append(h("tbody", {}, ...data.map((row) => h("tr", {}, h("th", { scope: "row", text: row.label }), ...series.map((item) => h("td", { text: row[item.key] != null && row[item.key] !== "" && Number.isFinite(Number(row[item.key])) ? String(row[item.key]) : "Not available" }))))));
+      root.append(table);
+      this.setAttribute("role", "group");
+      this.setAttribute("aria-label", this.getAttribute("label") || "Data chart");
+      this.dataset.type = this.type;
+      this.replaceChildren(root);
+    }
+  };
+  define("ui-chart", UIChart);
+  var localDate = (year, month, day) => {
+    const date = /* @__PURE__ */ new Date(0);
+    date.setHours(0, 0, 0, 0);
+    date.setFullYear(year, month, day);
+    return date;
+  };
+  var parseISO = (value) => {
+    const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(value || ""));
+    if (!match) return null;
+    const date = localDate(Number(match[1]), Number(match[2]) - 1, Number(match[3]));
+    return date.getFullYear() === Number(match[1]) && date.getMonth() === Number(match[2]) - 1 && date.getDate() === Number(match[3]) ? date : null;
+  };
+  var isValidDate = (value) => {
+    if (!value || typeof value.getTime !== "function") return false;
+    try {
+      return Number.isFinite(value.getTime()) && typeof value.getFullYear === "function" && typeof value.getMonth === "function" && typeof value.getDate === "function";
+    } catch {
+      return false;
+    }
+  };
+  var iso = (date) => String(date.getFullYear()).padStart(4, "0") + "-" + String(date.getMonth() + 1).padStart(2, "0") + "-" + String(date.getDate()).padStart(2, "0");
+  var monthShift = (date, amount) => {
+    const year = date.getFullYear(), month = date.getMonth() + amount;
+    return localDate(year, month, Math.min(date.getDate(), localDate(year, month + 1, 0).getDate()));
+  };
+  var UICalendar = class extends HTMLElement {
+    static observedAttributes = ["value", "min", "max", "week-start", "locale", "label", "show-outside-days"];
+    connectedCallback() {
+      this._scope ||= createLifecycleScope();
+      this._scope.listen(this, "keydown", (event) => this.onKey(event));
+      this._viewDate = parseISO(this.getAttribute("value")) || this._viewDate || /* @__PURE__ */ new Date();
+      this._viewDate = new Date(this._viewDate.getFullYear(), this._viewDate.getMonth(), 1);
+      this.render();
+    }
+    disconnectedCallback() {
+      this._scope?.clear();
+      this._scope = null;
+    }
+    attributeChangedCallback(name, oldValue, value) {
+      if (!this.isConnected || oldValue === value) return;
+      if (!this._viewDate) return;
+      if (name === "value" && parseISO(value)) this._viewDate = monthShift(parseISO(value), 0);
+      this.render();
+    }
+    get value() {
+      return this.getAttribute("value") || "";
+    }
+    set value(value) {
+      if (value == null || value === "") this.removeAttribute("value");
+      else if (parseISO(value)) this.setAttribute("value", String(value));
+    }
+    get viewDate() {
+      return this._viewDate ? new Date(this._viewDate) : /* @__PURE__ */ new Date();
+    }
+    set viewDate(value) {
+      const date = isValidDate(value) ? value : parseISO(value);
+      if (!date || !Number.isFinite(date.getTime())) return;
+      this._viewDate = new Date(date.getFullYear(), date.getMonth(), 1);
+      this.render();
+    }
+    get min() {
+      return this.getAttribute("min") || "";
+    }
+    get max() {
+      return this.getAttribute("max") || "";
+    }
+    get weekStart() {
+      return clamp2(Math.floor(Number(this.getAttribute("week-start")) || 0), 0, 6);
+    }
+    get locale() {
+      return this.getAttribute("locale") || void 0;
+    }
+    isDisabled(date) {
+      if (!isValidDate(date)) return true;
+      const key = iso(date);
+      const min = parseISO(this.min), max = parseISO(this.max);
+      return !!(min && key < iso(min) || max && key > iso(max) || (this.disabledDates || []).includes(key));
+    }
+    changeMonth(amount) {
+      const months = Number(amount);
+      if (!Number.isInteger(months) || !Number.isFinite(months)) return false;
+      this._viewDate = monthShift(this._viewDate, months);
+      this.render();
+      emit(this, "ui-month-change", { value: iso(this._viewDate) });
+      return true;
+    }
+    select(date) {
+      if (this.isDisabled(date)) return false;
+      const selected = localDate(date.getFullYear(), date.getMonth(), date.getDate());
+      const value = iso(selected);
+      this._viewDate = monthShift(selected, 0);
+      this.value = value;
+      emit(this, "ui-input", { value, date: new Date(selected) });
+      emit(this, "ui-change", { value, date: new Date(selected) });
+      return true;
+    }
+    render() {
+      if (!this.isConnected) return;
+      const locale = this.locale;
+      const month = this._viewDate;
+      const monthLabel = safeLocale(locale, { month: "long", year: "numeric" }).format(month);
+      const weekdayFormatter = safeLocale(locale, { weekday: "short" });
+      const fullDateFormatter = safeLocale(locale, { dateStyle: "full" });
+      const weekdays = Array.from({ length: 7 }, (_, i) => {
+        const day = new Date(2024, 0, 7 + (i + this.weekStart) % 7);
+        return { short: weekdayFormatter.format(day), long: safeLocale(locale, { weekday: "long" }).format(day) };
+      });
+      const first = new Date(month.getFullYear(), month.getMonth(), 1);
+      const start = new Date(month.getFullYear(), month.getMonth(), 1 - (first.getDay() - this.weekStart + 7) % 7);
+      const selected = parseISO(this.value);
+      const today = /* @__PURE__ */ new Date();
+      const todayKey = iso(today);
+      const root = h("div", { class: "ui-calendar" });
+      const header = h(
+        "div",
+        { class: "ui-calendar__header" },
+        h("button", { type: "button", class: "ui-calendar__nav", "aria-label": "Previous month", "data-month-shift": "-1" }, h("ui-icon", { name: "chevron-left" })),
+        h("h3", { class: "ui-calendar__month", "aria-live": "polite", text: monthLabel }),
+        h("button", { type: "button", class: "ui-calendar__nav", "aria-label": "Next month", "data-month-shift": "1" }, h("ui-icon", { name: "chevron-right" }))
+      );
+      header.querySelectorAll("[data-month-shift]").forEach((button) => button.addEventListener("click", () => this.changeMonth(Number(button.dataset.monthShift))));
+      const grid = h("div", { class: "ui-calendar__grid", role: "grid", "aria-label": monthLabel });
+      const head = h("div", { class: "ui-calendar__week", role: "row" }, ...weekdays.map((day) => h("span", { role: "columnheader", "aria-label": day.long, text: day.short })));
+      grid.append(head);
+      const cells = [];
+      for (let index = 0; index < 42; index++) {
+        const date = new Date(start.getFullYear(), start.getMonth(), start.getDate() + index);
+        const key = iso(date);
+        const outside = date.getMonth() !== month.getMonth();
+        const disabled = this.isDisabled(date) || outside && !this.hasAttribute("show-outside-days");
+        const current = selected && key === iso(selected);
+        const day = h("button", {
+          type: "button",
+          class: "ui-calendar__day",
+          "data-date": key,
+          "aria-label": fullDateFormatter.format(date),
+          "aria-current": key === todayKey ? "date" : null,
+          disabled,
+          tabindex: !disabled && (current || !selected && key === todayKey) ? "0" : "-1"
+        }, String(date.getDate()));
+        if (outside) day.classList.add("is-outside");
+        if (key === todayKey) day.classList.add("is-today");
+        if (current) day.classList.add("is-selected");
+        day.addEventListener("click", () => {
+          if (this.select(date)) this._grid?.querySelector('[data-date="' + key + '"]')?.focus({ preventScroll: true });
+        });
+        cells.push(h("div", { role: "gridcell", "aria-selected": String(!!current), "aria-disabled": String(!!disabled) }, day));
+      }
+      if (!cells.some((cell) => cell.querySelector(".ui-calendar__day").tabIndex === 0)) {
+        const firstEnabled = cells.map((cell) => cell.querySelector(".ui-calendar__day")).find((button) => !button.disabled);
+        if (firstEnabled) firstEnabled.tabIndex = 0;
+      }
+      for (let week = 0; week < 6; week++) grid.append(h("div", { class: "ui-calendar__week", role: "row" }, ...cells.slice(week * 7, week * 7 + 7)));
+      root.append(header, grid);
+      this.setAttribute("role", "group");
+      this.setAttribute("aria-label", this.getAttribute("label") || "Calendar");
+      this.replaceChildren(root);
+      this._grid = grid;
+    }
+    onKey(event) {
+      const target = event.target.closest?.("[data-date]");
+      if (!target || !this._grid?.contains(target)) return;
+      const date = parseISO(target.dataset.date);
+      if (!date) return;
+      let next = null;
+      if (event.key === "ArrowRight") next = new Date(date.getFullYear(), date.getMonth(), date.getDate() + 1);
+      else if (event.key === "ArrowLeft") next = new Date(date.getFullYear(), date.getMonth(), date.getDate() - 1);
+      else if (event.key === "ArrowDown") next = new Date(date.getFullYear(), date.getMonth(), date.getDate() + 7);
+      else if (event.key === "ArrowUp") next = new Date(date.getFullYear(), date.getMonth(), date.getDate() - 7);
+      else if (event.key === "Home") next = new Date(date.getFullYear(), date.getMonth(), date.getDate() - (date.getDay() - this.weekStart + 7) % 7);
+      else if (event.key === "End") next = new Date(date.getFullYear(), date.getMonth(), date.getDate() + (6 - (date.getDay() - this.weekStart + 7) % 7));
+      else if (event.key === "PageUp") next = monthShift(date, event.shiftKey ? -12 : -1);
+      else if (event.key === "PageDown") next = monthShift(date, event.shiftKey ? 12 : 1);
+      else if (event.key === "Enter" || event.key === " ") {
+        event.preventDefault();
+        if (this.select(date)) {
+          const selected = this._grid?.querySelector('[data-date="' + iso(date) + '"]');
+          this._grid?.querySelectorAll("[data-date]").forEach((button) => {
+            button.tabIndex = button === selected ? 0 : -1;
+          });
+          selected?.focus({ preventScroll: true });
+        }
+        return;
+      } else return;
+      event.preventDefault();
+      if (next.getMonth() !== this._viewDate.getMonth() || next.getFullYear() !== this._viewDate.getFullYear()) {
+        this._viewDate = monthShift(next, 0);
+        this.render();
+      }
+      const nextButton = [...this._grid.querySelectorAll("[data-date]")].find((button) => button.dataset.date === iso(next));
+      if (nextButton && !nextButton.disabled) {
+        this._grid.querySelectorAll("[data-date]").forEach((button) => {
+          button.tabIndex = button === nextButton ? 0 : -1;
+        });
+        nextButton.focus();
+      } else {
+        const enabled = [...this._grid.querySelectorAll("[data-date]:not(:disabled)")];
+        enabled[0]?.focus();
+      }
+    }
+  };
+  define("ui-calendar", UICalendar);
+  var UIKanban = class extends HTMLElement {
+    static observedAttributes = ["label", "empty-label"];
+    connectedCallback() {
+      this._data ||= [];
+      this.setAttribute("role", "region");
+      this.setAttribute("aria-label", this.getAttribute("label") || "Kanban board");
+      if (!this._wired) {
+        this._wired = true;
+        this.addEventListener("click", (event) => this.onAction(event));
+        this.addEventListener("dragstart", (event) => this.onDragStart(event));
+        this.addEventListener("dragover", (event) => this.onDragOver(event));
+        this.addEventListener("drop", (event) => this.onDrop(event));
+      }
+      this.render();
+    }
+    attributeChangedCallback() {
+      if (this.isConnected) this.render();
+    }
+    get data() {
+      return (this._data || []).map((column) => ({ ...column, items: column.items.map((item) => ({ ...item })) }));
+    }
+    set data(value) {
+      if (!Array.isArray(value)) {
+        this._data = [];
+        this.render();
+        return;
+      }
+      const seen = /* @__PURE__ */ new Set();
+      const columnIds = /* @__PURE__ */ new Set();
+      this._data = value.map((column) => {
+        if (!column || column.id == null || !String(column.id).trim()) throw new TypeError("Every Kanban column requires a non-empty ID.");
+        const id = String(column.id);
+        if (columnIds.has(id)) throw new TypeError("Kanban column IDs must be unique.");
+        columnIds.add(id);
+        const items = Array.isArray(column.items) ? column.items.filter(Boolean).map((item, index) => {
+          const candidate = item.id == null ? id + "-item-" + index : String(item.id);
+          if (!candidate.trim()) throw new TypeError("Every Kanban card requires a non-empty ID.");
+          const itemId = candidate;
+          if (seen.has(itemId)) throw new TypeError("Kanban card IDs must be unique across the board.");
+          seen.add(itemId);
+          return { ...item, id: itemId, title: String(item.title ?? "Untitled") };
+        }) : [];
+        return { ...column, id, title: String(column.title ?? id), items };
+      });
+      this.render();
+    }
+    moveCard(cardId, targetColumnId, targetIndex) {
+      const source = this._data.find((column) => column.items.some((item) => item.id === String(cardId)));
+      const target = this._data.find((column) => column.id === String(targetColumnId));
+      if (!source || !target) return false;
+      const sourceIndex = source.items.findIndex((item) => item.id === String(cardId));
+      const [card] = source.items.splice(sourceIndex, 1);
+      const index = targetIndex == null ? target.items.length : clamp2(Math.floor(Number(targetIndex) || 0), 0, target.items.length);
+      target.items.splice(index, 0, card);
+      this.render();
+      emit(this, "ui-move", { card, from: source.id, to: target.id, index });
+      return true;
+    }
+    onAction(event) {
+      const button = event.target.closest?.("[data-kanban-action]");
+      if (!button) return;
+      const card = button.closest("[data-card-id]");
+      if (!card) return;
+      const itemId = card.dataset.cardId;
+      const column = this._data.find((entry) => entry.items.some((item) => item.id === itemId));
+      if (!column) return;
+      const columnIndex = this._data.indexOf(column);
+      const itemIndex = column.items.findIndex((item) => item.id === itemId);
+      const action = button.dataset.kanbanAction;
+      if (action === "left" && columnIndex > 0) this.moveCard(itemId, this._data[columnIndex - 1].id);
+      else if (action === "right" && columnIndex < this._data.length - 1) this.moveCard(itemId, this._data[columnIndex + 1].id);
+      else if (action === "up" && itemIndex > 0) this.moveCard(itemId, column.id, itemIndex - 1);
+      else if (action === "down" && itemIndex < column.items.length - 1) this.moveCard(itemId, column.id, itemIndex + 1);
+      const movedCard = [...this.querySelectorAll("[data-card-id]")].find((element) => element.dataset.cardId === itemId);
+      const preferredAction = { left: "right", right: "left", up: "down", down: "up" }[action];
+      const controls = [...movedCard?.querySelectorAll("[data-kanban-action]") || []];
+      const focusTarget = controls.find((control) => control.dataset.kanbanAction === preferredAction && !control.disabled) || controls.find((control) => !control.disabled) || movedCard;
+      focusTarget?.focus?.({ preventScroll: true });
+    }
+    onDragStart(event) {
+      const card = event.target.closest?.("[data-card-id]");
+      if (!card || !event.dataTransfer) return;
+      event.dataTransfer.setData("text/plain", card.dataset.cardId);
+      event.dataTransfer.effectAllowed = "move";
+    }
+    onDragOver(event) {
+      if (event.target.closest?.(".ui-kanban__list")) {
+        event.preventDefault();
+        if (event.dataTransfer) event.dataTransfer.dropEffect = "move";
+      }
+    }
+    onDrop(event) {
+      const list = event.target.closest?.(".ui-kanban__list");
+      if (!list) return;
+      event.preventDefault();
+      const cardId = event.dataTransfer?.getData("text/plain");
+      if (!cardId) return;
+      const before = event.target.closest?.("[data-card-id]");
+      if (before?.dataset.cardId === cardId) return;
+      const cards = [...list.querySelectorAll(":scope > [data-card-id]")];
+      let index = before ? cards.indexOf(before) : cards.length;
+      const source = this._data.find((column) => column.items.some((item) => item.id === cardId));
+      if (source?.id === list.dataset.columnId) {
+        const sourceIndex = source.items.findIndex((item) => item.id === cardId);
+        if (sourceIndex >= 0 && sourceIndex < index) index--;
+      }
+      this.moveCard(cardId, list.dataset.columnId, index < 0 ? cards.length : index);
+    }
+    render() {
+      if (!this.isConnected) return;
+      const columns = this._data || [];
+      const board = h("div", { class: "ui-kanban__board" });
+      for (const column of columns) {
+        const list = h("div", { class: "ui-kanban__list", role: "list", "aria-label": column.title, "data-column-id": column.id });
+        const heading = h(
+          "header",
+          { class: "ui-kanban__column-head" },
+          h("h3", { text: column.title }),
+          h("span", { class: "ui-kanban__count", text: String(column.items.length) })
+        );
+        for (const item of column.items) {
+          const card = h("article", { class: "ui-kanban__card", role: "listitem", draggable: "true", "data-card-id": item.id });
+          card.append(h("h4", { text: item.title }));
+          if (item.description) card.append(h("p", { text: String(item.description) }));
+          const actions = h("div", { class: "ui-kanban__actions", role: "group", "aria-label": "Move " + item.title });
+          const columnIndex = columns.indexOf(column), itemIndex = column.items.indexOf(item);
+          const controls = [
+            ["up", "Move up", itemIndex === 0],
+            ["down", "Move down", itemIndex === column.items.length - 1],
+            ["left", "Move to previous column", columnIndex === 0],
+            ["right", "Move to next column", columnIndex === columns.length - 1]
+          ];
+          for (const [action, label, disabled] of controls) {
+            actions.append(h("ui-button", { size: "sm", variant: "subtle", icon: { up: "chevron-up", down: "chevron-down", left: "chevron-left", right: "chevron-right" }[action], label, "aria-label": label + ": " + item.title, "data-kanban-action": action, disabled }));
+          }
+          card.append(actions);
+          list.append(card);
+        }
+        board.append(h(
+          "section",
+          { class: "ui-kanban__column", role: "group", "aria-label": column.title },
+          heading,
+          list,
+          !column.items.length ? h("p", { class: "ui-kanban__empty", role: "status", text: this.getAttribute("empty-label") || "No cards" }) : null
+        ));
+      }
+      if (!columns.length) board.append(h("p", { class: "ui-kanban__empty-board", role: "status", text: this.getAttribute("empty-label") || "No columns" }));
+      this.setAttribute("aria-label", this.getAttribute("label") || "Kanban board");
+      this.replaceChildren(board);
+    }
+  };
+  define("ui-kanban", UIKanban);
+
+  // src/js/components/data-visualization.js
+  var numberAttr = (element, name, fallback) => {
+    const value = Number(element.getAttribute(name));
+    return Number.isFinite(value) ? value : fallback;
+  };
+  var clamp3 = (value, min, max) => Math.min(max, Math.max(min, value));
+  var UIProgressRing = class extends HTMLElement {
+    static observedAttributes = ["value", "max", "label", "show-value", "size", "thickness"];
+    connectedCallback() {
+      if (this.track) return;
+      this.track = h("span", { class: "ui-progress-ring__track", "aria-hidden": "true" });
+      this.valueNode = h("span", { class: "ui-progress-ring__value" });
+      this.track.append(this.valueNode);
+      this.caption = h("span", { class: "ui-progress-ring__label" });
+      this.replaceChildren(this.track, this.caption);
+      this.sync();
+    }
+    attributeChangedCallback() {
+      this.sync();
+    }
+    get value() {
+      return numberAttr(this, "value", 0);
+    }
+    set value(value) {
+      this.setAttribute("value", String(value));
+    }
+    get max() {
+      return Math.max(1e-6, numberAttr(this, "max", 100));
+    }
+    set max(value) {
+      this.setAttribute("max", String(value));
+    }
+    sync() {
+      if (!this.track) return;
+      const max = this.max, value = clamp3(this.value, 0, max);
+      const percent = value / max * 100;
+      const label = this.getAttribute("label") || "Progress";
+      const size = clamp3(numberAttr(this, "size", 64), 28, 240);
+      const thickness = clamp3(numberAttr(this, "thickness", 6), 2, size / 3);
+      this.style.setProperty("--ui-progress-size", size + "px");
+      this.style.setProperty("--ui-progress-thickness", thickness + "px");
+      this.track.style.setProperty("--ui-progress-value", percent + "%");
+      this.setAttribute("role", "progressbar");
+      this.setAttribute("aria-label", label);
+      this.setAttribute("aria-valuemin", "0");
+      this.setAttribute("aria-valuemax", String(max));
+      this.setAttribute("aria-valuenow", String(value));
+      this.valueNode.textContent = this.hasAttribute("show-value") ? Math.round(percent) + "%" : "";
+      this.valueNode.hidden = !this.hasAttribute("show-value");
+      this.caption.textContent = label;
+      this.caption.hidden = !this.hasAttribute("label");
+    }
+  };
+  define("ui-progress-ring", UIProgressRing);
+  var UISparkline = class extends HTMLElement {
+    static observedAttributes = ["label", "min", "max", "stroke-width"];
+    connectedCallback() {
+      if (this.svg) return;
+      this.svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+      this.svg.setAttribute("class", "ui-sparkline__svg");
+      this.svg.setAttribute("viewBox", "0 0 100 32");
+      this.svg.setAttribute("preserveAspectRatio", "none");
+      this.svg.setAttribute("aria-hidden", "true");
+      this.line = document.createElementNS("http://www.w3.org/2000/svg", "polyline");
+      this.line.setAttribute("class", "ui-sparkline__line");
+      this.line.setAttribute("fill", "none");
+      this.svg.append(this.line);
+      this.replaceChildren(this.svg);
+      this.sync();
+    }
+    attributeChangedCallback() {
+      this.sync();
+    }
+    get values() {
+      return [...this._values || []];
+    }
+    set values(input) {
+      this._values = Array.isArray(input) ? input.map(Number).filter(Number.isFinite) : [];
+      this.sync();
+    }
+    sync() {
+      if (!this.svg) return;
+      const values = this.values;
+      const minAttr = this.hasAttribute("min") ? numberAttr(this, "min", 0) : values.length ? Math.min(...values) : 0;
+      const maxAttr = this.hasAttribute("max") ? numberAttr(this, "max", 1) : values.length ? Math.max(...values) : 1;
+      const min = Math.min(minAttr, maxAttr);
+      const max = Math.max(maxAttr, min + 1e-6);
+      const points = values.map((value, index) => {
+        const x = values.length < 2 ? 50 : index / (values.length - 1) * 96 + 2;
+        const y = 28 - (clamp3(value, min, max) - min) / (max - min) * 24;
+        return x.toFixed(2) + "," + y.toFixed(2);
+      }).join(" ");
+      this.line.setAttribute("points", points);
+      this.line.setAttribute("stroke-width", String(clamp3(numberAttr(this, "stroke-width", 2), 1, 5)));
+      const label = this.getAttribute("label") || "Trend";
+      this.setAttribute("role", "img");
+      this.setAttribute("aria-label", values.length ? label + ": " + values.join(", ") : label + ": no data");
+    }
+  };
+  define("ui-sparkline", UISparkline);
+  var UIStatCard = class extends HTMLElement {
+    static observedAttributes = ["label", "value", "description", "trend", "trend-label"];
+    connectedCallback() {
+      if (this.content) return;
+      this.content = h("div", { class: "ui-stat-card__content" });
+      this.labelNode = h("span", { class: "ui-stat-card__label" });
+      this.valueNode = h("strong", { class: "ui-stat-card__value" });
+      this.descriptionNode = h("span", { class: "ui-stat-card__description" });
+      this.trendNode = h("span", { class: "ui-stat-card__trend" });
+      this.content.append(this.labelNode, this.valueNode, this.descriptionNode);
+      this.replaceChildren(this.content, this.trendNode);
+      this.sync();
+    }
+    attributeChangedCallback() {
+      this.sync();
+    }
+    get value() {
+      return this.getAttribute("value") || "";
+    }
+    set value(value) {
+      this.setAttribute("value", String(value ?? ""));
+    }
+    sync() {
+      if (!this.content) return;
+      this.labelNode.textContent = this.getAttribute("label") || "";
+      this.valueNode.textContent = this.value;
+      this.descriptionNode.textContent = this.getAttribute("description") || "";
+      this.descriptionNode.hidden = !this.descriptionNode.textContent;
+      const trend = this.getAttribute("trend"), trendLabel = this.getAttribute("trend-label") || "";
+      this.trendNode.textContent = [trendLabel, trend].filter(Boolean).join(" ");
+      this.trendNode.hidden = !this.trendNode.textContent;
+      this.trendNode.dataset.direction = trend === "up" || trend === "down" ? trend : "neutral";
+    }
+  };
+  define("ui-stat-card", UIStatCard);
+
   // src/js/components/advanced-data.js
   var attr = (el, key, fallback = "") => el.getAttribute(key) ?? fallback;
   var hiddenField2 = (name, value = "") => h("input", { type: "hidden", id: uid("ui-data-value"), name: name || "", value: String(value ?? "") });
-  var clamp2 = (value, min, max) => Math.min(max, Math.max(min, Number.isFinite(Number(value)) ? Number(value) : min));
+  var clamp4 = (value, min, max) => Math.min(max, Math.max(min, Number.isFinite(Number(value)) ? Number(value) : min));
+  var normalizePageSize = (value) => {
+    if (value == null || String(value).trim() === "") return 10;
+    const parsed = Number(value);
+    return Number.isFinite(parsed) ? clamp4(parsed, 1, 500) : 10;
+  };
   var isTreeText = (value) => typeof value === "string" && value.trim() !== "" && !/^(null|undefined)$/i.test(value.trim()) || typeof value === "number" && Number.isFinite(value);
-  var normalizeTreeNodes = (nodes, parentPath = "root", ancestors = /* @__PURE__ */ new WeakSet()) => {
-    if (!Array.isArray(nodes)) return [];
+  var normalizeTreeNodes = (nodes, parentPath = "root", ancestors = /* @__PURE__ */ new WeakSet(), usedIds = /* @__PURE__ */ new Set(), depth = 0) => {
+    if (!Array.isArray(nodes) || depth >= 100) return [];
     return nodes.flatMap((source, index) => {
       if (!source || typeof source !== "object" || Array.isArray(source) || ancestors.has(source)) return [];
       ancestors.add(source);
       const path = parentPath + "-" + (index + 1);
       const suppliedId = isTreeText(source.id) ? String(source.id).trim() : "";
-      const id = suppliedId && suppliedId.toLowerCase() !== "null" && suppliedId.toLowerCase() !== "undefined" ? suppliedId : "tree-" + path;
+      const baseId = suppliedId && suppliedId.toLowerCase() !== "null" && suppliedId.toLowerCase() !== "undefined" ? suppliedId : "tree-" + path;
+      let id = baseId;
+      let suffix = 2;
+      while (usedIds.has(id)) id = baseId + "-" + suffix++;
+      usedIds.add(id);
       const labelValue = [source.label, source.name, source.title, source.value].find(isTreeText);
       const label = labelValue === void 0 ? id : String(labelValue).trim();
-      const children = normalizeTreeNodes(source.children, path, ancestors);
+      const children = normalizeTreeNodes(source.children, path, ancestors, usedIds, depth + 1);
       ancestors.delete(source);
       const { children: ignoredChildren, ...fields } = source;
       return [{ ...fields, id, label, children }];
     });
   };
   var UIDataTable = class extends HTMLElement {
-    static observedAttributes = ["page-size", "page", "sortable", "filterable", "selectable", "empty-label"];
+    static observedAttributes = ["page-size", "page", "sortable", "filterable", "selectable", "empty-label", "row-key"];
     connectedCallback() {
       if (this.table) return;
       this._data = this._data || [];
       this._columns = this._columns || [];
+      this.validateRowKeys(this._data);
       this._page = Math.max(1, Number(attr(this, "page", "1")) || 1);
-      this._pageSize = Math.max(1, Number(attr(this, "page-size", "10")) || 10);
+      this._pageSize = normalizePageSize(this.getAttribute("page-size"));
       this._filter = "";
       this._sort = null;
       this._visible = /* @__PURE__ */ new Set();
@@ -5258,7 +7591,11 @@ var Omorphia = (() => {
     }
     attributeChangedCallback(name) {
       if (!this.table) return;
-      if (name === "page-size") this._pageSize = Math.max(1, Number(attr(this, "page-size", "10")) || 10);
+      if (name === "row-key") {
+        this.validateRowKeys(this._data);
+        this._selected.clear();
+      }
+      if (name === "page-size") this._pageSize = normalizePageSize(this.getAttribute("page-size"));
       if (name === "page") this._page = Math.max(1, Number(attr(this, "page", "1")) || 1);
       this.syncControls();
       this.render();
@@ -5266,17 +7603,49 @@ var Omorphia = (() => {
     get data() {
       return this._data || [];
     }
+    get rowKey() {
+      return attr(this, "row-key", "").trim();
+    }
+    validateRowKeys(rows, keyName = this.rowKey) {
+      if (!keyName) return true;
+      const keys = /* @__PURE__ */ new Set();
+      for (const row of rows) {
+        const key = row?.[keyName];
+        if (key == null || String(key).trim() === "") throw new TypeError('Every row needs a non-empty value for row-key="' + keyName + '".');
+        const identity = "key:" + String(key);
+        if (keys.has(identity)) throw new TypeError("Data table row keys must be unique.");
+        keys.add(identity);
+      }
+      return true;
+    }
+    _rowIdentity(row, index) {
+      const value = this.rowKey ? row?.[this.rowKey] : null;
+      return value == null || value === "" ? "index:" + index : "key:" + String(value);
+    }
     set data(value) {
-      this._data = Array.isArray(value) ? value.slice() : [];
+      const next = Array.isArray(value) ? value.slice() : [];
+      this.validateRowKeys(next);
+      this._selected = this._selected || /* @__PURE__ */ new Set();
+      this._data = next;
       this._page = 1;
-      this._selected.clear();
+      if (this.rowKey) {
+        const valid = new Set(this._data.map((row, index) => this._rowIdentity(row, index)));
+        this._selected = new Set([...this._selected].filter((key) => valid.has(key)));
+      } else this._selected.clear();
       this.render();
     }
     get columns() {
       return this._columns || [];
     }
     set columns(value) {
-      this._columns = Array.isArray(value) ? value.map((column) => ({ ...column, key: String(column.key) })) : [];
+      const next = Array.isArray(value) ? value.map((column) => ({ ...column, key: String(column?.key ?? "").trim() })) : [];
+      const keys = /* @__PURE__ */ new Set();
+      for (const column of next) {
+        if (!column.key || keys.has(column.key)) throw new TypeError("Data table columns need unique, non-empty keys.");
+        keys.add(column.key);
+      }
+      this._columns = next;
+      if (this._sort && !keys.has(this._sort.key)) this._sort = null;
       this._visible = new Set(this._columns.map((column) => column.key));
       this.render();
     }
@@ -5287,7 +7656,7 @@ var Omorphia = (() => {
       return this._pageSize || 10;
     }
     get selectedRows() {
-      return [...this._selected].map((index) => this.data[index]).filter((row) => row !== void 0);
+      return this.data.filter((row, index) => this._selected.has(this._rowIdentity(row, index)));
     }
     get filteredRows() {
       const query = this._filter.trim().toLowerCase();
@@ -5297,12 +7666,30 @@ var Omorphia = (() => {
       });
       if (this._sort) {
         const column = this.columns.find((item) => item.key === this._sort.key);
+        const direction = this._sort.direction === "desc" ? -1 : 1;
+        const valueFor = (row) => column?.sortValue ? column.sortValue(row) : row?.[this._sort.key];
+        const compare = (left, right) => {
+          if (left === right) return 0;
+          if (left == null) return 1;
+          if (right == null) return -1;
+          if (left instanceof Date || right instanceof Date) {
+            const a = left instanceof Date ? left.getTime() : new Date(left).getTime();
+            const b = right instanceof Date ? right.getTime() : new Date(right).getTime();
+            if (Number.isFinite(a) && Number.isFinite(b)) return a - b;
+          }
+          if (typeof left === "number" && typeof right === "number") return left - right;
+          if (typeof left === "boolean" && typeof right === "boolean") return Number(left) - Number(right);
+          return String(left).localeCompare(String(right), void 0, { numeric: true, sensitivity: "base" });
+        };
         rows.sort((a, b) => {
-          const left = a.row?.[this._sort.key], right = b.row?.[this._sort.key];
-          const result = typeof left === "number" && typeof right === "number" ? left - right : String(left ?? "").localeCompare(String(right ?? ""), void 0, { numeric: true, sensitivity: "base" });
-          return this._sort.direction === "desc" ? -result : result;
+          const left = valueFor(a.row), right = valueFor(b.row);
+          if (left == null || right == null) {
+            if (left == null && right == null) return a.index - b.index;
+            return left == null ? 1 : -1;
+          }
+          const result = compare(left, right);
+          return result ? result * direction : a.index - b.index;
         });
-        if (column?.sortValue) rows.sort((a, b) => (column.sortValue(a.row) - column.sortValue(b.row)) * (this._sort.direction === "desc" ? -1 : 1));
       }
       return rows;
     }
@@ -5314,16 +7701,23 @@ var Omorphia = (() => {
     go(page) {
       const previousPage = this._page;
       const pages = Math.max(1, Math.ceil(this.filteredRows.length / this.pageSize));
-      this._page = clamp2(Math.floor(Number(page) || 1), 1, pages);
+      this._page = clamp4(Math.floor(Number(page) || 1), 1, pages);
       this.setAttribute("page", String(this._page));
       this.render();
       emit(this, "ui-page", { page: this._page, pageSize: this.pageSize, previousPage });
     }
     setColumnVisible(key, visible) {
       const name = String(key);
+      if (!this.columns.some((column) => column.key === name)) return false;
+      if (!visible && this._visible.has(name) && this._visible.size <= 1) {
+        emit(this, "ui-invalid", { reason: "last-visible-column", key: name });
+        this.render();
+        return false;
+      }
       if (visible) this._visible.add(name);
       else this._visible.delete(name);
       this.render();
+      return true;
     }
     syncControls() {
       if (this.filterInput) this.filterInput.hidden = !bool(this, "filterable");
@@ -5362,7 +7756,7 @@ var Omorphia = (() => {
       this.thead.replaceChildren(h("tr", {}, ...headCells));
       const rows = this.filteredRows;
       const pages = Math.max(1, Math.ceil(rows.length / this.pageSize));
-      this._page = clamp2(this._page, 1, pages);
+      this._page = clamp4(this._page, 1, pages);
       const start = (this._page - 1) * this.pageSize;
       const visibleRows = rows.slice(start, start + this.pageSize);
       this.tbody.replaceChildren();
@@ -5371,14 +7765,15 @@ var Omorphia = (() => {
         this.tbody.append(empty);
       } else visibleRows.forEach(({ row, index }) => {
         const cells = [];
+        const rowIdentity = this._rowIdentity(row, index);
         if (bool(this, "selectable")) {
           const checkbox = h("ui-checkbox", {
             class: "ui-table-row-checkbox",
-            checked: this._selected.has(index),
+            checked: this._selected.has(rowIdentity),
             label: "Select row " + (index + 1)
           });
           checkbox.addEventListener("ui-change", (event) => {
-            event.detail.checked ? this._selected.add(index) : this._selected.delete(index);
+            event.detail.checked ? this._selected.add(rowIdentity) : this._selected.delete(rowIdentity);
             emit(this, "ui-selection-change", { rows: this.selectedRows });
           });
           cells.push(h("td", { class: "ui-table-select-cell" }, checkbox));
@@ -5404,7 +7799,7 @@ var Omorphia = (() => {
   };
   define("ui-data-table", UIDataTable);
   var UITreeView = class extends HTMLElement {
-    static observedAttributes = ["selectable", "multiple", "drag-drop", "label"];
+    static observedAttributes = ["selectable", "multiple", "drag-drop", "label", "max-visible-nodes"];
     connectedCallback() {
       if (this.root) return;
       this._data = this._data || [];
@@ -5450,13 +7845,17 @@ var Omorphia = (() => {
       };
       return walk(this.data);
     }
+    get maxVisibleNodes() {
+      return clamp4(Number(attr(this, "max-visible-nodes", "5000")) || 5e3, 1, 1e5);
+    }
     visibleNodes() {
-      const rows = [];
+      const rows = [], limit = this.maxVisibleNodes;
       const walk = (nodes, parent = null, depth = 1) => {
-        nodes.forEach((node, index) => {
+        for (let index = 0; index < nodes.length && rows.length < limit; index++) {
+          const node = nodes[index];
           rows.push({ node, parent, siblings: nodes, depth, index });
           if ((node.children || []).length && this.expanded.includes(String(node.id))) walk(node.children, node, depth + 1);
-        });
+        }
       };
       walk(this.data);
       return rows;
@@ -5485,7 +7884,7 @@ var Omorphia = (() => {
     move(sourceId, targetId) {
       if (!bool(this, "drag-drop")) return false;
       const source = this.find(sourceId), target = this.find(targetId);
-      if (!source || !target || String(sourceId) === String(targetId)) return false;
+      if (!source || !target || source.node.disabled || target.node.disabled || String(sourceId) === String(targetId)) return false;
       const descendant = (node, id) => (node.children || []).some((child) => String(child.id) === String(id) || descendant(child, id));
       if (descendant(source.node, targetId)) return false;
       const at = source.siblings.indexOf(source.node);
@@ -5498,18 +7897,29 @@ var Omorphia = (() => {
       emit(this, "ui-move", { source: source.node, target: target.node });
       return true;
     }
-    renderNode(node, depth) {
+    renderNode(node, depth, budget = { count: 0, limit: this.maxVisibleNodes, truncated: false }) {
+      if (budget.count >= budget.limit) {
+        budget.truncated = true;
+        return null;
+      }
+      budget.count++;
       const id = String(node.id);
       const children = Array.isArray(node.children) ? node.children : [];
       const expanded = this.expanded.includes(id);
-      const row = h("div", { class: "ui-tree-row", role: "treeitem", "data-node-id": id, "data-tree-id": id, "aria-level": String(depth), "aria-selected": String(this.value.includes(id)), "aria-expanded": children.length ? String(expanded) : null, "aria-disabled": String(!!node.disabled), tabindex: "-1", draggable: bool(this, "drag-drop") && !node.disabled ? "true" : null });
+      const row = h("div", { class: "ui-tree-row", role: "treeitem", "data-node-id": id, "data-tree-id": id, "aria-level": String(depth), "aria-selected": bool(this, "selectable") ? String(this.value.includes(id)) : null, "aria-expanded": children.length ? String(expanded) : null, "aria-disabled": String(!!node.disabled), tabindex: "-1", draggable: bool(this, "drag-drop") && !node.disabled ? "true" : null });
       row.style.paddingLeft = 4 + (depth - 1) * 18 + "px";
+      row.addEventListener("focus", () => {
+        this._activeId = id;
+        this.root?.querySelectorAll('[role="treeitem"]').forEach((item) => {
+          item.tabIndex = item === row ? 0 : -1;
+        });
+      });
       if (children.length) {
-        const toggle = h("button", { type: "button", class: "ui-tree-toggle", "aria-label": (expanded ? "Collapse " : "Expand ") + node.label }, h("ui-icon", { name: expanded ? "chevron-down" : "chevron-right", size: "13" }));
+        const toggle = h("button", { type: "button", class: "ui-tree-toggle", tabindex: "-1", "aria-label": (expanded ? "Collapse " : "Expand ") + node.label }, h("ui-icon", { name: expanded ? "chevron-down" : "chevron-right", size: "13" }));
         toggle.addEventListener("click", () => this.toggle(id));
         row.append(toggle);
       } else row.append(h("span", { class: "ui-tree-indent" }));
-      const select = h("button", { type: "button", class: "ui-tree-select", disabled: !!node.disabled });
+      const select = h("button", { type: "button", class: "ui-tree-select", tabindex: "-1", disabled: !!node.disabled });
       if (node.icon) select.append(h("ui-icon", { name: node.icon, size: "15" }));
       select.append(h("span", { text: node.label }));
       if (node.count != null && !(typeof node.count === "string" && /^(?:null|undefined)$/i.test(node.count.trim()))) {
@@ -5538,63 +7948,170 @@ var Omorphia = (() => {
         });
       }
       const wrap = h("div", { class: "ui-tree-node" }, row);
-      if (children.length && expanded) wrap.append(h("div", { class: "ui-tree-children", role: "group" }, ...children.map((child) => this.renderNode(child, depth + 1))));
+      if (children.length && expanded) {
+        const rendered = [];
+        for (const child of children) {
+          if (budget.count >= budget.limit) {
+            budget.truncated = true;
+            break;
+          }
+          const element = this.renderNode(child, depth + 1, budget);
+          if (element) rendered.push(element);
+        }
+        if (budget.truncated) rendered.push(h("div", {
+          class: "ui-tree-limit",
+          role: "treeitem",
+          "aria-level": String(depth + 1),
+          "aria-disabled": "true",
+          tabindex: "-1",
+          text: "Visible item limit reached. Collapse branches to reduce the expanded tree."
+        }));
+        wrap.append(h("div", { class: "ui-tree-children", role: "group" }, ...rendered));
+      }
       return wrap;
     }
     onKey(event, id) {
-      const rows = this.visibleNodes(), current = rows.findIndex((item) => String(item.node.id) === id);
-      const row = (index) => [...this.root.querySelectorAll("[data-node-id]")].find((item) => item.dataset.nodeId === String(rows[index]?.node.id || ""));
+      const rows = this.visibleNodes();
+      const current = rows.findIndex((item2) => String(item2.node.id) === id);
+      const focusId = (targetId) => {
+        const target = [...this.root.querySelectorAll("[data-node-id]")].find((item2) => item2.dataset.nodeId === String(targetId));
+        if (!target) return false;
+        this._activeId = String(targetId);
+        this.root.querySelectorAll('[role="treeitem"]').forEach((item2) => {
+          item2.tabIndex = item2 === target ? 0 : -1;
+        });
+        target.focus();
+        return true;
+      };
+      const item = this.find(id);
+      const children = item?.node.children || [];
       if (event.key === "ArrowDown" || event.key === "ArrowUp") {
         event.preventDefault();
-        row(clamp2(current + (event.key === "ArrowDown" ? 1 : -1), 0, rows.length - 1))?.focus();
+        const next = clamp4(current + (event.key === "ArrowDown" ? 1 : -1), 0, rows.length - 1);
+        focusId(rows[next]?.node.id);
       } else if (event.key === "Home" || event.key === "End") {
         event.preventDefault();
-        row(event.key === "Home" ? 0 : rows.length - 1)?.focus();
-      } else if (event.key === "ArrowRight") {
-        if ((this.find(id)?.node.children || []).length && !this.expanded.includes(id)) {
-          event.preventDefault();
+        focusId(rows[event.key === "Home" ? 0 : rows.length - 1]?.node.id);
+      } else if (event.key === "ArrowRight" && children.length) {
+        event.preventDefault();
+        if (!this.expanded.includes(id)) {
           this.toggle(id);
-          row(current)?.focus();
+          focusId(id);
+        } else {
+          focusId(children[0].id);
         }
       } else if (event.key === "ArrowLeft") {
-        const item = this.find(id);
-        if (this.expanded.includes(id)) {
+        if (children.length && this.expanded.includes(id)) {
           event.preventDefault();
           this.toggle(id);
+          focusId(id);
         } else if (item?.parent) {
           event.preventDefault();
-          [...this.root.querySelectorAll("[data-node-id]")].find((node) => node.dataset.nodeId === String(item.parent.id))?.focus();
+          focusId(item.parent.id);
         }
-      } else if (event.key === "Enter" || event.key === " ") {
+      } else if (event.key === " ") {
+        if (bool(this, "selectable")) {
+          event.preventDefault();
+          this.select(id);
+          focusId(id);
+        }
+      } else if (event.key === "Enter") {
         event.preventDefault();
-        this.select(id);
+        if (children.length && !bool(this, "selectable")) this.toggle(id);
+        else emit(this, "ui-activate", { id, node: item?.node || null });
+        focusId(id);
       }
     }
     render() {
       if (!this.root) return;
       this.root.setAttribute("aria-label", attr(this, "label", "Tree"));
-      this.root.replaceChildren(...this.data.map((node) => this.renderNode(node, 1)));
-      const first = this.root.querySelector('[role="treeitem"]');
-      if (first && !this.root.querySelector('[role="treeitem"][tabindex="0"]')) first.tabIndex = 0;
+      if (bool(this, "selectable") && bool(this, "multiple")) this.root.setAttribute("aria-multiselectable", "true");
+      else this.root.removeAttribute("aria-multiselectable");
+      const budget = { count: 0, limit: this.maxVisibleNodes, truncated: false };
+      const rendered = [];
+      for (const node of this.data) {
+        if (budget.count >= budget.limit) {
+          budget.truncated = true;
+          break;
+        }
+        const element = this.renderNode(node, 1, budget);
+        if (element) rendered.push(element);
+      }
+      if (budget.truncated && !rendered.some((element) => element.querySelector?.(".ui-tree-limit"))) {
+        rendered.push(h("div", {
+          class: "ui-tree-limit",
+          role: "treeitem",
+          "aria-level": "1",
+          "aria-disabled": "true",
+          tabindex: "-1",
+          text: "Visible item limit reached. Collapse branches to reduce the expanded tree."
+        }));
+      }
+      this.root.replaceChildren(...rendered);
+      const rows = [...this.root.querySelectorAll('[role="treeitem"]')];
+      const active = rows.find((item) => item.dataset.nodeId === this._activeId) || rows[0];
+      rows.forEach((item) => {
+        item.tabIndex = item === active ? 0 : -1;
+      });
+      if (active) this._activeId = active.dataset.nodeId;
     }
-    focus(options2) {
-      this.root?.querySelector('[role="treeitem"]')?.focus(options2);
+    focus(options) {
+      const selected = new Set(this.value);
+      let selectedEntry = null;
+      const findSelected = (nodes) => {
+        for (const node of nodes) {
+          if (selected.has(String(node.id))) return { node, parent: null };
+          const child = findSelected(node.children || []);
+          if (child) return { node: child.node, parent: child.parent || node };
+        }
+        return null;
+      };
+      selectedEntry = findSelected(this.data);
+      if (selectedEntry) {
+        const ancestors = [];
+        let parent = selectedEntry.parent;
+        let depth = 0;
+        while (parent && depth++ < 100) {
+          const id = String(parent.id);
+          ancestors.push(id);
+          parent = this.find(id)?.parent || null;
+        }
+        const expanded = new Set(this.expanded);
+        const before = expanded.size;
+        ancestors.forEach((id) => expanded.add(id));
+        if (expanded.size !== before) this.expanded = [...expanded];
+      }
+      const rows = [...this.root?.querySelectorAll("[data-node-id]") || []];
+      const target = rows.find((item) => selected.has(item.dataset.nodeId)) || rows.find((item) => item.dataset.nodeId === this._activeId) || this.root?.querySelector('[role="treeitem"]');
+      if (target) {
+        this._activeId = target.dataset.nodeId;
+        rows.forEach((item) => {
+          item.tabIndex = item === target ? 0 : -1;
+        });
+        target.focus(options);
+      }
     }
   };
   define("ui-tree-view", UITreeView);
   var UISplitPanel = class extends HTMLElement {
-    static observedAttributes = ["direction", "sizes", "min-size", "max-size", "storage-key", "disabled"];
+    static observedAttributes = ["direction", "sizes", "min-size", "max-size", "storage-key", "disabled", "collapse-at"];
     connectedCallback() {
-      if (this.start) return;
+      if (this.start) {
+        this.observeCollapse();
+        this.sync();
+        return;
+      }
+      this._resizeCleanup = null;
+      this._collapsed = false;
       const sizes = attr(this, "sizes", "50,50").split(",").map(Number);
-      this._ratio = clamp2(sizes[0] || 50, this.minSize, this.maxSize);
+      this._ratio = clamp4(sizes[0] || 50, this.minSize, this.maxSize);
       const key = attr(this, "storage-key");
       if (key) {
         try {
           const stored = localStorage.getItem("omorphia:split:" + key);
           if (stored !== null && stored.trim() !== "") {
             const saved = Number(stored);
-            if (Number.isFinite(saved)) this._ratio = clamp2(saved, this.minSize, this.maxSize);
+            if (Number.isFinite(saved)) this._ratio = clamp4(saved, this.minSize, this.maxSize);
           }
         } catch {
         }
@@ -5606,64 +8123,139 @@ var Omorphia = (() => {
       this.replaceChildren(this.start, this.separator, this.end);
       this.separator.addEventListener("pointerdown", (event) => this.startResize(event));
       this.separator.addEventListener("keydown", (event) => this.onKey(event));
+      this.observeCollapse();
       this.sync();
     }
-    attributeChangedCallback() {
-      if (this.start) this.sync();
+    attributeChangedCallback(name) {
+      if (!this.start) return;
+      if (name === "collapse-at") this.observeCollapse();
+      this.sync();
     }
     get vertical() {
       return attr(this, "direction", "horizontal") === "vertical";
     }
+    get layoutVertical() {
+      return this.vertical || !!this._collapsed;
+    }
+    observeCollapse() {
+      this._collapseObserver?.disconnect();
+      this._collapseObserver = null;
+      if (this._onCollapseResize) {
+        this.ownerDocument.defaultView?.removeEventListener("resize", this._onCollapseResize);
+        this._onCollapseResize = null;
+      }
+      const view = this.ownerDocument.defaultView;
+      const threshold = Number(attr(this, "collapse-at", "0"));
+      if (!Number.isFinite(threshold) || threshold <= 0) {
+        this._updateCollapsedLayout(false);
+        return;
+      }
+      if (view?.ResizeObserver) {
+        this._collapseObserver = new view.ResizeObserver((entries) => {
+          const width = entries[0]?.contentRect?.width ?? this.getBoundingClientRect().width;
+          if (width > 0) this._updateCollapsedLayout(width <= threshold);
+        });
+        this._collapseObserver.observe(this);
+      } else if (view) {
+        this._onCollapseResize = () => {
+          const width2 = this.getBoundingClientRect().width;
+          if (width2 > 0) this._updateCollapsedLayout(width2 <= threshold);
+        };
+        view.addEventListener("resize", this._onCollapseResize);
+        const width = this.getBoundingClientRect().width;
+        if (width > 0) this._updateCollapsedLayout(width <= threshold);
+      }
+    }
+    _updateCollapsedLayout(collapsed) {
+      const next = Boolean(collapsed);
+      if (next === Boolean(this._collapsed)) return;
+      this._resizeCleanup?.("cancel");
+      this._collapsed = next;
+      this.sync();
+    }
     get minSize() {
-      return clamp2(Number(attr(this, "min-size", "15")), 1, 49);
+      return clamp4(Number(attr(this, "min-size", "15")), 1, 49);
     }
     get maxSize() {
-      return clamp2(Number(attr(this, "max-size", "85")), this.minSize + 1, 99);
+      return clamp4(Number(attr(this, "max-size", "85")), this.minSize + 1, 99);
     }
     get ratio() {
       return this._ratio ?? 50;
     }
     set ratio(value) {
-      this._ratio = clamp2(Number(value), this.minSize, this.maxSize);
+      this._ratio = clamp4(Number(value), this.minSize, this.maxSize);
       this.sync();
     }
     sync() {
       if (!this.start) return;
       this.style.display = "flex";
-      this.style.flexDirection = this.vertical ? "column" : "row";
+      this.style.flexDirection = this.layoutVertical ? "column" : "row";
       this.start.style.flex = "0 0 " + this.ratio + "%";
       this.end.style.flex = "1 1 0";
       this.separator.tabIndex = bool(this, "disabled") ? -1 : 0;
       this.separator.setAttribute("aria-valuenow", String(this.ratio));
-      this.separator.setAttribute("aria-orientation", this.vertical ? "horizontal" : "vertical");
-      this.dataset.direction = this.vertical ? "vertical" : "horizontal";
+      this.separator.setAttribute("aria-orientation", this.layoutVertical ? "horizontal" : "vertical");
+      this.dataset.direction = this.layoutVertical ? "vertical" : "horizontal";
+      this.toggleAttribute("data-collapsed", !!this._collapsed);
     }
     startResize(event) {
-      if (bool(this, "disabled") || event.button !== 0) return;
+      if (bool(this, "disabled") || event.button !== 0 || this._resizeCleanup) return;
       event.preventDefault();
+      const doc = this.ownerDocument;
       const rect = this.getBoundingClientRect();
-      const update = (e) => {
-        const size = this.vertical ? rect.height : rect.width;
-        const pos = this.vertical ? e.clientY - rect.top : e.clientX - rect.left;
+      const startRatio = this.ratio;
+      const pointerId = Number.isFinite(event.pointerId) ? event.pointerId : null;
+      const matchesPointer = (next) => pointerId === null || next.pointerId === pointerId;
+      const update = (next) => {
+        const size = this.layoutVertical ? rect.height : rect.width;
+        const pos = this.layoutVertical ? next.clientY - rect.top : next.clientX - rect.left;
         if (size > 0) this.ratio = pos / size * 100;
       };
-      update(event);
-      const move = (e) => update(e);
-      const end = () => {
-        document.removeEventListener("pointermove", move);
-        document.removeEventListener("pointerup", end);
-        document.removeEventListener("pointercancel", end);
-        this.persist();
-        emit(this, "ui-change", { ratio: this.ratio });
+      const cleanup = (result = "cancel", finalEvent = null) => {
+        if (!this._resizeCleanup) return;
+        doc.removeEventListener("pointermove", move);
+        doc.removeEventListener("pointerup", finish);
+        doc.removeEventListener("pointercancel", cancel);
+        this._resizeCleanup = null;
+        if (result === "commit") {
+          if (finalEvent) update(finalEvent);
+          this.persist();
+          emit(this, "ui-change", { ratio: this.ratio });
+        } else {
+          this._ratio = startRatio;
+          this.sync();
+        }
       };
-      document.addEventListener("pointermove", move);
-      document.addEventListener("pointerup", end, { once: true });
-      document.addEventListener("pointercancel", end, { once: true });
+      const move = (next) => {
+        if (!matchesPointer(next)) return;
+        next.preventDefault?.();
+        update(next);
+      };
+      const finish = (next) => {
+        if (matchesPointer(next)) cleanup("commit", next);
+      };
+      const cancel = (next) => {
+        if (matchesPointer(next)) cleanup("cancel");
+      };
+      this._resizeCleanup = cleanup;
+      update(event);
+      doc.addEventListener("pointermove", move);
+      doc.addEventListener("pointerup", finish);
+      doc.addEventListener("pointercancel", cancel);
+    }
+    disconnectedCallback() {
+      this._resizeCleanup?.("cancel");
+      this._collapseObserver?.disconnect();
+      this._collapseObserver = null;
+      if (this._onCollapseResize) {
+        this.ownerDocument.defaultView?.removeEventListener("resize", this._onCollapseResize);
+        this._onCollapseResize = null;
+      }
     }
     onKey(event) {
       if (bool(this, "disabled")) return;
-      const decrement = this.vertical ? "ArrowUp" : "ArrowLeft";
-      const increment = this.vertical ? "ArrowDown" : "ArrowRight";
+      const decrement = this.layoutVertical ? "ArrowUp" : "ArrowLeft";
+      const increment = this.layoutVertical ? "ArrowDown" : "ArrowRight";
       let value = this.ratio;
       if (event.key === decrement) value -= event.shiftKey ? 10 : 2;
       else if (event.key === increment) value += event.shiftKey ? 10 : 2;
@@ -5818,19 +8410,38 @@ var Omorphia = (() => {
   var UIRating = class extends HTMLElement {
     static observedAttributes = ["value", "max", "step", "allow-half", "show-value", "disabled", "readonly", "label", "name"];
     connectedCallback() {
-      if (this.group) return;
-      this._value = clamp2(Number(attr(this, "value", "0")) || 0, 0, this.max);
+      if (this.group) {
+        this.attachFormReset();
+        this.sync();
+        return;
+      }
+      this._value = clamp4(Number(attr(this, "value", "0")) || 0, 0, this.max);
+      this._defaultValue = this._value;
       this.group = h("div", { class: "ui-rating-stars", role: "radiogroup", "aria-label": attr(this, "label", "Rating") });
       this.group.addEventListener("keydown", (event) => this.onKey(event));
       this.numeric = h("span", { class: "ui-rating-value", "aria-live": "polite" });
       this.hiddenValue = hiddenField2(attr(this, "name"), this._value);
       this.replaceChildren(this.group, this.numeric, this.hiddenValue);
       this.sync();
+      this.attachFormReset();
+    }
+    attachFormReset() {
+      this._formResetCleanup?.();
+      this._formResetCleanup = bindFormReset(this, () => {
+        this._value = this._defaultValue;
+        this.setAttribute("value", String(this._defaultValue));
+        this.sync();
+        emit(this, "ui-reset", { value: this.value });
+      });
+    }
+    disconnectedCallback() {
+      this._formResetCleanup?.();
+      this._formResetCleanup = null;
     }
     attributeChangedCallback(name) {
       if (!this.group) return;
-      if (name === "value") this._value = clamp2(Number(this.getAttribute("value")) || 0, 0, this.max);
-      else if (name === "max") this._value = clamp2(this._value || 0, 0, this.max);
+      if (name === "value") this._value = clamp4(Number(this.getAttribute("value")) || 0, 0, this.max);
+      else if (name === "max") this._value = clamp4(this._value || 0, 0, this.max);
       this.sync();
     }
     get max() {
@@ -5851,7 +8462,7 @@ var Omorphia = (() => {
     setValue(value, notify = true) {
       const allowHalf = bool(this, "allow-half");
       const step = allowHalf ? Math.min(0.5, Math.max(0.1, Number(attr(this, "step", ".5")) || 0.5)) : Math.max(0.1, Number(attr(this, "step", "1")) || 1);
-      this._value = Number(clamp2(Math.round(Number(value) / step) * step, 0, this.max).toFixed(2));
+      this._value = Number(clamp4(Math.round(Number(value) / step) * step, 0, this.max).toFixed(2));
       this.setAttribute("value", String(this._value));
       this.sync();
       if (notify) {
@@ -5871,18 +8482,18 @@ var Omorphia = (() => {
       else return;
       event.preventDefault();
       this.setValue(next);
-      const index = clamp2(Math.max(0, Math.ceil(this.value) - 1), 0, this.max - 1);
+      const index = clamp4(Math.max(0, Math.ceil(this.value) - 1), 0, this.max - 1);
       this.group.querySelectorAll("button")[index]?.focus();
     }
     sync() {
       if (!this.group) return;
       const activeIndex = this.group.contains(this.ownerDocument.activeElement) ? Number(this.ownerDocument.activeElement.dataset.ratingIndex) : null;
       const allowHalf = bool(this, "allow-half");
-      const selectedIndex = clamp2(Math.max(0, Math.ceil(this.value) - 1), 0, this.max - 1);
+      const selectedIndex = clamp4(Math.max(0, Math.ceil(this.value) - 1), 0, this.max - 1);
       this.group.replaceChildren(...Array.from({ length: this.max }, (_, index) => {
         const star = index + 1;
         const button = h("button", { type: "button", class: "ui-rating-star", "data-rating-index": String(index), role: "radio", "aria-label": star + " of " + this.max, "aria-checked": String(this.value >= star), "aria-pressed": String(this.value >= star), tabindex: index === selectedIndex ? "0" : "-1", disabled: this.disabled || bool(this, "readonly") });
-        const fill = clamp2(this.value - index, 0, 1);
+        const fill = clamp4(this.value - index, 0, 1);
         button.style.setProperty("--ui-rating-fill", String(fill));
         button.append(h("span", { class: "ui-rating-star-glyph", text: "\u2605" }));
         button.addEventListener("click", (event) => {
@@ -5902,7 +8513,7 @@ var Omorphia = (() => {
       this.numeric.textContent = this.value + " / " + this.max;
       this.hiddenValue.name = this.disabled ? "" : attr(this, "name");
       this.hiddenValue.value = String(this.value);
-      if (activeIndex != null && Number.isFinite(activeIndex)) this.group.querySelectorAll("button")[clamp2(activeIndex, 0, this.max - 1)]?.focus({ preventScroll: true });
+      if (activeIndex != null && Number.isFinite(activeIndex)) this.group.querySelectorAll("button")[clamp4(activeIndex, 0, this.max - 1)]?.focus({ preventScroll: true });
     }
   };
   define("ui-rating", UIRating);
@@ -5982,7 +8593,7 @@ var Omorphia = (() => {
     start(index = 0) {
       if (!this.isConnected) return false;
       if (this.open) this.end("restart");
-      this._index = clamp2(Math.floor(Number(index) || 0), 0, Math.max(0, this.steps.length - 1));
+      this._index = clamp4(Math.floor(Number(index) || 0), 0, Math.max(0, this.steps.length - 1));
       if (!this.steps.length) {
         emit(this, "ui-error", { reason: "no-steps" });
         return false;
@@ -5995,8 +8606,25 @@ var Omorphia = (() => {
       this.ownerDocument.addEventListener("keydown", this._onTourKey, true);
       this._view?.addEventListener("resize", this._onTourViewport, { passive: true });
       this._view?.addEventListener("scroll", this._onTourViewport, { passive: true, capture: true });
-      if (!this.renderStep()) {
+      const Observer = this._view?.MutationObserver;
+      if (Observer && this.ownerDocument.documentElement) {
+        this._tourObserver = new Observer(() => {
+          if (this.open && this.target && !this.target.isConnected) this.end("target-removed");
+        });
+        this._tourObserver.observe(this.ownerDocument.documentElement, { childList: true, subtree: true });
+      }
+      let found = false;
+      for (let candidate = this._index; candidate < this.steps.length; candidate++) {
+        this._index = candidate;
+        if (this.renderStep()) {
+          found = true;
+          break;
+        }
+      }
+      if (!found) {
         this.removeTourListeners();
+        this.restoreTarget();
+        this.layer?.remove();
         this._open = false;
         this._restoreFocus = null;
         return false;
@@ -6042,7 +8670,13 @@ var Omorphia = (() => {
         target = step?.selector ? this.ownerDocument.querySelector(step.selector) : null;
       } catch {
       }
-      if (!target) {
+      let targetStyle = null;
+      try {
+        targetStyle = target && this._view?.getComputedStyle?.(target);
+      } catch {
+      }
+      const visuallyHidden = !!targetStyle && (targetStyle.display === "none" || targetStyle.visibility === "hidden" || targetStyle.visibility === "collapse");
+      if (!target || !target.isConnected || target.closest?.('[hidden],[inert],[aria-hidden="true"]') || visuallyHidden) {
         emit(this, "ui-step-missing", { index: this._index, step });
         emit(this, "ui-error", { reason: "target-not-found", step });
         return false;
@@ -6061,7 +8695,14 @@ var Omorphia = (() => {
       this.previousButton.disabled = this._index === 0;
       this.nextButton.textContent = this._index === this.steps.length - 1 ? "Finish" : "Next";
       const reducedMotion = !!this._view?.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
-      target.scrollIntoView?.({ behavior: reducedMotion ? "auto" : "smooth", block: "center", inline: "nearest" });
+      try {
+        target.scrollIntoView?.({ behavior: reducedMotion ? "auto" : "smooth", block: "center", inline: "nearest" });
+      } catch {
+        try {
+          target.scrollIntoView?.();
+        } catch {
+        }
+      }
       this.schedulePosition();
       emit(this, "ui-step", { index: this._index, step, target });
       return true;
@@ -6122,11 +8763,17 @@ var Omorphia = (() => {
         this._view?.cancelAnimationFrame?.(this._positionFrame);
         this._positionFrame = null;
       }
+      this._tourObserver?.disconnect();
+      this._tourObserver = null;
       this._onTourKey = null;
       this._onTourViewport = null;
     }
     positionPanel() {
-      if (!this.target || !this.panel || !this.layer?.isConnected) return;
+      if (!this.panel || !this.layer?.isConnected) return;
+      if (!this.target?.isConnected) {
+        this.end("target-removed");
+        return;
+      }
       const view = this._view || this.ownerDocument.defaultView;
       const root = this.ownerDocument.documentElement;
       const viewportWidth = Math.max(0, root.clientWidth || view?.innerWidth || 0);
@@ -6140,16 +8787,16 @@ var Omorphia = (() => {
       const aboveSpace = rect.top - gap - 16;
       const placeBelow = belowSpace >= panelHeight || belowSpace >= aboveSpace;
       const desiredTop = placeBelow ? rect.bottom + gap : rect.top - panelHeight - gap;
-      const top = clamp2(desiredTop, 16, Math.max(16, viewportHeight - panelHeight - 16));
+      const top = clamp4(desiredTop, 16, Math.max(16, viewportHeight - panelHeight - 16));
       const desiredLeft = rect.left + (rect.width - width) / 2;
-      const left = clamp2(desiredLeft, 16, Math.max(16, viewportWidth - width - 16));
+      const left = clamp4(desiredLeft, 16, Math.max(16, viewportWidth - width - 16));
       this.panel.style.left = left + "px";
       this.panel.style.top = top + "px";
       const padding = 8;
-      const holeLeft = clamp2(rect.left - padding, 0, viewportWidth);
-      const holeTop = clamp2(rect.top - padding, 0, viewportHeight);
-      const holeRight = clamp2(rect.right + padding, 0, viewportWidth);
-      const holeBottom = clamp2(rect.bottom + padding, 0, viewportHeight);
+      const holeLeft = clamp4(rect.left - padding, 0, viewportWidth);
+      const holeTop = clamp4(rect.top - padding, 0, viewportHeight);
+      const holeRight = clamp4(rect.right + padding, 0, viewportWidth);
+      const holeBottom = clamp4(rect.bottom + padding, 0, viewportHeight);
       const holeHeight = Math.max(0, holeBottom - holeTop);
       const setRect = (part, x, y, w, h2) => {
         part.style.left = x + "px";
@@ -6175,19 +8822,25 @@ var Omorphia = (() => {
       this.target = null;
       this._targetState = null;
     }
+    moveTo(index, direction) {
+      for (let candidate = index; candidate >= 0 && candidate < this.steps.length; candidate += direction) {
+        this._index = candidate;
+        if (this.renderStep()) return true;
+      }
+      this.end(direction > 0 ? "complete" : "start");
+      return false;
+    }
     nextStep() {
-      if (!this.open) return;
+      if (!this.open) return false;
       if (this._index >= this.steps.length - 1) {
         this.end("complete");
-        return;
+        return true;
       }
-      this._index++;
-      if (!this.renderStep()) this.end("missing-target");
+      return this.moveTo(this._index + 1, 1);
     }
     previous() {
-      if (!this.open || this._index <= 0) return;
-      this._index--;
-      if (!this.renderStep()) this.end("missing-target");
+      if (!this.open || this._index <= 0) return false;
+      return this.moveTo(this._index - 1, -1);
     }
     end(reason = "programmatic") {
       if (!this.open) return;
@@ -6204,6 +8857,1104 @@ var Omorphia = (() => {
     }
   };
   define("ui-tour", UITour);
+
+  // src/js/components/workflow-components.js
+  var text = (value) => String(value ?? "");
+  var clamp5 = (value, min, max) => Math.min(max, Math.max(min, Number.isFinite(Number(value)) ? Number(value) : min));
+  var isoDate2 = (value) => {
+    const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(text(value));
+    if (!match) return "";
+    const date = /* @__PURE__ */ new Date(0);
+    date.setHours(0, 0, 0, 0);
+    date.setFullYear(Number(match[1]), Number(match[2]) - 1, Number(match[3]));
+    return date.getFullYear() === Number(match[1]) && date.getMonth() === Number(match[2]) - 1 && date.getDate() === Number(match[3]) ? text(value) : "";
+  };
+  var UIDateRangePicker = class extends HTMLElement {
+    static observedAttributes = ["start", "end", "min", "max", "name", "label", "locale", "week-start", "disabled", "required", "placement"];
+    connectedCallback() {
+      if (this.startPicker) {
+        this.attachFormReset();
+        this.sync();
+        return;
+      }
+      this._start = isoDate2(this.getAttribute("start") || this._start);
+      this._end = isoDate2(this.getAttribute("end") || this._end);
+      this._defaultRange = { start: this._start, end: this._end };
+      this.startPicker = h("ui-date-picker", { label: "Start date", placeholder: "Start date" });
+      this.endPicker = h("ui-date-picker", { label: "End date", placeholder: "End date" });
+      this.fields = h("div", { class: "ui-date-range__fields" }, this.startPicker, h("span", { class: "ui-date-range__separator", "aria-hidden": "true" }, "to"), this.endPicker);
+      this.hiddenStart = h("input", { type: "hidden", name: this.fieldName("start") });
+      this.hiddenEnd = h("input", { type: "hidden", name: this.fieldName("end") });
+      this.validityProxy = createValidityProxy(this, this.getAttribute("label") || "Date range");
+      this.replaceChildren(this.fields, this.hiddenStart, this.hiddenEnd, this.validityProxy);
+      this.startPicker.addEventListener("ui-change", () => this.onEndpoint("start"));
+      this.endPicker.addEventListener("ui-change", () => this.onEndpoint("end"));
+      this.sync();
+      this.attachFormReset();
+    }
+    attachFormReset() {
+      this._formResetCleanup?.();
+      this._formResetCleanup = bindFormReset(this, () => this.formResetCallback());
+    }
+    formResetCallback() {
+      this._start = this._defaultRange.start;
+      this._end = this._defaultRange.end;
+      if (this._start) this.setAttribute("start", this._start);
+      else this.removeAttribute("start");
+      if (this._end) this.setAttribute("end", this._end);
+      else this.removeAttribute("end");
+      this.sync();
+      emit(this, "ui-reset", { value: this.value });
+    }
+    disconnectedCallback() {
+      this._formResetCleanup?.();
+      this._formResetCleanup = null;
+    }
+    attributeChangedCallback(name) {
+      if (!this.startPicker) return;
+      if (name === "start") this._start = isoDate2(this.getAttribute("start"));
+      if (name === "end") this._end = isoDate2(this.getAttribute("end"));
+      this.sync();
+    }
+    fieldName(part) {
+      const name = this.getAttribute("name") || "";
+      return name ? name + "[" + part + "]" : "";
+    }
+    get start() {
+      return this._start || "";
+    }
+    set start(value) {
+      this.setRange(value, this.end);
+    }
+    get end() {
+      return this._end || "";
+    }
+    set end(value) {
+      this.setRange(this.start, value);
+    }
+    get value() {
+      return { start: this.start, end: this.end };
+    }
+    set value(value) {
+      this.setRange(value?.start, value?.end);
+    }
+    get disabled() {
+      return this.hasAttribute("disabled");
+    }
+    set disabled(value) {
+      this.toggleAttribute("disabled", !!value);
+    }
+    get required() {
+      return this.hasAttribute("required");
+    }
+    set required(value) {
+      this.toggleAttribute("required", !!value);
+    }
+    setRange(start, end, { notify = false } = {}) {
+      const nextStart = isoDate2(start), nextEnd = isoDate2(end);
+      const minRaw = this.getAttribute("min") || "", maxRaw = this.getAttribute("max") || "";
+      const min = minRaw ? isoDate2(minRaw) : "", max = maxRaw ? isoDate2(maxRaw) : "";
+      const boundsValid = (!minRaw || !!min) && (!maxRaw || !!max) && (!min || !max || min <= max);
+      if (!boundsValid || start && !nextStart || end && !nextEnd || nextStart && nextEnd && nextEnd < nextStart || nextStart && min && nextStart < min || nextEnd && max && nextEnd > max) {
+        emit(this, "ui-invalid", { start: text(start), end: text(end), reason: "invalid-range" });
+        return false;
+      }
+      this._start = nextStart;
+      this._end = nextEnd;
+      if (nextStart) this.setAttribute("start", nextStart);
+      else this.removeAttribute("start");
+      if (nextEnd) this.setAttribute("end", nextEnd);
+      else this.removeAttribute("end");
+      if (this.startPicker) this.sync();
+      if (notify) {
+        emit(this, "ui-input", { value: this.value });
+        emit(this, "ui-change", { value: this.value });
+      }
+      return true;
+    }
+    onEndpoint(which) {
+      const nextStart = which === "start" ? this.startPicker.value : this.start;
+      const nextEnd = which === "end" ? this.endPicker.value : this.end;
+      if (nextStart && nextEnd && nextEnd < nextStart) {
+        emit(this, "ui-invalid", { value: { start: nextStart, end: nextEnd }, reason: "end-before-start" });
+        if (which === "start") this.setRange(nextStart, "", { notify: true });
+        else this.endPicker.value = this._end;
+        this.sync();
+        return;
+      }
+      this.setRange(nextStart, nextEnd, { notify: true });
+    }
+    sync() {
+      const common2 = ["locale", "week-start", "placement"];
+      for (const name of common2) {
+        const value = this.getAttribute(name);
+        for (const picker of [this.startPicker, this.endPicker]) {
+          if (value == null) picker.removeAttribute(name);
+          else picker.setAttribute(name, value);
+        }
+      }
+      for (const picker of [this.startPicker, this.endPicker]) {
+        picker.toggleAttribute("disabled", this.disabled);
+        picker.toggleAttribute("required", this.required);
+      }
+      const min = isoDate2(this.getAttribute("min")), max = isoDate2(this.getAttribute("max"));
+      const setBound = (picker, name, value) => {
+        if (value) picker.setAttribute(name, value);
+        else picker.removeAttribute(name);
+      };
+      setBound(this.startPicker, "min", min);
+      setBound(this.startPicker, "max", this.end || max);
+      setBound(this.endPicker, "min", this.start || min);
+      setBound(this.endPicker, "max", max);
+      this.startPicker.value = this.start;
+      this.endPicker.value = this.end;
+      this.startPicker.setAttribute("label", this.getAttribute("label") || "Start date");
+      this.endPicker.setAttribute("label", "End date");
+      const valid = this.checkValidity();
+      this.hiddenStart.name = this.disabled || !valid ? "" : this.fieldName("start");
+      this.hiddenEnd.name = this.disabled || !valid ? "" : this.fieldName("end");
+      this.hiddenStart.value = this.start;
+      this.hiddenEnd.value = this.end;
+      this.setAttribute("aria-label", this.getAttribute("label") || "Date range");
+      this.setAttribute("aria-invalid", String(!valid));
+      syncValidityProxy(this.validityProxy, { disabled: this.disabled, required: this.required, value: !!(this.start && this.end), valid, message: "Choose a valid date range." });
+    }
+    checkValidity() {
+      if (this.disabled || this.validityProxy?.matches(":disabled")) return true;
+      const minRaw = this.getAttribute("min") || "", maxRaw = this.getAttribute("max") || "";
+      const min = minRaw ? isoDate2(minRaw) : "", max = maxRaw ? isoDate2(maxRaw) : "";
+      if (minRaw && !min || maxRaw && !max || min && max && min > max) return false;
+      const ordered = !this.start || !this.end || this.end >= this.start;
+      const complete = this.required ? !!this.start && !!this.end : !!this.start === !!this.end;
+      const inBounds = (!this.start || !min || this.start >= min) && (!this.end || !max || this.end <= max);
+      return ordered && complete && inBounds;
+    }
+    reportValidity() {
+      const valid = this.checkValidity();
+      if (!valid) {
+        emit(this, "ui-invalid", { value: this.value, reason: "constraint-validation" });
+        if (!this.start) this.startPicker.focus();
+        else if (!this.end) this.endPicker.focus();
+      }
+      return valid;
+    }
+    focus(options) {
+      (this.start ? this.endPicker : this.startPicker)?.focus(options);
+    }
+  };
+  define("ui-date-range-picker", UIDateRangePicker);
+  var UIVirtualList = class extends HTMLElement {
+    static observedAttributes = ["height", "item-height", "overscan", "label", "disabled"];
+    connectedCallback() {
+      if (this.viewport) return;
+      this._items = this._items || [];
+      this._listId = uid("ui-virtual-item");
+      this._activeIndex = -1;
+      this._selectedIndex = -1;
+      this.viewport = h("div", { class: "ui-virtual-list__viewport", role: "listbox", tabindex: "0", "aria-label": this.getAttribute("label") || "List" });
+      this.spacer = h("div", { class: "ui-virtual-list__spacer" });
+      this.layer = h("div", { class: "ui-virtual-list__items" });
+      this.viewport.append(this.spacer, this.layer);
+      this.viewport.addEventListener("scroll", () => this.renderWindow(), { passive: true });
+      this.viewport.addEventListener("keydown", (event) => this.onKey(event));
+      this.viewport.addEventListener("click", (event) => {
+        const row = event.target.closest("[data-index]");
+        if (row && this.layer.contains(row)) this.select(Number(row.dataset.index));
+      });
+      this.replaceChildren(this.viewport);
+      this.syncSize();
+      this.renderWindow();
+    }
+    attributeChangedCallback() {
+      if (this.viewport) {
+        this.syncSize();
+        this.renderWindow();
+      }
+    }
+    get items() {
+      return [...this._items || []];
+    }
+    set items(value) {
+      this._items = Array.isArray(value) ? value.slice() : [];
+      this._activeIndex = this._items.length ? clamp5(this._activeIndex, 0, this._items.length - 1) : -1;
+      this._selectedIndex = this._items.length ? clamp5(this._selectedIndex, -1, this._items.length - 1) : -1;
+      if (this.viewport) {
+        this.viewport.scrollTop = 0;
+        this.renderWindow();
+      }
+    }
+    get itemHeight() {
+      return clamp5(Number(this.getAttribute("item-height") || 40), 20, 240);
+    }
+    set itemHeight(value) {
+      this.setAttribute("item-height", String(value));
+    }
+    get overscan() {
+      return clamp5(Number(this.getAttribute("overscan") || 4), 0, 40);
+    }
+    set overscan(value) {
+      this.setAttribute("overscan", String(value));
+    }
+    get activeIndex() {
+      return this._activeIndex;
+    }
+    get selectedIndex() {
+      return this._selectedIndex;
+    }
+    syncSize() {
+      this.viewport.style.height = Math.max(80, Math.min(1200, Number(this.getAttribute("height")) || 320)) + "px";
+      this.viewport.setAttribute("aria-label", this.getAttribute("label") || "List");
+      this.viewport.setAttribute("aria-disabled", String(this.hasAttribute("disabled")));
+      this.viewport.tabIndex = this.hasAttribute("disabled") ? -1 : 0;
+    }
+    renderRow(item, index) {
+      if (typeof this.renderItem === "function") {
+        const result = this.renderItem(item, index);
+        if (result?.nodeType) return result;
+        return this.ownerDocument.createTextNode(text(result));
+      }
+      if (item && typeof item === "object") return this.ownerDocument.createTextNode(text(item.label ?? item.name ?? item.title ?? ""));
+      return this.ownerDocument.createTextNode(text(item));
+    }
+    renderWindow() {
+      if (!this.viewport || !this.layer) return;
+      const total = this._items.length, height = this.itemHeight;
+      const viewportHeight = this.viewport.clientHeight || Number(this.getAttribute("height")) || 320;
+      const first = Math.max(0, Math.floor(this.viewport.scrollTop / height) - this.overscan);
+      const last = Math.min(total, Math.ceil((this.viewport.scrollTop + viewportHeight) / height) + this.overscan);
+      this.spacer.style.height = total * height + "px";
+      this.layer.replaceChildren();
+      this.layer.style.transform = "translateY(" + first * height + "px)";
+      for (let index = first; index < last; index++) {
+        const row = h("div", {
+          class: "ui-virtual-list__item" + (index === this._selectedIndex ? " is-selected" : ""),
+          id: this._listId + "-" + index,
+          role: "option",
+          tabindex: "-1",
+          "data-index": String(index),
+          "aria-posinset": String(index + 1),
+          "aria-setsize": String(total),
+          "aria-selected": String(index === this._selectedIndex)
+        });
+        row.style.height = height + "px";
+        row.append(this.renderRow(this._items[index], index));
+        this.layer.append(row);
+      }
+      const activeRow = [...this.layer.children].find((row) => Number(row.dataset.index) === this._activeIndex);
+      if (activeRow) this.viewport.setAttribute("aria-activedescendant", activeRow.id);
+      else this.viewport.removeAttribute("aria-activedescendant");
+    }
+    scrollToIndex(index) {
+      if (!Number.isInteger(index) || index < 0 || index >= this._items.length || !this.viewport) return false;
+      this._activeIndex = index;
+      const top = index * this.itemHeight;
+      if (top < this.viewport.scrollTop) this.viewport.scrollTop = top;
+      else if (top + this.itemHeight > this.viewport.scrollTop + (this.viewport.clientHeight || Number(this.getAttribute("height")) || 320)) {
+        this.viewport.scrollTop = top + this.itemHeight - (this.viewport.clientHeight || Number(this.getAttribute("height")) || 320);
+      }
+      this.renderWindow();
+      emit(this, "ui-active", { index, item: this._items[index] });
+      return true;
+    }
+    select(index) {
+      if (this.hasAttribute("disabled") || !this.scrollToIndex(index)) return false;
+      this._selectedIndex = index;
+      this.renderWindow();
+      emit(this, "ui-select", { index, item: this._items[index] });
+      return true;
+    }
+    onKey(event) {
+      if (this.hasAttribute("disabled") || !this._items.length) return;
+      let index = this._activeIndex < 0 ? 0 : this._activeIndex;
+      if (event.key === "ArrowDown") index = Math.min(this.items.length - 1, index + 1);
+      else if (event.key === "ArrowUp") index = Math.max(0, index - 1);
+      else if (event.key === "Home") index = 0;
+      else if (event.key === "End") index = this.items.length - 1;
+      else if (event.key === "Enter" || event.key === " ") {
+        event.preventDefault();
+        this.select(index);
+        return;
+      } else return;
+      event.preventDefault();
+      this.scrollToIndex(index);
+    }
+  };
+  define("ui-virtual-list", UIVirtualList);
+  var UITagInput = class extends HTMLElement {
+    static observedAttributes = ["name", "placeholder", "label", "disabled", "max-tags", "allow-duplicates", "required"];
+    connectedCallback() {
+      if (this.input) {
+        this.attachFormReset();
+        this.sync();
+        return;
+      }
+      this._value = Array.isArray(this._value) ? this._value : [];
+      this._defaultValue = [...this._value];
+      this.labelNode = h("span", { class: "ui-tag-input__label", text: this.getAttribute("label") || "" });
+      this.chips = h("div", { class: "ui-tag-input__chips", role: "list", "aria-label": "Selected tags" });
+      this.input = h("input", { class: "ui-tag-input__control", type: "text", autocomplete: "off", placeholder: this.getAttribute("placeholder") || "Add a tag", "aria-label": this.getAttribute("label") || "Add a tag" });
+      this.field = h("div", { class: "ui-tag-input__field" }, this.chips, this.input);
+      this.values = h("div", { class: "ui-tag-input__values" });
+      this.validityProxy = createValidityProxy(this, this.getAttribute("label") || "Tags");
+      this.input.addEventListener("keydown", (event) => {
+        if (event.key === "Enter" || event.key === ",") {
+          event.preventDefault();
+          this.add(this.input.value);
+        } else if (event.key === "Backspace" && !this.input.value && this._value.length) this.removeTag(this._value.at(-1));
+      });
+      this.input.addEventListener("paste", (event) => {
+        const pasted = event.clipboardData?.getData("text");
+        if (!pasted || !/[\n,;]/.test(pasted)) return;
+        event.preventDefault();
+        pasted.split(/[\n,;]/).forEach((part) => this.add(part));
+      });
+      this.field.addEventListener("click", (event) => {
+        if (event.target === this.field || event.target === this.chips) this.input.focus();
+      });
+      this.replaceChildren(this.labelNode, this.field, this.values, this.validityProxy);
+      this.sync();
+      this.attachFormReset();
+    }
+    attachFormReset() {
+      this._formResetCleanup?.();
+      this._formResetCleanup = bindFormReset(this, () => this.formResetCallback());
+    }
+    formResetCallback() {
+      this._value = [...this._defaultValue];
+      this.sync();
+      emit(this, "ui-reset", { value: this.value });
+    }
+    disconnectedCallback() {
+      this._formResetCleanup?.();
+      this._formResetCleanup = null;
+    }
+    attributeChangedCallback() {
+      if (this.input) this.sync();
+    }
+    get value() {
+      return [...this._value];
+    }
+    set value(value) {
+      this._value = [];
+      for (const item of Array.isArray(value) ? value : []) this.add(item, { notify: false });
+      this.sync();
+    }
+    get maxTags() {
+      const value = Number(this.getAttribute("max-tags"));
+      return Number.isInteger(value) && value > 0 ? value : Infinity;
+    }
+    get disabled() {
+      return this.hasAttribute("disabled");
+    }
+    set disabled(value) {
+      this.toggleAttribute("disabled", !!value);
+    }
+    add(value, { notify = true } = {}) {
+      if (this.disabled) return false;
+      const tag = text(value).trim().replace(/\s+/g, " ");
+      if (!tag || this._value.length >= this.maxTags || !this.hasAttribute("allow-duplicates") && this._value.some((item) => item.toLocaleLowerCase() === tag.toLocaleLowerCase())) return false;
+      this._value.push(tag);
+      this.sync();
+      if (this.input) this.input.value = "";
+      if (notify) this.changed();
+      return true;
+    }
+    removeTag(value) {
+      const index = typeof value === "number" ? value : this._value.findIndex((item) => item === value);
+      if (this.disabled || index < 0 || index >= this._value.length) return false;
+      this._value.splice(index, 1);
+      this.sync();
+      this.changed();
+      this.input?.focus();
+      return true;
+    }
+    clear() {
+      if (this.disabled || !this._value.length) return false;
+      this._value = [];
+      this.sync();
+      this.changed();
+      return true;
+    }
+    checkValidity() {
+      return this.disabled || this.validityProxy?.matches(":disabled") || !this.hasAttribute("required") || this._value.length > 0;
+    }
+    reportValidity() {
+      if (this.checkValidity()) return true;
+      this.input?.focus();
+      this.input?.setAttribute("aria-invalid", "true");
+      emit(this, "ui-invalid", { value: this.value, reason: "value-missing" });
+      return false;
+    }
+    focus(options) {
+      this.input?.focus(options);
+    }
+    changed() {
+      emit(this, "ui-input", { value: this.value });
+      emit(this, "ui-change", { value: this.value });
+    }
+    sync() {
+      if (!this.input) return;
+      this.labelNode.textContent = this.getAttribute("label") || "";
+      this.labelNode.hidden = !this.labelNode.textContent;
+      this.input.disabled = this.disabled || this._value.length >= this.maxTags;
+      this.input.placeholder = this.getAttribute("placeholder") || "Add a tag";
+      this.input.setAttribute("aria-label", this.getAttribute("label") || "Add a tag");
+      this.chips.replaceChildren(...this._value.map((tag, index) => {
+        const chip = h("span", { class: "ui-tag-input__chip", role: "listitem" }, h("span", { text: tag }));
+        const remove = h("button", { type: "button", class: "ui-tag-input__remove", "aria-label": "Remove " + tag, disabled: this.disabled }, "\xD7");
+        remove.addEventListener("click", () => this.removeTag(index));
+        chip.append(remove);
+        return chip;
+      }));
+      this.values.replaceChildren(...this._value.map((tag) => h("input", { type: "hidden", name: this.disabled ? "" : this.getAttribute("name") || "", value: tag })));
+      const valid = this.checkValidity();
+      this.setAttribute("aria-invalid", String(!valid));
+      syncValidityProxy(this.validityProxy, { disabled: this.disabled, required: this.hasAttribute("required"), value: this._value.length > 0, valid, message: "Add at least one tag." });
+    }
+  };
+  define("ui-tag-input", UITagInput);
+  var UIFilterBuilder = class extends HTMLElement {
+    static observedAttributes = ["match-mode", "disabled", "max-rules", "label"];
+    connectedCallback() {
+      if (this.root) return;
+      this._fields = this._fields || [];
+      this._rules = this._rules || [];
+      this.root = h("div", { class: "ui-filter-builder" });
+      this.mode = h("div", { class: "ui-filter-builder__mode" }, h("span", { class: "ui-filter-builder__label", text: "Match" }));
+      this.modeSelect = h(
+        "select",
+        { class: "ui-filter-builder__select", "aria-label": "Match rules" },
+        h("option", { value: "all", text: "All conditions" }),
+        h("option", { value: "any", text: "Any condition" })
+      );
+      this.addButton = h("ui-button", { size: "sm", variant: "secondary", icon: "plus" }, "Add filter");
+      this.mode.append(this.modeSelect, this.addButton);
+      this.rows = h("div", { class: "ui-filter-builder__rows" });
+      this.root.append(this.mode, this.rows);
+      this.replaceChildren(this.root);
+      this.modeSelect.addEventListener("change", () => {
+        this.setAttribute("match-mode", this.modeSelect.value);
+        this.changed();
+      });
+      this.addButton.addEventListener("click", () => this.addRule());
+      this.sync();
+    }
+    attributeChangedCallback() {
+      if (this.root) this.sync();
+    }
+    get fields() {
+      return (this._fields || []).map((field) => ({ ...field, operators: [...field.operators] }));
+    }
+    set fields(value) {
+      const nextFields = Array.isArray(value) ? value.filter((field) => field && field.key != null).map((field) => ({
+        ...field,
+        key: text(field.key),
+        label: text(field.label ?? field.key),
+        operators: Array.isArray(field.operators) && field.operators.length ? [...new Set(field.operators.map(String))] : ["contains", "equals", "not-equals", "starts-with", "is-empty"]
+      })) : [];
+      const keys = /* @__PURE__ */ new Set();
+      if (nextFields.some((field) => keys.has(field.key) || (keys.add(field.key), false))) throw new TypeError("Filter field keys must be unique.");
+      this._fields = nextFields;
+      const validRules = (this._rules || []).filter((rule) => this._fields.some((field) => field.key === rule.field));
+      this._rules = validRules.map((rule) => {
+        const field = this.fieldFor(rule.field);
+        return { ...rule, operator: field.operators.includes(rule.operator) ? rule.operator : field.operators[0] };
+      });
+      this.sync();
+    }
+    get rules() {
+      return (this._rules || []).map((rule) => ({ ...rule }));
+    }
+    set rules(value) {
+      const source = Array.isArray(value) ? value.filter((rule) => rule && typeof rule === "object") : [];
+      this._rules = source.filter((rule) => !Array.isArray(this._fields) || this._fields.some((field) => field.key === String(rule.field))).map((rule) => {
+        const field = this.fieldFor(rule.field);
+        const requestedOperator = String(rule.operator || "");
+        return {
+          field: String(rule.field),
+          operator: field ? field.operators.includes(requestedOperator) ? requestedOperator : field.operators[0] : requestedOperator,
+          value: text(rule.value)
+        };
+      });
+      this.sync();
+    }
+    get matchMode() {
+      return this.getAttribute("match-mode") === "any" ? "any" : "all";
+    }
+    set matchMode(value) {
+      this.setAttribute("match-mode", value === "any" ? "any" : "all");
+    }
+    fieldFor(key) {
+      return (this._fields || []).find((field) => field.key === String(key));
+    }
+    addRule() {
+      if (this.hasAttribute("disabled") || !this._fields.length || this._rules.length >= this.maxRules) return false;
+      const field = this._fields[0];
+      this._rules.push({ field: field.key, operator: field.operators[0], value: "" });
+      this.sync();
+      this.changed();
+      return true;
+    }
+    removeRule(index) {
+      if (this.hasAttribute("disabled") || !Number.isInteger(index) || index < 0 || index >= this._rules.length) return false;
+      this._rules.splice(index, 1);
+      this.sync();
+      this.changed();
+      return true;
+    }
+    updateRule(index, patch) {
+      if (this.hasAttribute("disabled") || !this._rules[index] || !patch || typeof patch !== "object") return false;
+      const next = { ...this._rules[index], ...patch };
+      const field = this.fieldFor(next.field);
+      if (!field) return false;
+      if (!field.operators.includes(next.operator)) next.operator = field.operators[0];
+      next.value = text(next.value);
+      this._rules[index] = next;
+      this.sync();
+      this.changed();
+      return true;
+    }
+    get maxRules() {
+      const n = Number(this.getAttribute("max-rules"));
+      return Number.isInteger(n) && n > 0 ? n : 20;
+    }
+    changed() {
+      emit(this, "ui-change", { rules: this.rules, matchMode: this.matchMode });
+    }
+    sync() {
+      if (!this.root) return;
+      this.modeSelect.value = this.matchMode;
+      this.modeSelect.disabled = this.hasAttribute("disabled");
+      this.addButton.disabled = this.hasAttribute("disabled") || !this._fields.length || this._rules.length >= this.maxRules;
+      this.rows.replaceChildren(...this._rules.map((rule, index) => {
+        const row = h("div", { class: "ui-filter-builder__row" });
+        const field = h(
+          "select",
+          { class: "ui-filter-builder__select", "aria-label": "Field for filter " + (index + 1) },
+          ...this._fields.map((item) => h("option", { value: item.key, text: item.label }))
+        );
+        field.value = rule.field;
+        const operators = this.fieldFor(rule.field)?.operators || ["equals"];
+        const operator = h(
+          "select",
+          { class: "ui-filter-builder__select", "aria-label": "Operator for filter " + (index + 1) },
+          ...operators.map((item) => h("option", { value: item, text: item.replaceAll("-", " ") }))
+        );
+        operator.value = rule.operator;
+        const input = h("input", { class: "ui-filter-builder__value", type: "text", value: rule.value, "aria-label": "Value for filter " + (index + 1) });
+        const remove = h("ui-button", { size: "sm", variant: "subtle", icon: "x", label: "Remove filter " + (index + 1), disabled: this.hasAttribute("disabled") });
+        field.disabled = operator.disabled = input.disabled = this.hasAttribute("disabled");
+        field.addEventListener("change", () => {
+          const selected = this.fieldFor(field.value);
+          this.updateRule(index, { field: field.value, operator: selected.operators[0], value: "" });
+        });
+        operator.addEventListener("change", () => this.updateRule(index, { operator: operator.value }));
+        input.addEventListener("change", () => this.updateRule(index, { value: input.value }));
+        input.addEventListener("keydown", (event) => {
+          if (event.key === "Enter") {
+            event.preventDefault();
+            this.updateRule(index, { value: input.value });
+          }
+        });
+        remove.addEventListener("click", () => this.removeRule(index));
+        row.append(field, operator, input, remove);
+        return row;
+      }));
+    }
+  };
+  define("ui-filter-builder", UIFilterBuilder);
+  var UIJsonViewer = class extends HTMLElement {
+    static observedAttributes = ["label", "collapsed-depth", "max-depth", "max-children", "max-nodes"];
+    connectedCallback() {
+      if (this.root) return;
+      this._value = this._value ?? null;
+      this.root = h("div", { class: "ui-json-viewer", role: "tree", "aria-label": this.getAttribute("label") || "JSON value" });
+      this.replaceChildren(this.root);
+      this.refresh();
+    }
+    attributeChangedCallback() {
+      if (this.root) this.refresh();
+    }
+    get value() {
+      return this._value;
+    }
+    set value(value) {
+      this._value = value;
+      this.refresh();
+    }
+    get collapsedDepth() {
+      return clamp5(Number(this.getAttribute("collapsed-depth") ?? 2), 0, 20);
+    }
+    get maxDepth() {
+      return clamp5(Number(this.getAttribute("max-depth") ?? 12), 1, 30);
+    }
+    get maxNodes() {
+      return clamp5(Number(this.getAttribute("max-nodes") ?? 2500), 100, 2e4);
+    }
+    preview(value) {
+      if (value === null) return "null";
+      if (typeof value === "string") return JSON.stringify(value);
+      if (typeof value === "undefined") return "undefined";
+      if (typeof value === "function") return "[Function]";
+      if (typeof value === "bigint") return value.toString() + "n";
+      if (typeof value === "number" && !Number.isFinite(value)) return String(value);
+      return String(value);
+    }
+    node(value, key, depth, ancestors, budget) {
+      if (budget.count >= budget.max) {
+        budget.truncated = true;
+        return h("div", { class: "ui-json-viewer__truncated", role: "treeitem", text: "Node limit reached" });
+      }
+      budget.count++;
+      const isObject = value !== null && typeof value === "object";
+      const isArray = Array.isArray(value);
+      const maxChildren = clamp5(Number(this.getAttribute("max-children") || 500), 1, 2e3);
+      const totalKeys = isArray ? value.length : 0;
+      const keys = isArray ? Array.from({ length: Math.min(totalKeys, maxChildren) }, (_, index) => String(index)) : [];
+      let hasMoreChildren = isArray && totalKeys > keys.length;
+      if (isObject && !isArray) {
+        for (const childKey in value) {
+          if (!Object.prototype.hasOwnProperty.call(value, childKey)) continue;
+          if (keys.length >= maxChildren) {
+            hasMoreChildren = true;
+            break;
+          }
+          keys.push(childKey);
+        }
+      }
+      const cycle = isObject && ancestors.has(value);
+      const branch = isObject && keys.length > 0 && !cycle;
+      const row = h("div", { class: "ui-json-viewer__node", role: "treeitem", "aria-level": String(depth + 1) });
+      if (!branch) {
+        row.append(h("span", { class: "ui-json-viewer__key", text: key == null ? "" : text(key) }), h("span", { class: "ui-json-viewer__value", text: cycle ? "[Circular]" : this.preview(value) }));
+        return row;
+      }
+      const expanded = this._expandAll === true || this._expandAll !== false && depth < this.collapsedDepth;
+      const toggle = h("button", { type: "button", class: "ui-json-viewer__toggle", "aria-expanded": String(expanded) }, expanded ? "\u25BE" : "\u25B8");
+      const label = h("span", { class: "ui-json-viewer__key", text: (key == null ? "" : text(key) + ": ") + (isArray ? "Array" : "Object") + " (" + keys.length + ")" });
+      const group = h("div", { class: "ui-json-viewer__children", role: "group", hidden: !expanded });
+      if (depth + 1 >= this.maxDepth) {
+        group.append(h("div", { class: "ui-json-viewer__truncated", role: "treeitem", text: "Maximum depth reached" }));
+      } else {
+        ancestors.add(value);
+        for (const childKey of keys) {
+          if (budget.count >= budget.max) {
+            budget.truncated = true;
+            break;
+          }
+          group.append(this.node(value[childKey], childKey, depth + 1, ancestors, budget));
+        }
+        if (hasMoreChildren || isObject && keys.length < (isArray ? value.length : keys.length) || budget.truncated) {
+          group.append(h("div", { class: "ui-json-viewer__truncated", role: "treeitem", text: budget.truncated ? "Node limit reached" : "Additional items not rendered" }));
+        }
+        ancestors.delete(value);
+      }
+      toggle.addEventListener("click", () => {
+        const open = group.hidden;
+        group.hidden = !open;
+        toggle.setAttribute("aria-expanded", String(open));
+        toggle.textContent = open ? "\u25BE" : "\u25B8";
+      });
+      row.append(toggle, label, group);
+      return row;
+    }
+    refresh() {
+      if (!this.root) return;
+      this.root.setAttribute("aria-label", this.getAttribute("label") || "JSON value");
+      const budget = { count: 0, max: this.maxNodes, truncated: false };
+      this.root.replaceChildren(this.node(this.value, null, 0, /* @__PURE__ */ new WeakSet(), budget));
+    }
+    expandAll() {
+      this._expandAll = true;
+      this.refresh();
+    }
+    collapseAll() {
+      this._expandAll = false;
+      this.refresh();
+    }
+  };
+  define("ui-json-viewer", UIJsonViewer);
+  var UICodeBlock = class extends HTMLElement {
+    static observedAttributes = ["language", "title", "line-numbers", "wrap", "label"];
+    connectedCallback() {
+      if (this.pre) return;
+      this._value = this._value ?? this.textContent;
+      this.header = h("div", { class: "ui-code-block__header" });
+      this.titleNode = h("span", { class: "ui-code-block__title", text: this.getAttribute("title") || this.getAttribute("language") || "Code" });
+      this.copyButton = h("ui-copy-button", { size: "sm", variant: "subtle" });
+      this.header.append(this.titleNode, this.copyButton);
+      this.pre = h("pre", { class: "ui-code-block__pre", tabindex: "0", "aria-label": this.getAttribute("label") || "Code sample" });
+      this.code = h("code");
+      this.pre.append(this.code);
+      this.replaceChildren(this.header, this.pre);
+      this.sync();
+    }
+    attributeChangedCallback() {
+      if (this.pre) this.sync();
+    }
+    get value() {
+      return this._value || "";
+    }
+    set value(value) {
+      this._value = text(value);
+      this.sync();
+    }
+    get language() {
+      return this.getAttribute("language") || "";
+    }
+    set language(value) {
+      if (value) this.setAttribute("language", text(value));
+      else this.removeAttribute("language");
+    }
+    get lineNumbers() {
+      return this.hasAttribute("line-numbers");
+    }
+    set lineNumbers(value) {
+      this.toggleAttribute("line-numbers", !!value);
+    }
+    get wrap() {
+      return this.hasAttribute("wrap");
+    }
+    set wrap(value) {
+      this.toggleAttribute("wrap", !!value);
+    }
+    sync() {
+      if (!this.pre) return;
+      this.titleNode.textContent = this.getAttribute("title") || this.language || "Code";
+      this.header.hidden = false;
+      this.copyButton.value = this.value;
+      this.pre.setAttribute("aria-label", this.getAttribute("label") || "Code sample");
+      this.pre.classList.toggle("has-lines", this.lineNumbers);
+      this.pre.classList.toggle("is-wrapped", this.wrap);
+      this.code.textContent = this.value;
+      this.dataset.language = this.language;
+      if (this.lineNumbers) this.code.innerHTML = this.value.split("\n").map((line, index) => '<span class="ui-code-block__line"><span class="ui-code-block__number" aria-hidden="true">' + (index + 1) + '</span><span class="ui-code-block__text">' + this.ownerDocument.createTextNode(line).textContent.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;") + "</span></span>").join("\n");
+    }
+    async copy() {
+      return this.copyButton?.copy() || false;
+    }
+  };
+  define("ui-code-block", UICodeBlock);
+  var UIDiffViewer = class extends HTMLElement {
+    static observedAttributes = ["mode", "label", "max-lines"];
+    connectedCallback() {
+      if (this.root) return;
+      this._before = this._before || "";
+      this._after = this._after || "";
+      this.header = h("div", { class: "ui-diff-viewer__header" });
+      this.summary = h("span", { class: "ui-diff-viewer__summary", "aria-live": "polite" });
+      this.root = h("div", { class: "ui-diff-viewer", role: "region", "aria-label": this.getAttribute("label") || "Text differences" });
+      this.header.append(this.summary);
+      this.replaceChildren(this.header, this.root);
+      this.refresh();
+    }
+    attributeChangedCallback() {
+      if (this.root) this.refresh();
+    }
+    get beforeText() {
+      return this._before;
+    }
+    set beforeText(value) {
+      this._before = text(value);
+      this.refresh();
+    }
+    get afterText() {
+      return this._after;
+    }
+    set afterText(value) {
+      this._after = text(value);
+      this.refresh();
+    }
+    get mode() {
+      return this.getAttribute("mode") === "split" ? "split" : "unified";
+    }
+    set mode(value) {
+      this.setAttribute("mode", value === "split" ? "split" : "unified");
+    }
+    diff(before, after) {
+      const a = before.split("\n"), b = after.split("\n");
+      const limit = clamp5(Number(this.getAttribute("max-lines") || 500), 1, 1e3);
+      if (a.length > limit || b.length > limit || a.join("").length + b.join("").length > 3e5) return null;
+      const width = b.length + 1, cells = (a.length + 1) * width;
+      if (cells > 5e5) return null;
+      const lcs = new Uint16Array(cells);
+      for (let i2 = a.length - 1; i2 >= 0; i2--) for (let j2 = b.length - 1; j2 >= 0; j2--) {
+        lcs[i2 * width + j2] = a[i2] === b[j2] ? lcs[(i2 + 1) * width + j2 + 1] + 1 : Math.max(lcs[(i2 + 1) * width + j2], lcs[i2 * width + j2 + 1]);
+      }
+      const result = [];
+      let i = 0, j = 0;
+      while (i < a.length || j < b.length) {
+        if (i < a.length && j < b.length && a[i] === b[j]) result.push({ type: "context", text: a[i++], old: i, next: ++j });
+        else if (i < a.length && (j >= b.length || lcs[(i + 1) * width + j] >= lcs[i * width + j + 1])) {
+          result.push({ type: "remove", text: a[i], old: i + 1, next: "" });
+          i++;
+        } else {
+          result.push({ type: "add", text: b[j], old: "", next: j + 1 });
+          j++;
+        }
+      }
+      return result;
+    }
+    refresh() {
+      if (!this.root) return;
+      this.root.setAttribute("aria-label", this.getAttribute("label") || "Text differences");
+      const rows = this.diff(this.beforeText, this.afterText);
+      if (!rows) {
+        this.summary.textContent = "Diff limit exceeded";
+        this.root.replaceChildren(h("p", { class: "ui-diff-viewer__message", text: "This comparison exceeds the configured line or size limit." }));
+        emit(this, "ui-error", { reason: "limit-exceeded" });
+        return;
+      }
+      const additions = rows.filter((row) => row.type === "add").length;
+      const removals = rows.filter((row) => row.type === "remove").length;
+      this.summary.textContent = additions + " additions \xB7 " + removals + " removals";
+      this.root.classList.toggle("is-split", this.mode === "split");
+      this.root.replaceChildren(...rows.map((row) => {
+        const line = h("div", { class: "ui-diff-viewer__line is-" + row.type });
+        line.append(
+          h("span", { class: "ui-diff-viewer__number", text: row.old }),
+          h("span", { class: "ui-diff-viewer__number", text: row.next }),
+          h("span", { class: "ui-diff-viewer__sign", text: row.type === "add" ? "+" : row.type === "remove" ? "\u2212" : " " }),
+          h("code", { class: "ui-diff-viewer__text", text: row.text || " " })
+        );
+        return line;
+      }));
+    }
+  };
+  define("ui-diff-viewer", UIDiffViewer);
+  var UIDurationInput = class extends HTMLElement {
+    static observedAttributes = ["value", "name", "label", "placeholder", "min", "max", "step", "disabled", "required"];
+    connectedCallback() {
+      if (this.input) {
+        this.attachFormReset();
+        this.sync();
+        return;
+      }
+      this._value = this.parseSeconds(this.getAttribute("value") || "0");
+      this._defaultValue = this._value;
+      this._draft = null;
+      this.input = h("input", {
+        class: "ui-duration-input__control",
+        type: "text",
+        inputmode: "numeric",
+        autocomplete: "off",
+        spellcheck: "false",
+        placeholder: this.getAttribute("placeholder") || "mm:ss",
+        "aria-label": this.getAttribute("label") || "Duration"
+      });
+      this.hiddenValue = h("input", { type: "hidden", name: this.getAttribute("name") || "" });
+      this.input.addEventListener("input", () => this.onInput());
+      this.input.addEventListener("change", () => this.commit());
+      this.input.addEventListener("keydown", (event) => {
+        if (event.key === "Enter") {
+          event.preventDefault();
+          this.commit();
+        }
+      });
+      this.replaceChildren(this.input, this.hiddenValue);
+      this.sync();
+      this.attachFormReset();
+    }
+    attachFormReset() {
+      this._formResetCleanup?.();
+      this._formResetCleanup = bindFormReset(this, () => this.formResetCallback());
+    }
+    formResetCallback() {
+      this._value = this._defaultValue;
+      this._draft = null;
+      this.setAttribute("value", String(this._defaultValue));
+      this.sync();
+      emit(this, "ui-reset", { value: this.value });
+    }
+    disconnectedCallback() {
+      this._formResetCleanup?.();
+      this._formResetCleanup = null;
+    }
+    attributeChangedCallback(name, oldValue, value) {
+      if (!this.input || oldValue === value) return;
+      if (name === "value") {
+        this._draft = null;
+        const parsed = this.parseSeconds(value);
+        if (parsed != null) this._value = parsed;
+      }
+      this.sync();
+    }
+    parseSeconds(value) {
+      const raw = text(value).trim();
+      if (/^[0-9]{1,9}$/.test(raw)) {
+        const seconds2 = Number(raw);
+        return Number.isSafeInteger(seconds2) ? seconds2 : null;
+      }
+      const parts = raw.split(":");
+      if (parts.length < 2 || parts.length > 3 || parts.some((part) => !/^[0-9]{1,6}$/.test(part))) return null;
+      const numbers = parts.map(Number);
+      if (numbers.slice(1).some((part) => part > 59)) return null;
+      const seconds = parts.length === 3 ? numbers[0] * 3600 + numbers[1] * 60 + numbers[2] : numbers[0] * 60 + numbers[1];
+      return Number.isSafeInteger(seconds) ? seconds : null;
+    }
+    formatSeconds(value) {
+      const seconds = Math.max(0, Math.floor(value));
+      const hours = Math.floor(seconds / 3600), minutes = Math.floor(seconds % 3600 / 60), rest = seconds % 60;
+      return hours ? [hours, String(minutes).padStart(2, "0"), String(rest).padStart(2, "0")].join(":") : [minutes, String(rest).padStart(2, "0")].join(":");
+    }
+    get value() {
+      return this._value ?? null;
+    }
+    set value(value) {
+      const number = Number(value);
+      if (!Number.isSafeInteger(number) || number < 0) throw new RangeError("Duration value must be a non-negative safe integer in seconds.");
+      this._value = this.clampValue(number);
+      this._draft = null;
+      this.setAttribute("value", String(this._value));
+      this.sync();
+    }
+    get disabled() {
+      return this.hasAttribute("disabled");
+    }
+    set disabled(value) {
+      this.toggleAttribute("disabled", !!value);
+    }
+    get required() {
+      return this.hasAttribute("required");
+    }
+    set required(value) {
+      this.toggleAttribute("required", !!value);
+    }
+    clampValue(value) {
+      return clamp5(value, Number(this.getAttribute("min") || 0), Number(this.getAttribute("max") || Number.MAX_SAFE_INTEGER));
+    }
+    onInput() {
+      this._draft = this.input.value;
+      const parsed = this.parseSeconds(this._draft);
+      this.input.setAttribute("aria-invalid", String(parsed == null));
+      this.hiddenValue.name = "";
+      if (parsed == null) emit(this, "ui-invalid", { value: this._draft, reason: "invalid-duration" });
+      else {
+        this._value = this.clampValue(parsed);
+        this.hiddenValue.value = String(this._value);
+        this.hiddenValue.name = this.disabled ? "" : this.getAttribute("name") || "";
+        emit(this, "ui-input", { value: this.value });
+      }
+    }
+    commit() {
+      if (this.disabled) return false;
+      const parsed = this.parseSeconds(this.input.value);
+      if (parsed == null || this.hasAttribute("required") && this.input.value.trim() === "") {
+        this._draft = this.input.value;
+        this.input.setAttribute("aria-invalid", "true");
+        this.hiddenValue.name = "";
+        emit(this, "ui-invalid", { value: this._draft, reason: "invalid-duration" });
+        return false;
+      }
+      this._value = this.clampValue(parsed);
+      this._draft = null;
+      this.setAttribute("value", String(this._value));
+      this.sync();
+      emit(this, "ui-change", { value: this.value });
+      return true;
+    }
+    checkValidity() {
+      if (this.disabled || this.input?.matches(":disabled")) return true;
+      const parsed = this._draft == null ? this._value : this.parseSeconds(this._draft);
+      return parsed != null && (!this.hasAttribute("required") || parsed > 0) && parsed >= Number(this.getAttribute("min") || 0) && parsed <= Number(this.getAttribute("max") || Number.MAX_SAFE_INTEGER);
+    }
+    reportValidity() {
+      const valid = this.checkValidity();
+      if (!valid) {
+        this.input?.setAttribute("aria-invalid", "true");
+        emit(this, "ui-invalid", { value: this._draft ?? this.value, reason: "constraint-validation" });
+        this.input?.focus();
+      }
+      return valid;
+    }
+    focus(options) {
+      this.input?.focus(options);
+    }
+    sync() {
+      if (!this.input) return;
+      this.input.disabled = this.disabled;
+      this.input.value = this._draft ?? this.formatSeconds(this._value || 0);
+      this.input.setAttribute("aria-label", this.getAttribute("label") || "Duration");
+      const valid = this.checkValidity();
+      this.input.required = this.hasAttribute("required");
+      this.input.setCustomValidity(valid ? "" : "Enter a valid duration within the allowed range.");
+      this.hiddenValue.name = this.disabled || !valid ? "" : this.getAttribute("name") || "";
+      this.hiddenValue.value = this.checkValidity() ? String(this._value || 0) : "";
+      this.input.setAttribute("aria-invalid", String(!valid));
+    }
+  };
+  define("ui-duration-input", UIDurationInput);
+  var UIActivityFeed = class extends HTMLElement {
+    static observedAttributes = ["label", "max-items"];
+    connectedCallback() {
+      if (this.list) return;
+      this._items = this._items || [];
+      this.list = h("ol", {
+        class: "ui-activity-feed__list",
+        role: "log",
+        "aria-live": "polite",
+        "aria-relevant": "additions text",
+        "aria-label": this.getAttribute("label") || "Activity"
+      });
+      this.replaceChildren(this.list);
+      this.render();
+    }
+    attributeChangedCallback() {
+      if (this.list) this.render();
+    }
+    get items() {
+      return this._items.map((item) => ({ ...item }));
+    }
+    set items(value) {
+      this._items = Array.isArray(value) ? value.filter((item) => item && typeof item === "object").map((item) => ({ ...item })) : [];
+      this._items = this._items.slice(-this.maxItems);
+      this.render();
+    }
+    get maxItems() {
+      return clamp5(Number(this.getAttribute("max-items") || 100), 1, 1e3);
+    }
+    add(item) {
+      if (!item || typeof item !== "object" || !text(item.title).trim()) return false;
+      const normalized = { ...item, id: text(item.id || uid("activity")), title: text(item.title) };
+      if (this._items.some((entry) => entry.id === normalized.id)) return false;
+      this._items.push(normalized);
+      this._items = this._items.slice(-this.maxItems);
+      this.render();
+      emit(this, "ui-add", { item: { ...normalized } });
+      return true;
+    }
+    removeItem(id) {
+      const index = this._items.findIndex((item) => item.id === String(id));
+      if (index < 0) return false;
+      this._items.splice(index, 1);
+      this.render();
+      return true;
+    }
+    clear() {
+      if (!this._items.length) return false;
+      this._items = [];
+      this.render();
+      return true;
+    }
+    render() {
+      if (!this.list) return;
+      this.list.setAttribute("aria-label", this.getAttribute("label") || "Activity");
+      this.list.replaceChildren(...this._items.map((item) => {
+        const entry = h("li", { class: "ui-activity-feed__item" });
+        const marker = h("span", { class: "ui-activity-feed__marker", "aria-hidden": "true" }, h("ui-icon", { name: item.icon || "bell", size: "15" }));
+        const heading = h("div", { class: "ui-activity-feed__heading" }, h("strong", { text: item.title }));
+        if (item.actor) heading.append(h("span", { class: "ui-activity-feed__actor", text: item.actor }));
+        const time = h("time", { class: "ui-activity-feed__time", text: item.time || "" });
+        if (item.datetime) time.setAttribute("datetime", text(item.datetime));
+        const body = h("div", { class: "ui-activity-feed__body" }, heading, time);
+        if (item.description) body.append(h("p", { class: "ui-activity-feed__description", text: item.description }));
+        if (item.status) entry.dataset.status = text(item.status);
+        entry.append(marker, body);
+        return entry;
+      }));
+    }
+  };
+  define("ui-activity-feed", UIActivityFeed);
 
   // src/js/authentication/security/password-strength.js
   var common = /* @__PURE__ */ new Set(["password", "password1", "12345678", "qwerty123", "letmein", "admin123", "welcome123"]);
@@ -6232,10 +9983,10 @@ var Omorphia = (() => {
     if (globalThis.location && parsed.origin !== location.origin && parsed.protocol !== "https:") throw new TypeError("Cross-origin authentication endpoints must use HTTPS.");
     return parsed.href;
   }
-  async function postJSON(url, body = {}, options2 = {}) {
-    const fetcher = options2.fetch || globalThis.fetch;
+  async function postJSON(url, body = {}, options = {}) {
+    const fetcher = options.fetch || globalThis.fetch;
     if (typeof fetcher !== "function") throw authError("Fetch is unavailable.", "fetch_unavailable");
-    const response = await fetcher(requireEndpoint(url), { method: "POST", credentials: options2.credentials || "same-origin", headers: { Accept: "application/json", "Content-Type": "application/json", ...options2.headers }, body: JSON.stringify(body), signal: options2.signal });
+    const response = await fetcher(requireEndpoint(url), { method: "POST", credentials: options.credentials || "same-origin", headers: { Accept: "application/json", "Content-Type": "application/json", ...options.headers }, body: JSON.stringify(body), signal: options.signal });
     let data = null;
     if (response.headers?.get?.("content-type")?.includes("json")) data = await response.json();
     if (!response.ok) throw authError(data?.message || `Authentication request failed (${response.status}).`, data?.code || "request_failed");
@@ -6250,38 +10001,199 @@ var Omorphia = (() => {
     for (const byte of bytes) binary += String.fromCharCode(byte);
     return btoa(binary).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/g, "");
   }
-  function fromBase64url(value) {
-    const normalized = String(value).replace(/-/g, "+").replace(/_/g, "/");
-    const binary = atob(normalized + "=".repeat((4 - normalized.length % 4) % 4));
-    return Uint8Array.from(binary, (c) => c.charCodeAt(0));
-  }
 
   // src/js/authentication/methods/passkey.js
-  var encode = (v) => v ? base64url(v instanceof Uint8Array ? v : new Uint8Array(v)) : v;
-  function serialize(c) {
-    const r = c.response, common2 = { clientDataJSON: encode(r.clientDataJSON) };
-    const response = r.attestationObject ? { ...common2, attestationObject: encode(r.attestationObject), transports: r.getTransports?.() || [] } : { ...common2, authenticatorData: encode(r.authenticatorData), signature: encode(r.signature), userHandle: encode(r.userHandle) };
-    return { id: c.id, rawId: encode(c.rawId), type: c.type, authenticatorAttachment: c.authenticatorAttachment, response, clientExtensionResults: c.getClientExtensionResults?.() || {} };
+  var BASE64URL = /^[A-Za-z0-9_-]+$/;
+  var ALLOWED_TRANSPORTS = /* @__PURE__ */ new Set(["usb", "nfc", "ble", "internal", "hybrid"]);
+  var VERIFICATION = /* @__PURE__ */ new Set(["required", "preferred", "discouraged"]);
+  var ATTACHMENT = /* @__PURE__ */ new Set(["platform", "cross-platform"]);
+  var COSE_ALGORITHMS = /* @__PURE__ */ new Set([-7, -257, -8, -37, -38, -39]);
+  var ATTESTATION = /* @__PURE__ */ new Set(["none", "indirect", "direct", "enterprise"]);
+  function decodeBase64url(value, label, { min = 1, max = 2048 } = {}) {
+    if (typeof value !== "string" || !value || !BASE64URL.test(value) || value.length % 4 === 1) {
+      throw authError("The passkey server returned an invalid " + label + ".", "invalid_options");
+    }
+    let bytes;
+    try {
+      const normalized = value.replace(/-/g, "+").replace(/_/g, "/");
+      const binary = atob(normalized + "=".repeat((4 - normalized.length % 4) % 4));
+      bytes = Uint8Array.from(binary, (character) => character.charCodeAt(0));
+    } catch {
+      throw authError("The passkey server returned an invalid " + label + ".", "invalid_options");
+    }
+    if (bytes.length < min || bytes.length > max || encodeBase64url(bytes) !== value) {
+      throw authError("The passkey server returned an invalid " + label + ".", "invalid_options");
+    }
+    return bytes;
   }
-  function options(o, create = false) {
-    return { ...o, challenge: fromBase64url(o.challenge), ...create ? { user: { ...o.user, id: fromBase64url(o.user.id) }, excludeCredentials: (o.excludeCredentials || []).map((x) => ({ ...x, id: fromBase64url(x.id) })) } : { allowCredentials: (o.allowCredentials || []).map((x) => ({ ...x, id: fromBase64url(x.id) })) } };
+  function encodeBase64url(value) {
+    if (value == null) return void 0;
+    const bytes = value instanceof Uint8Array ? value : new Uint8Array(value);
+    let binary = "";
+    for (let offset = 0; offset < bytes.length; offset += 32768) {
+      binary += String.fromCharCode(...bytes.subarray(offset, offset + 32768));
+    }
+    return btoa(binary).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/g, "");
+  }
+  function encodeCredentialBytes(value, label, { min = 1, max = 262144 } = {}) {
+    if (!value || !Number.isSafeInteger(value.byteLength) || value.byteLength < min || value.byteLength > max) {
+      throw authError("The browser returned invalid " + label + " data.", "invalid_credential");
+    }
+    const encoded = encodeBase64url(value);
+    if (!encoded) throw authError("The browser returned invalid " + label + " data.", "invalid_credential");
+    return encoded;
+  }
+  function validateTimeout(value) {
+    if (value == null) return;
+    if (!Number.isFinite(value) || value < 1 || value > 6e5) {
+      throw authError("The passkey server returned an invalid timeout.", "invalid_options");
+    }
+  }
+  function validateUserVerification(value) {
+    if (value != null && !VERIFICATION.has(value)) {
+      throw authError("The passkey server returned an invalid user-verification policy.", "invalid_options");
+    }
+  }
+  function validateRpId(rpId) {
+    if (rpId == null) return;
+    if (typeof rpId !== "string" || !rpId.trim() || /[\s/:?#@]/.test(rpId)) {
+      throw authError("The passkey server returned an invalid relying-party ID.", "invalid_options");
+    }
+    const host = globalThis.location?.hostname?.toLowerCase();
+    const normalized = rpId.toLowerCase();
+    if (host && host !== normalized && !host.endsWith("." + normalized)) {
+      throw authError("The relying-party ID does not match this site.", "invalid_options");
+    }
+  }
+  function credentialDescriptors(input, label) {
+    if (input == null) return [];
+    if (!Array.isArray(input) || input.length > 100) {
+      throw authError("The passkey server returned an invalid " + label + ".", "invalid_options");
+    }
+    return input.map((descriptor) => {
+      if (!descriptor || descriptor.type !== "public-key") {
+        throw authError("The passkey server returned an invalid " + label + ".", "invalid_options");
+      }
+      const normalized = { ...descriptor, id: decodeBase64url(descriptor.id, label + " credential ID", { max: 1024 }) };
+      if (descriptor.transports != null) {
+        if (!Array.isArray(descriptor.transports) || descriptor.transports.some((item) => !ALLOWED_TRANSPORTS.has(item))) {
+          throw authError("The passkey server returned invalid credential transports.", "invalid_options");
+        }
+        normalized.transports = [...new Set(descriptor.transports)];
+      }
+      return normalized;
+    });
+  }
+  function normalizeOptions(input, registration = false) {
+    const source = input?.publicKey || input;
+    if (!source || typeof source !== "object" || Array.isArray(source)) {
+      throw authError("The passkey server returned malformed options.", "invalid_options");
+    }
+    const result = { ...source, challenge: decodeBase64url(source.challenge, "challenge", { min: 16, max: 1024 }) };
+    validateTimeout(source.timeout);
+    validateUserVerification(source.userVerification);
+    validateRpId(registration ? source.rp?.id : source.rpId);
+    if (registration) {
+      if (!source.rp || typeof source.rp.name !== "string" || !source.rp.name.trim() || !source.user || typeof source.user.name !== "string" || !source.user.name.trim() || typeof source.user.displayName !== "string" || !source.user.displayName.trim()) {
+        throw authError("The passkey server returned incomplete registration options.", "invalid_options");
+      }
+      result.user = {
+        ...source.user,
+        id: decodeBase64url(source.user.id, "user ID", { max: 64 })
+      };
+      if (!Array.isArray(source.pubKeyCredParams) || !source.pubKeyCredParams.length || source.pubKeyCredParams.length > 32 || source.pubKeyCredParams.some((item) => item?.type !== "public-key" || !Number.isInteger(item.alg) || !COSE_ALGORITHMS.has(item.alg))) {
+        throw authError("The passkey server returned invalid public-key credential algorithms.", "invalid_options");
+      }
+      if (source.attestation != null && !ATTESTATION.has(source.attestation)) {
+        throw authError("The passkey server returned an invalid attestation preference.", "invalid_options");
+      }
+      result.excludeCredentials = credentialDescriptors(source.excludeCredentials, "excluded credentials");
+      if (source.authenticatorSelection != null) {
+        const selection = source.authenticatorSelection;
+        if (!selection || typeof selection !== "object" || Array.isArray(selection) || selection.authenticatorAttachment != null && !ATTACHMENT.has(selection.authenticatorAttachment) || selection.userVerification != null && !VERIFICATION.has(selection.userVerification) || selection.residentKey != null && !["required", "preferred", "discouraged"].includes(selection.residentKey) || selection.requireResidentKey != null && typeof selection.requireResidentKey !== "boolean") {
+          throw authError("The passkey server returned invalid authenticator-selection options.", "invalid_options");
+        }
+      }
+    } else {
+      result.allowCredentials = credentialDescriptors(source.allowCredentials, "allowed credentials");
+    }
+    return result;
+  }
+  function serializeCredential(credential) {
+    if (!credential || credential.type !== "public-key" || !credential.response) {
+      throw authError("The browser returned an invalid passkey credential.", "invalid_credential");
+    }
+    const response = credential.response;
+    const rawId = encodeCredentialBytes(credential.rawId, "credential ID", { max: 1024 });
+    if (typeof credential.id !== "string" || credential.id !== rawId) {
+      throw authError("The browser returned an inconsistent passkey credential ID.", "invalid_credential");
+    }
+    const common2 = {
+      clientDataJSON: encodeCredentialBytes(response.clientDataJSON, "client data", { max: 8192 })
+    };
+    let serialized;
+    if (response.attestationObject) {
+      const transports = typeof response.getTransports === "function" ? response.getTransports() : [];
+      serialized = {
+        ...common2,
+        attestationObject: encodeCredentialBytes(response.attestationObject, "attestation", { max: 262144 }),
+        transports: Array.isArray(transports) ? [...new Set(transports.filter((item) => ALLOWED_TRANSPORTS.has(item)))] : []
+      };
+    } else {
+      serialized = {
+        ...common2,
+        authenticatorData: encodeCredentialBytes(response.authenticatorData, "authenticator", { min: 37, max: 16384 }),
+        signature: encodeCredentialBytes(response.signature, "assertion signature", { max: 8192 }),
+        userHandle: response.userHandle == null ? void 0 : encodeCredentialBytes(response.userHandle, "user handle", { max: 64 })
+      };
+    }
+    return {
+      id: credential.id,
+      rawId,
+      type: credential.type,
+      authenticatorAttachment: credential.authenticatorAttachment || null,
+      response: serialized,
+      clientExtensionResults: credential.getClientExtensionResults?.() || {}
+    };
   }
   function supported() {
-    return !!globalThis.PublicKeyCredential && !!globalThis.navigator?.credentials;
+    return typeof globalThis.PublicKeyCredential === "function" && !!globalThis.navigator?.credentials && typeof globalThis.navigator.credentials.create === "function" && typeof globalThis.navigator.credentials.get === "function";
   }
-  var passkey = Object.freeze({ supported, async register({ optionsUrl, verifyUrl, fetch: fetch2, signal } = {}) {
+  async function platformAuthenticatorAvailable() {
+    if (typeof globalThis.PublicKeyCredential?.isUserVerifyingPlatformAuthenticatorAvailable !== "function") return false;
+    try {
+      return await globalThis.PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable();
+    } catch {
+      return false;
+    }
+  }
+  async function requestCredential(method, options) {
     if (!supported()) throw authError("Passkeys are not supported in this browser.", "unsupported");
-    const data = await postJSON(optionsUrl, {}, { fetch: fetch2, signal });
-    const credential = await navigator.credentials.create({ publicKey: options(data.publicKey || data, true), signal });
-    if (!credential) throw authError("Passkey registration was cancelled.", "cancelled");
-    return postJSON(verifyUrl, { credential: serialize(credential) }, { fetch: fetch2, signal });
-  }, async authenticate({ optionsUrl, verifyUrl, fetch: fetch2, signal } = {}) {
-    if (!supported()) throw authError("Passkeys are not supported in this browser.", "unsupported");
-    const data = await postJSON(optionsUrl, {}, { fetch: fetch2, signal });
-    const credential = await navigator.credentials.get({ publicKey: options(data.publicKey || data), signal });
-    if (!credential) throw authError("Passkey sign-in was cancelled.", "cancelled");
-    return postJSON(verifyUrl, { credential: serialize(credential) }, { fetch: fetch2, signal });
-  } });
+    const { optionsUrl, verifyUrl, fetch: fetch2, signal } = options || {};
+    if (!optionsUrl || !verifyUrl) throw new TypeError("Passkey optionsUrl and verifyUrl are required.");
+    const response = await postJSON(optionsUrl, {}, { fetch: fetch2, signal });
+    const publicKey = normalizeOptions(response, method === "create");
+    let credential;
+    try {
+      credential = method === "create" ? await navigator.credentials.create({ publicKey, signal }) : await navigator.credentials.get({ publicKey, signal });
+    } catch (error) {
+      if (error?.name === "NotAllowedError") throw authError("The passkey request was cancelled or not allowed.", "cancelled");
+      throw error;
+    }
+    if (!credential) throw authError("The passkey request was cancelled.", "cancelled");
+    const serialized = serializeCredential(credential);
+    return postJSON(verifyUrl, { credential: serialized }, { fetch: fetch2, signal });
+  }
+  var passkey = Object.freeze({
+    supported,
+    isUserVerifyingPlatformAuthenticatorAvailable: platformAuthenticatorAvailable,
+    register(options = {}) {
+      return requestCredential("create", options);
+    },
+    authenticate(options = {}) {
+      return requestCredential("get", options);
+    }
+  });
 
   // src/js/authentication/flows/two-factor.js
   function verifySecondFactor({ challengeId, code, method = "totp" } = {}, { url, fetch: fetch2, signal } = {}) {
@@ -6298,7 +10210,7 @@ var Omorphia = (() => {
   }
 
   // src/js/authentication/controls.js
-  var text = (node, value) => {
+  var text2 = (node, value) => {
     if (node) node.textContent = value;
   };
   var safeEndpoint = (value) => {
@@ -6308,7 +10220,7 @@ var Omorphia = (() => {
     return url.href;
   };
   var UIAuthPassword = class extends HTMLElement {
-    static observedAttributes = ["label", "placeholder", "name", "autocomplete", "required", "disabled", "minlength", "maxlength", "strength", "generator"];
+    static observedAttributes = ["label", "placeholder", "name", "autocomplete", "required", "disabled", "minlength", "maxlength"];
     connectedCallback() {
       if (this.input) return;
       this._inputId = uid("ui-auth-password");
@@ -6377,10 +10289,10 @@ var Omorphia = (() => {
       if (!this.value) return;
       try {
         await navigator.clipboard.writeText(this.value);
-        text(this.copy, "Copied");
+        text2(this.copy, "Copied");
         emit(this, "ui-auth-copy", { value: this.value });
       } catch {
-        text(this.copy, "Copy unavailable");
+        text2(this.copy, "Copy unavailable");
       }
     }
     update(notify) {
@@ -6397,8 +10309,8 @@ var Omorphia = (() => {
       for (const el of [this.input, this.reveal, this.generate, this.copy]) el.disabled = this.disabled;
       this.toggleAttribute("aria-disabled", this.disabled);
     }
-    focus(options2) {
-      this.input?.focus(options2);
+    focus(options) {
+      this.input?.focus(options);
     }
     checkValidity() {
       return this.input?.checkValidity() ?? true;
@@ -6451,11 +10363,11 @@ var Omorphia = (() => {
       const value = this.value;
       this.suggestion.hidden = true;
       if (!value) {
-        text(this.status, "");
+        text2(this.status, "");
         return;
       }
       if (!this.input.validity.valid) {
-        text(this.status, "Enter a valid email address.");
+        text2(this.status, "Enter a valid email address.");
         this.status.dataset.state = "error";
         return;
       }
@@ -6466,10 +10378,10 @@ var Omorphia = (() => {
         this.suggestion.dataset.value = corrected;
         this.suggestion.textContent = "Did you mean " + corrected + "?";
         this.suggestion.hidden = false;
-        text(this.status, "Check the email domain.");
+        text2(this.status, "Check the email domain.");
         this.status.dataset.state = "warning";
       } else {
-        text(this.status, "Email format looks valid.");
+        text2(this.status, "Email format looks valid.");
         this.status.dataset.state = "success";
       }
       emit(this, "ui-input", { value });
@@ -6483,8 +10395,8 @@ var Omorphia = (() => {
       } else if (name === "placeholder") this.input.placeholder = value || "";
       else if (name === "name") this.input.name = value || "email";
     }
-    focus(options2) {
-      this.input?.focus(options2);
+    focus(options) {
+      this.input?.focus(options);
     }
     checkValidity() {
       return this.input?.checkValidity() ?? true;
@@ -6503,6 +10415,7 @@ var Omorphia = (() => {
       this.status = h("div", { class: "ui-auth-status", "aria-live": "polite" });
       this.rules = h("div", { class: "ui-auth-hint", text: "3\u201324 characters \xB7 letters, numbers, underscores or hyphens" });
       this.append(this.labelNode, this.input, this.status, this.rules);
+      this.syncRules();
       this.input.addEventListener("input", () => this.validate());
       this.input.addEventListener("change", () => emit(this, "ui-change", { value: this.value }));
       this.input.addEventListener("blur", () => this.checkAvailability());
@@ -6511,11 +10424,17 @@ var Omorphia = (() => {
     disconnectedCallback() {
       clearTimeout(this.timer);
       this.controller?.abort();
+      this.controller = null;
     }
     attributeChangedCallback(name, oldValue, value) {
       if (!this.input || oldValue === value) return;
-      if (name === "disabled") this.syncDisabled();
-      else if (name === "availability-url") {
+      if (name === "disabled") {
+        if (this.disabled) {
+          clearTimeout(this.timer);
+          this.controller?.abort();
+        }
+        this.syncDisabled();
+      } else if (name === "availability-url") {
         clearTimeout(this.timer);
         this.controller?.abort();
         this.validate();
@@ -6524,7 +10443,10 @@ var Omorphia = (() => {
         this.input.setAttribute("aria-label", value || "Username");
       } else if (name === "placeholder") this.input.placeholder = value || "";
       else if (name === "name") this.input.name = value || "username";
-      else if (name === "minlength" || name === "maxlength") this.input.setAttribute(name, value || "");
+      else if (name === "minlength" || name === "maxlength") {
+        this.syncRules();
+        this.validate();
+      }
     }
     get value() {
       return this.input?.value.trim() || "";
@@ -6541,25 +10463,46 @@ var Omorphia = (() => {
     set disabled(v) {
       this.toggleAttribute("disabled", !!v);
     }
+    get minLength() {
+      const raw = this.getAttribute("minlength"), value = Number(raw);
+      return raw !== null && raw !== "" && Number.isInteger(value) && value >= 0 && value <= 128 ? value : 3;
+    }
+    get maxLength() {
+      const raw = this.getAttribute("maxlength"), value = Number(raw);
+      return raw !== null && raw !== "" && Number.isInteger(value) && value >= 0 && value <= 128 ? Math.max(this.minLength, value) : Math.max(24, this.minLength);
+    }
+    isValidUsername(value) {
+      return value.length >= this.minLength && value.length <= this.maxLength && /^[A-Za-z0-9_-]+$/.test(value);
+    }
+    syncRules() {
+      if (!this.input) return;
+      this.input.minLength = this.minLength;
+      this.input.maxLength = this.maxLength;
+      if (this.rules) this.rules.textContent = `${this.minLength}\u2013${this.maxLength} characters \xB7 letters, numbers, underscores or hyphens`;
+    }
     validate() {
       if (!this.input) return;
+      this.controller?.abort();
+      this.controller = null;
       const value = this.value;
       this.input.setCustomValidity("");
       if (!value) {
-        text(this.status, "");
+        text2(this.status, "");
         this.status.dataset.state = "";
         return;
       }
-      if (!/^[A-Za-z0-9_-]{3,24}$/.test(value)) {
-        text(this.status, "Use 3\u201324 letters, numbers, underscores or hyphens.");
+      if (!this.isValidUsername(value)) {
+        const message = `Use ${this.minLength}\u2013${this.maxLength} characters with letters, numbers, underscores or hyphens.`;
+        this.input.setCustomValidity(message);
+        text2(this.status, message);
         this.status.dataset.state = "error";
         return;
       }
-      text(this.status, "Username format looks good.");
+      text2(this.status, "Username format looks good.");
       this.status.dataset.state = "success";
       clearTimeout(this.timer);
-      if (this.hasAttribute("availability-url")) {
-        text(this.status, "Checking availability\u2026");
+      if (this.hasAttribute("availability-url") && !this.disabled) {
+        text2(this.status, "Checking availability\u2026");
         this.status.dataset.state = "loading";
         this.timer = setTimeout(() => this.checkAvailability(), 350);
       }
@@ -6568,32 +10511,35 @@ var Omorphia = (() => {
     async checkAvailability() {
       clearTimeout(this.timer);
       const endpoint = this.getAttribute("availability-url");
-      if (!endpoint || !this.value || !/^[A-Za-z0-9_-]{3,24}$/.test(this.value)) return;
+      if (this.disabled || !this.isConnected || !endpoint || !this.value || !this.isValidUsername(this.value)) return;
       this.controller?.abort();
-      this.controller = new AbortController();
+      const controller = new AbortController();
+      this.controller = controller;
       const checked = this.value;
-      text(this.status, "Checking availability\u2026");
+      text2(this.status, "Checking availability\u2026");
       this.status.dataset.state = "loading";
       try {
-        const response = await fetch(safeEndpoint(endpoint), { method: "POST", credentials: "same-origin", headers: { Accept: "application/json", "Content-Type": "application/json" }, body: JSON.stringify({ username: checked }), signal: this.controller.signal });
+        const response = await fetch(safeEndpoint(endpoint), { method: "POST", credentials: "same-origin", headers: { Accept: "application/json", "Content-Type": "application/json" }, body: JSON.stringify({ username: checked }), signal: controller.signal });
         const data = await response.json();
+        if (controller.signal.aborted || this.controller !== controller || !this.isConnected || this.value !== checked) return;
         if (!response.ok) throw new Error(data?.message || "Availability check failed.");
-        if (this.value !== checked) return;
         const available = data?.available === true;
-        text(this.status, available ? "Username is available." : data?.available === false ? "That username is already taken." : "Availability could not be confirmed.");
+        text2(this.status, available ? "Username is available." : data?.available === false ? "That username is already taken." : "Availability could not be confirmed.");
         this.status.dataset.state = available ? "success" : data?.available === false ? "error" : "warning";
         emit(this, "ui-auth-availability", { username: checked, available: typeof data?.available === "boolean" ? data.available : null });
       } catch (error) {
-        if (error.name === "AbortError") return;
-        text(this.status, error.message || "Could not check availability.");
+        if (controller.signal.aborted || this.controller !== controller || !this.isConnected || error?.name === "AbortError") return;
+        text2(this.status, error.message || "Could not check availability.");
         this.status.dataset.state = "warning";
+      } finally {
+        if (this.controller === controller) this.controller = null;
       }
     }
     syncDisabled() {
       if (this.input) this.input.disabled = bool(this, "disabled");
     }
-    focus(options2) {
-      this.input?.focus(options2);
+    focus(options) {
+      this.input?.focus(options);
     }
     checkValidity() {
       return this.input?.checkValidity() ?? true;
@@ -6605,16 +10551,27 @@ var Omorphia = (() => {
   var UIAuthPasskey = class extends HTMLElement {
     static observedAttributes = ["action", "options-url", "verify-url", "label", "disabled"];
     connectedCallback() {
-      if (this.button) return;
+      if (this.button) {
+        this.sync();
+        return;
+      }
       this.button = h("button", { type: "button", class: "ui-auth-passkey-button" }, h("span", { class: "ui-auth-passkey-icon" }, h("ui-icon", { name: "shield" })), h("span", { class: "ui-auth-passkey-copy" }, h("strong", { text: this.getAttribute("label") || "Continue with a passkey" }), h("small", { text: "Use your device screen lock or security key" })), h("span", { class: "ui-auth-passkey-arrow", text: "\u2197" }));
       this.status = h("p", { class: "ui-auth-status", "aria-live": "polite" });
       this.append(this.button, this.status);
       this.button.addEventListener("click", () => this.run());
       this.sync();
     }
+    disconnectedCallback() {
+      this._runId = (this._runId || 0) + 1;
+      this._runController?.abort();
+      this._runController = null;
+      this._running = false;
+      if (this.button) delete this.button.dataset.loading;
+    }
     attributeChangedCallback(name) {
       if (!this.button) return;
       if (name === "label") this.button.querySelector("strong").textContent = this.getAttribute("label") || "Continue with a passkey";
+      if (name === "disabled") this._runController?.abort();
       this.sync();
     }
     get disabled() {
@@ -6625,41 +10582,58 @@ var Omorphia = (() => {
     }
     sync() {
       if (!this.button) return;
-      this.button.disabled = bool(this, "disabled") || !passkey.supported();
-      if (!passkey.supported()) text(this.status, "Passkeys are not supported in this browser.");
+      const supported2 = passkey.supported();
+      this.button.disabled = bool(this, "disabled") || !supported2 || !!this._running;
+      if (!supported2) text2(this.status, "Passkeys are not supported in this browser.");
     }
     async run() {
-      if (this.button.disabled) return;
+      if (!this.button || this.button.disabled || this._running || !this.isConnected) return;
       const action = this.getAttribute("action") === "register" ? "register" : "authenticate";
       const optionsUrl = this.getAttribute("options-url"), verifyUrl = this.getAttribute("verify-url");
       if (!optionsUrl || !verifyUrl) {
-        text(this.status, "Configure options-url and verify-url to connect your authentication server.");
+        text2(this.status, "Configure options-url and verify-url to connect your authentication server.");
         this.status.dataset.state = "warning";
         emit(this, "ui-auth-error", { code: "configuration_missing" });
         return;
       }
-      this.button.disabled = true;
+      const controller = new AbortController();
+      const runId = (this._runId || 0) + 1;
+      this._runId = runId;
+      this._runController = controller;
+      this._running = true;
+      this.sync();
       this.button.dataset.loading = "true";
-      text(this.status, action === "register" ? "Waiting for your device\u2026" : "Requesting passkey\u2026");
+      text2(this.status, action === "register" ? "Waiting for your device\u2026" : "Requesting passkey\u2026");
       try {
-        const result = await passkey[action]({ optionsUrl, verifyUrl });
-        text(this.status, action === "register" ? "Passkey registered." : "Signed in with passkey.");
+        const result = await passkey[action]({ optionsUrl, verifyUrl, signal: controller.signal });
+        if (controller.signal.aborted || !this.isConnected || this._runId !== runId) return;
+        text2(this.status, action === "register" ? "Passkey registered." : "Signed in with passkey.");
         this.status.dataset.state = "success";
         emit(this, "ui-auth-success", { action, result });
       } catch (error) {
-        text(this.status, error.message || "Passkey request failed.");
+        if (controller.signal.aborted || error?.name === "AbortError" || !this.isConnected || this._runId !== runId) return;
+        text2(this.status, error.message || "Passkey request failed.");
         this.status.dataset.state = "error";
         emit(this, "ui-auth-error", { action, error });
       } finally {
-        delete this.button.dataset.loading;
-        this.sync();
+        if (this._runController === controller) {
+          this._runController = null;
+          this._running = false;
+          if (this.button) {
+            delete this.button.dataset.loading;
+            this.sync();
+          }
+        }
       }
     }
   };
   var UIAuthVerification = class extends HTMLElement {
     static observedAttributes = ["challenge-id", "verify-url", "resend-url", "method", "length", "label", "disabled"];
     connectedCallback() {
-      if (this.code) return;
+      if (this.code) {
+        this.sync();
+        return;
+      }
       this.heading = h("div", { class: "ui-auth-label", text: this.getAttribute("label") || "Verify it\u2019s you" });
       this.description = h("p", { class: "ui-auth-hint", text: "Enter the one-time code from your authenticator or message." });
       this.code = h("ui-otp-input", { length: this.getAttribute("length") || "6", label: "One-time verification code", autocomplete: "one-time-code" });
@@ -6678,6 +10652,10 @@ var Omorphia = (() => {
       if (!this.code) return;
       if (name === "length") this.code.setAttribute("length", this.getAttribute("length") || "6");
       if (name === "label") this.heading.textContent = this.getAttribute("label") || "Verify it\u2019s you";
+      if (name === "disabled") {
+        this._verifyController?.abort();
+        this._resendController?.abort();
+      }
       this.sync();
     }
     get disabled() {
@@ -6692,47 +10670,70 @@ var Omorphia = (() => {
     set value(v) {
       if (this.code) this.code.value = String(v ?? "");
     }
+    disconnectedCallback() {
+      this._verifyController?.abort();
+      this._resendController?.abort();
+      this._verifyController = null;
+      this._resendController = null;
+      this.busy = false;
+      this.cooldownActive = false;
+      clearInterval(this.cooldown);
+      this.cooldown = null;
+    }
     async submit() {
       const url = this.getAttribute("verify-url"), challengeId = this.getAttribute("challenge-id");
+      if (this.disabled || this.busy || !this.isConnected) return;
       if (!url || !challengeId) {
-        text(this.status, "Configure challenge-id and verify-url first.");
+        text2(this.status, "Configure challenge-id and verify-url first.");
         this.status.dataset.state = "warning";
         return;
       }
       if (this.value.length !== this.code.length) {
-        text(this.status, "Enter the complete code.");
+        text2(this.status, "Enter the complete code.");
         this.status.dataset.state = "error";
         return;
       }
+      const controller = new AbortController();
+      this._verifyController = controller;
+      const code = this.value;
       this.busy = true;
       this.sync();
-      text(this.status, "Verifying code\u2026");
+      text2(this.status, "Verifying code\u2026");
       try {
-        const result = await verifySecondFactor({ challengeId, code: this.value, method: this.getAttribute("method") || "totp" }, { url });
-        text(this.status, "Code verified.");
+        const result = await verifySecondFactor({ challengeId, code, method: this.getAttribute("method") || "totp" }, { url, signal: controller.signal });
+        if (controller.signal.aborted || !this.isConnected || this._verifyController !== controller) return;
+        text2(this.status, "Code verified.");
         this.status.dataset.state = "success";
-        emit(this, "ui-auth-success", { result, code: this.value });
+        emit(this, "ui-auth-success", { result, code });
       } catch (error) {
-        text(this.status, error.message || "That code could not be verified.");
+        if (controller.signal.aborted || error?.name === "AbortError" || !this.isConnected || this._verifyController !== controller) return;
+        text2(this.status, error.message || "That code could not be verified.");
         this.status.dataset.state = "error";
         emit(this, "ui-auth-error", { error });
       } finally {
-        this.busy = false;
-        this.sync();
+        if (this._verifyController === controller) {
+          this._verifyController = null;
+          this.busy = false;
+          if (this.code) this.sync();
+        }
       }
     }
     async sendAgain() {
       const url = this.getAttribute("resend-url"), challengeId = this.getAttribute("challenge-id");
+      if (this.disabled || this._resendController || !this.isConnected) return;
       if (!url || !challengeId) {
-        text(this.status, "Configure challenge-id and resend-url first.");
+        text2(this.status, "Configure challenge-id and resend-url first.");
         this.status.dataset.state = "warning";
         return;
       }
-      this.resend.disabled = true;
-      text(this.status, "Sending a new code\u2026");
+      const controller = new AbortController();
+      this._resendController = controller;
+      this.sync();
+      text2(this.status, "Sending a new code\u2026");
       try {
-        await resendSecondFactor({ challengeId, method: this.getAttribute("method") || "email" }, { url });
-        text(this.status, "A new code has been sent.");
+        await resendSecondFactor({ challengeId, method: this.getAttribute("method") || "email" }, { url, signal: controller.signal });
+        if (controller.signal.aborted || !this.isConnected || this._resendController !== controller) return;
+        text2(this.status, "A new code has been sent.");
         this.status.dataset.state = "success";
         emit(this, "ui-auth-resend", { challengeId });
         let remaining = 30;
@@ -6742,29 +10743,32 @@ var Omorphia = (() => {
           remaining -= 1;
           if (remaining <= 0) {
             clearInterval(this.cooldown);
+            this.cooldown = null;
             this.cooldownActive = false;
             this.resend.textContent = "Resend code";
             this.sync();
           } else this.resend.textContent = "Resend in " + remaining + "s";
         }, 1e3);
       } catch (error) {
-        this.resend.disabled = false;
-        text(this.status, error.message || "Could not resend the code.");
+        if (controller.signal.aborted || error?.name === "AbortError" || !this.isConnected || this._resendController !== controller) return;
+        text2(this.status, error.message || "Could not resend the code.");
         this.status.dataset.state = "error";
+      } finally {
+        if (this._resendController === controller) {
+          this._resendController = null;
+          this.sync();
+        }
       }
-    }
-    disconnectedCallback() {
-      clearInterval(this.cooldown);
     }
     sync() {
       if (!this.code) return;
       const disabled = bool(this, "disabled") || !!this.busy;
       this.code.disabled = disabled;
       this.verify.disabled = disabled;
-      this.resend.disabled = disabled || !!this.cooldownActive;
+      this.resend.disabled = disabled || !!this.cooldownActive || !!this._resendController;
     }
-    focus(options2) {
-      this.code?.focus(options2);
+    focus(options) {
+      this.code?.focus(options);
     }
   };
   define("ui-auth-password", UIAuthPassword);
@@ -6792,54 +10796,145 @@ var Omorphia = (() => {
 
   // src/js/authentication/methods/totp.js
   var alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZ234567";
+  var allowedAlgorithms = /* @__PURE__ */ new Map([
+    ["SHA1", "SHA-1"],
+    ["SHA256", "SHA-256"],
+    ["SHA512", "SHA-512"]
+  ]);
+  function normalizeAlgorithm(value = "SHA1") {
+    const key = String(value).toUpperCase().replace(/-/g, "");
+    const algorithm = allowedAlgorithms.get(key);
+    if (!algorithm) throw new RangeError("TOTP algorithm must be SHA1, SHA256, or SHA512.");
+    return algorithm;
+  }
+  function validateDigits(value) {
+    if (!Number.isInteger(value) || ![6, 7, 8].includes(value)) {
+      throw new RangeError("TOTP digits must be 6, 7, or 8.");
+    }
+    return value;
+  }
+  function validatePeriod(value) {
+    if (!Number.isInteger(value) || value < 1 || value > 3600) {
+      throw new RangeError("TOTP period must be an integer between 1 and 3600 seconds.");
+    }
+    return value;
+  }
+  function validateTimestamp(value) {
+    if (!Number.isFinite(value) || value < 0) {
+      throw new RangeError("TOTP timestamp must be a finite, non-negative number.");
+    }
+    const counter = Math.floor(value / 1e3);
+    if (!Number.isSafeInteger(counter)) throw new RangeError("TOTP timestamp is outside the supported range.");
+    return value;
+  }
   function encodeBase32(bytes) {
-    let bits = 0, value = 0, out = "";
+    if (!(bytes instanceof Uint8Array)) throw new TypeError("Base32 input must be a Uint8Array.");
+    let bits = 0;
+    let value = 0;
+    let output = "";
     for (const byte of bytes) {
       value = value << 8 | byte;
       bits += 8;
       while (bits >= 5) {
-        out += alphabet[value >>> bits - 5 & 31];
+        output += alphabet[value >>> bits - 5 & 31];
         bits -= 5;
       }
     }
-    if (bits) out += alphabet[value << 5 - bits & 31];
-    return out;
+    if (bits) output += alphabet[value << 5 - bits & 31];
+    return output;
   }
   function decodeBase32(input) {
-    let bits = 0, value = 0, out = [];
-    for (const char of String(input).toUpperCase().replace(/[=\s-]/g, "")) {
-      const n = alphabet.indexOf(char);
-      if (n < 0) throw new TypeError("Invalid base32 secret.");
-      value = value << 5 | n;
+    const compact = String(input ?? "").toUpperCase().replace(/[\s-]/g, "");
+    const paddingAt = compact.indexOf("=");
+    const raw = paddingAt < 0 ? compact : compact.slice(0, paddingAt);
+    const padding = paddingAt < 0 ? "" : compact.slice(paddingAt);
+    if (!raw || !/^[A-Z2-7]+$/.test(raw) || padding && !/^=+$/.test(padding)) {
+      throw new TypeError("Invalid base32 secret.");
+    }
+    const remainder = raw.length % 8;
+    const validPadding = { 0: 0, 2: 6, 4: 4, 5: 3, 7: 1 };
+    if (!(remainder in validPadding)) throw new TypeError("Invalid base32 secret length.");
+    if (padding && (raw.length + padding.length) % 8 !== 0) throw new TypeError("Invalid base32 padding.");
+    if (padding && padding.length !== validPadding[remainder]) throw new TypeError("Invalid base32 padding.");
+    let bits = 0;
+    let value = 0;
+    const output = [];
+    for (const char of raw) {
+      value = value << 5 | alphabet.indexOf(char);
       bits += 5;
       if (bits >= 8) {
-        out.push(value >>> bits - 8 & 255);
+        output.push(value >>> bits - 8 & 255);
         bits -= 8;
       }
     }
-    return new Uint8Array(out);
+    if (bits && (value & (1 << bits) - 1) !== 0) {
+      throw new TypeError("Invalid base32 trailing bits.");
+    }
+    return new Uint8Array(output);
   }
   function createTotpSecret(bytes = 20) {
+    if (!Number.isInteger(bytes) || bytes < 10 || bytes > 64) {
+      throw new RangeError("TOTP secrets must contain between 10 and 64 random bytes.");
+    }
     return encodeBase32(secureRandom(bytes));
   }
   function totpUri({ secret, account, issuer = "Omorphia", digits = 6, period = 30, algorithm = "SHA1" } = {}) {
-    if (!secret || !account) throw new TypeError("A secret and account label are required.");
-    const q = new URLSearchParams({ secret, issuer, algorithm, digits: String(digits), period: String(period) });
-    return `otpauth://totp/${encodeURIComponent(issuer)}:${encodeURIComponent(account)}?${q}`;
+    if (!String(secret || "").trim() || !String(account || "").trim()) {
+      throw new TypeError("A secret and account label are required.");
+    }
+    decodeBase32(secret);
+    validateDigits(digits);
+    validatePeriod(period);
+    const normalizedAlgorithm = normalizeAlgorithm(algorithm).replace("-", "");
+    const label = encodeURIComponent(issuer) + ":" + encodeURIComponent(account);
+    const query = new URLSearchParams({
+      secret: String(secret).replace(/[\s-]/g, "").toUpperCase(),
+      issuer: String(issuer),
+      algorithm: normalizedAlgorithm,
+      digits: String(digits),
+      period: String(period)
+    });
+    return `otpauth://totp/${label}?${query}`;
   }
   async function generateTotp(secret, { timestamp = Date.now(), digits = 6, period = 30, algorithm = "SHA-1" } = {}) {
-    if (![6, 7, 8].includes(digits) || !Number.isInteger(period) || period < 1) throw new RangeError("Invalid TOTP configuration.");
-    const key = await crypto.subtle.importKey("raw", decodeBase32(secret), { name: "HMAC", hash: algorithm }, false, ["sign"]);
-    const msg = new Uint8Array(8);
-    new DataView(msg.buffer).setBigUint64(0, BigInt(Math.floor(timestamp / 1e3 / period)));
-    const hash = new Uint8Array(await crypto.subtle.sign("HMAC", key, msg));
+    validateDigits(digits);
+    validatePeriod(period);
+    validateTimestamp(timestamp);
+    const normalizedAlgorithm = normalizeAlgorithm(algorithm);
+    const keyBytes = decodeBase32(secret);
+    if (!keyBytes.length) throw new TypeError("A TOTP secret cannot be empty.");
+    const subtle = globalThis.crypto?.subtle;
+    if (!subtle) throw new Error("Web Crypto is required to generate TOTP codes.");
+    const key = await subtle.importKey("raw", keyBytes, { name: "HMAC", hash: normalizedAlgorithm }, false, ["sign"]);
+    const counter = BigInt(Math.floor(timestamp / 1e3 / period));
+    const message = new Uint8Array(8);
+    new DataView(message.buffer).setBigUint64(0, counter);
+    const hash = new Uint8Array(await subtle.sign("HMAC", key, message));
     const offset = hash[hash.length - 1] & 15;
     const binary = (hash[offset] & 127) << 24 | hash[offset + 1] << 16 | hash[offset + 2] << 8 | hash[offset + 3];
     return String(binary % 10 ** digits).padStart(digits, "0");
   }
-  async function verifyTotp(secret, token, { timestamp = Date.now(), window: window2 = 1, ...options2 } = {}) {
-    if (!/^\d{6,8}$/.test(String(token))) return false;
-    for (let drift = -window2; drift <= window2; drift++) if (await generateTotp(secret, { ...options2, timestamp: timestamp + drift * (options2.period || 30) * 1e3 }) === String(token)) return true;
+  function codesMatch(left, right) {
+    if (left.length !== right.length) return false;
+    let difference = 0;
+    for (let index = 0; index < left.length; index++) difference |= left.charCodeAt(index) ^ right.charCodeAt(index);
+    return difference === 0;
+  }
+  async function verifyTotp(secret, token, { timestamp = Date.now(), window: window2 = 1, ...options } = {}) {
+    const digits = validateDigits(options.digits ?? 6);
+    const period = validatePeriod(options.period ?? 30);
+    validateTimestamp(timestamp);
+    if (!Number.isInteger(window2) || window2 < 0 || window2 > 10) {
+      throw new RangeError("TOTP verification window must be an integer between 0 and 10.");
+    }
+    const candidate = String(token ?? "");
+    if (!new RegExp("^\\d{" + digits + "}$").test(candidate)) return false;
+    for (let drift = -window2; drift <= window2; drift++) {
+      const candidateTime = timestamp + drift * period * 1e3;
+      if (candidateTime < 0) continue;
+      const expected = await generateTotp(secret, { ...options, digits, period, timestamp: candidateTime });
+      if (codesMatch(expected, candidate)) return true;
+    }
     return false;
   }
 
@@ -6855,8 +10950,8 @@ var Omorphia = (() => {
     const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(value));
     return [...new Uint8Array(digest)].map((x) => x.toString(16).padStart(2, "0")).join("");
   }
-  async function prepareRecoveryCodes(options2) {
-    const codes = generateRecoveryCodes(options2);
+  async function prepareRecoveryCodes(options) {
+    const codes = generateRecoveryCodes(options);
     return { codes, hashes: await Promise.all(codes.map(hashRecoveryCode)) };
   }
 
@@ -6865,8 +10960,8 @@ var Omorphia = (() => {
     constructor({ listUrl, revokeUrl, revokeOthersUrl, fetch: fetch2, signal } = {}) {
       Object.assign(this, { listUrl, revokeUrl, revokeOthersUrl, fetch: fetch2, signal });
     }
-    list(options2 = {}) {
-      return postJSON(this.listUrl, options2, this);
+    list(options = {}) {
+      return postJSON(this.listUrl, options, this);
     }
     revoke(sessionId) {
       if (!sessionId) throw new TypeError("A session ID is required.");
@@ -6987,7 +11082,7 @@ var Omorphia = (() => {
   }
 
   // src/js/index.js
-  var version = true ? "1.5.0" : "dev";
+  var version = true ? "2.0.0-rc.1" : "dev";
   var theme = {
     get: (el = document.documentElement) => el.getAttribute("data-ui-theme") || "dark",
     set(mode, el = document.documentElement) {

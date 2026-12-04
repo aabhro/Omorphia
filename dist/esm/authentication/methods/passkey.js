@@ -1,2 +1,2 @@
-/*! Omorphia v1.5.0 | MIT | https://github.com/aabhro/Omorphia */
-import{a}from"../../chunks/chunk-IFTSEMY7.js";import"../../chunks/chunk-T6NJUVXX.js";import"../../chunks/chunk-KV424F3Z.js";export{a as passkey};
+/*! Omorphia v2.0.0-rc.1 | MIT | https://github.com/aabhro/Omorphia */
+import{a}from"../../chunks/chunk-PPEAYON4.js";import"../../chunks/chunk-5FFKR6IA.js";import"../../chunks/chunk-HO6XSJHP.js";export{a as passkey};

@@ -1,2 +1,2 @@
-/*! Omorphia v1.5.0 | MIT | https://github.com/aabhro/Omorphia */
-import{c as e}from"../../chunks/chunk-65ZNO624.js";import"../../chunks/chunk-X4YBKCPE.js";import"../../chunks/chunk-IFTSEMY7.js";import"../../chunks/chunk-VBEI7KKS.js";import"../../chunks/chunk-T6NJUVXX.js";import"../../chunks/chunk-KV424F3Z.js";export{e as UIAuthUsername};
+/*! Omorphia v2.0.0-rc.1 | MIT | https://github.com/aabhro/Omorphia */
+import{c as e}from"../../chunks/chunk-VQYZ5ZH2.js";import"../../chunks/chunk-F24IQRRL.js";import"../../chunks/chunk-PPEAYON4.js";import"../../chunks/chunk-ZOJN5NAK.js";import"../../chunks/chunk-5FFKR6IA.js";import"../../chunks/chunk-HO6XSJHP.js";export{e as UIAuthUsername};

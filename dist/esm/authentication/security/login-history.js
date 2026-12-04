@@ -1,2 +1,2 @@
-/*! Omorphia v1.5.0 | MIT | https://github.com/aabhro/Omorphia */
-import{e as r}from"../../chunks/chunk-T6NJUVXX.js";import"../../chunks/chunk-KV424F3Z.js";var i=class{constructor({url:t,fetch:s,signal:l}={}){Object.assign(this,{url:t,fetch:s,signal:l})}list({cursor:t=null,limit:s=20}={}){return r(this.url,{cursor:t,limit:Math.max(1,Math.min(100,Number(s)||20))},this)}};export{i as LoginHistory};
+/*! Omorphia v2.0.0-rc.1 | MIT | https://github.com/aabhro/Omorphia */
+import{a}from"../../chunks/chunk-WRMSYP5Q.js";import"../../chunks/chunk-5FFKR6IA.js";import"../../chunks/chunk-HO6XSJHP.js";export{a as LoginHistory};
