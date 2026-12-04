@@ -278,6 +278,30 @@ await test('code block escapes markup and delegates copy behavior', () => {
   assert.ok(block.code.querySelector('.ui-code-block__token--property'), 'JSON keys are highlighted as properties');
   assert.ok(block.code.querySelector('.ui-code-block__token--literal'), 'JSON literals are highlighted');
   assert.equal(block.code.querySelector('.ui-code-block__token--keyword'), null, 'JSON is not parsed with JavaScript keyword rules');
+
+  block.language = 'html';
+  block.value = '<button data-state="ready" aria-label="Save">Save</button>';
+  assert.ok(block.code.querySelector('.ui-code-block__token--tag'), 'HTML tag names are highlighted');
+  assert.ok(block.code.querySelector('.ui-code-block__token--property'), 'HTML attributes are highlighted separately');
+  assert.ok(block.code.querySelector('.ui-code-block__token--string'), 'HTML attribute values are highlighted as strings');
+  assert.equal(block.code.querySelector('button'), null, 'HTML markup is still escaped');
+
+  block.language = 'python';
+  block.value = 'message = """first line\\nsecond line"""\\nreturn True';
+  assert.ok(block.code.querySelectorAll('.ui-code-block__token--string').length >= 2, 'Python triple-quoted strings retain state across lines');
+  assert.ok(block.code.querySelector('.ui-code-block__token--keyword'), 'Python keywords use the Python keyword set');
+
+  block.language = 'rust';
+  block.value = 'fn main() { let ready = true; }';
+  assert.ok(block.code.querySelector('.ui-code-block__token--keyword'), 'additional language keyword sets are supported');
+
+  block.language = 'unknown-language';
+  block.value = 'const value = true;';
+  assert.equal(block.code.querySelector('.ui-code-block__token--keyword'), null, 'unknown languages render as plain escaped text instead of JavaScript');
+
+  block.language = 'js';
+  block.value = 'const total = value - 1;';
+  assert.ok(block.code.querySelector('.ui-code-block__token--operator'), 'operators receive their own syntax token');
   assert.equal(block.header.hidden, false);
   block.remove();
 });
