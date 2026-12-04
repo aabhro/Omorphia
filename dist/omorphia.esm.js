@@ -4225,12 +4225,6 @@ var UITimePicker = class extends HTMLElement {
   set disabled(value) {
     this.toggleAttribute("disabled", !!value);
   }
-  get required() {
-    return this.hasAttribute("required");
-  }
-  set required(value) {
-    this.toggleAttribute("required", !!value);
-  }
   focus(options) {
     this.input?.focus(options);
   }
