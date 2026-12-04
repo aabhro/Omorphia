@@ -269,9 +269,15 @@ await test('code block escapes markup and delegates copy behavior', () => {
   assert.ok(block.code.querySelector('.ui-code-block__token--comment'), 'comments are highlighted');
   assert.equal(block.code.querySelectorAll('.ui-code-block__line').length, 2);
   block.language = 'html';
-  block.value = '<section data-value="safe">Content</section>';
+  block.value = '<!-- comment starts\ncontinues -->\n<section data-value="safe">Content</section>';
+  assert.equal(block.code.querySelectorAll('.ui-code-block__token--comment').length, 2, 'HTML comments remain highlighted across lines');
   assert.ok(block.code.querySelector('.ui-code-block__token--tag'), 'HTML tags are highlighted as escaped text');
   assert.equal(block.code.querySelector('section'), null, 'highlighting never creates executable markup');
+  block.language = 'json';
+  block.value = '{"return": true, "count": 42}';
+  assert.ok(block.code.querySelector('.ui-code-block__token--property'), 'JSON keys are highlighted as properties');
+  assert.ok(block.code.querySelector('.ui-code-block__token--literal'), 'JSON literals are highlighted');
+  assert.equal(block.code.querySelector('.ui-code-block__token--keyword'), null, 'JSON is not parsed with JavaScript keyword rules');
   assert.equal(block.header.hidden, false);
   block.remove();
 });
