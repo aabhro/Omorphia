@@ -149,7 +149,8 @@ assert.equal(datePicker.open, false, 'date picker closes on request');
 
 index.select('ui-date-range-picker');
 const dateRange = document.querySelector('.component-page ui-date-range-picker');
-assert.deepEqual(dateRange.value, { start: '2026-12-05', end: '2026-12-12' });
+assert.equal(dateRange.start, '2026-12-05');
+assert.equal(dateRange.end, '2026-12-12');
 assert.match(workflowStyles, /ui-date-range__fields\{display:grid;grid-template-columns:minmax\(0,1fr\) auto minmax\(0,1fr\)/, 'date range endpoints use equal shrink-safe columns');
 assert.match(workflowStyles, /@media\(max-width:560px\)[\s\S]*?grid-template-columns:minmax\(0,1fr\)/, 'date range endpoints stack on narrow screens');
 
