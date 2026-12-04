@@ -16,9 +16,6 @@ ui-progress-ring{display:inline-flex;flex-direction:column;align-items:center;ga
 .ui-progress-ring__track::before{content:"";position:absolute;inset:var(--ui-progress-thickness,6px);border-radius:50%;background:var(--ui-surface)}
 .ui-progress-ring__value{position:relative;z-index:1;display:block;max-width:calc(var(--ui-progress-size,64px) - var(--ui-progress-thickness,6px) - var(--ui-progress-thickness,6px) - 2px);overflow:hidden;color:var(--ui-text);font-size:clamp(8px,calc(var(--ui-progress-size,64px) * .16),13px);font-weight:600;line-height:1;font-variant-numeric:tabular-nums;text-align:center;white-space:nowrap}
 .ui-progress-ring__label{max-width:100%;color:var(--ui-text-muted);font-size:var(--ui-text-xs);line-height:1.35;text-align:center;overflow-wrap:anywhere}
-.ui-sparkline{display:block;width:100%;min-width:48px;height:32px}
-.ui-sparkline__svg{display:block;width:100%;height:100%;overflow:visible}
-.ui-sparkline__line{stroke:var(--ui-text-muted);stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke}
 ui-stat-card{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;min-width:0;padding:16px 0}
 .ui-stat-card__content{display:grid;gap:5px;min-width:0}
 .ui-stat-card__label{color:var(--ui-text-muted);font-size:var(--ui-text-sm)}
@@ -32,8 +29,8 @@ ui-copy-button{display:inline-flex;vertical-align:middle;min-width:0;color:var(-
 ui-copy-button[hidden]{display:none}
 .ui-copy-button__control{gap:8px}
 
-ui-sparkline,ui-color-picker,ui-file-upload,ui-combobox,ui-multi-select,ui-number-input,ui-otp-input,ui-rich-text-editor,ui-data-table,ui-tree-view,ui-split-panel,ui-stepper,ui-timeline,ui-rating,ui-skeleton,ui-empty-state,ui-tour{display:block;min-width:0;color:var(--ui-text);font-family:var(--ui-font)}
-ui-progress-ring[hidden],ui-sparkline[hidden],ui-stat-card[hidden],ui-color-picker[hidden],ui-file-upload[hidden],ui-combobox[hidden],ui-multi-select[hidden],ui-number-input[hidden],ui-otp-input[hidden],ui-rich-text-editor[hidden],ui-data-table[hidden],ui-tree-view[hidden],ui-split-panel[hidden],ui-stepper[hidden],ui-timeline[hidden],ui-rating[hidden],ui-skeleton[hidden],ui-empty-state[hidden],ui-tour[hidden]{display:none}
+ui-color-picker,ui-file-upload,ui-combobox,ui-multi-select,ui-number-input,ui-otp-input,ui-rich-text-editor,ui-data-table,ui-tree-view,ui-split-panel,ui-stepper,ui-timeline,ui-rating,ui-skeleton,ui-empty-state,ui-tour{display:block;min-width:0;color:var(--ui-text);font-family:var(--ui-font)}
+ui-progress-ring[hidden],ui-stat-card[hidden],ui-color-picker[hidden],ui-file-upload[hidden],ui-combobox[hidden],ui-multi-select[hidden],ui-number-input[hidden],ui-otp-input[hidden],ui-rich-text-editor[hidden],ui-data-table[hidden],ui-tree-view[hidden],ui-split-panel[hidden],ui-stepper[hidden],ui-timeline[hidden],ui-rating[hidden],ui-skeleton[hidden],ui-empty-state[hidden],ui-tour[hidden]{display:none}
 
 /* Color picker */
 .ui-color-trigger{display:inline-flex;align-items:center;gap:10px;min-height:40px;padding:5px 12px 5px 6px;border:1px solid var(--ui-control-border);border-radius:var(--ui-radius);background:var(--ui-surface);color:var(--ui-text);font:var(--ui-text-sm)/1 var(--ui-font);cursor:pointer}
