@@ -287,7 +287,7 @@ await test('code block escapes markup and delegates copy behavior', () => {
   assert.equal(block.code.querySelector('button'), null, 'HTML markup is still escaped');
 
   block.language = 'python';
-  block.value = 'message = """first line\\nsecond line"""\\nreturn True';
+  block.value = 'message = """first line\nsecond line"""\nreturn True';
   assert.ok(block.code.querySelectorAll('.ui-code-block__token--string').length >= 2, 'Python triple-quoted strings retain state across lines');
   assert.ok(block.code.querySelector('.ui-code-block__token--keyword'), 'Python keywords use the Python keyword set');
 
