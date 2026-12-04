@@ -42,8 +42,8 @@ The legacy API/lifecycle/theme audit is recorded in `LEGACY-API-AUDIT.md`. Brows
 - [x] Create the v2 working branch from current `main`.
 - [x] Record architecture and release scope in this roadmap and `V2-ARCHITECTURE.md`.
 - [x] Capture repeatable baseline bundle sizes from clean CI builds.
-- [x] Capture representative synthetic component performance (startup, 1,200-row chart, calendar, 100-card Kanban move, and 30 toolbar mount/unmount cycles).
-- [x] Run a checked 72-element source/catalog/TypeScript-tag-map inventory, add modular declarations for the new workflow module, and align README, catalog, and showcase. The full per-component property/event review is separately recorded as a manual gate in `LEGACY-API-AUDIT.md`.
+- [x] Capture representative synthetic component performance (startup, calendar, 100-card Kanban move, and 30 toolbar mount/unmount cycles).
+- [x] Run a checked source/catalog/TypeScript-tag-map inventory, add modular declarations for the new workflow module, and align README, catalog, and showcase. The full per-component property/event review is separately recorded as a manual gate in `LEGACY-API-AUDIT.md`.
 - [x] Add a structural cleanup audit for modules with global listeners and observers; fix rich-text listener reconnection, tour observer cleanup, pointer cancellation/disconnect paths, and command disposer identity. Manual host-framework integration remains open.
 - [x] Add structural theme-token checks, targeted keyboard/ARIA/form regressions, and fix date-grid semantics, switch thumb token use, and tour backdrop/highlight styling. Automated theme and state guards are part of CI. Manual assistive-technology, real-device, touch, zoom, and forced-colors testing is outside this browser-library release scope and is not represented as completed.
 - [x] Add workflow CSS and JS module paths, modular declarations, lockfile RC version, SRI/package assertions, and a release-candidate artifact workflow. Exact tagged CDN propagation is checked after the RC branch workflow.
@@ -75,7 +75,7 @@ The initial copy component added approximately 0.2 kB of CSS and 3.0 kB of JavaS
 
 ## Phase 2: component coverage
 
-Current v2 branch inventory: 72 registered custom elements, including the completed navigation and data additions below. The three data display primitives (progress ring, sparkline, and stat card) are implemented and integrated. Remaining work focuses on existing components and release foundations, not expanding the component count.
+Current v2 branch inventory: 68 registered custom elements. The progress ring and stat card remain as compact data-display primitives. The chart, sparkline, password-control, and passkey-control elements were removed after the final usefulness review; their standalone APIs and the rest of the authentication helpers remain where applicable. Remaining work focuses on existing components and release foundations, not expanding the component count.
 
 New components are proposals until their API and implementation pass review. Each item must be checked against existing elements first. Similar elements should be composed rather than duplicated.
 
@@ -91,10 +91,8 @@ New components are proposals until their API and implementation pass review. Eac
 ### Data display and visualization
 
 - [x] Progress ring
-- [x] Sparkline
 - [x] Stat card
 - [x] Breadcrumbs
-- [x] Chart primitives with accessible data alternatives
 - [x] Calendar
 - [x] Kanban board
 
@@ -180,7 +178,7 @@ These may be reconsidered after v2 based on real usage, but they are not v2 rele
 
 ## Phase 5: developer experience and distribution
 
-- [x] Verify all 72 public element names appear in the TypeScript tag map, add workflow module declarations, and compile the strict type fixture. Detailed property/event signature parity remains a manual review item.
+- [x] Verify all 68 public element names appear in the TypeScript tag map, add workflow module declarations, and compile the strict type fixture. Detailed property/event signature parity remains a manual review item.
 - [x] Document classic global, complete ES module, modular ES module, and CSS-only usage across README and migration guide.
 - [x] Define stable package exports and modular type mappings. The package smoke test imports every generated component entry and the keyboard helper.
 - [ ] Verify version-pinned v2 CDN URLs, integrity attributes, and propagation against a published release-candidate tag.
@@ -193,8 +191,8 @@ These may be reconsidered after v2 based on real usage, but they are not v2 rele
 
 ## Phase 6: documentation and showcase
 
-- [x] Mechanically check the component catalog against source registrations, public tag declarations, and the 72-element inventory in the repository consistency suite. Full property/event API parity remains part of the broader public API audit.
-- [x] Provide a consistent source-linked page for each of the 72 registered elements: purpose, import, markup, properties, attributes, methods, events, slots, keyboard behavior, accessibility, themes, and examples. A consistency test verifies one page per registered tag and all required sections.
+- [x] Mechanically check the component catalog against source registrations, public tag declarations, and the 68-element inventory in the repository consistency suite. Full property/event API parity remains part of the broader public API audit.
+- [x] Provide a consistent source-linked page for each of the 68 registered elements: purpose, import, markup, properties, attributes, methods, events, slots, keyboard behavior, accessibility, themes, and examples. A consistency test verifies one page per registered tag and all required sections.
 - [x] Add examples for composition and real application patterns. README and showcase include the composed sign-up flow, authentication field examples, filter/date-range workflows, navigation, data-table, tree, tour, and activity patterns. These examples avoid placeholder success and keep persistence/network behavior application-owned.
 - [x] Retain the component-browser showcase as a searchable/filterable documentation surface rather than a separate product. Existing showcase consistency checks cover its catalog and entry points.
 - [x] Keep the showcase visually consistent with Omorphia and implement responsive breakpoints at 760px/420px with a mobile sidebar overlay and Escape/backdrop dismissal. Automated navigation, responsive CSS, and viewport checks are present. Physical-device layout and touch checks are not repository release gates.
@@ -217,7 +215,7 @@ These may be reconsidered after v2 based on real usage, but they are not v2 rele
 
 ## Phase 8: release preparation
 
-- [x] Freeze the public v2 API at the `2.0.0-rc.1` contract. All 72 custom-element registrations are represented in the catalog, global TypeScript tag map, component pages, and inventory tests. The migration guide now identifies the frozen contract and the policy for any release-blocking RC changes.
+- [x] Freeze the public v2 API at the `2.0.0-rc.1` contract. All 68 custom-element registrations are represented in the catalog, global TypeScript tag map, component pages, and inventory tests. The migration guide now identifies the frozen contract and the policy for any release-blocking RC changes.
 - [x] Run clean-install build, full unit/integration suite, browser suite, visual regression, strict type checks, accessibility, performance, and Chromium/Firefox/WebKit checks. The final merge-readiness CI run [46934966784](https://github.com/aabhro/Omorphia/actions/runs/46934966784) passed all jobs on commit `fb5994506e8df6f330931c475ece0294298f660c`.
 - [x] Review the source diff, public exports, type declarations, component catalog, migration notes, release workflow, and generated distribution. The tracked `dist/` tree is now built from the frozen `2.0.0-rc.1` source and committed on this branch. CI rebuilds it before package tests and rejects any tracked or untracked distribution drift.
 - [x] Verify the classic global bundle, complete ESM bundle, modular component/core imports, CSS export paths, package metadata, generated SRI hashes, and npm pack contents with the clean-install package smoke test.
