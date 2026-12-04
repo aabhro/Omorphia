@@ -9197,6 +9197,8 @@ var syntaxKeywords = {
   py: new Set("and as assert async await break class continue def del elif else except finally for from global if import in is lambda nonlocal not or pass raise return try while with yield".split(" ")),
   sh: new Set("case coproc do done elif else esac eval exec exit export fi for function if in local readonly return select set shift source then time typeset unset until while".split(" ")),
   css: new Set("important inherit initial unset revert var calc rgb rgba hsl hsla url linear-gradient radial-gradient conic-gradient".split(" ")),
+  json: /* @__PURE__ */ new Set(),
+  yaml: /* @__PURE__ */ new Set(),
   html: /* @__PURE__ */ new Set()
 };
 var languageAliases = { javascript: "js", jsx: "js", mjs: "js", cjs: "js", typescript: "ts", tsx: "ts", jsonc: "json", html5: "html", xml: "html", svg: "html", python: "py", bash: "sh", shell: "sh", yml: "yaml" };
@@ -9208,6 +9210,17 @@ function highlightCodeLine(line, language, state) {
   let i = 0;
   const add = (kind, value) => output.push(kind ? '<span class="ui-code-block__token ui-code-block__token--' + kind + '">' + escapeCodeHTML(value) + "</span>" : escapeCodeHTML(value));
   while (i < line.length) {
+    if (state.htmlComment) {
+      const end = line.indexOf("-->", i);
+      if (end < 0) {
+        add("comment", line.slice(i));
+        break;
+      }
+      add("comment", line.slice(i, end + 3));
+      i = end + 3;
+      state.htmlComment = false;
+      continue;
+    }
     if (state.blockComment) {
       const end = line.indexOf("*/", i);
       if (end < 0) {
@@ -9230,9 +9243,20 @@ function highlightCodeLine(line, language, state) {
       i = end + 2;
       continue;
     }
-    if (line.startsWith("//", i) && !["css", "html", "json"].includes(lang) || commentHash && line[i] === "#" || lang === "html" && line.startsWith("<!--", i)) {
+    if (line.startsWith("//", i) && !["css", "html", "json"].includes(lang) || commentHash && line[i] === "#") {
       add("comment", line.slice(i));
       break;
+    }
+    if (lang === "html" && line.startsWith("<!--", i)) {
+      const end = line.indexOf("-->", i + 4);
+      if (end < 0) {
+        add("comment", line.slice(i));
+        state.htmlComment = true;
+        break;
+      }
+      add("comment", line.slice(i, end + 3));
+      i = end + 3;
+      continue;
     }
     if (lang === "html" && line[i] === "<") {
       const tag = line.slice(i).match(/^<\/?[A-Za-z][^>]*>/);
@@ -9287,7 +9311,7 @@ function highlightCodeLine(line, language, state) {
   return output.join("");
 }
 function highlightCode(value, language, lineNumbers) {
-  const state = { blockComment: false };
+  const state = { blockComment: false, htmlComment: false };
   return String(value).split("\n").map((line, index) => {
     const highlighted = highlightCodeLine(line, language, state);
     return lineNumbers ? '<span class="ui-code-block__line"><span class="ui-code-block__number" aria-hidden="true">' + (index + 1) + '</span><span class="ui-code-block__text">' + highlighted + "</span></span>" : highlighted;
