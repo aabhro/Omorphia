@@ -11,7 +11,7 @@ This roadmap is a delivery plan, not a claim that every item is already implemen
 
 ## Current RC preparation work
 
-The current candidate adds nine elements: date range picker, virtual list, tag input, filter builder, JSON viewer, code block, diff viewer, duration input, and activity feed. They are documented in the checked component catalog and migration guide. The fixed-height virtualization, DOM row limits, traversal budgets, and line-diff complexity limits are explicit API constraints.
+The current candidate retains seven focused workflow elements: date range picker, tag input, filter builder, code block, diff viewer, duration input, and activity feed. The JSON viewer and virtual list were removed after showcase review because they did not provide enough practical value. The code block now includes a dependency-free syntax highlighter.
 
 The legacy API/lifecycle/theme audit is recorded in `LEGACY-API-AUDIT.md`. Browser-side passkey hardening and the consuming application's mandatory WebAuthn/backend checklist are recorded in `SECURITY-AUTHENTICATION.md`. Neither document certifies manual assistive-technology tests or a backend that is not part of this repository.
 
@@ -43,7 +43,7 @@ The legacy API/lifecycle/theme audit is recorded in `LEGACY-API-AUDIT.md`. Brows
 - [x] Record architecture and release scope in this roadmap and `V2-ARCHITECTURE.md`.
 - [x] Capture repeatable baseline bundle sizes from clean CI builds.
 - [x] Capture representative synthetic component performance (startup, 1,200-row chart, calendar, 100-card Kanban move, and 30 toolbar mount/unmount cycles).
-- [x] Run a checked 74-element source/catalog/TypeScript-tag-map inventory, add modular declarations for the new workflow module, and align README, catalog, and showcase. The full per-component property/event review is separately recorded as a manual gate in `LEGACY-API-AUDIT.md`.
+- [x] Run a checked 72-element source/catalog/TypeScript-tag-map inventory, add modular declarations for the new workflow module, and align README, catalog, and showcase. The full per-component property/event review is separately recorded as a manual gate in `LEGACY-API-AUDIT.md`.
 - [x] Add a structural cleanup audit for modules with global listeners and observers; fix rich-text listener reconnection, tour observer cleanup, pointer cancellation/disconnect paths, and command disposer identity. Manual host-framework integration remains open.
 - [x] Add structural theme-token checks, targeted keyboard/ARIA/form regressions, and fix date-grid semantics, switch thumb token use, and tour backdrop/highlight styling. Automated theme and state guards are part of CI. Manual assistive-technology, real-device, touch, zoom, and forced-colors testing is outside this browser-library release scope and is not represented as completed.
 - [x] Add workflow CSS and JS module paths, modular declarations, lockfile RC version, SRI/package assertions, and a release-candidate artifact workflow. Exact tagged CDN propagation is checked after the RC branch workflow.
@@ -193,9 +193,9 @@ These may be reconsidered after v2 based on real usage, but they are not v2 rele
 
 ## Phase 6: documentation and showcase
 
-- [x] Mechanically check the component catalog against source registrations, public tag declarations, and the 74-element inventory in the repository consistency suite. Full property/event API parity remains part of the broader public API audit.
+- [x] Mechanically check the component catalog against source registrations, public tag declarations, and the 72-element inventory in the repository consistency suite. Full property/event API parity remains part of the broader public API audit.
 - [x] Provide a consistent source-linked page for each of the 72 registered elements: purpose, import, markup, properties, attributes, methods, events, slots, keyboard behavior, accessibility, themes, and examples. A consistency test verifies one page per registered tag and all required sections.
-- [x] Add examples for composition and real application patterns. README and showcase include the composed sign-up flow, auth toolkit, filter/date-range workflows, navigation, data-table, tree, tour, and activity patterns. These examples avoid placeholder success and keep persistence/network behavior application-owned.
+- [x] Add examples for composition and real application patterns. README and showcase include the composed sign-up flow, authentication field examples, filter/date-range workflows, navigation, data-table, tree, tour, and activity patterns. These examples avoid placeholder success and keep persistence/network behavior application-owned.
 - [x] Retain the component-browser showcase as a searchable/filterable documentation surface rather than a separate product. Existing showcase consistency checks cover its catalog and entry points.
 - [x] Keep the showcase visually consistent with Omorphia and implement responsive breakpoints at 760px/420px with a mobile sidebar overlay and Escape/backdrop dismissal. Automated navigation, responsive CSS, and viewport checks are present. Physical-device layout and touch checks are not repository release gates.
 - [x] Add `MIGRATION-V2.md` and `RELEASE-NOTES-V2.md`, with release notes explicitly identifying this branch as RC preparation rather than a published stable release.
@@ -217,12 +217,12 @@ These may be reconsidered after v2 based on real usage, but they are not v2 rele
 
 ## Phase 8: release preparation
 
-- [x] Freeze the public v2 API at the `2.0.0-rc.1` contract. All 74 custom-element registrations are represented in the catalog, global TypeScript tag map, component pages, and inventory tests. The migration guide now identifies the frozen contract and the policy for any release-blocking RC changes.
+- [x] Freeze the public v2 API at the `2.0.0-rc.1` contract. All 72 custom-element registrations are represented in the catalog, global TypeScript tag map, component pages, and inventory tests. The migration guide now identifies the frozen contract and the policy for any release-blocking RC changes.
 - [x] Run clean-install build, full unit/integration suite, browser suite, visual regression, strict type checks, accessibility, performance, and Chromium/Firefox/WebKit checks. The final merge-readiness CI run [46934966784](https://github.com/aabhro/Omorphia/actions/runs/46934966784) passed all jobs on commit `fb5994506e8df6f330931c475ece0294298f660c`.
 - [x] Review the source diff, public exports, type declarations, component catalog, migration notes, release workflow, and generated distribution. The tracked `dist/` tree is now built from the frozen `2.0.0-rc.1` source and committed on this branch. CI rebuilds it before package tests and rejects any tracked or untracked distribution drift.
 - [x] Verify the classic global bundle, complete ESM bundle, modular component/core imports, CSS export paths, package metadata, generated SRI hashes, and npm pack contents with the clean-install package smoke test.
 - [ ] Verify `v2.0.0-rc.1` jsDelivr URLs, propagation, and SRI after the RC branch runs. The workflow now compares the exact global CSS/JS, ESM bundle, workflow CSS/ESM module, and SRI manifest against the generated distribution, then recomputes every declared SHA-384 digest; this remains unexecuted until a release-candidate tag exists.
-- [x] Verify the showcase and component documentation against the frozen source. The showcase integration suite and 74-page documentation inventory pass in CI. Recheck the built release artifact on the RC branch before publication.
+- [x] Verify the showcase and component documentation against the frozen source. The showcase integration suite and 72-page documentation inventory pass in CI. Recheck the built release artifact on the RC branch before publication.
 - [ ] Build and publish a versioned `v2.0.0-rc.1` artifact/tag after the dedicated release-candidate workflow completes successfully.
 - [x] Keep v1 CDN tags immutable and available. The existing `v1.5.0` tag was verified at commit `48c433aa21986ad4bb2264a6c452650095bcfe51` and has not been moved.
 - [ ] Create the immutable final `v2.0.0` tag only after API freeze, final source/build review, and tagged distribution verification. Physical-device, assistive-technology, and consuming-backend checks are not library release gates.
