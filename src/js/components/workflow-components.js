@@ -407,17 +407,62 @@ const syntaxKeywords = {
   py: new Set('and as assert async await break class continue def del elif else except finally for from global if import in is lambda nonlocal not or pass raise return try while with yield'.split(' ')),
   sh: new Set('case coproc do done elif else esac eval exec exit export fi for function if in local readonly return select set shift source then time typeset unset until while'.split(' ')),
   css: new Set('important inherit initial unset revert var calc rgb rgba hsl hsla url linear-gradient radial-gradient conic-gradient'.split(' ')),
-  json: new Set(), yaml: new Set(),
-  html: new Set()
+  rust: new Set('as async await break const continue crate dyn else enum extern false fn for if impl in let loop match mod move mut pub ref return self Self static struct super trait true type unsafe use where while'.split(' ')),
+  go: new Set('break case chan const continue default defer else fallthrough for func go goto if import interface map package range return select struct switch type var'.split(' ')),
+  java: new Set('abstract assert boolean break byte case catch char class const continue default do double else enum extends final finally float for if implements import instanceof int interface long native new package private protected public return short static strictfp super switch synchronized this throw throws transient try void volatile while'.split(' ')),
+  sql: new Set('add all alter and any as asc begin between by case cast check column commit constraint create cross current_date current_time database default delete desc distinct drop else end except exists false fetch from full grant group having in index inner insert intersect into is join key left like limit not null offset on or order outer primary procedure references right rollback row rows schema select set table then top true union unique update use values view when where with'.split(' ')),
+  ruby: new Set('alias and begin break case class def defined do else elsif end ensure false for if in module next nil not or redo rescue retry return self super then true undef unless until when while yield'.split(' ')),
+  yaml: new Set(), json: new Set(), html: new Set(),
+  c: new Set('auto break case char const continue default do double else enum extern float for goto if inline int long register restrict return short signed sizeof static struct switch typedef union unsigned void volatile while'.split(' ')),
+  cpp: new Set('alignas alignof and asm auto bool break case catch char class const constexpr continue decltype default delete do double else enum explicit export extern false float for friend goto if inline int long namespace new noexcept not nullptr operator private protected public register return short signed sizeof static static_assert struct switch template this thread_local throw true try typedef typeid typename union unsigned using virtual void volatile wchar_t while'.split(' ')),
+  csharp: new Set('abstract as async await base bool break byte case catch char checked class const continue decimal default delegate do double else enum event explicit extern false finally fixed float for foreach goto if implicit in int interface internal is lock long namespace new object operator out override params private protected public readonly ref return sbyte sealed short sizeof stackalloc static string struct switch this throw true try typeof uint ulong unchecked unsafe ushort using virtual void volatile while'.split(' ')),
+  php: new Set('abstract and array as break callable case catch class clone const continue declare default do echo else elseif empty endfor endforeach endif endswitch endwhile eval exit extends final finally fn for foreach function global goto if implements include instanceof insteadof interface isset list namespace new or print private protected public readonly require return static switch throw trait try unset use var while xor yield'.split(' '))
 };
-const languageAliases = { javascript: 'js', jsx: 'js', mjs: 'js', cjs: 'js', typescript: 'ts', tsx: 'ts', jsonc: 'json', html5: 'html', xml: 'html', svg: 'html', python: 'py', bash: 'sh', shell: 'sh', yml: 'yaml' };
+const languageAliases = {
+  javascript:'js', jsx:'js', mjs:'js', cjs:'js', typescript:'ts', tsx:'ts',
+  jsonc:'json', html5:'html', xml:'html', svg:'html', python:'py',
+  bash:'sh', shell:'sh', yml:'yaml', cxx:'cpp', cc:'cpp', hpp:'cpp',
+  'c#':'csharp', cs:'csharp', golang:'go', postgres:'sql', mysql:'sql'
+};
+const noKeywords = new Set();
+const literalWords = new Set(['true','false','null','undefined','NaN','Infinity','None','True','False','nil','nullptr','NULL']);
+const operatorPattern = /^(?:>>>=|===|!==|=>|==|!=|<=|>=|&&|\|\||\?\?=|\?\?|\?\.|\+\+|--|\+=|-=|\*=|\/=|%=|<<=|>>=|<<|>>>|>>|::|->|\*\*|[+\-*\/%=<>!&|^~?:])/;
+function highlightHtmlTag(line, start, add) {
+  const name = line.slice(start).match(/^<\/?([A-Za-z][\w:-]*)/);
+  if (!name) return start;
+  let i = start + name[0].length;
+  add('tag', name[0]);
+  while (i < line.length) {
+    const char = line[i];
+    if (/\s/.test(char)) { add('', char); i++; continue; }
+    if (char === '>') { add('punctuation', char); return i + 1; }
+    if (char === '/' || char === '=') { add(char === '=' ? 'operator' : 'punctuation', char); i++; continue; }
+    if (char === '"' || char === "'") {
+      let end = i + 1;
+      while (end < line.length) {
+        if (line[end] === '\\') { end += 2; continue; }
+        if (line[end] === char) { end++; break; }
+        end++;
+      }
+      add('string', line.slice(i, Math.min(end, line.length)));
+      i = Math.min(end, line.length);
+      continue;
+    }
+    const attribute = line.slice(i).match(/^[^\s=/>]+/);
+    if (attribute) { add('property', attribute[0]); i += attribute[0].length; continue; }
+    add('', char); i++;
+  }
+  return i;
+}
 function highlightCodeLine(line, language, state) {
   const lang = languageAliases[language] || language;
-  const keywords = syntaxKeywords[lang] || syntaxKeywords.js;
-  const commentHash = ['py', 'sh', 'yaml', 'ruby'].includes(lang);
+  const keywords = syntaxKeywords[lang] || noKeywords;
+  const commentHash = ['py','sh','yaml','ruby','php'].includes(lang);
   const output = [];
   let i = 0;
-  const add = (kind, value) => output.push(kind ? '<span class="ui-code-block__token ui-code-block__token--' + kind + '">' + escapeCodeHTML(value) + '</span>' : escapeCodeHTML(value));
+  const add = (kind, value) => output.push(kind
+    ? '<span class="ui-code-block__token ui-code-block__token--' + kind + '">' + escapeCodeHTML(value) + '</span>'
+    : escapeCodeHTML(value));
   while (i < line.length) {
     if (state.htmlComment) {
       const end = line.indexOf('-->', i);
@@ -429,12 +474,19 @@ function highlightCodeLine(line, language, state) {
       if (end < 0) { add('comment', line.slice(i)); break; }
       add('comment', line.slice(i, end + 2)); i = end + 2; state.blockComment = false; continue;
     }
+    if (state.multilineString) {
+      const delimiter = state.multilineString;
+      const end = line.indexOf(delimiter, i);
+      if (end < 0) { add('string', line.slice(i)); break; }
+      add('string', line.slice(i, end + delimiter.length));
+      i = end + delimiter.length; state.multilineString = ''; continue;
+    }
     if (line.startsWith('/*', i)) {
       const end = line.indexOf('*/', i + 2);
       if (end < 0) { add('comment', line.slice(i)); state.blockComment = true; break; }
       add('comment', line.slice(i, end + 2)); i = end + 2; continue;
     }
-    if ((line.startsWith('//', i) && !['css', 'html', 'json'].includes(lang)) || (commentHash && line[i] === '#')) {
+    if ((line.startsWith('//', i) && !['css','html','json'].includes(lang)) || (commentHash && line[i] === '#')) {
       add('comment', line.slice(i)); break;
     }
     if (lang === 'html' && line.startsWith('<!--', i)) {
@@ -443,11 +495,17 @@ function highlightCodeLine(line, language, state) {
       add('comment', line.slice(i, end + 3)); i = end + 3; continue;
     }
     if (lang === 'html' && line[i] === '<') {
-      const tag = line.slice(i).match(/^<\/?[A-Za-z][^>]*>/);
-      if (tag) { add('tag', tag[0]); i += tag[0].length; continue; }
+      const next = highlightHtmlTag(line, i, add);
+      if (next > i) { i = next; continue; }
     }
     const char = line[i];
-    if (char === '"' || char === "'" || (char === String.fromCharCode(96) && ['js', 'ts'].includes(lang))) {
+    if (lang === 'py' && (line.startsWith('"""', i) || line.startsWith("'''", i))) {
+      const delimiter = line.slice(i, i + 3);
+      const end = line.indexOf(delimiter, i + 3);
+      if (end < 0) { add('string', line.slice(i)); state.multilineString = delimiter; break; }
+      add('string', line.slice(i, end + 3)); i = end + 3; continue;
+    }
+    if (char === '"' || char === "'" || (char === String.fromCharCode(96) && ['js','ts'].includes(lang))) {
       let end = i + 1;
       while (end < line.length) {
         if (line[end] === '\\') { end += 2; continue; }
@@ -459,18 +517,20 @@ function highlightCodeLine(line, language, state) {
       add(lang === 'json' && rest.startsWith(':') ? 'property' : 'string', value);
       i = Math.min(end, line.length); continue;
     }
-    const number = line.slice(i).match(/^(?:0[xX][\da-fA-F]+|0[bB][01]+|\d+(?:\.\d+)?(?:[eE][+-]?\d+)?n?)/);
-    if (number) { add('number', number[0]); i += number[0].length; continue; }
-    const word = line.slice(i).match(/^[A-Za-z_$][\w$-]*/);
+    const number = line.slice(i).match(/^(?:0[xX][\da-fA-F]+n?|0[bB][01]+n?|0[oO][0-7]+n?|(?:\d+\.?\d*|\.\d+)(?:[eE][+-]?\d+)?n?)/);
+    if (number && (i === 0 || !/[\w$]/.test(line[i - 1]))) { add('number', number[0]); i += number[0].length; continue; }
+    const word = line.slice(i).match(/^[A-Za-z_$][\w$]*/);
     if (word) {
       const value = word[0], rest = line.slice(i + value.length).trimStart();
       let kind = '';
       if (keywords.has(value)) kind = 'keyword';
-      else if (['true', 'false', 'null', 'undefined', 'NaN', 'Infinity', 'None', 'True', 'False'].includes(value)) kind = 'literal';
+      else if (literalWords.has(value)) kind = 'literal';
       else if (lang === 'css' && rest.startsWith(':')) kind = 'property';
       else if (rest.startsWith('(')) kind = 'function';
       add(kind, value); i += value.length; continue;
     }
+    const operator = line.slice(i).match(operatorPattern);
+    if (operator) { add('operator', operator[0]); i += operator[0].length; continue; }
     if ('{}[]().,:;'.includes(char)) add('punctuation', char);
     else add('', char);
     i++;
@@ -478,7 +538,7 @@ function highlightCodeLine(line, language, state) {
   return output.join('');
 }
 function highlightCode(value, language, lineNumbers) {
-  const state = { blockComment: false, htmlComment: false };
+  const state = { blockComment: false, htmlComment: false, multilineString: '' };
   return String(value).split('\n').map((line, index) => {
     const highlighted = highlightCodeLine(line, language, state);
     return lineNumbers
@@ -486,7 +546,6 @@ function highlightCode(value, language, lineNumbers) {
       : highlighted;
   }).join('\n');
 }
-
 /** <ui-code-block language="js" line-numbers></ui-code-block>
  *  Properties: value, language, lineNumbers, wrap. Method: copy(). Uses ui-copy-button for clipboard behavior. */
 export class UICodeBlock extends HTMLElement {
