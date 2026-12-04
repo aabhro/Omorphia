@@ -340,8 +340,9 @@ await test('duration input accepts raw seconds and keeps invalid drafts out of f
 
   duration.required = true;
   duration.value = 0;
-  assert.equal(duration.checkValidity(), true, 'zero seconds is a valid non-empty required duration');
-  assert.equal(duration.reportValidity(), true);
+  assert.equal(duration.checkValidity(), false, 'zero seconds remains invalid for a required duration');
+  assert.equal(duration.commit(), false, 'committing zero cannot bypass required-duration validation');
+  assert.equal(duration.reportValidity(), false);
 
   duration.required = false;
   duration.setAttribute('min', '30');
