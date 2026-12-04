@@ -9160,14 +9160,21 @@ var UIFilterBuilder = class extends HTMLElement {
       field.disabled = operator.disabled = input.disabled = this.hasAttribute("disabled");
       field.addEventListener("ui-change", (event) => {
         const selected = this.fieldFor(event.detail.value);
-        this.updateRule(index, { field: event.detail.value, operator: selected.operators[0], value: "" });
+        if (this.updateRule(index, { field: event.detail.value, operator: selected.operators[0], value: "" })) {
+          this.rows.children[index]?.querySelectorAll("ui-select")[0]?.focus();
+        }
       });
-      operator.addEventListener("ui-change", (event) => this.updateRule(index, { operator: event.detail.value }));
-      input.addEventListener("ui-change", () => this.updateRule(index, { value: input.value }));
+      operator.addEventListener("ui-change", (event) => {
+        if (this.updateRule(index, { operator: event.detail.value })) this.rows.children[index]?.querySelectorAll("ui-select")[1]?.focus();
+      });
+      const commitInput = () => {
+        if (this.updateRule(index, { value: input.value })) this.rows.children[index]?.querySelector("ui-input")?.focus();
+      };
+      input.addEventListener("ui-change", commitInput);
       input.addEventListener("keydown", (event) => {
         if (event.key === "Enter") {
           event.preventDefault();
-          this.updateRule(index, { value: input.value });
+          commitInput();
         }
       });
       remove.addEventListener("click", () => this.removeRule(index));
