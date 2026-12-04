@@ -49,11 +49,11 @@ No named slots. Configure fields and operators through the `fields` property.
 
 ## Keyboard behavior
 
-Uses native select and input controls internally. Their standard keyboard behavior is retained.
+Uses Omorphia `ui-select` controls for match mode, field, and operator selection, plus `ui-input` for the value. Floating option lists retain Omorphia's keyboard and focus behavior.
 
 ## Accessibility
 
-The rule editor has a programmatic label and uses native controls for field, operator, and value selection. Disabled state prevents editing.
+Each selection has a programmatic label. The custom dropdowns use listbox semantics and the value field uses Omorphia's labeled input. Disabled state prevents editing.
 
 ## Themes and visual behavior
 
