@@ -1,6 +1,6 @@
 # Omorphia 2.0.0 release notes
 
-> Status: release-candidate preparation. This document describes the current v2 branch, not a published stable release.
+> Status: frozen release-candidate notes for Omorphia 2.0.0-rc.1 preparation. This document describes the candidate source contract, not a published release.
 
 ## Highlights
 
