@@ -195,12 +195,21 @@ try {
   await page.locator('#idx').evaluate((tree) => tree.select('ui-kanban'));
   assert.equal(await page.locator('.component-page ui-kanban .ui-kanban__column').count(), 3);
   assert.equal(await page.locator('.component-page ui-kanban [data-card-id]').count(), 4);
-  const kanbanMotion = await page.locator('.component-page ui-kanban').evaluate((element) => {
+  const reducedKanbanMotion = await page.locator('.component-page ui-kanban').evaluate((element) => {
     const moved = element.moveCard('audit', 'progress');
     return { moved, animations: [...element.querySelectorAll('.ui-kanban__card')].reduce((count, card) => count + card.getAnimations().length, 0) };
   });
-  assert.equal(kanbanMotion.moved, true, 'Kanban cards can move between columns');
+  assert.equal(reducedKanbanMotion.moved, true, 'Kanban cards can move between columns');
+  assert.equal(reducedKanbanMotion.animations, 0, 'Kanban skips motion when reduced motion is requested');
+
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  const kanbanMotion = await page.locator('.component-page ui-kanban').evaluate((element) => {
+    const moved = element.moveCard('calendar', 'backlog');
+    return { moved, animations: [...element.querySelectorAll('.ui-kanban__card')].reduce((count, card) => count + card.getAnimations().length, 0) };
+  });
+  assert.equal(kanbanMotion.moved, true, 'Kanban cards can move with motion enabled');
   assert.ok(kanbanMotion.animations > 0, 'Kanban card movement uses FLIP motion');
+  await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.screenshot({ path: resolve(output, 'kanban-dark.png'), fullPage: true, animations: 'disabled' });
 
   await page.locator('#idx').evaluate((tree) => tree.select('ui-oauth-button'));
