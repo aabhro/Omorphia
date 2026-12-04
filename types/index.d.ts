@@ -122,7 +122,6 @@ export class UIOtpInput extends HTMLElement { value: string; readonly length: nu
 export class UIRichTextEditor extends HTMLElement { value: string; readonly disabled: boolean; required: boolean; checkValidity(): boolean; reportValidity(): boolean; readonly textContentValue: string; get readonly(): boolean; getHTML(): string; setLink(url: string): boolean; exec(command: string, value?: string): boolean; focus(options?: FocusOptions): void; }
 export class UIBreadcrumbs extends HTMLElement { items: Array<{ label: string; href?: string; current?: boolean }>; }
 export class UIProgressRing extends HTMLElement { value: number; max: number; }
-export class UISparkline extends HTMLElement { values: number[]; }
 export class UIStatCard extends HTMLElement { value: string; }
 export class UIDataTable<T = Record<string, unknown>> extends HTMLElement { data: T[]; columns: DataTableColumn<T>[]; readonly page: number; readonly pageSize: number; readonly selectedRows: T[]; readonly rowKey: string; go(page: number): void; setFilter(query: string): void; setColumnVisible(key: string, visible: boolean): boolean; }
 export class UITreeView extends HTMLElement { data: TreeNode[]; expanded: string[]; value: string[]; readonly maxVisibleNodes: number; visibleNodes(): Array<{ node: TreeNode; parent: TreeNode | null; siblings: TreeNode[]; depth: number; index: number }>; find(id: string): { node: TreeNode; parent: TreeNode | null; siblings: TreeNode[] } | null; toggle(id: string): void; select(id: string): boolean; move(sourceId: string, targetId: string): boolean; focus(options?: FocusOptions): void; }
@@ -154,8 +153,6 @@ export interface NavigationMenuItem {
   disabled?: boolean;
   children?: NavigationMenuItem[];
 }
-export interface ChartSeries { key: string; label?: string; }
-export interface ChartDatum { label?: string; x?: string | number; [key: string]: string | number | null | undefined; }
 export interface KanbanCard { id: string; title: string; description?: string; [key: string]: unknown; }
 export interface KanbanColumn { id: string; title: string; items: KanbanCard[]; [key: string]: unknown; }
 
@@ -171,7 +168,6 @@ export class UIContextMenu extends HTMLElement { readonly open: boolean; readonl
 export class UIMenubar extends HTMLElement {}
 export class UINavigationMenu extends HTMLElement { items: NavigationMenuItem[]; }
 export class UIShortcut extends HTMLElement { shortcut: string; }
-export class UIChart extends HTMLElement { data: Array<ChartDatum | number>; series: ChartSeries[]; type: 'line' | 'bar' | 'area'; }
 export class UICalendar extends HTMLElement {
   value: string;
   viewDate: Date | string;
@@ -219,7 +215,7 @@ declare global {
   'ui-oauth-button':UIOAuthButton; 'ui-button':UIButton; 'ui-copy-button':UICopyButton; 'ui-icon':HTMLElement; 'ui-tooltip':UITooltip; 'ui-modal':UIModal;
   'ui-popover':UIPopover; 'ui-dropdown':UIDropdown; 'ui-menu-item':UIMenuItem;
   'ui-toolbar':UIToolbar; 'ui-context-menu':UIContextMenu; 'ui-menubar':UIMenubar; 'ui-navigation-menu':UINavigationMenu; 'ui-shortcut':UIShortcut;
-  'ui-chart':UIChart; 'ui-calendar':UICalendar; 'ui-kanban':UIKanban;
+  'ui-calendar':UICalendar; 'ui-kanban':UIKanban;
   'ui-tabs':UITabs; 'ui-tab':UITab; 'ui-pagination':UIPagination;
   'ui-command-palette':UICommandPalette; 'ui-command':HTMLElement; 'ui-search':UISearch;
   'ui-sidebar':UISidebar; 'ui-sidebar-item':UISidebarItem; 'ui-input':UIInput; 'ui-textarea':UITextarea;
@@ -228,7 +224,7 @@ declare global {
   'ui-drawer':UIDrawer; 'ui-accordion':UIAccordion; 'ui-accordion-item':UIAccordionItem;
   'ui-color-picker':UIColorPicker; 'ui-file-upload':UIFileUpload; 'ui-combobox':UICombobox; 'ui-multi-select':UIMultiSelect;
   'ui-number-input':UINumberInput; 'ui-otp-input':UIOtpInput; 'ui-rich-text-editor':UIRichTextEditor;
-  'ui-breadcrumbs':UIBreadcrumbs; 'ui-progress-ring':UIProgressRing; 'ui-sparkline':UISparkline; 'ui-stat-card':UIStatCard; 'ui-data-table':UIDataTable; 'ui-tree-view':UITreeView; 'ui-split-panel':UISplitPanel; 'ui-stepper':UIStepper; 'ui-step':UIStep;
+  'ui-breadcrumbs':UIBreadcrumbs; 'ui-progress-ring':UIProgressRing; 'ui-stat-card':UIStatCard; 'ui-data-table':UIDataTable; 'ui-tree-view':UITreeView; 'ui-split-panel':UISplitPanel; 'ui-stepper':UIStepper; 'ui-step':UIStep;
   'ui-timeline':UITimeline; 'ui-timeline-item':UITimelineItem; 'ui-rating':UIRating; 'ui-skeleton':UISkeleton;
   'ui-empty-state':UIEmptyState; 'ui-tour':UITour;
  }
@@ -237,10 +233,8 @@ declare global {
 export interface AuthTransportOptions { fetch?: typeof fetch; signal?: AbortSignal; credentials?: RequestCredentials; headers?: Record<string,string>; }
 export interface AuthRequestOptions extends AuthTransportOptions { url: string; }
 export interface AuthFlowOptions extends AuthRequestOptions { onSuccess?: (result: unknown) => void | Promise<void>; onError?: (error: Error) => void | Promise<void>; }
-export class UIAuthPassword extends HTMLElement { value: string; disabled: boolean; setVisible(visible: boolean): void; generatePassword(): void; focus(options?: FocusOptions): void; checkValidity(): boolean; reportValidity(): boolean; }
 export class UIAuthEmail extends HTMLElement { value: string; disabled: boolean; focus(options?: FocusOptions): void; checkValidity(): boolean; reportValidity(): boolean; }
 export class UIAuthUsername extends HTMLElement { value: string; disabled: boolean; focus(options?: FocusOptions): void; checkAvailability(): Promise<void>; checkValidity(): boolean; reportValidity(): boolean; }
-export class UIAuthPasskey extends HTMLElement { disabled: boolean; run(): Promise<void>; }
 export class UIAuthVerification extends HTMLElement { value: string; disabled: boolean; focus(options?: FocusOptions): void; submit(): Promise<void>; sendAgain(): Promise<void>; }
 export { UIOtpInput as UIAuthOtpInput };
 export interface PasskeyOptions extends AuthTransportOptions { optionsUrl: string; verifyUrl: string; }
