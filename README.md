@@ -5,7 +5,8 @@
   <p><strong>A framework-free UI component library for the browser.</strong></p>
   <p>Native custom elements. Plain CSS. CDN-first delivery.</p>
   <p>
-    <img src="https://img.shields.io/badge/version-2.0.0-rc.1-111111?style=flat-square" alt="Version 2.0.0-rc.1">
+    <img src="https://img.shields.io/static/v1?label=version&message=2.0.0-rc.1&color=111111&style=flat-square" alt="Version 2.0.0-rc.1">
+    <a href="https://github.com/aabhro/Omorphia/actions/workflows/ci.yml"><img src="https://github.com/aabhro/Omorphia/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
     <img src="https://img.shields.io/badge/framework-free-111111?style=flat-square" alt="Framework free">
     <img src="https://img.shields.io/badge/license-MIT-111111?style=flat-square" alt="MIT license">
   </p>
@@ -33,7 +34,7 @@
 
 <h2 align="center" id="ai-agent-instructions">AI agent instructions</h2>
 
-AI-assisted work should follow the repository's canonical instructions. Read [`AGENTS.md`](AGENTS.md), [`AI/AGENT-PROMPT.md`](AI/AGENT-PROMPT.md), and [`AI/COMPONENT-CATALOG.md`](AI/COMPONENT-CATALOG.md) before making changes. The catalog is the verified component inventory. Do not rely on copied or shortened prompt text.
+AI-assisted work should follow the repository's canonical instructions. Read [`AGENTS.md`](AGENTS.md), [`ai/agent-prompt.md`](ai/agent-prompt.md), and [`ai/component-catalog.md`](ai/component-catalog.md) before making changes. The catalog is the verified component inventory. Do not rely on copied or shortened prompt text.
 
 <h2 align="center" id="overview"><img src="assets/icons/info.svg" width="18" height="18" alt="">&nbsp; Overview</h2>
 
@@ -645,31 +646,30 @@ The following elements are part of the v2 development branch. They are not inclu
 
 Set calendar date bounds and Kanban columns through element properties. The keyboard-shortcut helpers are exported from the modular core keyboard entry point.
 
-Read the [migration guide](MIGRATION-V2.md), [accessibility notes](ACCESSIBILITY.md), [theme token reference](THEME-TOKENS.md), and [performance notes](PERFORMANCE.md) for the current v2 development contract.
+Read the [migration guide](docs/guides/migration-v2.md), [accessibility guide](docs/guides/accessibility.md), [security guide](docs/guides/security-authentication.md), and [theme token reference](docs/guides/theme-tokens.md) for the current v2 development contract.
 <h2 align="center" id="repository-map"><img src="assets/icons/terminal.svg" width="18" height="18" alt=""> Repository map</h2>
+
+The repository keeps source, generated output, documentation, automation, and tests in separate locations.
 
 | Path | Purpose |
 |:--|:--|
-| [index.html](index.html) | Component showcase · [Live demo](https://aabhro.github.io/Omorphia/) |
-| [assets/omorphia-mark-preview.webp](assets/omorphia-mark-preview.webp) | Generated white logo preview |
-| [src/css/](src/css/) | Source tokens, base styles, and component modules |
-| [src/js/](src/js/) | Custom elements, icon system, and public API |
-| [src/js/core/](src/js/core/) | Shared DOM, floating, search, date/time, and timing utilities |
-| [src/js/authentication/](src/js/authentication/) | Authentication inputs, methods, security clients, and flows |
-| [src/css/authentication.css](src/css/authentication.css) | Authentication component styles |
-| [dist/](dist/) | CDN-ready CSS and JavaScript bundles |
-| [dist/css/](dist/css/) | Individual minified CSS modules |
-| [dist/esm/](dist/esm/) | Individual ES module components |
-| [showcase/component-browser.js](showcase/component-browser.js) | Fullscreen component browser behavior |
-| [showcase/component-browser.css](showcase/component-browser.css) | Fullscreen component browser styles |
-| [showcase/](showcase/) | Additional showcase examples and reference assets |
-| [tests/](tests/) | Smoke tests and showcase checks |
-| [scripts/](scripts/) | Build and icon generation scripts |
-| [assets/](assets/) | Logo and README icons |
-| [MIGRATION-V2.md](MIGRATION-V2.md) | Migration guide for v2 additions and package paths |
-| [ACCESSIBILITY.md](ACCESSIBILITY.md) | Accessibility audit and release checklist |
-| [THEME-TOKENS.md](THEME-TOKENS.md) | Semantic theme token reference |
-| [PERFORMANCE.md](PERFORMANCE.md) | Bundle metrics and performance checks |
+| [index.html](index.html) | Interactive component showcase · [Live demo](https://aabhro.github.io/Omorphia/) |
+| [src/](src/) | Source JavaScript and CSS |
+| [dist/](dist/) | Generated CDN and npm bundles |
+| [types/](types/) | Public TypeScript declarations |
+| [docs/components/](docs/components/) | API reference for all registered components |
+| [docs/guides/](docs/guides/) | Maintained migration, accessibility, security, and theme guides |
+| [ai/](ai/) | Verified component catalog and agent prompt |
+| [.github/](.github/) | CI workflows and GitHub automation instructions |
+| [.cursor/](.cursor/) | Cursor project rules |
+| [tests/](tests/) | Unit, package, browser, accessibility, performance, and visual tests |
+| [scripts/](scripts/) | Build and icon generation |
+| [showcase/](showcase/) | Component browser behavior and styles |
+| [assets/](assets/) | Logo and README assets |
+| [AGENTS.md](AGENTS.md) | Shared coding-agent instructions |
+| [CLAUDE.md](CLAUDE.md) | Claude Code entry point |
+| [CONTRIBUTING.md](CONTRIBUTING.md) | Contribution workflow |
+| [SECURITY.md](SECURITY.md) | Responsible vulnerability reporting |
 | [LICENSE](LICENSE) | MIT license |
 
 <h2 align="center" id="browser-support"><img src="assets/icons/info.svg" width="18" height="18" alt=""> Browser support</h2>
@@ -704,13 +704,15 @@ npm run test:visual
 npm run test:cross-browser
 ~~~
 
-Playwright and TypeScript are CI-only tooling. They are not runtime dependencies and are not required for the standard <code>npm ci</code> and <code>npm test</code> workflow. The v2 branch adds explicit typed module exports for individual component modules, the keyboard helper, and the optional authentication surface at <code>omorphia/authentication</code>. See <a href="MIGRATION-V2.md">MIGRATION-V2.md</a> for supported package paths and <a href="RELEASE-NOTES-V2.md">RELEASE-NOTES-V2.md</a> for the current candidate scope.
+Playwright and TypeScript are CI-only tooling. They are not runtime dependencies and are not required for the standard <code>npm ci</code> and <code>npm test</code> workflow. The v2 branch adds explicit typed module exports for individual component modules, the keyboard helper, and the optional authentication surface at <code>omorphia/authentication</code>. See the <a href="docs/guides/migration-v2.md">migration guide</a> for supported package paths.
 
 </details>
 
 <h2 align="center" id="license">License</h2>
 
 MIT. See <a href="LICENSE">LICENSE</a>.
+
+[Contributing](CONTRIBUTING.md) · [Security policy](SECURITY.md)
 
 ---
 

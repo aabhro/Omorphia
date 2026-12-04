@@ -16,7 +16,7 @@ const sourceByPath = new Map(componentFiles.map((path) => [path, read(path)]));
 const allSource = [...sourceByPath.values()].join('\n');
 const tags = [...new Set([...allSource.matchAll(/define\(\s*['"]((?:ui-)[a-z-]+)['"]/g)].map((match) => match[1]))].sort();
 const declarations = read('types/index.d.ts');
-const catalog = read('AI/COMPONENT-CATALOG.md');
+const catalog = read('ai/component-catalog.md');
 const coreDom = read('src/js/core/dom.js');
 const packageJson = JSON.parse(read('package.json'));
 assert.match(coreDom, /bubbles:\s*true/, 'shared event dispatch bubbles by default');
@@ -118,6 +118,6 @@ assert.match(declarations, /UIActivityFeed extends HTMLElement[\s\S]*?removeItem
 assert.match(declarations, /UIDiffViewer extends HTMLElement \{ beforeText: string; afterText: string;/, 'diff viewer avoids shadowing Element.before/after methods');
 assert.doesNotMatch(declarations, /export class (?:UITagInput|UIActivityFeed) extends HTMLElement[^}]*\bremove\(/, 'workflow controls do not shadow Element.remove()');
 assert.doesNotMatch([...sourceByPath.values()].join('\n'), /\[edgelit\]/i, 'runtime warnings use the current project name');
-assert.ok(read('SECURITY-AUTHENTICATION.md').includes('Omorphia does not contain an authentication server'), 'server boundary is documented honestly');
+assert.ok(read('docs/guides/security-authentication.md').includes('Omorphia does not contain an authentication server'), 'server boundary is documented honestly');
 
 console.log('Legacy API, lifecycle, theme, and security guard checks passed ('+tags.length+' elements).');

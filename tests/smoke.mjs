@@ -88,8 +88,8 @@ await t('README links the canonical AI instructions and keeps its structure vali
   assert.ok(instructionsStart > 0 && instructionsStart < overviewStart, 'AI instructions appear before the overview');
   const instructions = readme.slice(instructionsStart, overviewStart);
   assert.ok(instructions.includes('AGENTS.md'), 'AI instructions link to repository rules');
-  assert.ok(instructions.includes('AI/AGENT-PROMPT.md'), 'AI instructions link to the canonical prompt');
-  assert.ok(instructions.includes('AI/COMPONENT-CATALOG.md'), 'AI instructions link to the verified component catalog');
+  assert.ok(instructions.includes('ai/agent-prompt.md'), 'AI instructions link to the canonical prompt');
+  assert.ok(instructions.includes('ai/component-catalog.md'), 'AI instructions link to the verified component catalog');
   assert.doesNotMatch(readme, /quick-copy-ai-prompt|~~~text/, 'README does not duplicate the canonical prompt');
   assert.doesNotMatch(readme, /<details\s+open/i);
   let depth = 0;
@@ -111,7 +111,7 @@ await t('README links the canonical AI instructions and keeps its structure vali
   assert.equal(depth, 0, 'all collapsible README sections are closed');
 });
 await t('AI component catalog matches registered elements and every agent entry point', () => {
-  const catalog = readFileSync('AI/COMPONENT-CATALOG.md', 'utf8');
+  const catalog = readFileSync('ai/component-catalog.md', 'utf8');
   const componentFiles = readdirSync('src/js/components')
     .filter((file) => file.endsWith('.js'))
     .map((file) => 'src/js/components/' + file)
@@ -133,21 +133,21 @@ await t('AI component catalog matches registered elements and every agent entry 
   }
   for (const file of [
     'AGENTS.md',
-    'AI/AGENT-PROMPT.md',
+    'ai/agent-prompt.md',
     'README.md',
     'CLAUDE.md',
     '.github/copilot-instructions.md',
     '.cursor/rules/omorphia.mdc'
   ]) {
     const instructions = readFileSync(file, 'utf8');
-    assert.ok(instructions.includes('AI/COMPONENT-CATALOG.md') || instructions.includes('COMPONENT-CATALOG.md'), file + ' links the component catalog');
+    assert.ok(instructions.includes('ai/component-catalog.md') || instructions.includes('COMPONENT-CATALOG.md'), file + ' links the component catalog');
   }
   const readme = readFileSync('README.md', 'utf8');
   const instructionsStart = readme.indexOf('id="ai-agent-instructions"');
   const overviewStart = readme.indexOf('id="overview"');
   const instructions = readme.slice(instructionsStart, overviewStart);
-  assert.ok(instructions.includes('AI/COMPONENT-CATALOG.md'), 'README links to the verified component catalog');
-  assert.ok(instructions.includes('AI/AGENT-PROMPT.md'), 'README links to the canonical agent prompt');
+  assert.ok(instructions.includes('ai/component-catalog.md'), 'README links to the verified component catalog');
+  assert.ok(instructions.includes('ai/agent-prompt.md'), 'README links to the canonical agent prompt');
   assert.doesNotMatch(readme, /~~~text|quick-copy-ai-prompt/, 'README does not duplicate the agent prompt');
   assert.match(catalog, /Component reuse audit/);
 });

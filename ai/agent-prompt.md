@@ -1,6 +1,6 @@
 # Omorphia AI agent prompt
 
-This is the canonical, structured prompt for product design and engineering work with Omorphia. Follow it together with the repository's root `AGENTS.md`. The component inventory in `AI/COMPONENT-CATALOG.md` is the sole verified API inventory.
+This is the canonical, structured prompt for product design and engineering work with Omorphia. Follow it together with the repository's root `AGENTS.md`. The component inventory in `ai/component-catalog.md` is the sole verified API inventory.
 
 Copy the complete JSON below into your AI agent when starting a project. Do not substitute an older summary or abbreviated version.
 
@@ -13,20 +13,20 @@ Copy the complete JSON below into your AI agent when starting a project. Do not 
       "url": "https://github.com/aabhro/Omorphia",
       "inspect_first": [
         "README.md",
-        "MIGRATION-V2.md",
-        "ACCESSIBILITY.md",
-        "THEME-TOKENS.md",
-        "PERFORMANCE.md",
+        "docs/guides/migration-v2.md",
+        "docs/guides/accessibility.md",
+        "docs/guides/theme-tokens.md",
         "AGENTS.md",
-        "AI/AGENT-PROMPT.md",
-        "AI/COMPONENT-CATALOG.md",
+        "ai/agent-prompt.md",
+        "ai/component-catalog.md",
         "src/js/",
         "src/css/",
         "index.html",
         "tests/",
-        "build_config"
+        "package.json",
+        "scripts/"
       ],
-      "rule": "Follow AGENTS.md and AI/AGENT-PROMPT.md strictly; treat COMPONENT-CATALOG.md as the sole verified inventory of elements, attributes, events, methods, slots, and CSS primitives."
+      "rule": "Follow AGENTS.md and ai/agent-prompt.md strictly; treat COMPONENT-CATALOG.md as the sole verified inventory of elements, attributes, events, methods, slots, and CSS primitives."
     },
     "stylesheets_repo": {
       "url": "https://github.com/aabhro/Stylesheets",
@@ -47,8 +47,8 @@ Copy the complete JSON below into your AI agent when starting a project. Do not 
     "target_project": "Inspect architecture, features, dependencies, source files, and tests before proposing changes."
   },
   "gates_before_coding": {
-    "0": "Read AI/COMPONENT-CATALOG.md in full.",
-    "1": "Read Omorphia AGENTS.md and AI/AGENT-PROMPT.md in full.",
+    "0": "Read ai/component-catalog.md in full.",
+    "1": "Read Omorphia AGENTS.md and ai/agent-prompt.md in full.",
     "2": "Inspect existing target project codebase and tests.",
     "3": "Read Styles/Modernimal Stylesheet.md in full.",
     "4": "Inspect Components/Modernimal.html.",
@@ -57,7 +57,7 @@ Copy the complete JSON below into your AI agent when starting a project. Do not 
   "component_first_rule": {
     "enforcement": "NON-NEGOTIABLE",
     "workflow": [
-      "Map every interactive need to an exact custom Omorphia element from AI/COMPONENT-CATALOG.md.",
+      "Map every interactive need to an exact custom Omorphia element from ai/component-catalog.md.",
       "Inspect element implementation in src/js/, styles in src/css/, and usage in index.html."
     ],
     "banned_raw_controls": [

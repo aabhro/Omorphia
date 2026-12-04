@@ -75,4 +75,4 @@ This is the source-linked API reference for all 68 registered custom elements. E
 
 ## Source of truth
 
-The [component catalog](../../AI/COMPONENT-CATALOG.md) is the authoritative inventory. The [source tree](../../src/js/) and matching TypeScript declarations define each implementation contract. These reference pages are packaged with Omorphia.
+The [component catalog](../../ai/component-catalog.md) is the authoritative inventory. The [source tree](../../src/js/) and matching TypeScript declarations define each implementation contract. These reference pages are packaged with Omorphia.
