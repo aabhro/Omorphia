@@ -267,4 +267,4 @@ export function completeAccountRecovery(data: { token: string; proof: string }, 
 export function verifySecondFactor(data: { challengeId: string; code: string; method?: string }, options: AuthRequestOptions): Promise<unknown>;
 export function resendSecondFactor(data: { challengeId: string; method?: string }, options: AuthRequestOptions): Promise<unknown>;
 export function disableSecondFactor(data: { password: string; code: string }, options: AuthRequestOptions): Promise<unknown>;
-declare global { interface HTMLElementTagNameMap { 'ui-auth-password': UIAuthPassword; 'ui-auth-email': UIAuthEmail; 'ui-auth-username': UIAuthUsername; 'ui-auth-passkey': UIAuthPasskey; 'ui-auth-verification': UIAuthVerification; } }
+declare global { interface HTMLElementTagNameMap { 'ui-auth-email': UIAuthEmail; 'ui-auth-username': UIAuthUsername; 'ui-auth-verification': UIAuthVerification; } }
