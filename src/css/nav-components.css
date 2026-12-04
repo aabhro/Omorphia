@@ -12,13 +12,20 @@ ui-menubar [role="menuitem"]:focus-visible{outline:none;color:var(--ui-text);bac
 ui-menubar>ui-dropdown>[slot="trigger"]{min-width:0}
 ui-navigation-menu{display:block;min-width:0;color:var(--ui-text);font-family:var(--ui-font)}
 ui-navigation-menu nav[data-orientation="vertical"] .ui-navigation-menu__list{flex-direction:column;align-items:stretch}
-.ui-navigation-menu__list,.ui-navigation-menu__sublist{display:flex;align-items:center;gap:4px;margin:0;padding:0;list-style:none}
+ui-navigation-menu nav[data-orientation="vertical"] .ui-navigation-menu__sublist{position:static;min-width:0;margin:0 0 0 13px;padding:2px 0 2px 10px;border-left:1px solid var(--ui-border);border-radius:0;background:transparent;box-shadow:none}
+.ui-navigation-menu__list,.ui-navigation-menu__sublist{display:flex;align-items:center;gap:6px;margin:0;padding:0;list-style:none}
 .ui-navigation-menu__item{position:relative;min-width:0}
-.ui-navigation-menu__link,.ui-navigation-menu__trigger,.ui-navigation-menu__label{display:inline-flex;align-items:center;gap:8px;min-height:34px;padding:6px 9px;border:0;border-radius:6px;background:transparent;color:var(--ui-text-muted);font:500 var(--ui-text-sm)/1.35 var(--ui-font);text-decoration:none;white-space:nowrap}
+.ui-navigation-menu__link,.ui-navigation-menu__trigger,.ui-navigation-menu__label{display:inline-flex;align-items:center;gap:9px;min-height:38px;padding:8px 11px;border:0;border-radius:5px;background:transparent;color:var(--ui-text-muted);font:550 var(--ui-text-sm)/1.35 var(--ui-font);text-decoration:none;white-space:nowrap;transition:background-color var(--ui-duration-fast) var(--ui-ease),color var(--ui-duration-fast) var(--ui-ease)}
+.ui-navigation-menu__link>ui-icon:first-child,.ui-navigation-menu__trigger>ui-icon:first-child{color:var(--ui-text-faint)}
+.ui-navigation-menu__trigger>ui-icon:last-child{margin-left:2px;color:var(--ui-text-faint);transition:transform var(--ui-duration-fast) var(--ui-ease)}
+.ui-navigation-menu__trigger[aria-expanded="true"]>ui-icon:last-child{transform:rotate(180deg)}
 .ui-navigation-menu__trigger{cursor:pointer}
-.ui-navigation-menu__link:hover,.ui-navigation-menu__trigger:hover,.ui-navigation-menu__trigger[aria-expanded="true"],.ui-navigation-menu__link[aria-current="page"]{background:var(--ui-hover);color:var(--ui-text)}
+.ui-navigation-menu__link:hover,.ui-navigation-menu__trigger:hover,.ui-navigation-menu__trigger[aria-expanded="true"]{background:var(--ui-hover);color:var(--ui-text)}
+.ui-navigation-menu__link[aria-current="page"]{background:var(--ui-active);color:var(--ui-text)}
+.ui-navigation-menu__link[aria-current="page"]>ui-icon:first-child{color:var(--ui-text)}
 .ui-navigation-menu__link:focus-visible,.ui-navigation-menu__trigger:focus-visible{outline:1px solid var(--ui-focus);outline-offset:2px;color:var(--ui-text)}
-.ui-navigation-menu__sublist{display:grid;gap:2px;min-width:180px;margin-top:3px;padding:5px;border-radius:8px;background:var(--ui-overlay);box-shadow:var(--ui-shadow-md)}
+.ui-navigation-menu__sublist{position:absolute;top:calc(100% + 4px);left:0;z-index:20;display:grid;gap:2px;min-width:210px;margin:0;padding:6px;border-radius:7px;background:var(--ui-overlay);box-shadow:var(--ui-shadow-md)}
+.ui-navigation-menu__sublist .ui-navigation-menu__item{width:100%}
 .ui-navigation-menu__sublist[hidden]{display:none}
 .ui-navigation-menu__sublist .ui-navigation-menu__link,.ui-navigation-menu__sublist .ui-navigation-menu__trigger{width:100%;justify-content:flex-start}
 .ui-navigation-menu__item [aria-disabled="true"]{opacity:.42;pointer-events:none}
@@ -26,4 +33,4 @@ ui-navigation-menu nav[data-orientation="vertical"] .ui-navigation-menu__list{fl
 .ui-shortcut[hidden]{display:none}
 .ui-shortcut__key{display:inline-flex;align-items:center;justify-content:center;min-width:19px;min-height:21px;padding:0 5px;border:1px solid var(--ui-control-border);border-radius:5px;background:transparent;color:var(--ui-text-muted);font:500 var(--ui-text-xs)/1 var(--ui-font);white-space:nowrap}
 @media(max-width:560px){ui-menubar{max-width:100%;overflow-x:auto;scrollbar-width:none}ui-menubar::-webkit-scrollbar{display:none}.ui-navigation-menu__list{flex-wrap:wrap}}
-@media(prefers-reduced-motion:reduce){.ui-navigation-menu__link,.ui-navigation-menu__trigger,.ui-shortcut__key{transition:none!important}}
+@media(prefers-reduced-motion:reduce){.ui-navigation-menu__link,.ui-navigation-menu__trigger,.ui-navigation-menu__trigger>ui-icon:last-child,.ui-shortcut__key{transition:none!important}}

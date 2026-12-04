@@ -26,5 +26,7 @@ color-scheme:light;--ui-bg:#fafafa;--ui-bg-inset:#f5f5f5;--ui-surface:#fafafa;--
 --ui-hover:rgb(10 10 10 / .045);--ui-active:rgb(10 10 10 / .075);--ui-border:rgb(10 10 10 / .06);--ui-control-border:rgb(10 10 10 / .08);--ui-control-border-focus:rgb(10 10 10 / .12);--ui-overlay-border:rgb(10 10 10 / .08);
 }}
 
-/* Semantic chart palette. Defaults are neutral and inherit the active theme. */
-:root,[data-ui-theme]{--ui-chart-series-1:var(--ui-text);--ui-chart-series-2:var(--ui-text-muted);--ui-chart-series-3:var(--ui-text-faint);--ui-chart-series-4:var(--ui-success);--ui-chart-series-5:var(--ui-warning);--ui-chart-series-6:var(--ui-info);--ui-chart-grid:var(--ui-border)}
+/* Syntax colors are restrained, distinct, and legible in both themes. */
+:root,[data-ui-theme="dark"]{--ui-code-keyword:#c9a7e8;--ui-code-string:#a8c99a;--ui-code-number:#d8b27f;--ui-code-function:#8fbce0;--ui-code-tag:#d69caf;--ui-code-property:#d0d0d0;--ui-code-operator:#b8b8b8;--ui-code-punctuation:#a3a3a3}
+[data-ui-theme="light"]{--ui-code-keyword:#7541a6;--ui-code-string:#3e7540;--ui-code-number:#8a5b1b;--ui-code-function:#286b98;--ui-code-tag:#9a405b;--ui-code-property:#404040;--ui-code-operator:#525252;--ui-code-punctuation:#737373}
+@media(prefers-color-scheme:light){[data-ui-theme="auto"]{--ui-code-keyword:#7541a6;--ui-code-string:#3e7540;--ui-code-number:#8a5b1b;--ui-code-function:#286b98;--ui-code-tag:#9a405b;--ui-code-property:#404040;--ui-code-operator:#525252;--ui-code-punctuation:#737373}}

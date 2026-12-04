@@ -45,49 +45,6 @@ export class UIProgressRing extends HTMLElement {
 }
 define('ui-progress-ring', UIProgressRing);
 
-export class UISparkline extends HTMLElement {
-  static observedAttributes = ['label', 'min', 'max', 'stroke-width'];
-  connectedCallback() {
-    if (this.svg) return;
-    this.svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-    this.svg.setAttribute('class', 'ui-sparkline__svg');
-    this.svg.setAttribute('viewBox', '0 0 100 32');
-    this.svg.setAttribute('preserveAspectRatio', 'none');
-    this.svg.setAttribute('aria-hidden', 'true');
-    this.line = document.createElementNS('http://www.w3.org/2000/svg', 'polyline');
-    this.line.setAttribute('class', 'ui-sparkline__line');
-    this.line.setAttribute('fill', 'none');
-    this.svg.append(this.line);
-    this.replaceChildren(this.svg);
-    this.sync();
-  }
-  attributeChangedCallback() { this.sync(); }
-  get values() { return [...(this._values || [])]; }
-  set values(input) {
-    this._values = Array.isArray(input) ? input.map(Number).filter(Number.isFinite) : [];
-    this.sync();
-  }
-  sync() {
-    if (!this.svg) return;
-    const values = this.values;
-    const minAttr = this.hasAttribute('min') ? numberAttr(this, 'min', 0) : values.length ? Math.min(...values) : 0;
-    const maxAttr = this.hasAttribute('max') ? numberAttr(this, 'max', 1) : values.length ? Math.max(...values) : 1;
-    const min = Math.min(minAttr, maxAttr);
-    const max = Math.max(maxAttr, min + 0.000001);
-    const points = values.map((value, index) => {
-      const x = values.length < 2 ? 50 : index / (values.length - 1) * 96 + 2;
-      const y = 28 - (clamp(value, min, max) - min) / (max - min) * 24;
-      return x.toFixed(2) + ',' + y.toFixed(2);
-    }).join(' ');
-    this.line.setAttribute('points', points);
-    this.line.setAttribute('stroke-width', String(clamp(numberAttr(this, 'stroke-width', 2), 1, 5)));
-    const label = this.getAttribute('label') || 'Trend';
-    this.setAttribute('role', 'img');
-    this.setAttribute('aria-label', values.length ? label + ': ' + values.join(', ') : label + ': no data');
-  }
-}
-define('ui-sparkline', UISparkline);
-
 export class UIStatCard extends HTMLElement {
   static observedAttributes = ['label', 'value', 'description', 'trend', 'trend-label'];
   connectedCallback() {

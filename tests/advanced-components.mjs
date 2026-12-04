@@ -7,9 +7,15 @@ const O=w.Omorphia,mount=(html)=>{const root=d.createElement('div');root.innerHT
 let passed=0;const test=async(name,fn)=>{await fn();passed++;console.log('  ✓ '+name);};
 await new Promise(r=>setTimeout(r,0));
 await test('registers and exports all advanced elements',()=>{
- const names=['UIToolbar','UIContextMenu','UIMenubar','UINavigationMenu','UIShortcut','UIChart','UICalendar','UIKanban','UIBreadcrumbs','UIProgressRing','UISparkline','UIStatCard','UICopyButton','UIColorPicker','UIFileUpload','UICombobox','UIMultiSelect','UINumberInput','UIOtpInput','UIRichTextEditor','UIDataTable','UITreeView','UISplitPanel','UIStepper','UIStep','UITimeline','UITimelineItem','UIRating','UISkeleton','UIEmptyState','UITour'];
+ const names=['UIToolbar','UIContextMenu','UIMenubar','UINavigationMenu','UIShortcut','UICalendar','UIKanban','UIBreadcrumbs','UIProgressRing','UIStatCard','UICopyButton','UIColorPicker','UIFileUpload','UICombobox','UIMultiSelect','UINumberInput','UIOtpInput','UIRichTextEditor','UIDataTable','UITreeView','UISplitPanel','UIStepper','UIStep','UITimeline','UITimelineItem','UIRating','UISkeleton','UIEmptyState','UITour'];
  for(const name of names)assert.equal(typeof O[name],'function',name);
- for(const tag of ['ui-toolbar','ui-context-menu','ui-menubar','ui-navigation-menu','ui-shortcut','ui-chart','ui-calendar','ui-kanban','ui-breadcrumbs','ui-progress-ring','ui-sparkline','ui-stat-card','ui-copy-button','ui-color-picker','ui-file-upload','ui-combobox','ui-multi-select','ui-number-input','ui-otp-input','ui-rich-text-editor','ui-data-table','ui-tree-view','ui-split-panel','ui-stepper','ui-step','ui-timeline','ui-timeline-item','ui-rating','ui-skeleton','ui-empty-state','ui-tour'])assert.ok(w.customElements.get(tag),tag);
+ assert.equal(w.customElements.get('ui-chart'), undefined, 'retired chart is not registered');
+ assert.equal(w.customElements.get('ui-sparkline'), undefined, 'retired sparkline is not registered');
+ assert.equal(O.UIChart, undefined, 'retired chart is not exported');
+ assert.equal(O.UISparkline, undefined, 'retired sparkline is not exported');
+ assert.equal(O.UIAuthPassword, undefined, 'retired password control is not exported');
+ assert.equal(O.UIAuthPasskey, undefined, 'retired passkey control is not exported');
+ for(const tag of ['ui-toolbar','ui-context-menu','ui-menubar','ui-navigation-menu','ui-shortcut','ui-calendar','ui-kanban','ui-breadcrumbs','ui-progress-ring','ui-stat-card','ui-copy-button','ui-color-picker','ui-file-upload','ui-combobox','ui-multi-select','ui-number-input','ui-otp-input','ui-rich-text-editor','ui-data-table','ui-tree-view','ui-split-panel','ui-stepper','ui-step','ui-timeline','ui-timeline-item','ui-rating','ui-skeleton','ui-empty-state','ui-tour'])assert.ok(w.customElements.get(tag),tag);
 });
 await test('breadcrumbs render safe links and announce the current page',()=>{
  const crumbs=d.createElement('ui-breadcrumbs');crumbs.items=[{label:'Home',href:'/'},{label:'Projects',href:'/projects'},{label:'Current project',href:'javascript:alert(1)'}];d.body.append(crumbs);
@@ -24,11 +30,6 @@ await test('progress ring clamps values and exposes progress semantics',()=>{
  assert.equal(ring.style.getPropertyValue('--ui-progress-size'),'48px','small rings retain enough inner diameter for their value');
  assert.equal(ring.style.getPropertyValue('--ui-progress-thickness'),'12px','ring thickness is capped at one quarter of its diameter');
  assert.equal(ring.valueNode.textContent,'0%');ring.remove();
-});
-await test('sparkline renders finite values and an accessible summary',()=>{
- const spark=d.createElement('ui-sparkline');spark.setAttribute('label','Weekly activity');spark.values=[2,5,3,8,4,NaN];d.body.append(spark);
- assert.equal(spark.line.getAttribute('points').split(' ').length,5);assert.equal(spark.getAttribute('role'),'img');assert.ok(spark.getAttribute('aria-label').startsWith('Weekly activity:'));
- spark.values=[];assert.equal(spark.line.getAttribute('points'),'');spark.remove();
 });
 await test('stat card reflects content and trend direction',()=>{
  const stat=d.createElement('ui-stat-card');stat.setAttribute('label','Revenue');stat.value='$12,400';stat.setAttribute('description','Compared with last month');stat.setAttribute('trend','up');stat.setAttribute('trend-label','+8%');d.body.append(stat);
@@ -778,7 +779,12 @@ await test('context menu resolves a target inserted later and restores original 
 await test('menubar opens dropdowns and moves focus between menu triggers',()=>{
  const root=mount('<ui-menubar label="Application"><ui-dropdown><ui-button slot="trigger">File</ui-button><ui-menu-item value="new" label="New"></ui-menu-item></ui-dropdown><ui-dropdown><ui-button slot="trigger">Edit</ui-button><ui-menu-item value="copy" label="Copy"></ui-menu-item></ui-dropdown></ui-menubar>');
  const bar=root.querySelector('ui-menubar'),menus=[...bar.children],triggers=menus.map(menu=>menu.trigger.querySelector('button'));
- assert.equal(bar.getAttribute('role'),'menubar');triggers[0].focus();
+ assert.equal(bar.getAttribute('role'),'menubar');
+ assert.doesNotMatch(bar.textContent, /\\bnull\\b/, 'optional menu icon and shortcut slots never render literal null text');
+ assert.equal(menus[0].querySelector('ui-menu-item')?.textContent, 'New');
+ assert.doesNotMatch(bar.textContent, /\\bnull\\b/, 'optional menu icon and shortcut slots never render literal null text');
+ assert.equal(menus[0].querySelector('ui-menu-item')?.textContent, 'New');
+ triggers[0].focus();
  triggers[0].dispatchEvent(new w.KeyboardEvent('keydown',{key:'ArrowRight',bubbles:true,cancelable:true}));
  assert.equal(d.activeElement,triggers[1]);
  triggers[1].dispatchEvent(new w.KeyboardEvent('keydown',{key:'ArrowLeft',bubbles:true,cancelable:true}));
@@ -820,27 +826,6 @@ await test('shortcut display reflects shortcut text and accessible label',()=>{
  assert.equal(shortcut.getAttribute('role'),'img');assert.equal(shortcut.getAttribute('aria-label'),'Ctrl Shift P');
  assert.equal(shortcut.querySelectorAll('kbd').length,3);
  shortcut.shortcut='invalid+modifier+q';assert.equal(shortcut.hidden,true);
-});
-await test('chart renders line, bar and accessible tabular alternatives',()=>{
- const chart=d.createElement('ui-chart');
- chart.setAttribute('label','Weekly activity');
- chart.series=[{key:'users',label:'Users'},{key:'sales',label:'Sales'}];
- chart.data=[{label:'Mon',users:12,sales:4},{label:'Tue',users:18,sales:7},{label:'Wed',users:9,sales:5}];
- d.body.append(chart);
- assert.equal(chart.getAttribute('role'),'group');
- assert.equal(chart.querySelectorAll('.ui-chart__series').length,2);
- assert.equal(chart.querySelectorAll('.ui-chart__data tbody tr').length,3);
- chart.type='bar';assert.equal(chart.dataset.type,'bar');assert.equal(chart.querySelectorAll('.ui-chart__bars rect').length,6);
- chart.type='area';assert.ok(chart.querySelector('.ui-chart__area'));
- chart.series=Array.from({length:7},(_,index)=>({key:'series'+index,label:'Series '+index}));
- chart.data=[{label:'One',...Object.fromEntries(Array.from({length:7},(_,index)=>['series'+index,index+1]))}];
- const groups=[...chart.querySelectorAll('.ui-chart__series')];
- assert.equal(groups.length,7,'all configured series are rendered');
- assert.equal(groups[6].getAttribute('data-series'),'1','series colors cycle through the semantic palette');
- chart.data=[];assert.ok(chart.querySelector('.ui-chart__empty'));
- chart.data=[{label:'Missing',users:null,sales:''}];
- assert.equal(chart.querySelector('.ui-chart__data tbody td')?.textContent,'Not available');
- chart.remove();
 });
 await test('calendar safely handles observed attributes before its initial view is ready',()=>{
  const calendar=d.createElement('ui-calendar');

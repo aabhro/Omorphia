@@ -18,7 +18,14 @@ The complete browser bundle also registers this element. Use version-pinned CDN 
 ```html
 <ui-navigation-menu></ui-navigation-menu>
 <script>
-document.querySelector("ui-navigation-menu").items = [{ label: "Home", href: "/" }, { label: "Docs", href: "/docs" }];
+document.querySelector("ui-navigation-menu").items = [
+  { label: "Overview", href: "/", icon: "home", current: true },
+  { label: "Components", icon: "layers", children: [
+    { label: "Inputs", href: "/components/inputs", icon: "sliders-horizontal" },
+    { label: "Navigation", href: "/components/navigation", icon: "route" }
+  ] },
+  { label: "Documentation", href: "/docs", icon: "book-open" }
+];
 </script>
 ```
 

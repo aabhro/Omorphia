@@ -1,1 +1,1 @@
-export { UIProgressRing, UISparkline, UIStatCard } from '../index';
+export { UIProgressRing, UIStatCard } from '../index';

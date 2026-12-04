@@ -1,6 +1,6 @@
 # Omorphia component reference
 
-This is the source-linked API reference for all 72 registered custom elements. Each page documents purpose, imports, markup, public TypeScript surface, observed attributes, events, slots, keyboard behavior, accessibility, theme behavior, and an example.
+This is the source-linked API reference for all 68 registered custom elements. Each page documents purpose, imports, markup, public TypeScript surface, observed attributes, events, slots, keyboard behavior, accessibility, theme behavior, and an example.
 
 ## Component pages
 
@@ -8,14 +8,11 @@ This is the source-linked API reference for all 72 registered custom elements. E
 - [`<ui-accordion>`](./ui-accordion.md)
 - [`<ui-activity-feed>`](./ui-activity-feed.md)
 - [`<ui-auth-email>`](./ui-auth-email.md)
-- [`<ui-auth-passkey>`](./ui-auth-passkey.md)
-- [`<ui-auth-password>`](./ui-auth-password.md)
 - [`<ui-auth-username>`](./ui-auth-username.md)
 - [`<ui-auth-verification>`](./ui-auth-verification.md)
 - [`<ui-breadcrumbs>`](./ui-breadcrumbs.md)
 - [`<ui-button>`](./ui-button.md)
 - [`<ui-calendar>`](./ui-calendar.md)
-- [`<ui-chart>`](./ui-chart.md)
 - [`<ui-checkbox>`](./ui-checkbox.md)
 - [`<ui-code-block>`](./ui-code-block.md)
 - [`<ui-color-picker>`](./ui-color-picker.md)
@@ -59,7 +56,6 @@ This is the source-linked API reference for all 72 registered custom elements. E
 - [`<ui-sidebar>`](./ui-sidebar.md)
 - [`<ui-sidebar-item>`](./ui-sidebar-item.md)
 - [`<ui-skeleton>`](./ui-skeleton.md)
-- [`<ui-sparkline>`](./ui-sparkline.md)
 - [`<ui-split-panel>`](./ui-split-panel.md)
 - [`<ui-stat-card>`](./ui-stat-card.md)
 - [`<ui-step>`](./ui-step.md)

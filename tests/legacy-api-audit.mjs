@@ -25,7 +25,7 @@ assert.match(coreDom, /cancelable\s*=\s*false/, 'events are non-cancelable unles
 assert.equal(packageJson.exports['./authentication']?.import, './dist/esm/authentication/index.js', 'authentication has a separate ESM entry');
 assert.equal(packageJson.exports['./authentication']?.types, './types/authentication.d.ts', 'authentication has a separate type entry');
 
-assert.equal(tags.length, 72, 'all 72 public elements are registered exactly once');
+assert.equal(tags.length, 68, 'all 68 public elements are registered exactly once');
 for (const tag of tags) {
   assert.ok(declarations.includes("'"+tag+"':"), tag + ' has a public HTMLElementTagNameMap type');
   assert.ok(catalog.includes('&lt;'+tag+'&gt;'), tag + ' is included in the checked component catalog');

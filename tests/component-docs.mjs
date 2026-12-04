@@ -9,7 +9,7 @@ const end = catalog.indexOf('### Buttons and icons', start);
 assert.ok(start >= 0 && end > start, 'canonical component inventory exists');
 
 const tags = [...catalog.slice(start, end).matchAll(/&lt;(ui-[a-z-]+)&gt;/g)].map((match) => match[1]);
-assert.equal(tags.length, 72, 'catalog contains exactly 72 registered component tags');
+assert.equal(tags.length, 68, 'catalog contains exactly 68 registered component tags');
 assert.equal(new Set(tags).size, tags.length, 'catalog component tags are unique');
 
 const directory = 'docs/components';
@@ -33,5 +33,5 @@ for (const tag of tags) {
   assert.ok(existsSync(source[1]), tag + ' source link resolves');
   assert.ok(index.includes('./' + tag + '.md'), tag + ' is listed in the central component index');
 }
-assert.ok(index.includes('all 72 registered custom elements'), 'central index states the complete inventory');
-console.log('Component API documentation coverage passed (72/72 pages).');
+assert.ok(index.includes('all 68 registered custom elements'), 'central index states the complete inventory');
+console.log('Component API documentation coverage passed (68/68 pages).');

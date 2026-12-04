@@ -73,7 +73,7 @@ const sourceTags = ['ui-input', 'ui-textarea', 'ui-checkbox', 'ui-radio', 'ui-sw
   'ui-accordion', 'ui-accordion-item', 'ui-sidebar', 'ui-sidebar-item', 'ui-search',
   'ui-command-palette', 'ui-command', 'ui-tour', 'ui-data-table', 'ui-tree-view',
   'ui-split-panel', 'ui-stepper', 'ui-step', 'ui-timeline', 'ui-timeline-item',
-  'ui-skeleton', 'ui-empty-state', 'ui-auth-password', 'ui-auth-email', 'ui-auth-username', 'ui-auth-passkey', 'ui-auth-verification'];
+  'ui-skeleton', 'ui-empty-state', 'ui-auth-email', 'ui-auth-username', 'ui-auth-verification'];
 for (const tag of sourceTags) assert.ok(window.customElements.get(tag), tag + ' is registered');
 
 assert.doesNotMatch(source, /<(?:button|input|textarea|select|option|details)\b/i, 'the page uses Omorphia controls');
@@ -96,37 +96,15 @@ assert.ok(clipboardWrites.at(-1)?.includes('<ui-input'), 'copy writes the compon
 
 assert.ok(!index.data.flatMap(group => group.children || []).some(node => node.id === 'authentication-toolkit'), 'the redundant authentication toolkit page is removed');
 
-index.select('ui-auth-password');
-const authPassword = document.querySelector('.component-page ui-auth-password');
-authPassword.value = 'sample-password';
-assert.equal(authPassword.value, 'sample-password');
-authPassword.setVisible(true);
-assert.equal(authPassword.input.type, 'text');
-authPassword.setVisible(false);
 index.select('ui-auth-email');
 const authEmail = document.querySelector('.component-page ui-auth-email');
 authEmail.value = 'user@example.test';
 assert.equal(authEmail.value, 'user@example.test');
-index.select('sign-up-form');
-const signupDemo = document.querySelector('#auth-signup-form');
-assert.ok(signupDemo, 'the composed sign-up form renders in the demo');
-const signupEmail = signupDemo.querySelector('#auth-signup-email');
-const signupUsername = signupDemo.querySelector('#auth-signup-username');
-const signupPassword = signupDemo.querySelector('#auth-signup-password');
-assert.ok(signupEmail && signupUsername && signupPassword, 'the sign-up form uses all three authentication controls');
-signupEmail.value = 'person@example.test';
-signupUsername.value = 'sample_user';
-signupPassword.value = 'A-secure-demo-password-42!';
-signupDemo.querySelector('#auth-signup-validate').click();
-assert.match(signupDemo.querySelector('#auth-signup-status').textContent, /local validation.*signup endpoint/i, 'valid fields produce an honest backend integration message');
-signupEmail.value = 'invalid-email';
-signupDemo.querySelector('#auth-signup-validate').click();
-assert.match(signupDemo.querySelector('#auth-signup-status').textContent, /check the email/i, 'invalid fields are rejected locally');
-assert.match(signupDemo.textContent, /does not create an account or send your details/i, 'the demo clearly states that it does not submit credentials');
-const signupStyleBlock = browserStyles.split('.auth-signup-demo {')[1]?.split('}')[0] || '';
-assert.match(signupStyleBlock, /background:\s*transparent/, 'the sign-up example uses the page background');
-assert.doesNotMatch(signupStyleBlock, /background:\s*var\(--ui-bg-inset\)/, 'the sign-up example has no gray inset panel');
-assert.match(signupStyleBlock, /padding:\s*0/, 'the sign-up example is an unboxed composition');
+for (const tag of ['ui-auth-password', 'ui-auth-passkey', 'ui-chart', 'ui-sparkline']) {
+  assert.equal(window.customElements.get(tag), undefined, tag + ' is no longer registered');
+}
+assert.ok(!index.data.flatMap(group => group.children || []).some(node => node.id === 'sign-up-form'), 'the redundant sign-up form showcase entry is removed');
+
 index.select('ui-combobox');
 assert.equal(document.querySelector('#combo').data.length, 3, 'combobox receives example options');
 index.select('ui-search');

@@ -345,7 +345,7 @@ export class UINavigationMenu extends HTMLElement {
       let control;
       if (children.length) {
         const id = uid('ui-nav-group');
-        control = h('button', { type: 'button', class: 'ui-navigation-menu__trigger', 'aria-expanded': 'false', 'aria-controls': id }, label);
+        control = h('button', { type: 'button', class: 'ui-navigation-menu__trigger', 'aria-expanded': 'false', 'aria-controls': id }, h('span', { class: 'ui-navigation-menu__copy', text: label }), h('ui-icon', { name: 'chevron-down', size: '14' }));
         const sub = h('ul', { class: 'ui-navigation-menu__sublist', id, role: 'list', hidden: true });
         this.renderItems(children, sub, visited);
         control.addEventListener('click', () => {

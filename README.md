@@ -163,7 +163,7 @@ The stylesheet is split into focused modules. The JavaScript bundle registers th
 | <code>containers</code> | Cards, avatars, dialogs, popovers, dropdowns, drawers, and animated accordions |
 | <code>advanced</code> | Command palette, search, date/time pickers, and side navigation |
 | <code>advanced-components</code> | File upload, color picker, combobox, multi-select, number and OTP inputs, rich text, data table, tree, split panel, stepper, timeline, rating, skeleton, empty state, and tour |
-| <code>data-components</code> | Accessible charts, calendar, and Kanban board |
+| <code>data-components</code> | Locale-aware calendar and keyboard/drag Kanban board |
 | <code>workflow-components</code> | Date ranges, tag input, filter builder, syntax-highlighted code blocks, diff viewer, duration input, and activity feed |
 
 See the [complete component reference](docs/components/README.md) for one source-linked API page for every registered element.
@@ -171,7 +171,7 @@ See the [complete component reference](docs/components/README.md) for one source
 
 ### Workflow and developer components
 
-These additions address recurring application and developer-workflow needs without duplicating the existing picker, table, tree, chart, or selection components.
+These additions address recurring application and developer-workflow needs without duplicating the existing picker, table, tree, or selection components.
 
 ```html
 <ui-date-range-picker name="period" label="Period" required min="2026-01-01" max="2026-12-31"></ui-date-range-picker>
@@ -232,7 +232,7 @@ These elements are registered in the main JavaScript bundle and styled by the fu
 
 Set table rows and columns with <code>.data</code> and <code>.columns</code>. The table supports filtering, sorting, pagination, column visibility, and row selection. A column may provide `sortValue(row)` to sort by a derived value. Sorting handles numbers, booleans, dates, and natural string order, preserves stable ties, and keeps null values last. Tree nodes are nested objects with <code>id</code>, <code>label</code>, and optional <code>children</code>. The tree supports expansion, keyboard navigation, selection, and drag/drop reparenting.
 
-The split panel supports pointer and keyboard resizing. A <code>storage-key</code> persists its ratio locally. The stepper supports linear progression and cancellable <code>ui-before-next</code> validation. Timeline items accept title, time, status, icon, and descriptive child content. The chart adds a semantic table alternative to its SVG visualization, the calendar uses a roving-focus date grid, and Kanban exposes keyboard move actions as well as drag and drop.
+The split panel supports pointer and keyboard resizing. A <code>storage-key</code> persists its ratio locally. The stepper supports linear progression and cancellable <code>ui-before-next</code> validation. Timeline items accept title, time, status, icon, and descriptive child content. The calendar uses a roving-focus date grid, and Kanban exposes keyboard move actions as well as drag and drop.
 
 When rows have stable unique identifiers, set `row-key="id"` (or another field name) to preserve selection across sorting, reordering, and data refreshes.
 
@@ -284,11 +284,10 @@ The data display primitives keep visual summaries lightweight and theme-aware.
 
 ```html
 <ui-progress-ring value="68" max="100" label="Upload progress" show-value></ui-progress-ring>
-<ui-sparkline id="activity"></ui-sparkline>
 <ui-stat-card label="Active users" value="12,480" description="Compared with last week" trend="up" trend-label="8.4%"></ui-stat-card>
 ```
 
-Set `.values` on `ui-sparkline` to provide its numeric series. Progress rings expose the standard progressbar role and value attributes. Stat cards use neutral text by default and semantic trend colors only when an explicit direction is supplied.
+Progress rings expose the standard progressbar role and value attributes. Stat cards use neutral text by default and semantic trend colors only when an explicit direction is supplied.
 
 ### Copy action
 
@@ -640,12 +639,11 @@ The following elements are part of the v2 development branch. They are not inclu
 <div id="canvas" tabindex="0">Right-click or press Shift+F10</div>
 <ui-menubar label="Application"><ui-dropdown><ui-button slot="trigger">File</ui-button><ui-menu-item value="new" label="New"></ui-menu-item></ui-dropdown></ui-menubar>
 <ui-shortcut shortcut="mod+shift+k"></ui-shortcut>
-<ui-chart id="activity" type="line" label="Weekly activity"></ui-chart>
 <ui-calendar id="dates" value="2026-12-10"></ui-calendar>
 <ui-kanban id="tasks" label="Project tasks"></ui-kanban>
 ```
 
-Set chart series/data, calendar date bounds, and Kanban columns through element properties. The keyboard-shortcut helpers are exported from the modular core keyboard entry point.
+Set calendar date bounds and Kanban columns through element properties. The keyboard-shortcut helpers are exported from the modular core keyboard entry point.
 
 Read the [migration guide](MIGRATION-V2.md), [accessibility notes](ACCESSIBILITY.md), [theme token reference](THEME-TOKENS.md), and [performance notes](PERFORMANCE.md) for the current v2 development contract.
 <h2 align="center" id="repository-map"><img src="assets/icons/terminal.svg" width="18" height="18" alt=""> Repository map</h2>

@@ -64,4 +64,4 @@ See [THEME-TOKENS.md](../../THEME-TOKENS.md) and the styles under [`src/css/`](.
 <ui-code-block language="js" title="Example" line-numbers></ui-code-block>
 ```
 
-Built-in highlighting covers JavaScript/TypeScript, JSON, HTML/XML, CSS, Python, and shell-style syntax. Unknown languages fall back to a neutral JavaScript-like token pass. Source is escaped before token markup is added. The component does not compile or execute code.
+Built-in highlighting includes JavaScript/TypeScript, JSON, HTML/XML, CSS, Python, shell, SQL, Go, Rust, Java, C, C++, C#, PHP, and Ruby token rules. Other language names render as escaped plain text instead of being misclassified as JavaScript. HTML tag names, attributes, and attribute values use separate tokens; multiline block comments, HTML comments, and Python triple-quoted strings keep their state across lines. Source is escaped before token markup is added. The component does not compile or execute code.

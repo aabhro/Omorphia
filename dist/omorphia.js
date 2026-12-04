@@ -31,14 +31,11 @@ var Omorphia = (() => {
     UIActivityFeed: () => UIActivityFeed,
     UIAuthEmail: () => UIAuthEmail,
     UIAuthOtpInput: () => UIOtpInput,
-    UIAuthPasskey: () => UIAuthPasskey,
-    UIAuthPassword: () => UIAuthPassword,
     UIAuthUsername: () => UIAuthUsername,
     UIAuthVerification: () => UIAuthVerification,
     UIBreadcrumbs: () => UIBreadcrumbs,
     UIButton: () => UIButton,
     UICalendar: () => UICalendar,
-    UIChart: () => UIChart,
     UICheckbox: () => UICheckbox,
     UICodeBlock: () => UICodeBlock,
     UIColorPicker: () => UIColorPicker,
@@ -80,7 +77,6 @@ var Omorphia = (() => {
     UISidebar: () => UISidebar,
     UISidebarItem: () => UISidebarItem,
     UISkeleton: () => UISkeleton,
-    UISparkline: () => UISparkline,
     UISplitPanel: () => UISplitPanel,
     UIStatCard: () => UIStatCard,
     UIStep: () => UIStep,
@@ -4972,11 +4968,11 @@ var Omorphia = (() => {
       this.setAttribute("role", "menuitem");
       this.tabIndex = -1;
       this.labelNode = h("span", { class: "ui-menu-item-label", text: label });
-      this.replaceChildren(
-        this.hasAttribute("icon") ? icon(this.getAttribute("icon")) : null,
-        this.labelNode,
-        this.hasAttribute("shortcut") ? h("span", { class: "ui-menu-shortcut", text: this.getAttribute("shortcut") }) : null
-      );
+      const children = [];
+      if (this.hasAttribute("icon")) children.push(icon(this.getAttribute("icon")));
+      children.push(this.labelNode);
+      if (this.hasAttribute("shortcut")) children.push(h("span", { class: "ui-menu-shortcut", text: this.getAttribute("shortcut") }));
+      this.replaceChildren(...children);
       this.addEventListener("keydown", (event) => {
         if (this.hasAttribute("disabled")) return;
         if (event.key === "Enter" || event.key === " ") {
@@ -6769,7 +6765,7 @@ var Omorphia = (() => {
         let control;
         if (children.length) {
           const id = uid("ui-nav-group");
-          control = h("button", { type: "button", class: "ui-navigation-menu__trigger", "aria-expanded": "false", "aria-controls": id }, label);
+          control = h("button", { type: "button", class: "ui-navigation-menu__trigger", "aria-expanded": "false", "aria-controls": id }, h("span", { class: "ui-navigation-menu__copy", text: label }), h("ui-icon", { name: "chevron-down", size: "14" }));
           const sub = h("ul", { class: "ui-navigation-menu__sublist", id, role: "list", hidden: true });
           this.renderItems(children, sub, visited);
           control.addEventListener("click", () => {
@@ -6867,12 +6863,6 @@ var Omorphia = (() => {
   define("ui-shortcut", UIShortcut);
 
   // src/js/components/data-widgets.js
-  var NS = "http://www.w3.org/2000/svg";
-  var svgNode = (tag, attrs = {}) => {
-    const node = document.createElementNS(NS, tag);
-    for (const [key, value] of Object.entries(attrs)) if (value != null) node.setAttribute(key, String(value));
-    return node;
-  };
   var clamp2 = (value, min, max) => Math.min(max, Math.max(min, value));
   var safeLocale = (locale, options) => {
     try {
@@ -6881,150 +6871,6 @@ var Omorphia = (() => {
       return new Intl.DateTimeFormat(void 0, options);
     }
   };
-  var UIChart = class extends HTMLElement {
-    static observedAttributes = ["type", "label", "height", "locale"];
-    connectedCallback() {
-      this._data ||= [];
-      this._series ||= [{ key: "value", label: "Value" }];
-      this.render();
-    }
-    attributeChangedCallback() {
-      if (this.isConnected) this.render();
-    }
-    get data() {
-      return this._data.map((item) => ({ ...item }));
-    }
-    set data(value) {
-      this._data = Array.isArray(value) ? value.filter((item) => item != null).map((item, index) => {
-        if (typeof item === "number") return { label: String(index + 1), value: item };
-        return { ...item, label: String(item.label ?? item.x ?? index + 1) };
-      }) : [];
-      this.render();
-    }
-    get series() {
-      return this._series.map((item) => ({ ...item }));
-    }
-    set series(value) {
-      const next = Array.isArray(value) ? value.filter((item) => item && item.key != null).map((item) => ({ key: String(item.key), label: String(item.label || item.key) })).filter((item, index, all) => all.findIndex((candidate) => candidate.key === item.key) === index) : [];
-      this._series = next.length ? next : [{ key: "value", label: "Value" }];
-      this.render();
-    }
-    get type() {
-      return ["line", "bar", "area"].includes(this.getAttribute("type")) ? this.getAttribute("type") : "line";
-    }
-    set type(value) {
-      this.setAttribute("type", value);
-    }
-    render() {
-      if (!this.isConnected) return;
-      const width = 640, height = clamp2(Number(this.getAttribute("height")) || 240, 140, 520);
-      const pad2 = { top: 16, right: 16, bottom: 36, left: 44 };
-      const plotW = width - pad2.left - pad2.right, plotH = height - pad2.top - pad2.bottom;
-      const data = this._data || [], series = this._series || [{ key: "value", label: "Value" }];
-      let min = Infinity, max = -Infinity;
-      for (const row of data) for (const item of series) {
-        const raw = row[item.key];
-        const value = raw == null || raw === "" ? NaN : Number(raw);
-        if (Number.isFinite(value)) {
-          min = Math.min(min, value);
-          max = Math.max(max, value);
-        }
-      }
-      const hasValues = Number.isFinite(min) && Number.isFinite(max);
-      if (!hasValues) {
-        min = 0;
-        max = 1;
-      }
-      if (this.type === "bar") {
-        min = Math.min(0, min);
-        max = Math.max(0, max);
-      }
-      if (min === max) {
-        min = Math.min(0, min);
-        max = max || 1;
-      }
-      const span = max - min || 1;
-      const x = (index) => pad2.left + (data.length <= 1 ? plotW / 2 : index / (data.length - 1) * plotW);
-      const y = (value) => pad2.top + (max - value) / span * plotH;
-      const root = h("figure", { class: "ui-chart__figure" });
-      const graphic = svgNode("svg", { class: "ui-chart__svg", viewBox: `0 0 ${width} ${height}`, role: "img", "aria-label": this.getAttribute("label") || "Data chart", focusable: "false" });
-      const grid = svgNode("g", { class: "ui-chart__grid" });
-      const numberFormatter = (() => {
-        try {
-          return new Intl.NumberFormat(this.getAttribute("locale") || void 0, { maximumFractionDigits: 1 });
-        } catch {
-          return new Intl.NumberFormat(void 0, { maximumFractionDigits: 1 });
-        }
-      })();
-      for (let tick = 0; tick <= 4; tick++) {
-        const value = max - span * tick / 4;
-        const py = pad2.top + plotH * tick / 4;
-        grid.append(svgNode("line", { x1: pad2.left, y1: py, x2: width - pad2.right, y2: py }));
-        const text3 = svgNode("text", { x: pad2.left - 9, y: py + 4, "text-anchor": "end" });
-        text3.textContent = numberFormatter.format(value);
-        grid.append(text3);
-      }
-      graphic.append(grid);
-      if (hasValues) {
-        const sampleCount = Math.min(data.length, 240);
-        const sampleIndexes = Array.from({ length: sampleCount }, (_, i) => sampleCount === 1 ? 0 : Math.round(i * (data.length - 1) / (sampleCount - 1)));
-        if (this.type === "bar") {
-          const groupWidth = plotW / Math.max(1, data.length);
-          const barWidth = Math.max(1, Math.min(28, groupWidth * 0.72 / series.length));
-          series.forEach((item, seriesIndex) => {
-            const bars = svgNode("g", { class: "ui-chart__bars", "data-series": seriesIndex % 6 + 1 });
-            sampleIndexes.forEach((dataIndex) => {
-              const raw = data[dataIndex][item.key];
-              const value = raw == null || raw === "" ? NaN : Number(raw);
-              if (!Number.isFinite(value)) return;
-              const zeroY = y(0), valueY = y(value);
-              const offset = (seriesIndex - (series.length - 1) / 2) * barWidth;
-              bars.append(svgNode("rect", { x: x(dataIndex) - barWidth / 2 + offset, y: Math.min(zeroY, valueY), width: Math.max(1, barWidth - 1), height: Math.max(1, Math.abs(zeroY - valueY)), rx: 2 }));
-            });
-            graphic.append(bars);
-          });
-        } else {
-          series.forEach((item, seriesIndex) => {
-            const points = sampleIndexes.map((index) => ({ index, raw: data[index][item.key] })).map((point) => ({ index: point.index, value: point.raw == null || point.raw === "" ? NaN : Number(point.raw) })).filter((point) => Number.isFinite(point.value));
-            if (!points.length) return;
-            const d = points.map((point, index) => (index ? "L" : "M") + x(point.index).toFixed(2) + " " + y(point.value).toFixed(2)).join(" ");
-            const group = svgNode("g", { class: "ui-chart__series", "data-series": seriesIndex % 6 + 1 });
-            if (this.type === "area" && seriesIndex === 0) {
-              const first = points[0], last = points[points.length - 1];
-              group.append(svgNode("path", { class: "ui-chart__area", d: d + ` L ${x(last.index)} ${y(min)} L ${x(first.index)} ${y(min)} Z` }));
-            }
-            group.append(svgNode("path", { class: "ui-chart__line", d }));
-            if (sampleIndexes.length <= 36) {
-              for (const point of points) group.append(svgNode("circle", { class: "ui-chart__point", cx: x(point.index), cy: y(point.value), r: 2.5 }));
-            }
-            graphic.append(group);
-          });
-        }
-        const ticks = Math.min(5, data.length);
-        for (let tick = 0; tick < ticks; tick++) {
-          const index = Math.round(tick * (data.length - 1) / Math.max(1, ticks - 1));
-          const label = svgNode("text", { class: "ui-chart__x-label", x: x(index), y: height - 10, "text-anchor": tick === 0 ? "start" : tick === ticks - 1 ? "end" : "middle" });
-          label.textContent = data[index].label.slice(0, 18);
-          graphic.append(label);
-        }
-      } else {
-        const empty = svgNode("text", { class: "ui-chart__empty", x: width / 2, y: height / 2, "text-anchor": "middle" });
-        empty.textContent = "No chart data";
-        graphic.append(empty);
-      }
-      root.append(graphic);
-      const table = h("table", { class: "ui-chart__data ui-sr-only" });
-      const head = h("tr", {}, h("th", { scope: "col", text: "Category" }), ...series.map((item) => h("th", { scope: "col", text: item.label })));
-      table.append(h("thead", {}, head));
-      table.append(h("tbody", {}, ...data.map((row) => h("tr", {}, h("th", { scope: "row", text: row.label }), ...series.map((item) => h("td", { text: row[item.key] != null && row[item.key] !== "" && Number.isFinite(Number(row[item.key])) ? String(row[item.key]) : "Not available" }))))));
-      root.append(table);
-      this.setAttribute("role", "group");
-      this.setAttribute("aria-label", this.getAttribute("label") || "Data chart");
-      this.dataset.type = this.type;
-      this.replaceChildren(root);
-    }
-  };
-  define("ui-chart", UIChart);
   var localDate = (year, month, day) => {
     const date = /* @__PURE__ */ new Date(0);
     date.setHours(0, 0, 0, 0);
@@ -7239,6 +7085,7 @@ var Omorphia = (() => {
         this.addEventListener("dragstart", (event) => this.onDragStart(event));
         this.addEventListener("dragover", (event) => this.onDragOver(event));
         this.addEventListener("drop", (event) => this.onDrop(event));
+        this.addEventListener("dragend", (event) => this.onDragEnd(event));
       }
       this.render();
     }
@@ -7274,6 +7121,10 @@ var Omorphia = (() => {
       this.render();
     }
     moveCard(cardId, targetColumnId, targetIndex) {
+      const previousPositions = new Map([...this.querySelectorAll("[data-card-id]")].map((element) => {
+        const rect = element.getBoundingClientRect();
+        return [element.dataset.cardId, { left: rect.left, top: rect.top }];
+      }));
       const source = this._data.find((column) => column.items.some((item) => item.id === String(cardId)));
       const target = this._data.find((column) => column.id === String(targetColumnId));
       if (!source || !target) return false;
@@ -7282,6 +7133,7 @@ var Omorphia = (() => {
       const index = targetIndex == null ? target.items.length : clamp2(Math.floor(Number(targetIndex) || 0), 0, target.items.length);
       target.items.splice(index, 0, card);
       this.render();
+      this.animateCardLayout(previousPositions);
       emit(this, "ui-move", { card, from: source.id, to: target.id, index });
       return true;
     }
@@ -7309,8 +7161,28 @@ var Omorphia = (() => {
     onDragStart(event) {
       const card = event.target.closest?.("[data-card-id]");
       if (!card || !event.dataTransfer) return;
+      card.classList.add("is-dragging");
       event.dataTransfer.setData("text/plain", card.dataset.cardId);
       event.dataTransfer.effectAllowed = "move";
+    }
+    onDragEnd(event) {
+      event.target.closest?.("[data-card-id]")?.classList.remove("is-dragging");
+      this.querySelectorAll(".ui-kanban__card.is-dragging").forEach((card) => card.classList.remove("is-dragging"));
+    }
+    animateCardLayout(previousPositions) {
+      const view = this.ownerDocument.defaultView;
+      if (view?.matchMedia?.("(prefers-reduced-motion: reduce)").matches || typeof view?.Element?.prototype?.animate !== "function") return;
+      for (const [id, previous] of previousPositions) {
+        const card = [...this.querySelectorAll("[data-card-id]")].find((item) => item.dataset.cardId === id);
+        if (!card) continue;
+        const rect = card.getBoundingClientRect();
+        const x = previous.left - rect.left, y = previous.top - rect.top;
+        if (Math.abs(x) < 1 && Math.abs(y) < 1) continue;
+        card.animate([
+          { transform: `translate(${x}px, ${y}px)` },
+          { transform: "translate(0, 0)" }
+        ], { duration: 190, easing: "cubic-bezier(.2,.8,.2,1)" });
+      }
     }
     onDragOver(event) {
       if (event.target.closest?.(".ui-kanban__list")) {
@@ -7375,7 +7247,10 @@ var Omorphia = (() => {
       }
       if (!columns.length) board.append(h("p", { class: "ui-kanban__empty-board", role: "status", text: this.getAttribute("empty-label") || "No columns" }));
       this.setAttribute("aria-label", this.getAttribute("label") || "Kanban board");
+      const previousBoard = this.querySelector(".ui-kanban__board");
+      const scrollLeft = previousBoard?.scrollLeft || 0;
       this.replaceChildren(board);
+      board.scrollLeft = scrollLeft;
     }
   };
   define("ui-kanban", UIKanban);
@@ -7434,52 +7309,6 @@ var Omorphia = (() => {
     }
   };
   define("ui-progress-ring", UIProgressRing);
-  var UISparkline = class extends HTMLElement {
-    static observedAttributes = ["label", "min", "max", "stroke-width"];
-    connectedCallback() {
-      if (this.svg) return;
-      this.svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
-      this.svg.setAttribute("class", "ui-sparkline__svg");
-      this.svg.setAttribute("viewBox", "0 0 100 32");
-      this.svg.setAttribute("preserveAspectRatio", "none");
-      this.svg.setAttribute("aria-hidden", "true");
-      this.line = document.createElementNS("http://www.w3.org/2000/svg", "polyline");
-      this.line.setAttribute("class", "ui-sparkline__line");
-      this.line.setAttribute("fill", "none");
-      this.svg.append(this.line);
-      this.replaceChildren(this.svg);
-      this.sync();
-    }
-    attributeChangedCallback() {
-      this.sync();
-    }
-    get values() {
-      return [...this._values || []];
-    }
-    set values(input) {
-      this._values = Array.isArray(input) ? input.map(Number).filter(Number.isFinite) : [];
-      this.sync();
-    }
-    sync() {
-      if (!this.svg) return;
-      const values = this.values;
-      const minAttr = this.hasAttribute("min") ? numberAttr(this, "min", 0) : values.length ? Math.min(...values) : 0;
-      const maxAttr = this.hasAttribute("max") ? numberAttr(this, "max", 1) : values.length ? Math.max(...values) : 1;
-      const min = Math.min(minAttr, maxAttr);
-      const max = Math.max(maxAttr, min + 1e-6);
-      const points = values.map((value, index) => {
-        const x = values.length < 2 ? 50 : index / (values.length - 1) * 96 + 2;
-        const y = 28 - (clamp3(value, min, max) - min) / (max - min) * 24;
-        return x.toFixed(2) + "," + y.toFixed(2);
-      }).join(" ");
-      this.line.setAttribute("points", points);
-      this.line.setAttribute("stroke-width", String(clamp3(numberAttr(this, "stroke-width", 2), 1, 5)));
-      const label = this.getAttribute("label") || "Trend";
-      this.setAttribute("role", "img");
-      this.setAttribute("aria-label", values.length ? label + ": " + values.join(", ") : label + ": no data");
-    }
-  };
-  define("ui-sparkline", UISparkline);
   var UIStatCard = class extends HTMLElement {
     static observedAttributes = ["label", "value", "description", "trend", "trend-label"];
     connectedCallback() {
@@ -9340,15 +9169,99 @@ var Omorphia = (() => {
     py: new Set("and as assert async await break class continue def del elif else except finally for from global if import in is lambda nonlocal not or pass raise return try while with yield".split(" ")),
     sh: new Set("case coproc do done elif else esac eval exec exit export fi for function if in local readonly return select set shift source then time typeset unset until while".split(" ")),
     css: new Set("important inherit initial unset revert var calc rgb rgba hsl hsla url linear-gradient radial-gradient conic-gradient".split(" ")),
-    json: /* @__PURE__ */ new Set(),
+    rust: new Set("as async await break const continue crate dyn else enum extern false fn for if impl in let loop match mod move mut pub ref return self Self static struct super trait true type unsafe use where while".split(" ")),
+    go: new Set("break case chan const continue default defer else fallthrough for func go goto if import interface map package range return select struct switch type var".split(" ")),
+    java: new Set("abstract assert boolean break byte case catch char class const continue default do double else enum extends final finally float for if implements import instanceof int interface long native new package private protected public return short static strictfp super switch synchronized this throw throws transient try void volatile while".split(" ")),
+    sql: new Set("add all alter and any as asc begin between by case cast check column commit constraint create cross current_date current_time database default delete desc distinct drop else end except exists false fetch from full grant group having in index inner insert intersect into is join key left like limit not null offset on or order outer primary procedure references right rollback row rows schema select set table then top true union unique update use values view when where with".split(" ")),
+    ruby: new Set("alias and begin break case class def defined do else elsif end ensure false for if in module next nil not or redo rescue retry return self super then true undef unless until when while yield".split(" ")),
     yaml: /* @__PURE__ */ new Set(),
-    html: /* @__PURE__ */ new Set()
+    json: /* @__PURE__ */ new Set(),
+    html: /* @__PURE__ */ new Set(),
+    c: new Set("auto break case char const continue default do double else enum extern float for goto if inline int long register restrict return short signed sizeof static struct switch typedef union unsigned void volatile while".split(" ")),
+    cpp: new Set("alignas alignof and asm auto bool break case catch char class const constexpr continue decltype default delete do double else enum explicit export extern false float for friend goto if inline int long namespace new noexcept not nullptr operator private protected public register return short signed sizeof static static_assert struct switch template this thread_local throw true try typedef typeid typename union unsigned using virtual void volatile wchar_t while".split(" ")),
+    csharp: new Set("abstract as async await base bool break byte case catch char checked class const continue decimal default delegate do double else enum event explicit extern false finally fixed float for foreach goto if implicit in int interface internal is lock long namespace new object operator out override params private protected public readonly ref return sbyte sealed short sizeof stackalloc static string struct switch this throw true try typeof uint ulong unchecked unsafe ushort using virtual void volatile while".split(" ")),
+    php: new Set("abstract and array as break callable case catch class clone const continue declare default do echo else elseif empty endfor endforeach endif endswitch endwhile eval exit extends final finally fn for foreach function global goto if implements include instanceof insteadof interface isset list namespace new or print private protected public readonly require return static switch throw trait try unset use var while xor yield".split(" "))
   };
-  var languageAliases = { javascript: "js", jsx: "js", mjs: "js", cjs: "js", typescript: "ts", tsx: "ts", jsonc: "json", html5: "html", xml: "html", svg: "html", python: "py", bash: "sh", shell: "sh", yml: "yaml" };
+  var languageAliases = {
+    javascript: "js",
+    jsx: "js",
+    mjs: "js",
+    cjs: "js",
+    typescript: "ts",
+    tsx: "ts",
+    jsonc: "json",
+    html5: "html",
+    xml: "html",
+    svg: "html",
+    python: "py",
+    bash: "sh",
+    shell: "sh",
+    yml: "yaml",
+    cxx: "cpp",
+    cc: "cpp",
+    hpp: "cpp",
+    "c#": "csharp",
+    cs: "csharp",
+    golang: "go",
+    postgres: "sql",
+    mysql: "sql"
+  };
+  var noKeywords = /* @__PURE__ */ new Set();
+  var literalWords = /* @__PURE__ */ new Set(["true", "false", "null", "undefined", "NaN", "Infinity", "None", "True", "False", "nil", "nullptr", "NULL"]);
+  var operatorPattern = /^(?:>>>=|===|!==|=>|==|!=|<=|>=|&&|\|\||\?\?=|\?\?|\?\.|\+\+|--|\+=|-=|\*=|\/=|%=|<<=|>>=|<<|>>>|>>|::|->|\*\*|[+\-*\/%=<>!&|^~?:])/;
+  function highlightHtmlTag(line, start, add) {
+    const name = line.slice(start).match(/^<\/?([A-Za-z][\w:-]*)/);
+    if (!name) return start;
+    let i = start + name[0].length;
+    add("tag", name[0]);
+    while (i < line.length) {
+      const char = line[i];
+      if (/\s/.test(char)) {
+        add("", char);
+        i++;
+        continue;
+      }
+      if (char === ">") {
+        add("punctuation", char);
+        return i + 1;
+      }
+      if (char === "/" || char === "=") {
+        add(char === "=" ? "operator" : "punctuation", char);
+        i++;
+        continue;
+      }
+      if (char === '"' || char === "'") {
+        let end = i + 1;
+        while (end < line.length) {
+          if (line[end] === "\\") {
+            end += 2;
+            continue;
+          }
+          if (line[end] === char) {
+            end++;
+            break;
+          }
+          end++;
+        }
+        add("string", line.slice(i, Math.min(end, line.length)));
+        i = Math.min(end, line.length);
+        continue;
+      }
+      const attribute = line.slice(i).match(/^[^\s=/>]+/);
+      if (attribute) {
+        add("property", attribute[0]);
+        i += attribute[0].length;
+        continue;
+      }
+      add("", char);
+      i++;
+    }
+    return i;
+  }
   function highlightCodeLine(line, language, state) {
     const lang = languageAliases[language] || language;
-    const keywords = syntaxKeywords[lang] || syntaxKeywords.js;
-    const commentHash = ["py", "sh", "yaml", "ruby"].includes(lang);
+    const keywords = syntaxKeywords[lang] || noKeywords;
+    const commentHash = ["py", "sh", "yaml", "ruby", "php"].includes(lang);
     const output = [];
     let i = 0;
     const add = (kind, value) => output.push(kind ? '<span class="ui-code-block__token ui-code-block__token--' + kind + '">' + escapeCodeHTML(value) + "</span>" : escapeCodeHTML(value));
@@ -9373,6 +9286,18 @@ var Omorphia = (() => {
         add("comment", line.slice(i, end + 2));
         i = end + 2;
         state.blockComment = false;
+        continue;
+      }
+      if (state.multilineString) {
+        const delimiter = state.multilineString;
+        const end = line.indexOf(delimiter, i);
+        if (end < 0) {
+          add("string", line.slice(i));
+          break;
+        }
+        add("string", line.slice(i, end + delimiter.length));
+        i = end + delimiter.length;
+        state.multilineString = "";
         continue;
       }
       if (line.startsWith("/*", i)) {
@@ -9402,14 +9327,25 @@ var Omorphia = (() => {
         continue;
       }
       if (lang === "html" && line[i] === "<") {
-        const tag = line.slice(i).match(/^<\/?[A-Za-z][^>]*>/);
-        if (tag) {
-          add("tag", tag[0]);
-          i += tag[0].length;
+        const next = highlightHtmlTag(line, i, add);
+        if (next > i) {
+          i = next;
           continue;
         }
       }
       const char = line[i];
+      if (lang === "py" && (line.startsWith('"""', i) || line.startsWith("'''", i))) {
+        const delimiter = line.slice(i, i + 3);
+        const end = line.indexOf(delimiter, i + 3);
+        if (end < 0) {
+          add("string", line.slice(i));
+          state.multilineString = delimiter;
+          break;
+        }
+        add("string", line.slice(i, end + 3));
+        i = end + 3;
+        continue;
+      }
       if (char === '"' || char === "'" || char === String.fromCharCode(96) && ["js", "ts"].includes(lang)) {
         let end = i + 1;
         while (end < line.length) {
@@ -9429,22 +9365,28 @@ var Omorphia = (() => {
         i = Math.min(end, line.length);
         continue;
       }
-      const number = line.slice(i).match(/^(?:0[xX][\da-fA-F]+|0[bB][01]+|\d+(?:\.\d+)?(?:[eE][+-]?\d+)?n?)/);
-      if (number) {
+      const number = line.slice(i).match(/^(?:0[xX][\da-fA-F]+n?|0[bB][01]+n?|0[oO][0-7]+n?|(?:\d+\.?\d*|\.\d+)(?:[eE][+-]?\d+)?n?)/);
+      if (number && (i === 0 || !/[\w$]/.test(line[i - 1]))) {
         add("number", number[0]);
         i += number[0].length;
         continue;
       }
-      const word = line.slice(i).match(/^[A-Za-z_$][\w$-]*/);
+      const word = line.slice(i).match(/^[A-Za-z_$][\w$]*/);
       if (word) {
         const value = word[0], rest = line.slice(i + value.length).trimStart();
         let kind = "";
         if (keywords.has(value)) kind = "keyword";
-        else if (["true", "false", "null", "undefined", "NaN", "Infinity", "None", "True", "False"].includes(value)) kind = "literal";
+        else if (literalWords.has(value)) kind = "literal";
         else if (lang === "css" && rest.startsWith(":")) kind = "property";
         else if (rest.startsWith("(")) kind = "function";
         add(kind, value);
         i += value.length;
+        continue;
+      }
+      const operator = line.slice(i).match(operatorPattern);
+      if (operator) {
+        add("operator", operator[0]);
+        i += operator[0].length;
         continue;
       }
       if ("{}[]().,:;".includes(char)) add("punctuation", char);
@@ -9454,7 +9396,7 @@ var Omorphia = (() => {
     return output.join("");
   }
   function highlightCode(value, language, lineNumbers) {
-    const state = { blockComment: false, htmlComment: false };
+    const state = { blockComment: false, htmlComment: false, multilineString: "" };
     return String(value).split("\n").map((line, index) => {
       const highlighted = highlightCodeLine(line, language, state);
       return lineNumbers ? '<span class="ui-code-block__line"><span class="ui-code-block__number" aria-hidden="true">' + (index + 1) + '</span><span class="ui-code-block__text">' + highlighted + "</span></span>" : highlighted;
@@ -9845,16 +9787,6 @@ var Omorphia = (() => {
   };
   define("ui-activity-feed", UIActivityFeed);
 
-  // src/js/authentication/security/password-strength.js
-  var common = /* @__PURE__ */ new Set(["password", "password1", "12345678", "qwerty123", "letmein", "admin123", "welcome123"]);
-  function assessPasswordStrength(password, { minLength = 12 } = {}) {
-    const value = String(password ?? "");
-    const checks = { length: [...value].length >= minLength, lowercase: /[a-z]/.test(value), uppercase: /[A-Z]/.test(value), number: /\d/.test(value), symbol: /[^A-Za-z0-9]/.test(value), notCommon: !common.has(value.toLowerCase()), notRepeated: !/^(.)\1+$/.test(value) };
-    const score = Object.values(checks).filter(Boolean).length;
-    return { score, maxScore: 7, checks, valid: Object.values(checks).every(Boolean), level: score <= 2 ? "weak" : score <= 4 ? "fair" : score <= 6 ? "good" : "strong" };
-  }
-  var passwordStrength = assessPasswordStrength;
-
   // src/js/authentication/shared.js
   var AUTH_EVENTS = Object.freeze({ start: "ui-auth-start", success: "ui-auth-success", error: "ui-auth-error", cancel: "ui-auth-cancel" });
   function authError(message, code = "auth_error") {
@@ -9891,199 +9823,6 @@ var Omorphia = (() => {
     return btoa(binary).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/g, "");
   }
 
-  // src/js/authentication/methods/passkey.js
-  var BASE64URL = /^[A-Za-z0-9_-]+$/;
-  var ALLOWED_TRANSPORTS = /* @__PURE__ */ new Set(["usb", "nfc", "ble", "internal", "hybrid"]);
-  var VERIFICATION = /* @__PURE__ */ new Set(["required", "preferred", "discouraged"]);
-  var ATTACHMENT = /* @__PURE__ */ new Set(["platform", "cross-platform"]);
-  var COSE_ALGORITHMS = /* @__PURE__ */ new Set([-7, -257, -8, -37, -38, -39]);
-  var ATTESTATION = /* @__PURE__ */ new Set(["none", "indirect", "direct", "enterprise"]);
-  function decodeBase64url(value, label, { min = 1, max = 2048 } = {}) {
-    if (typeof value !== "string" || !value || !BASE64URL.test(value) || value.length % 4 === 1) {
-      throw authError("The passkey server returned an invalid " + label + ".", "invalid_options");
-    }
-    let bytes;
-    try {
-      const normalized = value.replace(/-/g, "+").replace(/_/g, "/");
-      const binary = atob(normalized + "=".repeat((4 - normalized.length % 4) % 4));
-      bytes = Uint8Array.from(binary, (character) => character.charCodeAt(0));
-    } catch {
-      throw authError("The passkey server returned an invalid " + label + ".", "invalid_options");
-    }
-    if (bytes.length < min || bytes.length > max || encodeBase64url(bytes) !== value) {
-      throw authError("The passkey server returned an invalid " + label + ".", "invalid_options");
-    }
-    return bytes;
-  }
-  function encodeBase64url(value) {
-    if (value == null) return void 0;
-    const bytes = value instanceof Uint8Array ? value : new Uint8Array(value);
-    let binary = "";
-    for (let offset = 0; offset < bytes.length; offset += 32768) {
-      binary += String.fromCharCode(...bytes.subarray(offset, offset + 32768));
-    }
-    return btoa(binary).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/g, "");
-  }
-  function encodeCredentialBytes(value, label, { min = 1, max = 262144 } = {}) {
-    if (!value || !Number.isSafeInteger(value.byteLength) || value.byteLength < min || value.byteLength > max) {
-      throw authError("The browser returned invalid " + label + " data.", "invalid_credential");
-    }
-    const encoded = encodeBase64url(value);
-    if (!encoded) throw authError("The browser returned invalid " + label + " data.", "invalid_credential");
-    return encoded;
-  }
-  function validateTimeout(value) {
-    if (value == null) return;
-    if (!Number.isFinite(value) || value < 1 || value > 6e5) {
-      throw authError("The passkey server returned an invalid timeout.", "invalid_options");
-    }
-  }
-  function validateUserVerification(value) {
-    if (value != null && !VERIFICATION.has(value)) {
-      throw authError("The passkey server returned an invalid user-verification policy.", "invalid_options");
-    }
-  }
-  function validateRpId(rpId) {
-    if (rpId == null) return;
-    if (typeof rpId !== "string" || !rpId.trim() || /[\s/:?#@]/.test(rpId)) {
-      throw authError("The passkey server returned an invalid relying-party ID.", "invalid_options");
-    }
-    const host = globalThis.location?.hostname?.toLowerCase();
-    const normalized = rpId.toLowerCase();
-    if (host && host !== normalized && !host.endsWith("." + normalized)) {
-      throw authError("The relying-party ID does not match this site.", "invalid_options");
-    }
-  }
-  function credentialDescriptors(input, label) {
-    if (input == null) return [];
-    if (!Array.isArray(input) || input.length > 100) {
-      throw authError("The passkey server returned an invalid " + label + ".", "invalid_options");
-    }
-    return input.map((descriptor) => {
-      if (!descriptor || descriptor.type !== "public-key") {
-        throw authError("The passkey server returned an invalid " + label + ".", "invalid_options");
-      }
-      const normalized = { ...descriptor, id: decodeBase64url(descriptor.id, label + " credential ID", { max: 1024 }) };
-      if (descriptor.transports != null) {
-        if (!Array.isArray(descriptor.transports) || descriptor.transports.some((item) => !ALLOWED_TRANSPORTS.has(item))) {
-          throw authError("The passkey server returned invalid credential transports.", "invalid_options");
-        }
-        normalized.transports = [...new Set(descriptor.transports)];
-      }
-      return normalized;
-    });
-  }
-  function normalizeOptions(input, registration = false) {
-    const source = input?.publicKey || input;
-    if (!source || typeof source !== "object" || Array.isArray(source)) {
-      throw authError("The passkey server returned malformed options.", "invalid_options");
-    }
-    const result = { ...source, challenge: decodeBase64url(source.challenge, "challenge", { min: 16, max: 1024 }) };
-    validateTimeout(source.timeout);
-    validateUserVerification(source.userVerification);
-    validateRpId(registration ? source.rp?.id : source.rpId);
-    if (registration) {
-      if (!source.rp || typeof source.rp.name !== "string" || !source.rp.name.trim() || !source.user || typeof source.user.name !== "string" || !source.user.name.trim() || typeof source.user.displayName !== "string" || !source.user.displayName.trim()) {
-        throw authError("The passkey server returned incomplete registration options.", "invalid_options");
-      }
-      result.user = {
-        ...source.user,
-        id: decodeBase64url(source.user.id, "user ID", { max: 64 })
-      };
-      if (!Array.isArray(source.pubKeyCredParams) || !source.pubKeyCredParams.length || source.pubKeyCredParams.length > 32 || source.pubKeyCredParams.some((item) => item?.type !== "public-key" || !Number.isInteger(item.alg) || !COSE_ALGORITHMS.has(item.alg))) {
-        throw authError("The passkey server returned invalid public-key credential algorithms.", "invalid_options");
-      }
-      if (source.attestation != null && !ATTESTATION.has(source.attestation)) {
-        throw authError("The passkey server returned an invalid attestation preference.", "invalid_options");
-      }
-      result.excludeCredentials = credentialDescriptors(source.excludeCredentials, "excluded credentials");
-      if (source.authenticatorSelection != null) {
-        const selection = source.authenticatorSelection;
-        if (!selection || typeof selection !== "object" || Array.isArray(selection) || selection.authenticatorAttachment != null && !ATTACHMENT.has(selection.authenticatorAttachment) || selection.userVerification != null && !VERIFICATION.has(selection.userVerification) || selection.residentKey != null && !["required", "preferred", "discouraged"].includes(selection.residentKey) || selection.requireResidentKey != null && typeof selection.requireResidentKey !== "boolean") {
-          throw authError("The passkey server returned invalid authenticator-selection options.", "invalid_options");
-        }
-      }
-    } else {
-      result.allowCredentials = credentialDescriptors(source.allowCredentials, "allowed credentials");
-    }
-    return result;
-  }
-  function serializeCredential(credential) {
-    if (!credential || credential.type !== "public-key" || !credential.response) {
-      throw authError("The browser returned an invalid passkey credential.", "invalid_credential");
-    }
-    const response = credential.response;
-    const rawId = encodeCredentialBytes(credential.rawId, "credential ID", { max: 1024 });
-    if (typeof credential.id !== "string" || credential.id !== rawId) {
-      throw authError("The browser returned an inconsistent passkey credential ID.", "invalid_credential");
-    }
-    const common2 = {
-      clientDataJSON: encodeCredentialBytes(response.clientDataJSON, "client data", { max: 8192 })
-    };
-    let serialized;
-    if (response.attestationObject) {
-      const transports = typeof response.getTransports === "function" ? response.getTransports() : [];
-      serialized = {
-        ...common2,
-        attestationObject: encodeCredentialBytes(response.attestationObject, "attestation", { max: 262144 }),
-        transports: Array.isArray(transports) ? [...new Set(transports.filter((item) => ALLOWED_TRANSPORTS.has(item)))] : []
-      };
-    } else {
-      serialized = {
-        ...common2,
-        authenticatorData: encodeCredentialBytes(response.authenticatorData, "authenticator", { min: 37, max: 16384 }),
-        signature: encodeCredentialBytes(response.signature, "assertion signature", { max: 8192 }),
-        userHandle: response.userHandle == null ? void 0 : encodeCredentialBytes(response.userHandle, "user handle", { max: 64 })
-      };
-    }
-    return {
-      id: credential.id,
-      rawId,
-      type: credential.type,
-      authenticatorAttachment: credential.authenticatorAttachment || null,
-      response: serialized,
-      clientExtensionResults: credential.getClientExtensionResults?.() || {}
-    };
-  }
-  function supported() {
-    return typeof globalThis.PublicKeyCredential === "function" && !!globalThis.navigator?.credentials && typeof globalThis.navigator.credentials.create === "function" && typeof globalThis.navigator.credentials.get === "function";
-  }
-  async function platformAuthenticatorAvailable() {
-    if (typeof globalThis.PublicKeyCredential?.isUserVerifyingPlatformAuthenticatorAvailable !== "function") return false;
-    try {
-      return await globalThis.PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable();
-    } catch {
-      return false;
-    }
-  }
-  async function requestCredential(method, options) {
-    if (!supported()) throw authError("Passkeys are not supported in this browser.", "unsupported");
-    const { optionsUrl, verifyUrl, fetch: fetch2, signal } = options || {};
-    if (!optionsUrl || !verifyUrl) throw new TypeError("Passkey optionsUrl and verifyUrl are required.");
-    const response = await postJSON(optionsUrl, {}, { fetch: fetch2, signal });
-    const publicKey = normalizeOptions(response, method === "create");
-    let credential;
-    try {
-      credential = method === "create" ? await navigator.credentials.create({ publicKey, signal }) : await navigator.credentials.get({ publicKey, signal });
-    } catch (error) {
-      if (error?.name === "NotAllowedError") throw authError("The passkey request was cancelled or not allowed.", "cancelled");
-      throw error;
-    }
-    if (!credential) throw authError("The passkey request was cancelled.", "cancelled");
-    const serialized = serializeCredential(credential);
-    return postJSON(verifyUrl, { credential: serialized }, { fetch: fetch2, signal });
-  }
-  var passkey = Object.freeze({
-    supported,
-    isUserVerifyingPlatformAuthenticatorAvailable: platformAuthenticatorAvailable,
-    register(options = {}) {
-      return requestCredential("create", options);
-    },
-    authenticate(options = {}) {
-      return requestCredential("get", options);
-    }
-  });
-
   // src/js/authentication/flows/two-factor.js
   function verifySecondFactor({ challengeId, code, method = "totp" } = {}, { url, fetch: fetch2, signal } = {}) {
     if (!challengeId || !code) throw new TypeError("Challenge ID and verification code are required.");
@@ -10107,106 +9846,6 @@ var Omorphia = (() => {
     const url = new URL(value, globalThis.location?.href || "https://localhost/");
     if (globalThis.location && url.origin !== location.origin && url.protocol !== "https:") throw new TypeError("Cross-origin authentication endpoints must use HTTPS.");
     return url.href;
-  };
-  var UIAuthPassword = class extends HTMLElement {
-    static observedAttributes = ["label", "placeholder", "name", "autocomplete", "required", "disabled", "minlength", "maxlength"];
-    connectedCallback() {
-      if (this.input) return;
-      this._inputId = uid("ui-auth-password");
-      this.labelNode = h("label", { class: "ui-auth-label", for: this._inputId, text: this.getAttribute("label") || "Password" });
-      this.input = h("input", { id: this._inputId, class: "ui-auth-control", type: "password", name: this.getAttribute("name") || "password", placeholder: this.getAttribute("placeholder") || "Enter a strong password", autocomplete: this.getAttribute("autocomplete") || "new-password", required: bool(this, "required"), minlength: this.getAttribute("minlength") || "8", maxlength: this.getAttribute("maxlength") || "128", "aria-label": this.getAttribute("label") || "Password" });
-      this.reveal = h("button", { type: "button", class: "ui-auth-icon-button", "aria-label": "Show password", text: "Show" });
-      this.generate = h("button", { type: "button", class: "ui-auth-text-button", text: "Generate" });
-      this.copy = h("button", { type: "button", class: "ui-auth-text-button", text: "Copy" });
-      this.meter = h("div", { class: "ui-auth-meter", "aria-hidden": "true" }, h("span"));
-      this.strengthLabel = h("div", { class: "ui-auth-strength-label", "aria-live": "polite", text: "Use at least 12 characters for a stronger password." });
-      this.checks = h("ul", { class: "ui-auth-rules" });
-      const row = h("div", { class: "ui-auth-input-row" }, this.input, this.reveal);
-      const actions = h("div", { class: "ui-auth-actions" }, this.generate, this.copy);
-      this.append(this.labelNode, row, actions, this.meter, this.strengthLabel, this.checks);
-      this.input.addEventListener("input", () => this.update(true));
-      this.input.addEventListener("change", () => emit(this, "ui-change", { value: this.value, strength: assessPasswordStrength(this.value) }));
-      this.input.addEventListener("blur", () => this.update(false));
-      this.reveal.addEventListener("click", () => this.setVisible(this.input.type === "password"));
-      this.generate.addEventListener("click", () => this.generatePassword());
-      this.copy.addEventListener("click", () => this.copyPassword());
-      this.update(false);
-      this.syncDisabled();
-    }
-    attributeChangedCallback(name, oldValue, value) {
-      if (!this.input || oldValue === value) return;
-      if (name === "disabled") this.syncDisabled();
-      else if (name === "label") {
-        this.labelNode.textContent = value || "Password";
-        this.input.setAttribute("aria-label", value || "Password");
-      } else if (name === "placeholder") this.input.placeholder = value || "";
-      else if (name === "required" || name === "minlength" || name === "maxlength" || name === "autocomplete" || name === "name") {
-        if (value == null) this.input.removeAttribute(name);
-        else this.input.setAttribute(name, value || "");
-      }
-    }
-    get value() {
-      return this.input?.value || "";
-    }
-    set value(v) {
-      if (this.input) {
-        this.input.value = String(v ?? "");
-        this.update(false);
-      }
-    }
-    get disabled() {
-      return bool(this, "disabled");
-    }
-    set disabled(v) {
-      this.toggleAttribute("disabled", !!v);
-    }
-    setVisible(visible) {
-      if (!this.input) return;
-      this.input.type = visible ? "text" : "password";
-      this.reveal.textContent = visible ? "Hide" : "Show";
-      this.reveal.setAttribute("aria-label", visible ? "Hide password" : "Show password");
-      this.reveal.setAttribute("aria-pressed", String(!!visible));
-    }
-    generatePassword() {
-      const alphabet2 = "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789!@#$%&*";
-      const bytes = crypto.getRandomValues(new Uint8Array(24));
-      this.value = Array.from(bytes, (b) => alphabet2[b & 63]).join("");
-      this.input.focus();
-      emit(this, "ui-auth-generate", { value: this.value });
-    }
-    async copyPassword() {
-      if (!this.value) return;
-      try {
-        await navigator.clipboard.writeText(this.value);
-        text2(this.copy, "Copied");
-        emit(this, "ui-auth-copy", { value: this.value });
-      } catch {
-        text2(this.copy, "Copy unavailable");
-      }
-    }
-    update(notify) {
-      const result = assessPasswordStrength(this.value, { minLength: Number(this.getAttribute("minlength") || 12) });
-      this.meter.style.setProperty("--ui-auth-strength", String(result.score / result.maxScore * 100) + "%");
-      this.meter.dataset.level = result.level;
-      this.strengthLabel.textContent = this.value ? result.level[0].toUpperCase() + result.level.slice(1) + " password \xB7 " + result.score + "/7 checks" : "Use at least 12 characters for a stronger password.";
-      const labels = { length: "At least " + (this.getAttribute("minlength") || 12) + " characters", lowercase: "Lowercase letter", uppercase: "Uppercase letter", number: "Number", symbol: "Symbol", notCommon: "Not a commonly used password", notRepeated: "Avoid repeated characters" };
-      this.checks.replaceChildren(...Object.entries(result.checks).map(([key, valid]) => h("li", { class: valid ? "is-valid" : "", "data-valid": String(valid) }, h("span", { class: "ui-auth-rule-mark", text: valid ? "\u2713" : "\xB7" }), labels[key])));
-      if (notify) emit(this, "ui-input", { value: this.value, strength: result });
-    }
-    syncDisabled() {
-      if (!this.input) return;
-      for (const el of [this.input, this.reveal, this.generate, this.copy]) el.disabled = this.disabled;
-      this.toggleAttribute("aria-disabled", this.disabled);
-    }
-    focus(options) {
-      this.input?.focus(options);
-    }
-    checkValidity() {
-      return this.input?.checkValidity() ?? true;
-    }
-    reportValidity() {
-      return this.input?.reportValidity() ?? true;
-    }
   };
   var UIAuthEmail = class extends HTMLElement {
     static observedAttributes = ["label", "placeholder", "name", "required", "disabled"];
@@ -10437,85 +10076,6 @@ var Omorphia = (() => {
       return this.input?.reportValidity() ?? true;
     }
   };
-  var UIAuthPasskey = class extends HTMLElement {
-    static observedAttributes = ["action", "options-url", "verify-url", "label", "disabled"];
-    connectedCallback() {
-      if (this.button) {
-        this.sync();
-        return;
-      }
-      this.button = h("button", { type: "button", class: "ui-auth-passkey-button" }, h("span", { class: "ui-auth-passkey-icon" }, h("ui-icon", { name: "shield" })), h("span", { class: "ui-auth-passkey-copy" }, h("strong", { text: this.getAttribute("label") || "Continue with a passkey" }), h("small", { text: "Use your device screen lock or security key" })), h("span", { class: "ui-auth-passkey-arrow", text: "\u2197" }));
-      this.status = h("p", { class: "ui-auth-status", "aria-live": "polite" });
-      this.append(this.button, this.status);
-      this.button.addEventListener("click", () => this.run());
-      this.sync();
-    }
-    disconnectedCallback() {
-      this._runId = (this._runId || 0) + 1;
-      this._runController?.abort();
-      this._runController = null;
-      this._running = false;
-      if (this.button) delete this.button.dataset.loading;
-    }
-    attributeChangedCallback(name) {
-      if (!this.button) return;
-      if (name === "label") this.button.querySelector("strong").textContent = this.getAttribute("label") || "Continue with a passkey";
-      if (name === "disabled") this._runController?.abort();
-      this.sync();
-    }
-    get disabled() {
-      return bool(this, "disabled");
-    }
-    set disabled(v) {
-      this.toggleAttribute("disabled", !!v);
-    }
-    sync() {
-      if (!this.button) return;
-      const supported2 = passkey.supported();
-      this.button.disabled = bool(this, "disabled") || !supported2 || !!this._running;
-      if (!supported2) text2(this.status, "Passkeys are not supported in this browser.");
-    }
-    async run() {
-      if (!this.button || this.button.disabled || this._running || !this.isConnected) return;
-      const action = this.getAttribute("action") === "register" ? "register" : "authenticate";
-      const optionsUrl = this.getAttribute("options-url"), verifyUrl = this.getAttribute("verify-url");
-      if (!optionsUrl || !verifyUrl) {
-        text2(this.status, "Configure options-url and verify-url to connect your authentication server.");
-        this.status.dataset.state = "warning";
-        emit(this, "ui-auth-error", { code: "configuration_missing" });
-        return;
-      }
-      const controller = new AbortController();
-      const runId = (this._runId || 0) + 1;
-      this._runId = runId;
-      this._runController = controller;
-      this._running = true;
-      this.sync();
-      this.button.dataset.loading = "true";
-      text2(this.status, action === "register" ? "Waiting for your device\u2026" : "Requesting passkey\u2026");
-      try {
-        const result = await passkey[action]({ optionsUrl, verifyUrl, signal: controller.signal });
-        if (controller.signal.aborted || !this.isConnected || this._runId !== runId) return;
-        text2(this.status, action === "register" ? "Passkey registered." : "Signed in with passkey.");
-        this.status.dataset.state = "success";
-        emit(this, "ui-auth-success", { action, result });
-      } catch (error) {
-        if (controller.signal.aborted || error?.name === "AbortError" || !this.isConnected || this._runId !== runId) return;
-        text2(this.status, error.message || "Passkey request failed.");
-        this.status.dataset.state = "error";
-        emit(this, "ui-auth-error", { action, error });
-      } finally {
-        if (this._runController === controller) {
-          this._runController = null;
-          this._running = false;
-          if (this.button) {
-            delete this.button.dataset.loading;
-            this.sync();
-          }
-        }
-      }
-    }
-  };
   var UIAuthVerification = class extends HTMLElement {
     static observedAttributes = ["challenge-id", "verify-url", "resend-url", "method", "length", "label", "disabled"];
     connectedCallback() {
@@ -10660,11 +10220,202 @@ var Omorphia = (() => {
       this.code?.focus(options);
     }
   };
-  define("ui-auth-password", UIAuthPassword);
   define("ui-auth-email", UIAuthEmail);
   define("ui-auth-username", UIAuthUsername);
-  define("ui-auth-passkey", UIAuthPasskey);
   define("ui-auth-verification", UIAuthVerification);
+
+  // src/js/authentication/methods/passkey.js
+  var BASE64URL = /^[A-Za-z0-9_-]+$/;
+  var ALLOWED_TRANSPORTS = /* @__PURE__ */ new Set(["usb", "nfc", "ble", "internal", "hybrid"]);
+  var VERIFICATION = /* @__PURE__ */ new Set(["required", "preferred", "discouraged"]);
+  var ATTACHMENT = /* @__PURE__ */ new Set(["platform", "cross-platform"]);
+  var COSE_ALGORITHMS = /* @__PURE__ */ new Set([-7, -257, -8, -37, -38, -39]);
+  var ATTESTATION = /* @__PURE__ */ new Set(["none", "indirect", "direct", "enterprise"]);
+  function decodeBase64url(value, label, { min = 1, max = 2048 } = {}) {
+    if (typeof value !== "string" || !value || !BASE64URL.test(value) || value.length % 4 === 1) {
+      throw authError("The passkey server returned an invalid " + label + ".", "invalid_options");
+    }
+    let bytes;
+    try {
+      const normalized = value.replace(/-/g, "+").replace(/_/g, "/");
+      const binary = atob(normalized + "=".repeat((4 - normalized.length % 4) % 4));
+      bytes = Uint8Array.from(binary, (character) => character.charCodeAt(0));
+    } catch {
+      throw authError("The passkey server returned an invalid " + label + ".", "invalid_options");
+    }
+    if (bytes.length < min || bytes.length > max || encodeBase64url(bytes) !== value) {
+      throw authError("The passkey server returned an invalid " + label + ".", "invalid_options");
+    }
+    return bytes;
+  }
+  function encodeBase64url(value) {
+    if (value == null) return void 0;
+    const bytes = value instanceof Uint8Array ? value : new Uint8Array(value);
+    let binary = "";
+    for (let offset = 0; offset < bytes.length; offset += 32768) {
+      binary += String.fromCharCode(...bytes.subarray(offset, offset + 32768));
+    }
+    return btoa(binary).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/g, "");
+  }
+  function encodeCredentialBytes(value, label, { min = 1, max = 262144 } = {}) {
+    if (!value || !Number.isSafeInteger(value.byteLength) || value.byteLength < min || value.byteLength > max) {
+      throw authError("The browser returned invalid " + label + " data.", "invalid_credential");
+    }
+    const encoded = encodeBase64url(value);
+    if (!encoded) throw authError("The browser returned invalid " + label + " data.", "invalid_credential");
+    return encoded;
+  }
+  function validateTimeout(value) {
+    if (value == null) return;
+    if (!Number.isFinite(value) || value < 1 || value > 6e5) {
+      throw authError("The passkey server returned an invalid timeout.", "invalid_options");
+    }
+  }
+  function validateUserVerification(value) {
+    if (value != null && !VERIFICATION.has(value)) {
+      throw authError("The passkey server returned an invalid user-verification policy.", "invalid_options");
+    }
+  }
+  function validateRpId(rpId) {
+    if (rpId == null) return;
+    if (typeof rpId !== "string" || !rpId.trim() || /[\s/:?#@]/.test(rpId)) {
+      throw authError("The passkey server returned an invalid relying-party ID.", "invalid_options");
+    }
+    const host = globalThis.location?.hostname?.toLowerCase();
+    const normalized = rpId.toLowerCase();
+    if (host && host !== normalized && !host.endsWith("." + normalized)) {
+      throw authError("The relying-party ID does not match this site.", "invalid_options");
+    }
+  }
+  function credentialDescriptors(input, label) {
+    if (input == null) return [];
+    if (!Array.isArray(input) || input.length > 100) {
+      throw authError("The passkey server returned an invalid " + label + ".", "invalid_options");
+    }
+    return input.map((descriptor) => {
+      if (!descriptor || descriptor.type !== "public-key") {
+        throw authError("The passkey server returned an invalid " + label + ".", "invalid_options");
+      }
+      const normalized = { ...descriptor, id: decodeBase64url(descriptor.id, label + " credential ID", { max: 1024 }) };
+      if (descriptor.transports != null) {
+        if (!Array.isArray(descriptor.transports) || descriptor.transports.some((item) => !ALLOWED_TRANSPORTS.has(item))) {
+          throw authError("The passkey server returned invalid credential transports.", "invalid_options");
+        }
+        normalized.transports = [...new Set(descriptor.transports)];
+      }
+      return normalized;
+    });
+  }
+  function normalizeOptions(input, registration = false) {
+    const source = input?.publicKey || input;
+    if (!source || typeof source !== "object" || Array.isArray(source)) {
+      throw authError("The passkey server returned malformed options.", "invalid_options");
+    }
+    const result = { ...source, challenge: decodeBase64url(source.challenge, "challenge", { min: 16, max: 1024 }) };
+    validateTimeout(source.timeout);
+    validateUserVerification(source.userVerification);
+    validateRpId(registration ? source.rp?.id : source.rpId);
+    if (registration) {
+      if (!source.rp || typeof source.rp.name !== "string" || !source.rp.name.trim() || !source.user || typeof source.user.name !== "string" || !source.user.name.trim() || typeof source.user.displayName !== "string" || !source.user.displayName.trim()) {
+        throw authError("The passkey server returned incomplete registration options.", "invalid_options");
+      }
+      result.user = {
+        ...source.user,
+        id: decodeBase64url(source.user.id, "user ID", { max: 64 })
+      };
+      if (!Array.isArray(source.pubKeyCredParams) || !source.pubKeyCredParams.length || source.pubKeyCredParams.length > 32 || source.pubKeyCredParams.some((item) => item?.type !== "public-key" || !Number.isInteger(item.alg) || !COSE_ALGORITHMS.has(item.alg))) {
+        throw authError("The passkey server returned invalid public-key credential algorithms.", "invalid_options");
+      }
+      if (source.attestation != null && !ATTESTATION.has(source.attestation)) {
+        throw authError("The passkey server returned an invalid attestation preference.", "invalid_options");
+      }
+      result.excludeCredentials = credentialDescriptors(source.excludeCredentials, "excluded credentials");
+      if (source.authenticatorSelection != null) {
+        const selection = source.authenticatorSelection;
+        if (!selection || typeof selection !== "object" || Array.isArray(selection) || selection.authenticatorAttachment != null && !ATTACHMENT.has(selection.authenticatorAttachment) || selection.userVerification != null && !VERIFICATION.has(selection.userVerification) || selection.residentKey != null && !["required", "preferred", "discouraged"].includes(selection.residentKey) || selection.requireResidentKey != null && typeof selection.requireResidentKey !== "boolean") {
+          throw authError("The passkey server returned invalid authenticator-selection options.", "invalid_options");
+        }
+      }
+    } else {
+      result.allowCredentials = credentialDescriptors(source.allowCredentials, "allowed credentials");
+    }
+    return result;
+  }
+  function serializeCredential(credential) {
+    if (!credential || credential.type !== "public-key" || !credential.response) {
+      throw authError("The browser returned an invalid passkey credential.", "invalid_credential");
+    }
+    const response = credential.response;
+    const rawId = encodeCredentialBytes(credential.rawId, "credential ID", { max: 1024 });
+    if (typeof credential.id !== "string" || credential.id !== rawId) {
+      throw authError("The browser returned an inconsistent passkey credential ID.", "invalid_credential");
+    }
+    const common2 = {
+      clientDataJSON: encodeCredentialBytes(response.clientDataJSON, "client data", { max: 8192 })
+    };
+    let serialized;
+    if (response.attestationObject) {
+      const transports = typeof response.getTransports === "function" ? response.getTransports() : [];
+      serialized = {
+        ...common2,
+        attestationObject: encodeCredentialBytes(response.attestationObject, "attestation", { max: 262144 }),
+        transports: Array.isArray(transports) ? [...new Set(transports.filter((item) => ALLOWED_TRANSPORTS.has(item)))] : []
+      };
+    } else {
+      serialized = {
+        ...common2,
+        authenticatorData: encodeCredentialBytes(response.authenticatorData, "authenticator", { min: 37, max: 16384 }),
+        signature: encodeCredentialBytes(response.signature, "assertion signature", { max: 8192 }),
+        userHandle: response.userHandle == null ? void 0 : encodeCredentialBytes(response.userHandle, "user handle", { max: 64 })
+      };
+    }
+    return {
+      id: credential.id,
+      rawId,
+      type: credential.type,
+      authenticatorAttachment: credential.authenticatorAttachment || null,
+      response: serialized,
+      clientExtensionResults: credential.getClientExtensionResults?.() || {}
+    };
+  }
+  function supported() {
+    return typeof globalThis.PublicKeyCredential === "function" && !!globalThis.navigator?.credentials && typeof globalThis.navigator.credentials.create === "function" && typeof globalThis.navigator.credentials.get === "function";
+  }
+  async function platformAuthenticatorAvailable() {
+    if (typeof globalThis.PublicKeyCredential?.isUserVerifyingPlatformAuthenticatorAvailable !== "function") return false;
+    try {
+      return await globalThis.PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable();
+    } catch {
+      return false;
+    }
+  }
+  async function requestCredential(method, options) {
+    if (!supported()) throw authError("Passkeys are not supported in this browser.", "unsupported");
+    const { optionsUrl, verifyUrl, fetch: fetch2, signal } = options || {};
+    if (!optionsUrl || !verifyUrl) throw new TypeError("Passkey optionsUrl and verifyUrl are required.");
+    const response = await postJSON(optionsUrl, {}, { fetch: fetch2, signal });
+    const publicKey = normalizeOptions(response, method === "create");
+    let credential;
+    try {
+      credential = method === "create" ? await navigator.credentials.create({ publicKey, signal }) : await navigator.credentials.get({ publicKey, signal });
+    } catch (error) {
+      if (error?.name === "NotAllowedError") throw authError("The passkey request was cancelled or not allowed.", "cancelled");
+      throw error;
+    }
+    if (!credential) throw authError("The passkey request was cancelled.", "cancelled");
+    const serialized = serializeCredential(credential);
+    return postJSON(verifyUrl, { credential: serialized }, { fetch: fetch2, signal });
+  }
+  var passkey = Object.freeze({
+    supported,
+    isUserVerifyingPlatformAuthenticatorAvailable: platformAuthenticatorAvailable,
+    register(options = {}) {
+      return requestCredential("create", options);
+    },
+    authenticate(options = {}) {
+      return requestCredential("get", options);
+    }
+  });
 
   // src/js/authentication/methods/magic-link.js
   function requestMagicLink(email, { url, fetch: fetch2, signal, redirectTo } = {}) {
@@ -10843,6 +10594,16 @@ var Omorphia = (() => {
     const codes = generateRecoveryCodes(options);
     return { codes, hashes: await Promise.all(codes.map(hashRecoveryCode)) };
   }
+
+  // src/js/authentication/security/password-strength.js
+  var common = /* @__PURE__ */ new Set(["password", "password1", "12345678", "qwerty123", "letmein", "admin123", "welcome123"]);
+  function assessPasswordStrength(password, { minLength = 12 } = {}) {
+    const value = String(password ?? "");
+    const checks = { length: [...value].length >= minLength, lowercase: /[a-z]/.test(value), uppercase: /[A-Z]/.test(value), number: /\d/.test(value), symbol: /[^A-Za-z0-9]/.test(value), notCommon: !common.has(value.toLowerCase()), notRepeated: !/^(.)\1+$/.test(value) };
+    const score = Object.values(checks).filter(Boolean).length;
+    return { score, maxScore: 7, checks, valid: Object.values(checks).every(Boolean), level: score <= 2 ? "weak" : score <= 4 ? "fair" : score <= 6 ? "good" : "strong" };
+  }
+  var passwordStrength = assessPasswordStrength;
 
   // src/js/authentication/security/session-manager.js
   var SessionManager = class {
