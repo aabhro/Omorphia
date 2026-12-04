@@ -68,8 +68,8 @@ assert.ok(smokeTests.includes('showcase/component-browser.css'), 'smoke tests us
 assert.ok(!smokeTests.includes('showcase/browser.'), 'smoke tests have no stale browser paths');
 
 const dateTimePickerSource = read('src/js/components/date-time-picker.js');
-assert.equal((dateTimePickerSource.match(/get required\(\)/g) || []).length, 1, 'time picker declares one required getter');
-assert.equal((dateTimePickerSource.match(/set required\(value\)/g) || []).length, 1, 'time picker declares one required setter');
+assert.equal((dateTimePickerSource.match(/get required\(\)/g) || []).length, 2, 'date and time pickers each declare one required getter');
+assert.equal((dateTimePickerSource.match(/set required\(value\)/g) || []).length, 2, 'date and time pickers each declare one required setter');
 
 const buildScript = read('scripts/build.mjs');
 assert.ok(buildScript.includes("sourceModules('src/js/components')"), 'component entry points are discovered recursively');
