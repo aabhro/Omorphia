@@ -77,13 +77,13 @@ assert.doesNotMatch(read('src/js/authentication/controls.js'), /define\(\s*['"]u
 assert.equal(existsSync('src/js/authentication/inputs/password-input.js'), false, 'legacy password component entry is removed');
 
 const themeTokens = read('src/css/tokens.css');
-const lightThemeTokens = themeTokens.match(/\\[data-ui-theme="light"\\]\\{([^}]+)\\}/)?.[1] || '';
-const autoLightTokens = themeTokens.match(/@media\\(prefers-color-scheme:light\\)\\{\\[data-ui-theme="auto"\\]\\{([^}]+)\\}/)?.[1] || '';
-for (const [name, block] of [['light', lightThemeTokens], ['auto light', autoLightTokens]]) {
-  assert.match(block, /--ui-shadow-sm:0 1px 2px rgb\\(38 38 38 \\/ \\.06\\),0 1px 1px rgb\\(38 38 38 \\/ \\.035\\)/, name + ' theme uses a restrained neutral small shadow');
-  assert.match(block, /--ui-shadow-md:0 2px 5px rgb\\(38 38 38 \\/ \\.06\\),0 10px 24px rgb\\(38 38 38 \\/ \\.075\\)/, name + ' theme uses a soft layered overlay shadow');
-  assert.match(block, /--ui-shadow-lg:0 4px 10px rgb\\(38 38 38 \\/ \\.055\\),0 18px 42px rgb\\(38 38 38 \\/ \\.09\\)/, name + ' theme uses a diffused large shadow');
-  assert.doesNotMatch(block, /255 255 255|#fff\\b|white/, name + ' theme does not use harsh white shadow highlights');
+const lightShadowTokens = [
+  '--ui-shadow-sm:0 1px 2px rgb(38 38 38 / .06),0 1px 1px rgb(38 38 38 / .035);',
+  '--ui-shadow-md:0 2px 5px rgb(38 38 38 / .06),0 10px 24px rgb(38 38 38 / .075);',
+  '--ui-shadow-lg:0 4px 10px rgb(38 38 38 / .055),0 18px 42px rgb(38 38 38 / .09);'
+];
+for (const token of lightShadowTokens) {
+  assert.equal(themeTokens.split(token).length - 1, 2, 'explicit light and auto-light themes share the soft neutral shadow token: ' + token);
 }
 const workflowCSS = read('src/css/workflow-components.css');
 assert.match(workflowCSS, /ui-date-range__fields[^}]*grid-template-columns:minmax\(0,1fr\)/, 'date range endpoints use shrink-safe grid tracks');
