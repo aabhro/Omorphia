@@ -63,23 +63,18 @@
     ['Authentication', [
       ['ui-auth-email', 'Email validation with common domain typo detection and one-tap correction.', '<ui-auth-email required></ui-auth-email>'],
       ['ui-auth-username', 'Live username rules and optional server-backed availability checks.', '<ui-auth-username minlength="3"></ui-auth-username>'],
-      ['ui-auth-password', 'Password strength meter, live requirements, reveal control and secure generator.', '<ui-auth-password autocomplete="new-password" required></ui-auth-password>'],
-      ['ui-auth-passkey', 'WebAuthn sign-in or registration with real browser capability and backend states.', '<ui-auth-passkey></ui-auth-passkey>'],
       ['ui-auth-verification', 'Segmented one-time code verification with automatic submit and resend cooldown.', '<ui-auth-verification challenge-id="demo-challenge"></ui-auth-verification>'],
       ['ui-otp-input', 'Standalone segmented one-time code input with paste and keyboard navigation.', '<ui-otp-input label="Verification code" length="6"></ui-otp-input>'],
       ['ui-oauth-button', 'Configurable OAuth sign-in button with provider logos and authorization-code flows.', '<div class="ui-stack ui-gap-2"><ui-oauth-button provider="google" logo="google">Continue with Google</ui-oauth-button><ui-oauth-button provider="discord" logo="discord">Continue with Discord</ui-oauth-button><ui-oauth-button provider="github" logo="github">Continue with GitHub</ui-oauth-button></div>'],
-      ['Sign-up form', 'A composed account-creation form built from the authentication controls, with local validation and no fake backend success.', '<div class="auth-signup-demo" id="auth-signup-form"><header class="auth-signup-heading"><p class="ui-small ui-muted">CREATE AN ACCOUNT</p><h2>Create your account</h2><p class="ui-small ui-muted">A practical example combining email, username and password controls.</p></header><div class="auth-signup-fields"><ui-auth-email id="auth-signup-email" label="Email address" placeholder="you@example.com" required></ui-auth-email><ui-auth-username id="auth-signup-username" label="Username" placeholder="Choose a username" minlength="3" maxlength="24"></ui-auth-username><ui-auth-password id="auth-signup-password" label="Password" placeholder="Create a strong password" autocomplete="new-password" minlength="12" required></ui-auth-password></div><ui-button id="auth-signup-validate" variant="primary" block>Validate details</ui-button><p class="auth-signup-status" id="auth-signup-status" aria-live="polite">Complete the fields to validate the form locally.</p><p class="auth-signup-note">This preview does not create an account or send your details. Connect your own signup endpoint to finish the flow.</p></div>'],
     ]],
     ['Developer tools', [
       ['ui-code-block', 'Theme-aware code display with safe markup, line numbers and copy.', '<ui-code-block id="code-demo" language="js" title="Example" line-numbers></ui-code-block>'],
       ['ui-diff-viewer', 'Bounded line-based text comparison.', '<ui-diff-viewer id="diff-demo" mode="unified" label="Changes"></ui-diff-viewer>']
     ]],
     ['Data and status', [
-      ['ui-chart', 'Accessible SVG line, area, and bar charts with a tabular data alternative.', '<ui-chart id="chart-demo" label="Weekly activity" type="line"></ui-chart>'],
       ['ui-calendar', 'Locale-aware date calendar with keyboard navigation and date bounds.', '<ui-calendar id="calendar-demo" label="Project calendar" value="2026-12-10" min="2026-12-01" max="2026-12-31"></ui-calendar>'],
       ['ui-kanban', 'Task board with drag and keyboard card movement.', '<ui-kanban id="kanban-demo" label="Project tasks"></ui-kanban>'],
       ['ui-progress-ring', 'Accessible determinate progress indicator.', '<ui-progress-ring value="68" max="100" label="Upload progress" show-value></ui-progress-ring>'],
-      ['ui-sparkline', 'Compact accessible trend line.', '<ui-sparkline id="sparkline-demo" label="Weekly activity"></ui-sparkline>'],
       ['ui-stat-card', 'Compact metric with optional context and trend.', '<ui-stat-card label="Active users" value="12,480" description="Compared with previous week" trend="up" trend-label="8.4%"></ui-stat-card>'],
       ['ui-data-table', 'Sortable, filterable, paginated table with stable row identity.', '<ui-data-table id="table" row-key="id" page-size="3" selectable sortable filterable label="Table"></ui-data-table>'],
       ['ui-filter-builder', 'Structured all/any filter rules over application-defined fields.', '<ui-filter-builder id="filter-builder-demo" label="Filters"></ui-filter-builder>'],
@@ -149,21 +144,19 @@
 
     const by = (selector) => stage.querySelector(selector);
     if (by('#breadcrumbs-demo')) by('#breadcrumbs-demo').items = [{ label: 'Home', href: '#' }, { label: 'Library', href: '#' }, { label: 'Components', current: true }];
-    if (by('#sparkline-demo')) by('#sparkline-demo').values = [12, 18, 15, 22, 19, 27, 25, 31];
     if (by('#navigation-menu-demo')) by('#navigation-menu-demo').items = [
-      { label: 'Overview', href: '#overview', current: true },
-      { label: 'Projects', children: [{ label: 'Active', href: '#active' }, { label: 'Archived', href: '#archived' }] },
-      { label: 'Settings', href: '#settings' }
+      { label: 'Overview', href: '#overview', icon: 'home', current: true },
+      { label: 'Components', icon: 'layers', children: [
+        { label: 'All components', href: '#components', icon: 'component' },
+        { label: 'Inputs', href: '#ui-input', icon: 'sliders-horizontal' },
+        { label: 'Navigation', href: '#ui-navigation-menu', icon: 'route' }
+      ] },
+      { label: 'Patterns', icon: 'workflow', children: [
+        { label: 'Date and time', href: '#ui-date-picker', icon: 'calendar-days' },
+        { label: 'Data views', href: '#ui-data-table', icon: 'table' }
+      ] },
+      { label: 'Documentation', href: '#documentation', icon: 'book-open' }
     ];
-    if (by('#chart-demo')) {
-      by('#chart-demo').series = [{ key: 'visitors', label: 'Visitors' }, { key: 'signups', label: 'Signups' }];
-      by('#chart-demo').data = [
-        { label: 'Mon', visitors: 24, signups: 7 }, { label: 'Tue', visitors: 30, signups: 10 },
-        { label: 'Wed', visitors: 27, signups: 8 }, { label: 'Thu', visitors: 39, signups: 13 },
-        { label: 'Fri', visitors: 45, signups: 16 }, { label: 'Sat', visitors: 34, signups: 12 },
-        { label: 'Sun', visitors: 49, signups: 19 }
-      ];
-    }
     if (by('#calendar-demo')) by('#calendar-demo').disabledDates = ['2026-12-12', '2026-12-19'];
     if (by('#kanban-demo')) by('#kanban-demo').data = [
       { id: 'backlog', title: 'Backlog', items: [{ id: 'audit', title: 'Audit components', description: 'Review keyboard and focus behavior' }, { id: 'docs', title: 'Update documentation' }] },
@@ -234,36 +227,6 @@
       }];
       by('#tree').expanded = ['root', 'folder'];
     }
-    if (by('#auth-signup-form')) {
-      const email = by('#auth-signup-email');
-      const username = by('#auth-signup-username');
-      const password = by('#auth-signup-password');
-      const status = by('#auth-signup-status');
-      const validate = () => {
-        const emailValid = !!email.value && email.checkValidity();
-        const usernameValid = /^[A-Za-z0-9_-]{3,24}$/.test(username.value);
-        const passwordValid = !!password.value && password.checkValidity();
-
-        if (!emailValid) email.reportValidity();
-        else if (!usernameValid) username.focus();
-        else if (!passwordValid) password.reportValidity();
-
-        const valid = emailValid && usernameValid && passwordValid;
-        status.dataset.state = valid ? 'success' : 'error';
-        status.textContent = valid
-          ? 'All fields pass local validation. Connect your signup endpoint to create the account.'
-          : 'Check the email address, username format and password requirements, then try again.';
-      };
-
-      by('#auth-signup-validate').addEventListener('click', validate);
-      for (const field of [email, username, password]) {
-        field.addEventListener('ui-input', () => {
-          status.dataset.state = '';
-          status.textContent = 'Details changed. Validate them again when you are ready.';
-        });
-      }
-    }
-
     if (by('#tour')) by('#tour').steps = [
       { selector: '#t1', title: 'First target', description: 'The tour highlights an existing element.' },
       { selector: '#t2', title: 'Second target', description: 'Then moves to the next one.' }
