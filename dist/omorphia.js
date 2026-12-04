@@ -9839,7 +9839,7 @@ var Omorphia = (() => {
       if (this.disabled) return false;
       const raw = this.input.value;
       const parsed = this.parseSeconds(raw);
-      if (parsed == null || !this.bounds) {
+      if (parsed == null || !this.bounds || this.required && parsed <= 0) {
         this._draft = raw;
         this.sync();
         emit(this, "ui-invalid", { value: this._draft, reason: "invalid-duration" });
@@ -9856,7 +9856,7 @@ var Omorphia = (() => {
       if (this.disabled || this.input?.matches(":disabled")) return true;
       const parsed = this._draft == null ? this._value : this.parseSeconds(this._draft);
       const bounds = this.bounds;
-      return !!bounds && parsed != null && parsed >= bounds.min && parsed <= bounds.max;
+      return !!bounds && parsed != null && (!this.required || parsed > 0) && parsed >= bounds.min && parsed <= bounds.max;
     }
     reportValidity() {
       const valid = this.checkValidity();
