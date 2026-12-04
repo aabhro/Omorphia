@@ -153,121 +153,6 @@ export class UIDateRangePicker extends HTMLElement {
 }
 define('ui-date-range-picker', UIDateRangePicker);
 
-/** <ui-virtual-list item-height="40" height="320"></ui-virtual-list>
- *  Properties: items, renderItem(item,index), itemHeight, overscan, activeIndex, selectedIndex.
- *  Methods: scrollToIndex(index), select(index). Events: ui-active {index,item}, ui-select {index,item}. */
-export class UIVirtualList extends HTMLElement {
-  static observedAttributes = ['height', 'item-height', 'overscan', 'label', 'disabled'];
-  connectedCallback() {
-    if (this.viewport) return;
-    this._items = this._items || [];
-    this._listId = uid('ui-virtual-item');
-    this._activeIndex = -1;
-    this._selectedIndex = -1;
-    this.viewport = h('div', { class: 'ui-virtual-list__viewport', role: 'listbox', tabindex: '0', 'aria-label': this.getAttribute('label') || 'List' });
-    this.spacer = h('div', { class: 'ui-virtual-list__spacer' });
-    this.layer = h('div', { class: 'ui-virtual-list__items' });
-    this.viewport.append(this.spacer, this.layer);
-    this.viewport.addEventListener('scroll', () => this.renderWindow(), { passive: true });
-    this.viewport.addEventListener('keydown', (event) => this.onKey(event));
-    this.viewport.addEventListener('click', (event) => {
-      const row = event.target.closest('[data-index]');
-      if (row && this.layer.contains(row)) this.select(Number(row.dataset.index));
-    });
-    this.replaceChildren(this.viewport);
-    this.syncSize();
-    this.renderWindow();
-  }
-  attributeChangedCallback() { if (this.viewport) { this.syncSize(); this.renderWindow(); } }
-  get items() { return [...(this._items || [])]; }
-  set items(value) {
-    this._items = Array.isArray(value) ? value.slice() : [];
-    this._activeIndex = this._items.length ? clamp(this._activeIndex, 0, this._items.length - 1) : -1;
-    this._selectedIndex = this._items.length ? clamp(this._selectedIndex, -1, this._items.length - 1) : -1;
-    if (this.viewport) { this.viewport.scrollTop = 0; this.renderWindow(); }
-  }
-  get itemHeight() { return clamp(Number(this.getAttribute('item-height') || 40), 20, 240); }
-  set itemHeight(value) { this.setAttribute('item-height', String(value)); }
-  get overscan() { return clamp(Number(this.getAttribute('overscan') || 4), 0, 40); }
-  set overscan(value) { this.setAttribute('overscan', String(value)); }
-  get activeIndex() { return this._activeIndex; }
-  get selectedIndex() { return this._selectedIndex; }
-  syncSize() {
-    this.viewport.style.height = Math.max(80, Math.min(1200, Number(this.getAttribute('height')) || 320)) + 'px';
-    this.viewport.setAttribute('aria-label', this.getAttribute('label') || 'List');
-    this.viewport.setAttribute('aria-disabled', String(this.hasAttribute('disabled')));
-    this.viewport.tabIndex = this.hasAttribute('disabled') ? -1 : 0;
-  }
-  renderRow(item, index) {
-    if (typeof this.renderItem === 'function') {
-      const result = this.renderItem(item, index);
-      if (result?.nodeType) return result;
-      return this.ownerDocument.createTextNode(text(result));
-    }
-    if (item && typeof item === 'object') return this.ownerDocument.createTextNode(text(item.label ?? item.name ?? item.title ?? ''));
-    return this.ownerDocument.createTextNode(text(item));
-  }
-  renderWindow() {
-    if (!this.viewport || !this.layer) return;
-    const total = this._items.length, height = this.itemHeight;
-    const viewportHeight = this.viewport.clientHeight || Number(this.getAttribute('height')) || 320;
-    const first = Math.max(0, Math.floor(this.viewport.scrollTop / height) - this.overscan);
-    const last = Math.min(total, Math.ceil((this.viewport.scrollTop + viewportHeight) / height) + this.overscan);
-    this.spacer.style.height = (total * height) + 'px';
-    this.layer.replaceChildren();
-    this.layer.style.transform = 'translateY(' + (first * height) + 'px)';
-    for (let index = first; index < last; index++) {
-      const row = h('div', {
-        class: 'ui-virtual-list__item' + (index === this._selectedIndex ? ' is-selected' : ''),
-        id: this._listId + '-' + index,
-        role: 'option', tabindex: '-1',
-        'data-index': String(index),
-        'aria-posinset': String(index + 1),
-        'aria-setsize': String(total),
-        'aria-selected': String(index === this._selectedIndex)
-      });
-      row.style.height = height + 'px';
-      row.append(this.renderRow(this._items[index], index));
-      this.layer.append(row);
-    }
-    const activeRow = [...this.layer.children].find((row) => Number(row.dataset.index) === this._activeIndex);
-    if (activeRow) this.viewport.setAttribute('aria-activedescendant', activeRow.id);
-    else this.viewport.removeAttribute('aria-activedescendant');
-  }
-  scrollToIndex(index) {
-    if (!Number.isInteger(index) || index < 0 || index >= this._items.length || !this.viewport) return false;
-    this._activeIndex = index;
-    const top = index * this.itemHeight;
-    if (top < this.viewport.scrollTop) this.viewport.scrollTop = top;
-    else if (top + this.itemHeight > this.viewport.scrollTop + (this.viewport.clientHeight || Number(this.getAttribute('height')) || 320)) {
-      this.viewport.scrollTop = top + this.itemHeight - (this.viewport.clientHeight || Number(this.getAttribute('height')) || 320);
-    }
-    this.renderWindow();
-    emit(this, 'ui-active', { index, item: this._items[index] });
-    return true;
-  }
-  select(index) {
-    if (this.hasAttribute('disabled') || !this.scrollToIndex(index)) return false;
-    this._selectedIndex = index;
-    this.renderWindow();
-    emit(this, 'ui-select', { index, item: this._items[index] });
-    return true;
-  }
-  onKey(event) {
-    if (this.hasAttribute('disabled') || !this._items.length) return;
-    let index = this._activeIndex < 0 ? 0 : this._activeIndex;
-    if (event.key === 'ArrowDown') index = Math.min(this.items.length - 1, index + 1);
-    else if (event.key === 'ArrowUp') index = Math.max(0, index - 1);
-    else if (event.key === 'Home') index = 0;
-    else if (event.key === 'End') index = this.items.length - 1;
-    else if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); this.select(index); return; }
-    else return;
-    event.preventDefault();
-    this.scrollToIndex(index);
-  }
-}
-define('ui-virtual-list', UIVirtualList);
-
 /** <ui-tag-input name="tags" placeholder="Add a tag"></ui-tag-input>
  *  Properties: value:string[], maxTags:number, disabled:boolean. Methods: add(value), removeTag(value), clear().
  *  Events: ui-input and ui-change {value:string[]}. */
@@ -390,21 +275,28 @@ export class UIFilterBuilder extends HTMLElement {
     this._rules = this._rules || [];
     this.root = h('div', { class: 'ui-filter-builder' });
     this.mode = h('div', { class: 'ui-filter-builder__mode' }, h('span', { class: 'ui-filter-builder__label', text: 'Match' }));
-    this.modeSelect = h('select', { class: 'ui-filter-builder__select', 'aria-label': 'Match rules' },
-      h('option', { value: 'all', text: 'All conditions' }), h('option', { value: 'any', text: 'Any condition' }));
+    this.modeSelect = this.createSelect('Match rules', [
+      { value: 'all', label: 'All conditions' }, { value: 'any', label: 'Any condition' }
+    ], this.matchMode);
     this.addButton = h('ui-button', { size: 'sm', variant: 'secondary', icon: 'plus' }, 'Add filter');
     this.mode.append(this.modeSelect, this.addButton);
     this.rows = h('div', { class: 'ui-filter-builder__rows' });
     this.root.append(this.mode, this.rows);
     this.replaceChildren(this.root);
-    this.modeSelect.addEventListener('change', () => {
-      this.setAttribute('match-mode', this.modeSelect.value);
+    this.modeSelect.addEventListener('ui-change', (event) => {
+      this.setAttribute('match-mode', event.detail.value);
       this.changed();
     });
     this.addButton.addEventListener('click', () => this.addRule());
     this.sync();
   }
   attributeChangedCallback() { if (this.root) this.sync(); }
+  createSelect(label, options, value) {
+    const select = h('ui-select', { class: 'ui-filter-builder__select', label, placeholder: label });
+    select.append(...options.map((option) => h('ui-option', { value: option.value, label: option.label }, option.label)));
+    select.value = value;
+    return select;
+  }
   get fields() { return (this._fields || []).map((field) => ({ ...field, operators: [...field.operators] })); }
   set fields(value) {
     const nextFields = Array.isArray(value) ? value.filter((field) => field && field.key != null).map((field) => ({
@@ -475,22 +367,20 @@ export class UIFilterBuilder extends HTMLElement {
     this.addButton.disabled = this.hasAttribute('disabled') || !this._fields.length || this._rules.length >= this.maxRules;
     this.rows.replaceChildren(...this._rules.map((rule, index) => {
       const row = h('div', { class: 'ui-filter-builder__row' });
-      const field = h('select', { class: 'ui-filter-builder__select', 'aria-label': 'Field for filter ' + (index + 1) },
-        ...this._fields.map((item) => h('option', { value: item.key, text: item.label })));
-      field.value = rule.field;
+      const field = this.createSelect('Field for filter ' + (index + 1),
+        this._fields.map((item) => ({ value: item.key, label: item.label })), rule.field);
       const operators = this.fieldFor(rule.field)?.operators || ['equals'];
-      const operator = h('select', { class: 'ui-filter-builder__select', 'aria-label': 'Operator for filter ' + (index + 1) },
-        ...operators.map((item) => h('option', { value: item, text: item.replaceAll('-', ' ') })));
-      operator.value = rule.operator;
-      const input = h('input', { class: 'ui-filter-builder__value', type: 'text', value: rule.value, 'aria-label': 'Value for filter ' + (index + 1) });
+      const operator = this.createSelect('Operator for filter ' + (index + 1),
+        operators.map((item) => ({ value: item, label: item.replaceAll('-', ' ') })), rule.operator);
+      const input = h('ui-input', { class: 'ui-filter-builder__value', value: rule.value, label: 'Value for filter ' + (index + 1) });
       const remove = h('ui-button', { size: 'sm', variant: 'subtle', icon: 'x', label: 'Remove filter ' + (index + 1), disabled: this.hasAttribute('disabled') });
       field.disabled = operator.disabled = input.disabled = this.hasAttribute('disabled');
-      field.addEventListener('change', () => {
-        const selected = this.fieldFor(field.value);
-        this.updateRule(index, { field: field.value, operator: selected.operators[0], value: '' });
+      field.addEventListener('ui-change', (event) => {
+        const selected = this.fieldFor(event.detail.value);
+        this.updateRule(index, { field: event.detail.value, operator: selected.operators[0], value: '' });
       });
-      operator.addEventListener('change', () => this.updateRule(index, { operator: operator.value }));
-      input.addEventListener('change', () => this.updateRule(index, { value: input.value }));
+      operator.addEventListener('ui-change', (event) => this.updateRule(index, { operator: event.detail.value }));
+      input.addEventListener('ui-change', () => this.updateRule(index, { value: input.value }));
       input.addEventListener('keydown', (event) => { if (event.key === 'Enter') { event.preventDefault(); this.updateRule(index, { value: input.value }); } });
       remove.addEventListener('click', () => this.removeRule(index));
       row.append(field, operator, input, remove);
@@ -499,97 +389,6 @@ export class UIFilterBuilder extends HTMLElement {
   }
 }
 define('ui-filter-builder', UIFilterBuilder);
-
-/** <ui-json-viewer label="Payload"></ui-json-viewer>
- *  Properties: value, collapsedDepth, maxDepth. Methods: expandAll(), collapseAll(), refresh(). */
-export class UIJsonViewer extends HTMLElement {
-  static observedAttributes = ['label', 'collapsed-depth', 'max-depth', 'max-children', 'max-nodes'];
-  connectedCallback() {
-    if (this.root) return;
-    this._value = this._value ?? null;
-    this.root = h('div', { class: 'ui-json-viewer', role: 'tree', 'aria-label': this.getAttribute('label') || 'JSON value' });
-    this.replaceChildren(this.root);
-    this.refresh();
-  }
-  attributeChangedCallback() { if (this.root) this.refresh(); }
-  get value() { return this._value; }
-  set value(value) { this._value = value; this.refresh(); }
-  get collapsedDepth() { return clamp(Number(this.getAttribute('collapsed-depth') ?? 2), 0, 20); }
-  get maxDepth() { return clamp(Number(this.getAttribute('max-depth') ?? 12), 1, 30); }
-  get maxNodes() { return clamp(Number(this.getAttribute('max-nodes') ?? 2500), 100, 20000); }
-  preview(value) {
-    if (value === null) return 'null';
-    if (Array.isArray(value) && value.length === 0) return '[]';
-    if (value && typeof value === 'object' && Object.keys(value).length === 0) return '{}';
-    if (typeof value === 'string') return JSON.stringify(value);
-    if (typeof value === 'undefined') return 'undefined';
-    if (typeof value === 'function') return '[Function]';
-    if (typeof value === 'bigint') return value.toString() + 'n';
-    if (typeof value === 'number' && !Number.isFinite(value)) return String(value);
-    return String(value);
-  }
-  node(value, key, depth, ancestors, budget) {
-    if (budget.count >= budget.max) {
-      budget.truncated = true;
-      return h('div', { class: 'ui-json-viewer__truncated', role: 'treeitem', text: 'Node limit reached' });
-    }
-    budget.count++;
-    const isObject = value !== null && typeof value === 'object';
-    const isArray = Array.isArray(value);
-    const maxChildren = clamp(Number(this.getAttribute('max-children') || 500), 1, 2000);
-    const totalKeys = isArray ? value.length : 0;
-    const keys = isArray ? Array.from({ length: Math.min(totalKeys, maxChildren) }, (_, index) => String(index)) : [];
-    let hasMoreChildren = isArray && totalKeys > keys.length;
-    if (isObject && !isArray) {
-      for (const childKey in value) {
-        if (!Object.prototype.hasOwnProperty.call(value, childKey)) continue;
-        if (keys.length >= maxChildren) { hasMoreChildren = true; break; }
-        keys.push(childKey);
-      }
-    }
-    const cycle = isObject && ancestors.has(value);
-    const branch = isObject && keys.length > 0 && !cycle;
-    const row = h('div', { class: 'ui-json-viewer__node', role: 'treeitem', 'aria-level': String(depth + 1) });
-    if (!branch) {
-      row.append(h('span', { class: 'ui-json-viewer__key', text: key == null ? '' : text(key) }), h('span', { class: 'ui-json-viewer__value', text: cycle ? '[Circular]' : this.preview(value) }));
-      return row;
-    }
-    const expanded = this._expandAll === true || (this._expandAll !== false && depth < this.collapsedDepth);
-    const toggle = h('button', { type: 'button', class: 'ui-json-viewer__toggle', 'aria-expanded': String(expanded) }, expanded ? '▾' : '▸');
-    const label = h('span', { class: 'ui-json-viewer__key', text: (key == null ? '' : text(key) + ': ') + (isArray ? 'Array' : 'Object') + ' (' + keys.length + ')' });
-    const group = h('div', { class: 'ui-json-viewer__children', role: 'group', hidden: !expanded });
-    if (depth + 1 >= this.maxDepth) {
-      group.append(h('div', { class: 'ui-json-viewer__truncated', role: 'treeitem', text: 'Maximum depth reached' }));
-    } else {
-      ancestors.add(value);
-      for (const childKey of keys) {
-        if (budget.count >= budget.max) { budget.truncated = true; break; }
-        group.append(this.node(value[childKey], childKey, depth + 1, ancestors, budget));
-      }
-      if (hasMoreChildren || (isObject && keys.length < (isArray ? value.length : keys.length)) || budget.truncated) {
-        group.append(h('div', { class: 'ui-json-viewer__truncated', role: 'treeitem', text: budget.truncated ? 'Node limit reached' : 'Additional items not rendered' }));
-      }
-      ancestors.delete(value);
-    }
-    toggle.addEventListener('click', () => {
-      const open = group.hidden;
-      group.hidden = !open;
-      toggle.setAttribute('aria-expanded', String(open));
-      toggle.textContent = open ? '▾' : '▸';
-    });
-    row.append(toggle, label, group);
-    return row;
-  }
-  refresh() {
-    if (!this.root) return;
-    this.root.setAttribute('aria-label', this.getAttribute('label') || 'JSON value');
-    const budget = { count: 0, max: this.maxNodes, truncated: false };
-    this.root.replaceChildren(this.node(this.value, null, 0, new WeakSet(), budget));
-  }
-  expandAll() { this._expandAll = true; this.refresh(); }
-  collapseAll() { this._expandAll = false; this.refresh(); }
-}
-define('ui-json-viewer', UIJsonViewer);
 
 /** <ui-code-block language="js" line-numbers></ui-code-block>
  *  Properties: value, language, lineNumbers, wrap. Method: copy(). Uses ui-copy-button for clipboard behavior. */
