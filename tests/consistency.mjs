@@ -46,23 +46,20 @@ for (const name of documented) {
 
 const packageJson = JSON.parse(read('package.json'));
 const readme = read('README.md');
-assert.ok(readme.includes(`version-${packageJson.version}-`), 'README version badge matches package.json');
+assert.ok(readme.includes(`img.shields.io/static/v1?label=version&message=${packageJson.version}`), 'README version badge matches package.json');
 
 const agents = read('AGENTS.md');
 assert.ok(agents.includes('68 registered custom elements'), 'agent instructions match the component inventory');
 assert.ok(!agents.includes('47 registered custom elements'), 'stale component count is removed');
-const legacyAudit = read('LEGACY-API-AUDIT.md');
-assert.ok(legacyAudit.includes('68-element') && legacyAudit.includes('68 registered elements'), 'legacy API audit matches the current component inventory');
-assert.doesNotMatch(legacyAudit, /74-element|Virtual list|virtual-list/, 'legacy audit contains no retired component inventory');
-const migration = read('MIGRATION-V2.md');
+assert.ok(!existsSync('LEGACY-API-AUDIT.md'), 'temporary legacy audit document is not retained in the repository root');
+const migration = read('docs/guides/migration-v2.md');
 assert.ok(migration.includes('seven focused workflow elements'), 'migration guide matches the retained workflow component count');
 assert.doesNotMatch(migration, /nine standalone elements|ui-virtual-list|ui-json-viewer/, 'migration guide contains no retired workflow components');
-const architecture = read('V2-ARCHITECTURE.md');
-assert.doesNotMatch(architecture, /^- (?:Fixed-height virtual list|Bounded, cycle-safe JSON inspector)/m, 'architecture RC inventory lists only retained workflow components');
-const accessibility = read('ACCESSIBILITY.md');
+assert.ok(!existsSync('V2-ARCHITECTURE.md'), 'temporary architecture planning is not retained in the repository root');
+const accessibility = read('docs/guides/accessibility.md');
 assert.doesNotMatch(accessibility, /virtual-list|50,000-item virtual/i, 'accessibility guide contains no retired component tests');
-const performance = read('PERFORMANCE.md');
-assert.doesNotMatch(performance, /ui-virtual-list|ui-json-viewer/, 'performance guide contains no retired component claims');
+assert.ok(existsSync('tests/performance.mjs'), 'automated performance tests remain in the test suite');
+assert.equal(packageJson.scripts['test:performance'], 'node tests/performance.mjs', 'performance checks remain runnable');
 assert.doesNotMatch(source, /define\(\s*['"]ui-(?:json-viewer|virtual-list)['"]/, 'retired components are not registered');
 assert.doesNotMatch(read('src/js/index.js'), /UIJsonViewer|UIVirtualList/, 'retired components are not exported');
 assert.doesNotMatch(read('src/css/workflow-components.css'), /ui-json-viewer|ui-virtual-list/, 'retired component styles are removed');

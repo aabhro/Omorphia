@@ -3,7 +3,7 @@ import { readFileSync, readdirSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
 
 const read = (path) => readFileSync(path, 'utf8');
-const catalog = read('AI/COMPONENT-CATALOG.md');
+const catalog = read('ai/component-catalog.md');
 const start = catalog.indexOf('## 2. Actual custom elements');
 const end = catalog.indexOf('### Buttons and icons', start);
 assert.ok(start >= 0 && end > start, 'canonical component inventory exists');
