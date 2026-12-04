@@ -10,11 +10,11 @@ export class UIMenuItem extends HTMLElement {
     this.setAttribute('role', 'menuitem');
     this.tabIndex = -1;
     this.labelNode = h('span', { class: 'ui-menu-item-label', text: label });
-    this.replaceChildren(
-      this.hasAttribute('icon') ? icon(this.getAttribute('icon')) : null,
-      this.labelNode,
-      this.hasAttribute('shortcut') ? h('span', { class: 'ui-menu-shortcut', text: this.getAttribute('shortcut') }) : null
-    );
+    const children = [];
+    if (this.hasAttribute('icon')) children.push(icon(this.getAttribute('icon')));
+    children.push(this.labelNode);
+    if (this.hasAttribute('shortcut')) children.push(h('span', { class: 'ui-menu-shortcut', text: this.getAttribute('shortcut') }));
+    this.replaceChildren(...children);
     this.addEventListener('keydown', (event) => {
       if (this.hasAttribute('disabled')) return;
       if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); this.click(); }
