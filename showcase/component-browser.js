@@ -197,9 +197,10 @@
     if (by('#code-demo')) by('#code-demo').value = [
       "import { UIFilterBuilder } from 'omorphia';",
       '',
-      'const list = document.querySelector(\'#items\');',
-      'list.items = records;'
-    ].join('\\n');
+      "const filters = document.querySelector('ui-filter-builder');",
+      'filters.fields = fields;',
+      'filters.addRule();'
+    ].join('\n');
     if (by('#diff-demo')) {
       by('#diff-demo').beforeText = 'const status = "draft";\\nconst version = 1;';
       by('#diff-demo').afterText = 'const status = "ready";\\nconst version = 2;\\nconst stable = true;';
