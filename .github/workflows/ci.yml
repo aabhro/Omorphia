@@ -7,6 +7,12 @@ on:
 permissions:
   contents: write
 
+# A build commits generated dist files. Serialize runs per PR so concurrent commits
+# cannot race while pushing that generated distribution back to the same branch.
+concurrency:
+  group: omorphia-ci-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
 jobs:
   build-and-test:
     runs-on: ubuntu-24.04
