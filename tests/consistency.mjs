@@ -54,6 +54,18 @@ assert.ok(!agents.includes('47 registered custom elements'), 'stale component co
 assert.doesNotMatch(source, /define\(\s*['"]ui-(?:json-viewer|virtual-list)['"]/, 'retired components are not registered');
 assert.doesNotMatch(read('src/js/index.js'), /UIJsonViewer|UIVirtualList/, 'retired components are not exported');
 assert.doesNotMatch(read('src/css/workflow-components.css'), /ui-json-viewer|ui-virtual-list/, 'retired component styles are removed');
+const workflowCSS = read('src/css/workflow-components.css');
+assert.match(workflowCSS, /ui-date-range__fields[^}]*grid-template-columns:minmax\(0,1fr\)/, 'date range endpoints use shrink-safe grid tracks');
+assert.match(workflowCSS, /ui-code-block__token--keyword/, 'code block syntax token styles are bundled');
+const dateCSS = read('src/css/advanced.css');
+assert.match(dateCSS, /\.ui-date-trigger\{min-width:0\}/, 'date triggers can shrink within narrow containers');
+const kanbanCSS = read('src/css/data-components.css');
+assert.match(kanbanCSS, /\.ui-kanban__column\{[^}]*background:transparent/, 'Kanban columns have transparent surfaces');
+assert.match(kanbanCSS, /\.ui-kanban__card\{[^}]*background:transparent/, 'Kanban cards have transparent surfaces');
+const ringCSS = read('src/css/advanced-components.css');
+assert.match(ringCSS, /\.ui-progress-ring__value\{[^}]*max-width:calc\(var\(--ui-progress-size/, 'progress text is constrained to the ring interior');
+assert.match(ringCSS, /\.ui-progress-ring__value\{[^}]*white-space:nowrap/, 'progress text cannot wrap into the ring track');
+
 
 assert.ok(read('src/js/core/index.js').includes("from './dom.js'"), 'shared utilities use the core directory entry point');
 assert.ok(!existsSync('src/js/core.js'), 'the ambiguous root core barrel is removed');
