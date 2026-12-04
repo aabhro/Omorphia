@@ -1,6 +1,6 @@
 # ui-date-picker
 
-**Purpose:** Custom calendar/date picker.
+**Purpose:** Custom calendar/date picker with a responsive trigger and anchored calendar surface.
 
 **Source:** [`src/js/components/date-time-picker.js`](../../src/js/components/date-time-picker.js)  
 **Verified inventory:** [AI/COMPONENT-CATALOG.md](../../AI/COMPONENT-CATALOG.md)
