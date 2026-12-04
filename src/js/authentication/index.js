@@ -1,5 +1,5 @@
 export { UIOAuthButton, oauth } from '../components/oauth.js';
-export { UIAuthPassword, UIAuthEmail, UIAuthUsername, UIAuthPasskey, UIAuthVerification } from './controls.js';
+export { UIAuthEmail, UIAuthUsername, UIAuthVerification } from './controls.js';
 export { passkey } from './methods/passkey.js';
 export { requestMagicLink, consumeMagicLink } from './methods/magic-link.js';
 export { createTotpSecret, encodeBase32, decodeBase32, totpUri, generateTotp, verifyTotp } from './methods/totp.js';
