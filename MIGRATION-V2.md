@@ -131,7 +131,7 @@ The workflow components avoid shadowing native Element methods. Use ui-tag-input
 
 ## New workflow and developer elements
 
-The v2 release candidate introduces nine standalone elements. None requires a framework dependency.
+The v2 release candidate retains seven focused workflow elements. The JSON viewer and fixed-row virtual list were removed after showcase review. None of the retained elements requires a framework dependency.
 
 - `ui-date-range-picker`: ISO local-date value `{ start, end }`, ordered endpoints, `min`/`max`, required/disabled state, form fields, and validity methods. Invalid or incomplete ranges do not submit.
 - `ui-tag-input`: string-array values, Enter/comma, Backspace, paste splitting, duplicate control, max tags, and named hidden fields.
