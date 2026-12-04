@@ -6,7 +6,7 @@ These values are reproducible artifact-size measurements, not field-performance 
 
 ## Runtime checks
 
-npm run test:performance exercises production bundle startup in a browser-like DOM, chart rendering with a large data set and bounded SVG point count, calendar rendering, Kanban rendering/movement, and metrics schema/compression consistency.
+npm run test:performance exercises production bundle startup in a browser-like DOM, calendar rendering, Kanban rendering/movement, and metrics schema/compression consistency.
 
 Thresholds are intentionally broad to catch accidental algorithmic regressions without treating shared CI timing as a stable benchmark.
 
