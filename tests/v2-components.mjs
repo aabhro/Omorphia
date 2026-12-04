@@ -284,6 +284,12 @@ await test('JSON viewer bounds large objects and represents cycles safely', () =
   assert.ok(branching.querySelectorAll('.ui-json-viewer__node').length <= 120);
   assert.ok(branching.textContent.includes('Node limit reached'));
   branching.remove();
+  const empty = new O.UIJsonViewer();
+  empty.value = { object: {}, array: [] };
+  mount(empty);
+  assert.ok(empty.textContent.includes('{}'), 'empty objects render as JSON objects');
+  assert.ok(empty.textContent.includes('[]'), 'empty arrays render as JSON arrays');
+  empty.remove();
   viewer.remove();
 });
 
@@ -331,6 +337,28 @@ await test('duration input accepts raw seconds and keeps invalid drafts out of f
   assert.equal(duration.commit(), true);
   assert.equal(duration.value, 90);
   assert.equal(duration.hiddenValue.name, 'timeout');
+
+  duration.required = true;
+  duration.value = 0;
+  assert.equal(duration.checkValidity(), true, 'zero seconds is a valid non-empty required duration');
+  assert.equal(duration.reportValidity(), true);
+
+  duration.required = false;
+  duration.setAttribute('min', '30');
+  duration.setAttribute('max', '120');
+  duration.input.value = '10';
+  duration.onInput();
+  assert.equal(duration.checkValidity(), false, 'out-of-range drafts fail validation');
+  assert.equal(duration.input.getAttribute('aria-invalid'), 'true');
+  assert.equal(duration.hiddenValue.name, '', 'out-of-range drafts are never submitted');
+  assert.equal(duration.commit(), true, 'committing a syntactically valid duration clamps it to configured bounds');
+  assert.equal(duration.value, 30);
+  assert.equal(duration.hiddenValue.name, 'timeout');
+
+  duration.setAttribute('min', '90');
+  duration.setAttribute('max', '20');
+  assert.equal(duration.checkValidity(), false, 'contradictory duration bounds are invalid');
+  assert.throws(() => { duration.value = 60; }, /min and max/);
   duration.remove();
 });
 
