@@ -1,5 +1,4 @@
 import { define, h, emit, bool, uid } from '../core/dom.js';
-import { assessPasswordStrength } from './security/password-strength.js';
 import { verifySecondFactor, resendSecondFactor } from './flows/two-factor.js';
 
 const text = (node, value) => { if (node) node.textContent = value; };
@@ -136,8 +135,6 @@ export class UIAuthVerification extends HTMLElement {
   focus(options){this.code?.focus(options);}
 }
 
-define('ui-auth-password',UIAuthPassword);
 define('ui-auth-email',UIAuthEmail);
 define('ui-auth-username',UIAuthUsername);
-define('ui-auth-passkey',UIAuthPasskey);
 define('ui-auth-verification',UIAuthVerification);
