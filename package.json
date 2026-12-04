@@ -33,8 +33,7 @@
     "dist",
     "src",
     "types",
-    "docs/components",
-    "docs/guides",
+    "docs",
     "README.md",
     "LICENSE"
   ],
