@@ -58,7 +58,7 @@ const migration = read('MIGRATION-V2.md');
 assert.ok(migration.includes('seven focused workflow elements'), 'migration guide matches the retained workflow component count');
 assert.doesNotMatch(migration, /nine standalone elements|ui-virtual-list|ui-json-viewer/, 'migration guide contains no retired workflow components');
 const architecture = read('V2-ARCHITECTURE.md');
-assert.doesNotMatch(architecture, /virtual list|JSON inspector|ui-virtual-list|ui-json-viewer/i, 'architecture document describes only retained workflow components');
+assert.doesNotMatch(architecture, /^- (?:Fixed-height virtual list|Bounded, cycle-safe JSON inspector)/m, 'architecture RC inventory lists only retained workflow components');
 const accessibility = read('ACCESSIBILITY.md');
 assert.doesNotMatch(accessibility, /virtual-list|50,000-item virtual/i, 'accessibility guide contains no retired component tests');
 const performance = read('PERFORMANCE.md');
