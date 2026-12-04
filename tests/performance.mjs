@@ -19,7 +19,9 @@ window.Element.prototype.scrollIntoView = () => {};
 const start = performance.now();
 window.eval(readFileSync('dist/omorphia.min.js', 'utf8'));
 const startup = performance.now() - start;
-assert.ok(window.Omorphia.UIChart && window.Omorphia.UICalendar && window.Omorphia.UIKanban, 'data widgets register in the production bundle');
+assert.ok(window.Omorphia.UICalendar && window.Omorphia.UIKanban, 'remaining data widgets register in the production bundle');
+assert.equal(window.customElements.get('ui-chart'), undefined, 'retired chart is absent from the production bundle');
+assert.equal(window.customElements.get('ui-sparkline'), undefined, 'retired sparkline is absent from the production bundle');
 
 const measure = (name, callback, ceiling = 5000) => {
   const before = performance.now();
@@ -29,18 +31,6 @@ const measure = (name, callback, ceiling = 5000) => {
   return Number(elapsed.toFixed(1));
 };
 
-const chartTime = measure('chart render', () => {
-  const chart = window.document.createElement('ui-chart');
-  chart.series = [{ key: 'first', label: 'First' }, { key: 'second', label: 'Second' }];
-  chart.data = Array.from({ length: 1200 }, (_, index) => ({
-    label: 'Point ' + index, first: Math.sin(index / 20) * 50 + 50, second: Math.cos(index / 23) * 30 + 30
-  }));
-  window.document.body.append(chart);
-  assert.equal(chart.querySelectorAll('.ui-chart__series').length, 2);
-  assert.equal(chart.querySelectorAll('.ui-chart__data tbody tr').length, 1200);
-  assert.ok(chart.querySelector('.ui-chart__svg'));
-  chart.remove();
-});
 const calendarTime = measure('calendar render', () => {
   const calendar = window.document.createElement('ui-calendar');
   calendar.value = '2027-01-15';
@@ -71,7 +61,7 @@ const reconnectTime = measure('repeated component mount/unmount', () => {
 
 console.log(JSON.stringify({
   startupMs: Number(startup.toFixed(1)),
-  chart1200RowsMs: chartTime,
+
   calendarRenderMs: calendarTime,
   kanban100CardsAndMoveMs: kanbanTime,
   toolbar30MountsMs: reconnectTime,
