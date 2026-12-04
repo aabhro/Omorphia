@@ -1,7 +1,7 @@
 # Omorphia agent instructions
 
 > [!IMPORTANT]
-> **AI AGENTS MUST READ THIS FILE AND `AI/AGENT-PROMPT.md` BEFORE TAKING ACTION IN THIS REPOSITORY.**
+> **AI AGENTS MUST READ THIS FILE AND `ai/agent-prompt.md` BEFORE TAKING ACTION IN THIS REPOSITORY.**
 > For any task that changes the interface, components, styling, showcase, or user experience, the complete Modernimal guide and its required component and motion references are mandatory reading too. Do not skip them, summarize them from memory, or treat the links as decorative references.
 
 These instructions apply to coding agents, autonomous agents, pair-programming assistants, and AI tools editing this repository.
@@ -10,9 +10,9 @@ These instructions apply to coding agents, autonomous agents, pair-programming a
 
 ## Mandatory reading
 
-1. Read this file and the complete `AI/AGENT-PROMPT.md` before planning or editing.
-2. Read the current API and delivery documents: `README.md`, `MIGRATION-V2.md`, `ACCESSIBILITY.md`, `THEME-TOKENS.md`, and `PERFORMANCE.md`. Treat the migration guide as a development-branch guide until a versioned v2 release is published.
-3. For every UI, component, styling, or showcase task, read the complete [verified Omorphia component catalog](AI/COMPONENT-CATALOG.md) before writing markup. Use it to identify the exact existing element or CSS primitive.
+1. Read this file and the complete `ai/agent-prompt.md` before planning or editing.
+2. Read the current API and delivery documents: `README.md`, `docs/guides/migration-v2.md`, `docs/guides/accessibility.md`, `docs/guides/theme-tokens.md`. Treat the migration guide as a development-branch guide until a versioned v2 release is published.
+3. For every UI, component, styling, or showcase task, read the complete [verified Omorphia component catalog](ai/component-catalog.md) before writing markup. Use it to identify the exact existing element or CSS primitive.
 4. For UI, component, styling, or showcase work, read the full [Modernimal Stylesheet](https://github.com/aabhro/Stylesheets/blob/main/Styles/Modernimal%20Stylesheet.md). Do not rely on the README excerpt or the reusable prompt alone.
 5. Inspect the canonical [Modernimal component reference](https://github.com/aabhro/Stylesheets/blob/main/Components/Modernimal.html).
 6. Inspect the complete [motion reference](https://github.com/aabhro/Stylesheets/tree/main/motion): read `README.md`, `SKILL.md`, and `catalog.md`; inspect `tokens.css`, `patterns.css`, and `motion.js`; use `demo.html` to verify behavior when relevant.
@@ -29,7 +29,7 @@ These instructions apply to coding agents, autonomous agents, pair-programming a
 > Omorphia now provides 68 registered custom elements, including custom text fields, textareas, selects, checkboxes, radios, switches, ranges, date/time pickers, menu items, drawers, and animated accordions. The complete verified list is in the catalog. Do not guess from CSS names or screenshots.
 
 Before implementing any interface:
-1. Read [AI/COMPONENT-CATALOG.md](AI/COMPONENT-CATALOG.md) in full.
+1. Read [ai/component-catalog.md](ai/component-catalog.md) in full.
 2. Read the exact relevant implementation under `src/js/` and styles under `src/css/`. Confirm names, attributes, values, methods, events, properties, and slots from source.
 3. Inspect the matching working example in `index.html`.
 4. Write a compact component map: user need → exact Omorphia element or CSS primitive → source file. Mark unsupported needs as `NO BUILT-IN COMPONENT`.
@@ -88,7 +88,7 @@ Report which commands actually ran and any remaining gaps. Never claim a test, b
 
 ## Source of truth
 
-The detailed execution workflow, style-selection checkpoint, Modernimal rules, and verification checklist live in [`AI/AGENT-PROMPT.md`](AI/AGENT-PROMPT.md). Read it in full.
+The detailed execution workflow, style-selection checkpoint, Modernimal rules, and verification checklist live in [`ai/agent-prompt.md`](ai/agent-prompt.md). Read it in full.
 
 ## Shared lifecycle and focus primitives
 

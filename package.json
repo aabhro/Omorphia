@@ -33,18 +33,10 @@
     "dist",
     "src",
     "types",
-    "docs",
+    "docs/components",
+    "docs/guides",
     "README.md",
-    "MIGRATION-V2.md",
-    "ACCESSIBILITY.md",
-    "PERFORMANCE.md",
-    "THEME-TOKENS.md",
-    "LICENSE",
-    "LEGACY-API-AUDIT.md",
-    "SECURITY-AUTHENTICATION.md",
-    "V2-ROADMAP.md",
-    "V2-ARCHITECTURE.md",
-    "RELEASE-NOTES-V2.md"
+    "LICENSE"
   ],
   "type": "module",
   "repository": {

@@ -5,9 +5,9 @@ Repository: https://github.com/aabhro/Omorphia
 
 @AGENTS.md
 
-@AI/AGENT-PROMPT.md
+@ai/agent-prompt.md
 
-@AI/COMPONENT-CATALOG.md
+@ai/component-catalog.md
 
 **For every UI task, read the component catalog first.** Identify each matching Omorphia custom element and inspect its source before coding. Never guess APIs or build a duplicate control. Do not author raw native buttons, inputs, selects, date/time widgets, checkbox/radio/switch/range controls, or details accordions in app markup. Use the custom elements. Keep menus, popovers, drawers, and picker panels borderless and reuse the shared morph motion.
 

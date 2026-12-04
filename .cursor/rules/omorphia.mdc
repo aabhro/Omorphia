@@ -7,9 +7,9 @@ alwaysApply: true
 
 Canonical repository: https://github.com/aabhro/Omorphia
 
-Before taking action, read the root `AGENTS.md` and the full `AI/AGENT-PROMPT.md`.
+Before taking action, read the root `AGENTS.md` and the full `ai/agent-prompt.md`.
 
-For every UI task, read `AI/COMPONENT-CATALOG.md` in full before writing markup. Make a component map from each requirement to the exact Omorphia custom element. Inspect its `src/js/` implementation, `src/css/` styles, and `index.html` example.
+For every UI task, read `ai/component-catalog.md` in full before writing markup. Make a component map from each requirement to the exact Omorphia custom element. Inspect its `src/js/` implementation, `src/css/` styles, and `index.html` example.
 
 **Never invent `<ui-*>` tags or guess APIs. Never author raw `<button>`, `<input>`, `<textarea>`, `<select>`, `<option>`, or `<details>` as new UI controls.** Use Omorphia's custom input, textarea, select/options, checkbox, radio, switch, range, date/time picker, menu item, drawer, accordion, and existing navigation/overlay components. Native controls are internal implementation details only. Static classes are for non-interactive content. If a component is missing, mark `NO BUILT-IN COMPONENT` and explain the exact gap before proposing an extension. Audit all changed controls before delivery.
 
@@ -21,4 +21,4 @@ Use the style-selection checkpoint for new apps, meaningful UI features, or subs
 
 Keep Omorphia framework-free and CDN-first. Preserve its native custom-element API and dark/light theming. Use subtle theme-aware outlines on controls, with no directional illumination, gradient edge masks, perimeter sweeps, or glow. Edit source in `src/`, not generated files in `dist/`. Use the existing build and test scripts: `npm run build` and `npm test`.
 
-Follow the complete instructions in `AGENTS.md` and `AI/AGENT-PROMPT.md`; this short rule is only an entry point.
+Follow the complete instructions in `AGENTS.md` and `ai/agent-prompt.md`; this short rule is only an entry point.

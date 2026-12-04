@@ -17,7 +17,7 @@ const registered = new Set(
   [...source.matchAll(/define\(\s*['"]((?:ui-)[a-z-]+)['"]/g)].map((match) => match[1])
 );
 
-const catalog = read('AI/COMPONENT-CATALOG.md');
+const catalog = read('ai/component-catalog.md');
 const sectionStart = catalog.indexOf('## 2. Actual custom elements');
 const sectionEnd = catalog.indexOf('### Buttons and icons', sectionStart);
 assert.ok(sectionStart >= 0 && sectionEnd > sectionStart, 'component inventory section exists');

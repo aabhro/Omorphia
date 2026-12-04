@@ -81,14 +81,24 @@ for (const path of [
   'dist/omorphia.min.css',
   'types/index.d.ts',
   'README.md',
-  'MIGRATION-V2.md',
-  'RELEASE-NOTES-V2.md',
+  'docs/guides/README.md',
+  'docs/guides/migration-v2.md',
+  'docs/guides/accessibility.md',
+  'docs/guides/security-authentication.md',
+  'docs/guides/theme-tokens.md',
   'docs/components/README.md',
   'docs/components/ui-data-table.md',
   'docs/components/ui-kanban.md'
 ]) assert.ok(included.has(path), 'npm package includes ' + path);
 const packagedDocs = [...included].filter((path) => path.startsWith('docs/components/ui-') && path.endsWith('.md'));
 assert.equal(packagedDocs.length, 68, 'npm package includes all 68 individual component reference pages');
+for (const path of ['PERFORMANCE.md', 'V2-ROADMAP.md', 'V2-ARCHITECTURE.md', 'LEGACY-API-AUDIT.md', 'RELEASE-NOTES-V2.md']) {
+  assert.ok(!included.has(path), 'npm package excludes internal planning and audit file ' + path);
+}
+const readme = readFileSync('README.md', 'utf8');
+const packageVersion = JSON.parse(readFileSync('package.json', 'utf8')).version;
+assert.ok(readme.includes('https://img.shields.io/static/v1?label=version&message=' + packageVersion), 'README version badge matches package version');
+assert.ok(readme.includes('https://github.com/aabhro/Omorphia/actions/workflows/ci.yml/badge.svg'), 'README links the CI status badge');
 
 console.log('Package exports, modular imports, CSS paths, SRI hashes, and npm contents checks passed.');
 dom.window.close();

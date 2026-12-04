@@ -1,6 +1,6 @@
 # Omorphia theme tokens
 
-Omorphia uses semantic CSS custom properties. Components should consume these tokens instead of hard-coding theme colors, typography, radii, elevation, or motion. The source of truth is [src/css/tokens.css](src/css/tokens.css).
+Omorphia uses semantic CSS custom properties. Components should consume these tokens instead of hard-coding theme colors, typography, radii, elevation, or motion. The source of truth is [src/css/tokens.css](../../src/css/tokens.css).
 
 ## Theme selection and scope
 
@@ -69,6 +69,6 @@ Omorphia does not add a universal `density` attribute. A global density switch w
 6. Keep layout values in the existing spacing and sizing scale where it fits. Use component-local constants only for geometry that cannot reasonably be shared.
 7. Test custom overrides at the component scope as well as the root scope.
 
-## Audit status
+## Verification
 
-The new Omorphia 2.0 navigation and data widgets are token-backed in both themes. The full legacy component token audit remains part of the v2 release gate and is tracked in [V2-ROADMAP.md](V2-ROADMAP.md).
+Run `npm test` after token or component-style changes. The consistency suite checks that component styles use the shared semantic tokens, and the accessibility and visual suites cover interaction states across supported themes.
