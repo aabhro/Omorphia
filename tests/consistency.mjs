@@ -65,6 +65,9 @@ assert.match(kanbanCSS, /\.ui-kanban__card\{[^}]*background:transparent/, 'Kanba
 const ringCSS = read('src/css/advanced-components.css');
 assert.match(ringCSS, /\.ui-progress-ring__value\{[^}]*max-width:calc\(var\(--ui-progress-size/, 'progress text is constrained to the ring interior');
 assert.match(ringCSS, /\.ui-progress-ring__value\{[^}]*white-space:nowrap/, 'progress text cannot wrap into the ring track');
+const codeSource = read('src/js/components/workflow-components.js');
+assert.match(codeSource, /function highlightCode\(/, 'code block includes the built-in highlighter');
+assert.match(codeSource, /escapeCodeHTML\(value\)/, 'syntax tokens are escaped before rendering');
 
 
 assert.ok(read('src/js/core/index.js').includes("from './dom.js'"), 'shared utilities use the core directory entry point');
