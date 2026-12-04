@@ -1,12 +1,12 @@
 # Omorphia 2.0 migration guide
 
-> Status: development guide for the v2 branch. The published package remains 1.5.0. This document does not announce a v2 release.
+> Status: frozen migration contract for Omorphia 2.0.0-rc.1 preparation. The published stable package remains 1.5.0. This document does not announce a published v2 release.
 
 ## Compatibility direction
 
 Omorphia 2.0 remains framework-free and uses native custom elements. The new navigation and data widgets are additive. They do not replace the existing ui-dropdown, ui-popover, ui-tabs, ui-sidebar, ui-data-table, or ui-date-picker APIs.
 
-Stable v1 APIs are preserved where possible. Any intentional breaking change before the release must list its rationale, affected API, before/after example, and migration path. Final release notes will supersede this working guide.
+Stable v1 APIs are preserved where possible. The public v2 API is frozen for the 2.0.0-rc.1 candidate. No new public elements, exports, attributes, events, slots, or type contracts should be added during release preparation. A release-blocking correction must include its rationale, affected API, before/after example, migration path, regression tests, a new RC build, and a complete rerun of the release gates. This guide is the migration reference for the frozen candidate.
 
 ## Navigation components
 
