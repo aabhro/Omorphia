@@ -84,8 +84,9 @@ assert.match(dateCSS, /\.ui-date-trigger\{min-width:0\}/, 'date triggers can shr
 assert.match(dateCSS, /ui-date-picker>ui-popover\{display:block;width:100%\}/, 'date picker popover fills its responsive host');
 assert.match(dateCSS, /ui-select>ui-popover,ui-date-picker>ui-popover\{display:block;width:100%\}/, 'custom select and date picker popovers fill their hosts');
 assert.match(dateCSS, /\.ui-date-calendar,\.ui-time-panel\{/, 'date picker calendar styles are namespaced away from the standalone calendar widget');
-assert.match(dateCSS, /\.ui-date-calendar,\.ui-time-panel\{box-sizing:border-box;width:100%;max-width:100%;padding:14px/, 'date picker content fills its responsive floating panel');
-assert.match(dateCSS, /\.ui-popover-panel:has\(> \.ui-date-calendar\)\{box-sizing:border-box;width:min\(320px,calc\(100vw - 16px\)\);max-width:calc\(100vw - 16px\);max-height:calc\(100dvh - 16px\);overflow-y:auto/, 'date picker floating panel stays within viewport width and height');
+assert.match(dateCSS, /\.ui-date-calendar\{box-sizing:border-box;width:320px;max-width:calc\(100vw - 16px\);padding:14px/, 'date calendar uses a stable fixed width with a viewport-safe maximum');
+assert.match(dateCSS, /\.ui-time-panel\{box-sizing:border-box;width:260px;max-width:calc\(100vw - 16px\);padding:14px/, 'time panel retains its own stable width and viewport-safe maximum');
+assert.doesNotMatch(dateCSS, /\.ui-popover-panel:has\(> \.ui-date-calendar\)/, 'date picker relies on shared floating placement rather than nested panel sizing');
 assert.match(dateCSS, /\.ui-calendar-weekdays\{display:grid;grid-template-columns:repeat\(7,minmax\(0,1fr\)\);gap:5px\}/, 'calendar weekday columns have comfortable separation');
 assert.match(dateCSS, /\.ui-calendar-week\{display:grid;grid-template-columns:repeat\(7,minmax\(0,1fr\)\);gap:5px\}/, 'calendar date columns have comfortable separation');
 assert.match(dateCSS, /\.ui-calendar-days\{display:flex;flex-direction:column;gap:5px\}/, 'calendar weeks have comfortable vertical separation');
