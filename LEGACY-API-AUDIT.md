@@ -1,16 +1,16 @@
 # Legacy component API, lifecycle, and theme audit
 
-> Scope: the complete 74-element browser component inventory in the v2 development branch. This is the repeatable source/API audit and targeted behavior review. It does not claim manual WCAG certification or replace downstream application security testing.
+> Scope: the complete 72-element browser component inventory in the v2 development branch. This is the repeatable source/API audit and targeted behavior review. It does not claim manual WCAG certification or replace downstream application security testing.
 
 ## Audit result
 
-The inventory is internally consistent at 74 registered elements. The repository check compares registrations against the component catalog and the global TypeScript `HTMLElementTagNameMap`; it also requires a type declaration entry for every source component module. The generated-package check imports the complete ESM package and each modular component entry, checks CSS subpath exports, recomputes SRI, and inspects the npm pack manifest.
+The inventory is internally consistent at 72 registered elements. The v2 candidate intentionally excludes the former JSON viewer and fixed-row virtual list after showcase review; neither is part of the public API. The repository check compares registrations against the component catalog and the global TypeScript `HTMLElementTagNameMap`; it also requires a type declaration entry for every source component module. The generated-package check imports the complete ESM package and each modular component entry, checks CSS subpath exports, recomputes SRI, and inspects the npm pack manifest.
 
 The audit is designed to fail when a component is registered but missing from the catalog, type map, modular declaration path, or generated package. New component work cannot silently drift from the published surface.
 
 ## API and contract checks
 
-- Custom-element names are unique and are listed once in the checked 74-element catalog.
+- Custom-element names are unique and are listed once in the checked 72-element catalog.
 - All public element names appear in `types/index.d.ts`.
 - Every source component module has a matching `types/components/*.d.ts` entry and is importable through the package's component wildcard.
 - Public modular CSS is built from the source modules; `workflow-components` has its own export.
@@ -58,7 +58,6 @@ The color picker retains its color spectrum and user-selected swatches by design
 | File upload | Resets the native FileList, in-memory file list, hidden status, and validation error with the owning form. File transfer remains application-owned |
 | Form reset | Text input, textarea, checkbox/radio/switch, range, select/multi-select, date/time/date-range, tag input, combobox, file upload, color picker, number input, OTP, rich text, duration, and rating restore initial values. Composite controls use the shared reset helper, defer until native reset, ignore cancelled resets where applicable, and remove/rebind listeners across connection lifecycle |
 | Native form boundaries | Automated `FormData` coverage exercises named values across applicable controls, `formdata` event mutation in Chromium, disabled-fieldset exclusion, and the first-legend exception. Required composites participate in native constraint validation through unnamed proxies; submitted names and values remain unchanged |
-| Virtual list | Fixed-height windowing, overscan, unique item IDs, listbox/option semantics, keyboard navigation, 50,000-row regression |
 | Async work | Search/combobox cancel superseded queries; username availability rejects stale same-value results; passkey and verification controls pass AbortSignal and abort on disconnect/disable/config changes; OAuth/backend helpers support caller signals where transport-based |
 | Passkeys | Strict option decoding, RP ID host-bound check, transport and timeout validation, canonical `id`/`rawId` consistency, bounded binary serialization, and byte-safe credential payloads |
 
@@ -82,9 +81,9 @@ The main test suite runs:
 
 ## Remaining review recommendations
 
-- Keep per-component properties, attributes, methods, event names, slots, and keyboard behavior aligned with source. The 74 individual reference pages are guarded by an inventory-completeness test.
+- Keep per-component properties, attributes, methods, event names, slots, and keyboard behavior aligned with source. The 72 individual reference pages are guarded by an inventory-completeness test.
 - Consumer applications should validate the library inside their own page compositions, host framework, target browser set, and assistive-technology configurations.
 - Application-specific visual review in dark, light, auto, and scoped themes is recommended when adopting components.
-- Profile tree expansion and virtual-list rendering with representative production data when those components are used at scale.
+- Profile tree expansion with representative production data when the component is used at scale.
 
 Manual NVDA/VoiceOver/TalkBack, physical Safari/iOS/Android, touch-device, 200%/400% zoom, and forced-colors execution is outside this repository's release gate. No results for those external environments are claimed.
