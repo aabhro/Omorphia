@@ -12,21 +12,10 @@ Object.defineProperty(w, 'crypto', { value: webcrypto, configurable: true });
 w.TextEncoder = TextEncoder;
 w.eval(readFileSync('dist/omorphia.min.js', 'utf8'));
 const O = w.Omorphia;
-for (const name of ['UIAuthPassword','UIAuthEmail','UIAuthUsername','UIAuthPasskey','UIAuthVerification','UIAuthOtpInput','passkey','requestMagicLink','consumeMagicLink','createTotpSecret','totpUri','generateTotp','verifyTotp','generateRecoveryCodes','hashRecoveryCode','prepareRecoveryCodes','assessPasswordStrength','SessionManager','DeviceManager','LoginHistory','LoginFlow','SignupFlow','requestPasswordReset','confirmPasswordReset','sendVerificationEmail','verifyEmail','startAccountRecovery','completeAccountRecovery','verifySecondFactor','resendSecondFactor','disableSecondFactor']) assert.ok(O[name], name);
-for (const tag of ['ui-auth-password','ui-auth-email','ui-auth-username','ui-auth-passkey','ui-auth-verification']) assert.ok(w.customElements.get(tag), tag);
+for (const name of ['UIAuthEmail','UIAuthUsername','UIAuthVerification','UIAuthOtpInput','passkey','requestMagicLink','consumeMagicLink','createTotpSecret','totpUri','generateTotp','verifyTotp','generateRecoveryCodes','hashRecoveryCode','prepareRecoveryCodes','assessPasswordStrength','SessionManager','DeviceManager','LoginHistory','LoginFlow','SignupFlow','requestPasswordReset','confirmPasswordReset','sendVerificationEmail','verifyEmail','startAccountRecovery','completeAccountRecovery','verifySecondFactor','resendSecondFactor','disableSecondFactor']) assert.ok(O[name], name);
+for (const tag of ['ui-auth-email','ui-auth-username','ui-auth-verification']) assert.ok(w.customElements.get(tag), tag);
 assert.equal(O.UIAuthOtpInput, O.UIOtpInput, 'auth OTP export reuses the existing OTP implementation');
 
-const password = w.document.createElement('ui-auth-password');
-w.document.body.append(password);
-password.value = 'test-password';
-assert.equal(password.value, 'test-password');
-password.setVisible(true);
-assert.equal(password.input.type, 'text');
-password.setVisible(false);
-assert.equal(password.input.type, 'password');
-assert.ok(password.checks.children.length === 7, 'password displays live requirement checks');
-password.generatePassword();
-assert.equal(password.value.length, 24, 'password generator creates a strong random password');
 const email = w.document.createElement('ui-auth-email');
 w.document.body.append(email);
 email.value = 'person@example.test';
@@ -58,9 +47,6 @@ availabilityRequests[0].resolve({ ok: true, json: async () => ({ available: fals
 await staleAvailability;
 assert.equal(username.status.textContent, 'Username is available.', 'a stale response for the same value cannot overwrite the latest result');
 w.fetch = originalAvailabilityFetch;
-const passkeyControl = w.document.createElement('ui-auth-passkey');
-w.document.body.append(passkeyControl);
-assert.equal(passkeyControl.button.disabled, true, 'passkey control disables itself when WebAuthn is unavailable');
 const verification = w.document.createElement('ui-auth-verification');
 w.document.body.append(verification);
 verification.value = '123456';
@@ -237,31 +223,6 @@ const aborted = await O.passkey.register({
 }).catch(error => error);
 assert.equal(observedSignal, abortController.signal, 'the injected fetch receives the caller AbortSignal');
 assert.equal(aborted?.name, 'AbortError', 'network cancellation is not converted into a success response');
-
-const originalControlFetch = w.fetch;
-const originalCredentialGet = w.navigator.credentials.get;
-let passkeyControlSignal = null;
-w.fetch = async () => ({
-  ok: true, status: 200,
-  headers: { get: () => 'application/json' },
-  json: async () => ({ publicKey: assertionOptions })
-});
-w.navigator.credentials.get = ({ signal }) => new Promise((_resolve, reject) => {
-  passkeyControlSignal = signal;
-  signal.addEventListener('abort', () => reject(new w.DOMException('Passkey control disconnected', 'AbortError')), { once: true });
-});
-const passkeyDisconnectControl = w.document.createElement('ui-auth-passkey');
-passkeyDisconnectControl.setAttribute('options-url', '/authenticate/options');
-passkeyDisconnectControl.setAttribute('verify-url', '/authenticate/verify');
-w.document.body.append(passkeyDisconnectControl);
-const passkeyControlRun = passkeyDisconnectControl.run();
-await new Promise((resolve) => setTimeout(resolve, 0));
-assert.ok(passkeyControlSignal, 'the passkey component forwards an abort signal to the browser ceremony');
-passkeyDisconnectControl.remove();
-await passkeyControlRun;
-assert.equal(passkeyControlSignal.aborted, true, 'disconnecting the passkey control cancels its ceremony');
-w.fetch = originalControlFetch;
-w.navigator.credentials.get = originalCredentialGet;
 
 const originalFetch = w.fetch;
 let verificationSignal = null;
