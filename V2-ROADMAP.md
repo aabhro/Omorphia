@@ -75,7 +75,7 @@ The initial copy component added approximately 0.2 kB of CSS and 3.0 kB of JavaS
 
 ## Phase 2: component coverage
 
-Current v2 branch inventory: 74 registered custom elements, including the completed navigation and data additions below. The three data display primitives (progress ring, sparkline, and stat card) are implemented and integrated. Remaining work focuses on existing components and release foundations, not expanding the component count.
+Current v2 branch inventory: 72 registered custom elements, including the completed navigation and data additions below. The three data display primitives (progress ring, sparkline, and stat card) are implemented and integrated. Remaining work focuses on existing components and release foundations, not expanding the component count.
 
 New components are proposals until their API and implementation pass review. Each item must be checked against existing elements first. Similar elements should be composed rather than duplicated.
 
@@ -180,7 +180,7 @@ These may be reconsidered after v2 based on real usage, but they are not v2 rele
 
 ## Phase 5: developer experience and distribution
 
-- [x] Verify all 74 public element names appear in the TypeScript tag map, add workflow module declarations, and compile the strict type fixture. Detailed property/event signature parity remains a manual review item.
+- [x] Verify all 72 public element names appear in the TypeScript tag map, add workflow module declarations, and compile the strict type fixture. Detailed property/event signature parity remains a manual review item.
 - [x] Document classic global, complete ES module, modular ES module, and CSS-only usage across README and migration guide.
 - [x] Define stable package exports and modular type mappings. The package smoke test imports every generated component entry and the keyboard helper.
 - [ ] Verify version-pinned v2 CDN URLs, integrity attributes, and propagation against a published release-candidate tag.
@@ -194,7 +194,7 @@ These may be reconsidered after v2 based on real usage, but they are not v2 rele
 ## Phase 6: documentation and showcase
 
 - [x] Mechanically check the component catalog against source registrations, public tag declarations, and the 74-element inventory in the repository consistency suite. Full property/event API parity remains part of the broader public API audit.
-- [x] Provide a consistent source-linked page for each of the 74 registered elements: purpose, import, markup, properties, attributes, methods, events, slots, keyboard behavior, accessibility, themes, and examples. A consistency test verifies one page per registered tag and all required sections.
+- [x] Provide a consistent source-linked page for each of the 72 registered elements: purpose, import, markup, properties, attributes, methods, events, slots, keyboard behavior, accessibility, themes, and examples. A consistency test verifies one page per registered tag and all required sections.
 - [x] Add examples for composition and real application patterns. README and showcase include the composed sign-up flow, auth toolkit, filter/date-range workflows, navigation, data-table, tree, tour, and activity patterns. These examples avoid placeholder success and keep persistence/network behavior application-owned.
 - [x] Retain the component-browser showcase as a searchable/filterable documentation surface rather than a separate product. Existing showcase consistency checks cover its catalog and entry points.
 - [x] Keep the showcase visually consistent with Omorphia and implement responsive breakpoints at 760px/420px with a mobile sidebar overlay and Escape/backdrop dismissal. Automated navigation, responsive CSS, and viewport checks are present. Physical-device layout and touch checks are not repository release gates.
