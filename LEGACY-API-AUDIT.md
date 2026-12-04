@@ -1,16 +1,16 @@
 # Legacy component API, lifecycle, and theme audit
 
-> Scope: the complete 72-element browser component inventory in the v2 development branch. This is the repeatable source/API audit and targeted behavior review. It does not claim manual WCAG certification or replace downstream application security testing.
+> Scope: the complete 68-element browser component inventory in the v2 development branch. This is the repeatable source/API audit and targeted behavior review. It does not claim manual WCAG certification or replace downstream application security testing.
 
 ## Audit result
 
-The inventory is internally consistent at 72 registered elements. The v2 candidate intentionally excludes the former JSON viewer and fixed-row virtual list after showcase review; neither is part of the public API. The repository check compares registrations against the component catalog and the global TypeScript `HTMLElementTagNameMap`; it also requires a type declaration entry for every source component module. The generated-package check imports the complete ESM package and each modular component entry, checks CSS subpath exports, recomputes SRI, and inspects the npm pack manifest.
+The inventory is internally consistent at 68 registered elements. The v2 candidate also removed the former JSON viewer, fixed-row virtual list, password and passkey control wrappers, chart, and sparkline after usefulness review. The independent password-strength and WebAuthn helper APIs remain available. The repository check compares registrations against the component catalog and the global TypeScript `HTMLElementTagNameMap`; it also requires a type declaration entry for every source component module. The generated-package check imports the complete ESM package and each modular component entry, checks CSS subpath exports, recomputes SRI, and inspects the npm pack manifest.
 
 The audit is designed to fail when a component is registered but missing from the catalog, type map, modular declaration path, or generated package. New component work cannot silently drift from the published surface.
 
 ## API and contract checks
 
-- Custom-element names are unique and are listed once in the checked 72-element catalog.
+- Custom-element names are unique and are listed once in the checked 68-element catalog.
 - All public element names appear in `types/index.d.ts`.
 - Every source component module has a matching `types/components/*.d.ts` entry and is importable through the package's component wildcard.
 - Public modular CSS is built from the source modules; `workflow-components` has its own export.
