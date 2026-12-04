@@ -67,6 +67,10 @@ const smokeTests = read('tests/smoke.mjs');
 assert.ok(smokeTests.includes('showcase/component-browser.css'), 'smoke tests use the renamed browser stylesheet');
 assert.ok(!smokeTests.includes('showcase/browser.'), 'smoke tests have no stale browser paths');
 
+const dateTimePickerSource = read('src/js/components/date-time-picker.js');
+assert.equal((dateTimePickerSource.match(/get required\\(\\)/g) || []).length, 1, 'time picker declares one required getter');
+assert.equal((dateTimePickerSource.match(/set required\\(value\\)/g) || []).length, 1, 'time picker declares one required setter');
+
 const buildScript = read('scripts/build.mjs');
 assert.ok(buildScript.includes("sourceModules('src/js/components')"), 'component entry points are discovered recursively');
 assert.ok(buildScript.includes("sourceModules('src/js/core')"), 'shared core modules are emitted as modular imports');
