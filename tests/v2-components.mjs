@@ -322,7 +322,10 @@ await test('diff viewer computes a bounded line-based diff', () => {
 });
 
 await test('duration input accepts raw seconds and keeps invalid drafts out of forms', () => {
-  const duration = mount(new O.UIDurationInput());
+  const form = d.createElement('form');
+  const duration = new O.UIDurationInput();
+  form.append(duration);
+  mount(form);
   assert.equal(duration.parseSeconds('90'), 90);
   assert.equal(duration.parseSeconds('01:30'), 90);
   assert.equal(duration.parseSeconds('1:02:03'), 3723);
@@ -343,6 +346,7 @@ await test('duration input accepts raw seconds and keeps invalid drafts out of f
   assert.equal(duration.checkValidity(), false, 'zero seconds remains invalid for a required duration');
   assert.equal(duration.commit(), false, 'committing zero cannot bypass required-duration validation');
   assert.equal(duration.reportValidity(), false);
+  assert.equal(form.checkValidity(), false, 'required zero-duration values block native form submission');
 
   duration.required = false;
   duration.setAttribute('min', '30');
@@ -352,15 +356,18 @@ await test('duration input accepts raw seconds and keeps invalid drafts out of f
   assert.equal(duration.checkValidity(), false, 'out-of-range drafts fail validation');
   assert.equal(duration.input.getAttribute('aria-invalid'), 'true');
   assert.equal(duration.hiddenValue.name, '', 'out-of-range drafts are never submitted');
+  assert.equal(form.checkValidity(), false, 'out-of-range drafts fail native form validation');
+  assert.equal(new w.FormData(form).has('timeout'), false, 'out-of-range drafts are excluded from FormData');
   assert.equal(duration.commit(), true, 'committing a syntactically valid duration clamps it to configured bounds');
   assert.equal(duration.value, 30);
   assert.equal(duration.hiddenValue.name, 'timeout');
+  assert.deepEqual(new w.FormData(form).getAll('timeout'), ['30']);
 
   duration.setAttribute('min', '90');
   duration.setAttribute('max', '20');
   assert.equal(duration.checkValidity(), false, 'contradictory duration bounds are invalid');
   assert.throws(() => { duration.value = 60; }, /min and max/);
-  duration.remove();
+  form.remove();
 });
 
 await test('activity feed is bounded and rejects duplicate IDs', () => {
