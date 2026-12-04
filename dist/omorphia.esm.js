@@ -7274,8 +7274,8 @@ var UIProgressRing = class extends HTMLElement {
     const max = this.max, value = clamp3(this.value, 0, max);
     const percent = value / max * 100;
     const label = this.getAttribute("label") || "Progress";
-    const size = clamp3(numberAttr(this, "size", 64), 28, 240);
-    const thickness = clamp3(numberAttr(this, "thickness", 6), 2, size / 3);
+    const size = clamp3(numberAttr(this, "size", 64), 48, 240);
+    const thickness = clamp3(numberAttr(this, "thickness", 6), 2, size / 4);
     this.style.setProperty("--ui-progress-size", size + "px");
     this.style.setProperty("--ui-progress-thickness", thickness + "px");
     this.track.style.setProperty("--ui-progress-value", percent + "%");
@@ -9195,6 +9195,7 @@ var syntaxKeywords = {
   js: new Set("async await break case catch class const continue debugger default delete do else export extends finally for from function get if import in instanceof let new of return set static super switch this throw try typeof var void while with yield".split(" ")),
   ts: new Set("abstract any as asserts async await boolean break case catch class const constructor continue debugger declare default delete do else enum export extends finally for from global if implements import in infer instanceof interface is keyof let module namespace never new number object of package private protected public readonly require return set static string super switch this throw try type typeof undefined unique unknown var void while with yield".split(" ")),
   py: new Set("and as assert async await break class continue def del elif else except finally for from global if import in is lambda nonlocal not or pass raise return try while with yield".split(" ")),
+  sh: new Set("case coproc do done elif else esac eval exec exit export fi for function if in local readonly return select set shift source then time typeset unset until while".split(" ")),
   css: new Set("important inherit initial unset revert var calc rgb rgba hsl hsla url linear-gradient radial-gradient conic-gradient".split(" ")),
   html: /* @__PURE__ */ new Set()
 };
