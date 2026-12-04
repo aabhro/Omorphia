@@ -187,8 +187,17 @@ try {
   await page.screenshot({ path: resolve(output, 'chart-dark.png'), fullPage: true, animations: 'disabled' });
 
   await page.locator('#idx').evaluate((tree) => tree.select('ui-calendar'));
-  assert.equal(await page.locator('.component-page ui-calendar [role="gridcell"]').count(), 42);
-  assert.equal(await page.locator('.component-page ui-calendar [data-date][tabindex="0"]').count(), 1);
+  const standaloneCalendar = page.locator('.component-page ui-calendar');
+  assert.equal(await standaloneCalendar.locator('[role="gridcell"]').count(), 42);
+  assert.equal(await standaloneCalendar.locator('[data-date][tabindex="0"]').count(), 1);
+  const calendarGeometry = await standaloneCalendar.evaluate((element) => {
+    const day = element.querySelector('.ui-calendar__day').getBoundingClientRect();
+    const month = element.querySelector('.ui-calendar__month').getBoundingClientRect();
+    return { width: element.getBoundingClientRect().width, dayWidth: day.width, dayHeight: day.height, monthWidth: month.width };
+  });
+  assert.ok(calendarGeometry.width >= 300 && calendarGeometry.width <= 348, 'standalone calendar uses its intended readable width');
+  assert.ok(calendarGeometry.dayHeight >= 36 && Math.abs(calendarGeometry.dayWidth - calendarGeometry.dayHeight) <= 1, 'calendar dates remain evenly sized and circular');
+  assert.ok(calendarGeometry.monthWidth > 100, 'calendar month label has enough horizontal room');
   await page.screenshot({ path: resolve(output, 'calendar-dark.png'), fullPage: true, animations: 'disabled' });
 
   await page.locator('#idx').evaluate((tree) => tree.select('ui-kanban'));
@@ -233,6 +242,22 @@ try {
   assert.ok(dateGeometry.width > 0 && dateGeometry.height > 0, 'date picker opens a visible calendar');
   assert.ok(dateGeometry.x >= 0 && dateGeometry.x + dateGeometry.width <= 1440, 'date picker stays inside the viewport');
   await date.evaluate((element) => element.hide());
+
+  await page.locator('#idx').evaluate((tree) => tree.select('ui-date-range-picker'));
+  const desktopRange = page.locator('.component-page ui-date-range-picker');
+  const desktopRangeGeometry = await desktopRange.evaluate((element) => {
+    const fields = element.fields.getBoundingClientRect();
+    const start = element.startPicker.getBoundingClientRect();
+    const end = element.endPicker.getBoundingClientRect();
+    const startTrigger = element.startPicker.trigger.getBoundingClientRect();
+    const endTrigger = element.endPicker.trigger.getBoundingClientRect();
+    const separator = element.fields.querySelector('.ui-date-range__separator').getBoundingClientRect();
+    return { fields: fields.width, start: start.width, end: end.width, startTrigger: startTrigger.width, endTrigger: endTrigger.width, separator: separator.width, sameRow: Math.abs(start.y - end.y) < 1 };
+  });
+  assert.ok(desktopRangeGeometry.sameRow, 'desktop range endpoints align on one row');
+  assert.ok(desktopRangeGeometry.start >= 180 && desktopRangeGeometry.end >= 180, 'desktop range endpoints each have a usable width');
+  assert.ok(desktopRangeGeometry.startTrigger >= desktopRangeGeometry.start - 1 && desktopRangeGeometry.endTrigger >= desktopRangeGeometry.end - 1, 'desktop date triggers fill their endpoint controls');
+  await page.screenshot({ path: resolve(output, 'date-range-desktop.png'), fullPage: true, animations: 'disabled' });
 
   await page.locator('#idx').evaluate((tree) => tree.select('ui-time-picker'));
   const time = page.locator('.component-page ui-time-picker');
@@ -302,15 +327,30 @@ try {
   await page.screenshot({ path: resolve(output, 'date-picker-mobile.png'), fullPage: true, animations: 'disabled' });
 
   await page.locator('#idx').evaluate((tree) => tree.select('ui-date-range-picker'));
-  const rangeLayout = await page.locator('.component-page ui-date-range-picker').evaluate((element) => {
+  const rangeElement = page.locator('.component-page ui-date-range-picker');
+  const rangeLayout = await rangeElement.evaluate((element) => {
     const start = element.startPicker.getBoundingClientRect();
     const end = element.endPicker.getBoundingClientRect();
     const fields = element.fields.getBoundingClientRect();
-    return { start: { x: start.x, y: start.y, width: start.width }, end: { x: end.x, y: end.y, width: end.width }, fields: { x: fields.x, width: fields.width } };
+    const startTrigger = element.startPicker.trigger.getBoundingClientRect();
+    const endTrigger = element.endPicker.trigger.getBoundingClientRect();
+    const startPopover = element.startPicker.popoverElement.getBoundingClientRect();
+    const endPopover = element.endPicker.popoverElement.getBoundingClientRect();
+    return {
+      start: { x: start.x, y: start.y, width: start.width },
+      end: { x: end.x, y: end.y, width: end.width },
+      fields: { x: fields.x, width: fields.width },
+      startTrigger: { width: startTrigger.width, right: startTrigger.right },
+      endTrigger: { width: endTrigger.width, right: endTrigger.right },
+      startPopover: { width: startPopover.width },
+      endPopover: { width: endPopover.width }
+    };
   });
-  assert.ok(rangeLayout.start.width > 0 && rangeLayout.end.width > 0, 'both date range endpoints retain usable widths');
+  assert.ok(rangeLayout.start.width >= 220 && rangeLayout.end.width >= 220, 'stacked date range endpoints remain comfortably wide on mobile');
   assert.ok(rangeLayout.end.y > rangeLayout.start.y, 'date range endpoints stack instead of squishing on mobile');
   assert.ok(rangeLayout.start.x >= rangeLayout.fields.x && rangeLayout.end.x + rangeLayout.end.width <= rangeLayout.fields.x + rangeLayout.fields.width, 'date range endpoints stay inside their container');
+  assert.ok(rangeLayout.startTrigger.width >= rangeLayout.start.width - 1 && rangeLayout.endTrigger.width >= rangeLayout.end.width - 1, 'date triggers fill their endpoint controls');
+  assert.ok(rangeLayout.startPopover.width >= rangeLayout.start.width - 1 && rangeLayout.endPopover.width >= rangeLayout.end.width - 1, 'nested date popovers do not collapse inside the range grid');
   await page.screenshot({ path: resolve(output, 'date-range-mobile.png'), fullPage: true, animations: 'disabled' });
 
   await page.setViewportSize({ width: 1440, height: 960 });

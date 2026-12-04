@@ -133,6 +133,8 @@ html[data-theme="light"] .landing-mark { filter: invert(1); }
   flex: 1 1 100%;
 }
 .demo > :is(ui-select, ui-multi-select, ui-combobox) { flex: 0 1 340px; width: min(100%, 340px); }
+.demo > ui-date-range-picker { flex: 1 1 100%; width: 100%; min-width: 0; }
+.demo > ui-calendar { flex: 0 1 348px; width: min(100%, 348px); }
 .frame { position: relative; height: 190px; overflow: hidden; }
 .split-sample { height: 100%; padding: 13px; box-sizing: border-box; color: var(--ui-text-muted); font-size: 13px; }
 .bar {
