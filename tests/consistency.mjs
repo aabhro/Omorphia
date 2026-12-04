@@ -51,6 +51,12 @@ assert.ok(readme.includes(`version-${packageJson.version}-`), 'README version ba
 const agents = read('AGENTS.md');
 assert.ok(agents.includes('72 registered custom elements'), 'agent instructions match the component inventory');
 assert.ok(!agents.includes('47 registered custom elements'), 'stale component count is removed');
+const legacyAudit = read('LEGACY-API-AUDIT.md');
+assert.ok(legacyAudit.includes('72-element') && legacyAudit.includes('72 registered elements'), 'legacy API audit matches the current component inventory');
+assert.doesNotMatch(legacyAudit, /74-element|Virtual list|virtual-list/, 'legacy audit contains no retired component inventory');
+const migration = read('MIGRATION-V2.md');
+assert.ok(migration.includes('seven focused workflow elements'), 'migration guide matches the retained workflow component count');
+assert.doesNotMatch(migration, /nine standalone elements|ui-virtual-list|ui-json-viewer/, 'migration guide contains no retired workflow components');
 assert.doesNotMatch(source, /define\(\s*['"]ui-(?:json-viewer|virtual-list)['"]/, 'retired components are not registered');
 assert.doesNotMatch(read('src/js/index.js'), /UIJsonViewer|UIVirtualList/, 'retired components are not exported');
 assert.doesNotMatch(read('src/css/workflow-components.css'), /ui-json-viewer|ui-virtual-list/, 'retired component styles are removed');
