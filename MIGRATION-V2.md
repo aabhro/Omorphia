@@ -30,16 +30,9 @@ bindShortcut returns a cleanup function and accepts an AbortSignal. It ignores k
 
 ## Data components
 
-### Chart
+### Removed from the release-candidate API
 
-ui-chart accepts data and series properties. Supported types are line, area, and bar. SVG output is accompanied by a visually hidden semantic table. Null and empty values are treated as missing, not as zero. Series colors cycle through the six semantic chart tokens.
-
-```js
-const chart = document.querySelector('ui-chart');
-chart.series = [{ key: 'users', label: 'Users' }];
-chart.data = [{ label: 'Mon', users: 12 }, { label: 'Tue', users: 18 }];
-chart.type = 'area';
-```
+The chart and sparkline custom elements were removed after review. They are not registered, exported, or included in the type map. Use ordinary SVG/HTML or a dedicated data-visualization package when an application needs charts. The standalone `ui-progress-ring` and `ui-stat-card` remain. The password and passkey custom-element wrappers were also removed; the password-strength utility and independent WebAuthn `passkey` API remain available from `omorphia/authentication`.
 
 ### Calendar
 
@@ -80,9 +73,9 @@ Import examples:
 
 ```js
 import { UIButton } from 'omorphia/components/button';
-import { UIChart, UICalendar, UIKanban } from 'omorphia/components/data-widgets';
+import { UICalendar, UIKanban } from 'omorphia/components/data-widgets';
 import { bindShortcut } from 'omorphia/core/keyboard';
-import { passkey, oauth, UIAuthPassword } from 'omorphia/authentication';
+import { passkey, oauth, assessPasswordStrength } from 'omorphia/authentication';
 import 'omorphia/style';
 import 'omorphia/css/nav-components';
 ```
