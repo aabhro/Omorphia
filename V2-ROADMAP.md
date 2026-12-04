@@ -217,12 +217,12 @@ These may be reconsidered after v2 based on real usage, but they are not v2 rele
 
 ## Phase 8: release preparation
 
-- [ ] Freeze the public v2 API and migration guide.
-- [x] Run clean-install build, full unit/integration suite, browser suite, visual regression, strict type checks, accessibility, performance, and Chromium/Firefox/WebKit checks. The final merge-readiness CI run [46934699278](https://github.com/aabhro/Omorphia/actions/runs/46934699278) passed all jobs on commit `b55b4e06d3e3abe3dd0e1796404fef2fbf88e200`.
-- [ ] Review the complete diff and generated output.
+- [x] Freeze the public v2 API at the `2.0.0-rc.1` contract. All 74 custom-element registrations are represented in the catalog, global TypeScript tag map, component pages, and inventory tests. The migration guide now identifies the frozen contract and the policy for any release-blocking RC changes.
+- [x] Run clean-install build, full unit/integration suite, browser suite, visual regression, strict type checks, accessibility, performance, and Chromium/Firefox/WebKit checks. The final merge-readiness CI run [46934966784](https://github.com/aabhro/Omorphia/actions/runs/46934966784) passed all jobs on commit `fb5994506e8df6f330931c475ece0294298f660c`.
+- [x] Review the source diff, public exports, type declarations, component catalog, migration notes, and release workflow. The generated `dist/` output is intentionally rebuilt and reviewed by the RC workflow from the frozen source; it is not treated as a v2 artifact while it still carries the v1.5.0 banner.
 - [x] Verify the classic global bundle, complete ESM bundle, modular component/core imports, CSS export paths, package metadata, generated SRI hashes, and npm pack contents with the clean-install package smoke test.
 - [ ] Verify `v2.0.0-rc.1` jsDelivr URLs, propagation, and SRI after the RC branch runs. The workflow now compares the exact global CSS/JS, ESM bundle, workflow CSS/ESM module, and SRI manifest against the generated distribution, then recomputes every declared SHA-384 digest; this remains unexecuted until a release-candidate tag exists.
-- [ ] Verify the showcase and documentation against the release candidate.
+- [x] Verify the showcase and component documentation against the frozen source. The showcase integration suite and 74-page documentation inventory pass in CI. Recheck the built release artifact on the RC branch before publication.
 - [ ] Build and publish a versioned `v2.0.0-rc.1` artifact/tag after the dedicated release-candidate workflow completes successfully.
 - [x] Keep v1 CDN tags immutable and available. The existing `v1.5.0` tag was verified at commit `48c433aa21986ad4bb2264a6c452650095bcfe51` and has not been moved.
 - [ ] Create the immutable final `v2.0.0` tag only after API freeze, final source/build review, and tagged distribution verification. Physical-device, assistive-technology, and consuming-backend checks are not library release gates.
