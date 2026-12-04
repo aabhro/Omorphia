@@ -60,7 +60,7 @@ assert.match(workflowCSS, /ui-code-block__token--keyword/, 'code block syntax to
 const dateCSS = read('src/css/advanced.css');
 assert.match(dateCSS, /\.ui-date-trigger\{min-width:0\}/, 'date triggers can shrink within narrow containers');
 assert.match(dateCSS, /ui-date-picker>ui-popover\{display:block;width:100%\}/, 'date picker popover fills its responsive host');
-assert.match(dateCSS, /ui-select>ui-popover\{display:block;width:100%\}/, 'custom select popover fills its host');
+assert.match(dateCSS, /ui-select>ui-popover,ui-date-picker>ui-popover\{display:block;width:100%\}/, 'custom select and date picker popovers fill their hosts');
 const kanbanCSS = read('src/css/data-components.css');
 assert.match(kanbanCSS, /\.ui-kanban__column\{[^}]*background:transparent/, 'Kanban columns have transparent surfaces');
 assert.match(kanbanCSS, /\.ui-kanban__card\{[^}]*background:transparent/, 'Kanban cards have transparent surfaces');
