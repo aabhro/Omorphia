@@ -1,133 +1,10 @@
 import { define, h, emit, createLifecycleScope } from '../core/index.js';
 
-const NS = 'http://www.w3.org/2000/svg';
-const svgNode = (tag, attrs = {}) => {
-  const node = document.createElementNS(NS, tag);
-  for (const [key, value] of Object.entries(attrs)) if (value != null) node.setAttribute(key, String(value));
-  return node;
-};
 const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
 const safeLocale = (locale, options) => {
   try { return new Intl.DateTimeFormat(locale || undefined, options); }
   catch { return new Intl.DateTimeFormat(undefined, options); }
 };
-
-export class UIChart extends HTMLElement {
-  static observedAttributes = ['type', 'label', 'height', 'locale'];
-  connectedCallback() {
-    this._data ||= [];
-    this._series ||= [{ key: 'value', label: 'Value' }];
-    this.render();
-  }
-  attributeChangedCallback() { if (this.isConnected) this.render(); }
-  get data() { return this._data.map((item) => ({ ...item })); }
-  set data(value) {
-    this._data = Array.isArray(value) ? value.filter((item) => item != null).map((item, index) => {
-      if (typeof item === 'number') return { label: String(index + 1), value: item };
-      return { ...item, label: String(item.label ?? item.x ?? index + 1) };
-    }) : [];
-    this.render();
-  }
-  get series() { return this._series.map((item) => ({ ...item })); }
-  set series(value) {
-    const next = Array.isArray(value) ? value.filter((item) => item && item.key != null).map((item) => ({ key: String(item.key), label: String(item.label || item.key) })).filter((item, index, all) => all.findIndex((candidate) => candidate.key === item.key) === index) : [];
-    this._series = next.length ? next : [{ key: 'value', label: 'Value' }];
-    this.render();
-  }
-  get type() { return ['line','bar','area'].includes(this.getAttribute('type')) ? this.getAttribute('type') : 'line'; }
-  set type(value) { this.setAttribute('type', value); }
-  render() {
-    if (!this.isConnected) return;
-    const width = 640, height = clamp(Number(this.getAttribute('height')) || 240, 140, 520);
-    const pad = { top: 16, right: 16, bottom: 36, left: 44 };
-    const plotW = width - pad.left - pad.right, plotH = height - pad.top - pad.bottom;
-    const data = this._data || [], series = this._series || [{ key: 'value', label: 'Value' }];
-    let min = Infinity, max = -Infinity;
-    for (const row of data) for (const item of series) {
-      const raw = row[item.key];
-      const value = raw == null || raw === '' ? NaN : Number(raw);
-      if (Number.isFinite(value)) { min = Math.min(min, value); max = Math.max(max, value); }
-    }
-    const hasValues = Number.isFinite(min) && Number.isFinite(max);
-    if (!hasValues) { min = 0; max = 1; }
-    if (this.type === 'bar') { min = Math.min(0, min); max = Math.max(0, max); }
-    if (min === max) { min = Math.min(0, min); max = max || 1; }
-    const span = max - min || 1;
-    const x = (index) => pad.left + (data.length <= 1 ? plotW / 2 : index / (data.length - 1) * plotW);
-    const y = (value) => pad.top + (max - value) / span * plotH;
-    const root = h('figure', { class: 'ui-chart__figure' });
-    const graphic = svgNode('svg', { class: 'ui-chart__svg', viewBox: `0 0 ${width} ${height}`, role: 'img', 'aria-label': this.getAttribute('label') || 'Data chart', focusable: 'false' });
-    const grid = svgNode('g', { class: 'ui-chart__grid' });
-    const numberFormatter = (() => { try { return new Intl.NumberFormat(this.getAttribute('locale') || undefined, { maximumFractionDigits: 1 }); } catch { return new Intl.NumberFormat(undefined, { maximumFractionDigits: 1 }); } })();
-    for (let tick = 0; tick <= 4; tick++) {
-      const value = max - span * tick / 4;
-      const py = pad.top + plotH * tick / 4;
-      grid.append(svgNode('line', { x1: pad.left, y1: py, x2: width - pad.right, y2: py }));
-      const text = svgNode('text', { x: pad.left - 9, y: py + 4, 'text-anchor': 'end' });
-      text.textContent = numberFormatter.format(value);
-      grid.append(text);
-    }
-    graphic.append(grid);
-    if (hasValues) {
-      const sampleCount = Math.min(data.length, 240);
-      const sampleIndexes = Array.from({ length: sampleCount }, (_, i) => sampleCount === 1 ? 0 : Math.round(i * (data.length - 1) / (sampleCount - 1)));
-      if (this.type === 'bar') {
-        const groupWidth = plotW / Math.max(1, data.length);
-        const barWidth = Math.max(1, Math.min(28, groupWidth * .72 / series.length));
-        series.forEach((item, seriesIndex) => {
-          const bars = svgNode('g', { class: 'ui-chart__bars', 'data-series': seriesIndex % 6 + 1 });
-          sampleIndexes.forEach((dataIndex) => {
-            const raw = data[dataIndex][item.key];
-            const value = raw == null || raw === '' ? NaN : Number(raw);
-            if (!Number.isFinite(value)) return;
-            const zeroY = y(0), valueY = y(value);
-            const offset = (seriesIndex - (series.length - 1) / 2) * barWidth;
-            bars.append(svgNode('rect', { x: x(dataIndex) - barWidth / 2 + offset, y: Math.min(zeroY, valueY), width: Math.max(1, barWidth - 1), height: Math.max(1, Math.abs(zeroY - valueY)), rx: 2 }));
-          });
-          graphic.append(bars);
-        });
-      } else {
-        series.forEach((item, seriesIndex) => {
-          const points = sampleIndexes.map((index) => ({ index, raw: data[index][item.key] })).map((point) => ({ index: point.index, value: point.raw == null || point.raw === '' ? NaN : Number(point.raw) })).filter((point) => Number.isFinite(point.value));
-          if (!points.length) return;
-          const d = points.map((point, index) => (index ? 'L' : 'M') + x(point.index).toFixed(2) + ' ' + y(point.value).toFixed(2)).join(' ');
-          const group = svgNode('g', { class: 'ui-chart__series', 'data-series': seriesIndex % 6 + 1 });
-          if (this.type === 'area' && seriesIndex === 0) {
-            const first = points[0], last = points[points.length - 1];
-            group.append(svgNode('path', { class: 'ui-chart__area', d: d + ` L ${x(last.index)} ${y(min)} L ${x(first.index)} ${y(min)} Z` }));
-          }
-          group.append(svgNode('path', { class: 'ui-chart__line', d }));
-          if (sampleIndexes.length <= 36) {
-            for (const point of points) group.append(svgNode('circle', { class: 'ui-chart__point', cx: x(point.index), cy: y(point.value), r: 2.5 }));
-          }
-          graphic.append(group);
-        });
-      }
-      const ticks = Math.min(5, data.length);
-      for (let tick = 0; tick < ticks; tick++) {
-        const index = Math.round(tick * (data.length - 1) / Math.max(1, ticks - 1));
-        const label = svgNode('text', { class: 'ui-chart__x-label', x: x(index), y: height - 10, 'text-anchor': tick === 0 ? 'start' : tick === ticks - 1 ? 'end' : 'middle' });
-        label.textContent = data[index].label.slice(0, 18);
-        graphic.append(label);
-      }
-    } else {
-      const empty = svgNode('text', { class: 'ui-chart__empty', x: width / 2, y: height / 2, 'text-anchor': 'middle' });
-      empty.textContent = 'No chart data';
-      graphic.append(empty);
-    }
-    root.append(graphic);
-    const table = h('table', { class: 'ui-chart__data ui-sr-only' });
-    const head = h('tr', {}, h('th', { scope: 'col', text: 'Category' }), ...series.map((item) => h('th', { scope: 'col', text: item.label })));
-    table.append(h('thead', {}, head));
-    table.append(h('tbody', {}, ...data.map((row) => h('tr', {}, h('th', { scope: 'row', text: row.label }), ...series.map((item) => h('td', { text: row[item.key] != null && row[item.key] !== '' && Number.isFinite(Number(row[item.key])) ? String(row[item.key]) : 'Not available' }))))));
-    root.append(table);
-    this.setAttribute('role', 'group');
-    this.setAttribute('aria-label', this.getAttribute('label') || 'Data chart');
-    this.dataset.type = this.type;
-    this.replaceChildren(root);
-  }
-}
-define('ui-chart', UIChart);
 
 const localDate = (year, month, day) => {
   const date = new Date(0);
@@ -321,6 +198,7 @@ export class UIKanban extends HTMLElement {
       this.addEventListener('dragstart', (event) => this.onDragStart(event));
       this.addEventListener('dragover', (event) => this.onDragOver(event));
       this.addEventListener('drop', (event) => this.onDrop(event));
+      this.addEventListener('dragend', (event) => this.onDragEnd(event));
     }
     this.render();
   }
@@ -348,6 +226,10 @@ export class UIKanban extends HTMLElement {
     this.render();
   }
   moveCard(cardId, targetColumnId, targetIndex) {
+    const previousPositions = new Map([...this.querySelectorAll('[data-card-id]')].map((element) => {
+      const rect = element.getBoundingClientRect();
+      return [element.dataset.cardId, { left: rect.left, top: rect.top }];
+    }));
     const source = this._data.find((column) => column.items.some((item) => item.id === String(cardId)));
     const target = this._data.find((column) => column.id === String(targetColumnId));
     if (!source || !target) return false;
@@ -356,6 +238,7 @@ export class UIKanban extends HTMLElement {
     const index = targetIndex == null ? target.items.length : clamp(Math.floor(Number(targetIndex) || 0), 0, target.items.length);
     target.items.splice(index, 0, card);
     this.render();
+    this.animateCardLayout(previousPositions);
     emit(this, 'ui-move', { card, from: source.id, to: target.id, index });
     return true;
   }
@@ -384,8 +267,28 @@ export class UIKanban extends HTMLElement {
   onDragStart(event) {
     const card = event.target.closest?.('[data-card-id]');
     if (!card || !event.dataTransfer) return;
+    card.classList.add('is-dragging');
     event.dataTransfer.setData('text/plain', card.dataset.cardId);
     event.dataTransfer.effectAllowed = 'move';
+  }
+  onDragEnd(event) {
+    event.target.closest?.('[data-card-id]')?.classList.remove('is-dragging');
+    this.querySelectorAll('.ui-kanban__card.is-dragging').forEach((card) => card.classList.remove('is-dragging'));
+  }
+  animateCardLayout(previousPositions) {
+    const view = this.ownerDocument.defaultView;
+    if (view?.matchMedia?.('(prefers-reduced-motion: reduce)').matches || typeof view?.Element?.prototype?.animate !== 'function') return;
+    for (const [id, previous] of previousPositions) {
+      const card = [...this.querySelectorAll('[data-card-id]')].find((item) => item.dataset.cardId === id);
+      if (!card) continue;
+      const rect = card.getBoundingClientRect();
+      const x = previous.left - rect.left, y = previous.top - rect.top;
+      if (Math.abs(x) < 1 && Math.abs(y) < 1) continue;
+      card.animate([
+        { transform: `translate(${x}px, ${y}px)` },
+        { transform: 'translate(0, 0)' }
+      ], { duration: 190, easing: 'cubic-bezier(.2,.8,.2,1)' });
+    }
   }
   onDragOver(event) {
     if (event.target.closest?.('.ui-kanban__list')) {
@@ -444,7 +347,10 @@ export class UIKanban extends HTMLElement {
     }
     if (!columns.length) board.append(h('p', { class: 'ui-kanban__empty-board', role: 'status', text: this.getAttribute('empty-label') || 'No columns' }));
     this.setAttribute('aria-label', this.getAttribute('label') || 'Kanban board');
+    const previousBoard = this.querySelector('.ui-kanban__board');
+    const scrollLeft = previousBoard?.scrollLeft || 0;
     this.replaceChildren(board);
+    board.scrollLeft = scrollLeft;
   }
 }
 define('ui-kanban', UIKanban);
