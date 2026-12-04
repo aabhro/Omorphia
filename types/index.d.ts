@@ -45,11 +45,6 @@ export class UIDateRangePicker extends HTMLElement {
   setRange(start: string, end: string, options?: { notify?: boolean }): boolean;
   checkValidity(): boolean; reportValidity(): boolean; focus(options?: FocusOptions): void;
 }
-export class UIVirtualList<T = unknown> extends HTMLElement {
-  items: T[]; renderItem?: (item: T, index: number) => Node | string;
-  itemHeight: number; overscan: number; readonly activeIndex: number; readonly selectedIndex: number;
-  scrollToIndex(index: number): boolean; select(index: number): boolean;
-}
 export class UITagInput extends HTMLElement {
   value: string[]; maxTags: number; disabled: boolean; add(value: string): boolean; removeTag(value: string | number): boolean; clear(): boolean;
   checkValidity(): boolean; reportValidity(): boolean; focus(options?: FocusOptions): void;
@@ -57,9 +52,6 @@ export class UITagInput extends HTMLElement {
 export class UIFilterBuilder extends HTMLElement {
   fields: FilterField[]; rules: FilterRule[]; matchMode: 'all' | 'any';
   addRule(): boolean; removeRule(index: number): boolean; updateRule(index: number, patch: Partial<FilterRule>): boolean;
-}
-export class UIJsonViewer extends HTMLElement {
-  value: unknown; readonly collapsedDepth: number; readonly maxDepth: number; readonly maxNodes: number; refresh(): void; expandAll(): void; collapseAll(): void;
 }
 export class UICodeBlock extends HTMLElement { value: string; language: string; lineNumbers: boolean; wrap: boolean; copy(): Promise<boolean>; }
 export class UIDiffViewer extends HTMLElement { beforeText: string; afterText: string; mode: 'unified' | 'split'; refresh(): void; }
@@ -232,7 +224,7 @@ declare global {
   'ui-command-palette':UICommandPalette; 'ui-command':HTMLElement; 'ui-search':UISearch;
   'ui-sidebar':UISidebar; 'ui-sidebar-item':UISidebarItem; 'ui-input':UIInput; 'ui-textarea':UITextarea;
   'ui-checkbox':UICheckbox; 'ui-radio':UIRadio; 'ui-switch':UISwitch; 'ui-range':UIRange;
-  'ui-option':UIOption; 'ui-select':UISelect; 'ui-date-picker':UIDatePicker; 'ui-time-picker':UITimePicker; 'ui-date-range-picker':UIDateRangePicker; 'ui-virtual-list':UIVirtualList; 'ui-tag-input':UITagInput; 'ui-filter-builder':UIFilterBuilder; 'ui-json-viewer':UIJsonViewer; 'ui-code-block':UICodeBlock; 'ui-diff-viewer':UIDiffViewer; 'ui-duration-input':UIDurationInput; 'ui-activity-feed':UIActivityFeed;
+  'ui-option':UIOption; 'ui-select':UISelect; 'ui-date-picker':UIDatePicker; 'ui-time-picker':UITimePicker; 'ui-date-range-picker':UIDateRangePicker; 'ui-tag-input':UITagInput; 'ui-filter-builder':UIFilterBuilder; 'ui-code-block':UICodeBlock; 'ui-diff-viewer':UIDiffViewer; 'ui-duration-input':UIDurationInput; 'ui-activity-feed':UIActivityFeed;
   'ui-drawer':UIDrawer; 'ui-accordion':UIAccordion; 'ui-accordion-item':UIAccordionItem;
   'ui-color-picker':UIColorPicker; 'ui-file-upload':UIFileUpload; 'ui-combobox':UICombobox; 'ui-multi-select':UIMultiSelect;
   'ui-number-input':UINumberInput; 'ui-otp-input':UIOtpInput; 'ui-rich-text-editor':UIRichTextEditor;
