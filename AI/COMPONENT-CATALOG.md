@@ -39,7 +39,7 @@ For every task that creates or changes interface markup:
 
 ## 2. Actual custom elements
 
-**These 74 names are registered by the current source.** Do not add names to this list from memory.
+**These 72 names are registered by the current source.** Do not add names to this list from memory.
 
 | Exact element | Use it for | Implementation |
 | --- | --- | --- |
@@ -103,10 +103,8 @@ For every task that creates or changes interface markup:
 | <code>&lt;ui-date-picker&gt;</code> | Custom calendar/date picker | [date-time-picker.js](../src/js/components/date-time-picker.js) |
 | <code>&lt;ui-time-picker&gt;</code> | Custom time picker | [date-time-picker.js](../src/js/components/date-time-picker.js) |
 | <code>&lt;ui-date-range-picker&gt;</code> | Ordered, bounded pair of date inputs | [workflow-components.js](../src/js/components/workflow-components.js) |
-| <code>&lt;ui-virtual-list&gt;</code> | Fixed-row virtualized list for large data sets | [workflow-components.js](../src/js/components/workflow-components.js) |
 | <code>&lt;ui-tag-input&gt;</code> | Free-form tags with paste splitting, deduplication, and limits | [workflow-components.js](../src/js/components/workflow-components.js) |
 | <code>&lt;ui-filter-builder&gt;</code> | Structured all/any filter-rule editor | [workflow-components.js](../src/js/components/workflow-components.js) |
-| <code>&lt;ui-json-viewer&gt;</code> | Bounded, collapsible JSON inspection with cycle handling | [workflow-components.js](../src/js/components/workflow-components.js) |
 | <code>&lt;ui-code-block&gt;</code> | Theme-aware, safely escaped code display with copy | [workflow-components.js](../src/js/components/workflow-components.js) |
 | <code>&lt;ui-diff-viewer&gt;</code> | Bounded line-based text comparison | [workflow-components.js](../src/js/components/workflow-components.js) |
 | <code>&lt;ui-duration-input&gt;</code> | Duration input with an integer-seconds value | [workflow-components.js](../src/js/components/workflow-components.js) |
@@ -114,15 +112,13 @@ For every task that creates or changes interface markup:
 | <code>&lt;ui-drawer&gt;</code> | Off-canvas drawer/sheet | [drawer.js](../src/js/components/drawer.js) |
 | <code>&lt;ui-accordion&gt;</code> + <code>&lt;ui-accordion-item&gt;</code> | Animated disclosure sections | [accordion.js](../src/js/components/accordion.js) |
 
-There are 74 registered element names in this inventory. The authentication OTP entry point re-exports the existing `ui-otp-input` element rather than registering a duplicate. `ui-command` is a declarative child of `ui-command-palette`; `ui-option` is an option definition consumed by `ui-select`. They are registered custom elements, not standalone controls.
+There are 72 registered element names in this inventory. The authentication OTP entry point re-exports the existing `ui-otp-input` element rather than registering a duplicate. `ui-command` is a declarative child of `ui-command-palette`; `ui-option` is an option definition consumed by `ui-select`. They are registered custom elements, not standalone controls.
 
 ### Date ranges, collections, filters, and developer tools
 
 - `ui-date-range-picker`: set `value = { start, end }` with ISO local calendar dates, or call `setRange(start, end, { notify })`. Supports `min`, `max`, `required`, `disabled`, `name`, `locale`, and `week-start`. It composes two existing date pickers, rejects reversed or invalid ranges, and omits invalid ranges from named form fields. Events: `ui-input`, `ui-change`, `ui-invalid`. Methods: `checkValidity()`, `reportValidity()`, `focus()`.
-- `ui-virtual-list`: assign `items` and optionally `renderItem(item, index)`. Fixed-height virtualization uses `item-height`, `height`, and `overscan`. Supports `scrollToIndex()` and `select()`; emits `ui-active` and `ui-select`. Renderer output is presentational content inside an option; do not place nested interactive controls in it. This is not a variable-height grid.
 - `ui-tag-input`: assign `value: string[]`, set `name`, `max-tags`, `required`, `allow-duplicates`, and `disabled`. Enter, comma, Backspace, and delimited paste are supported. Methods: `add()`, `removeTag()`, `clear()`, `checkValidity()`, `reportValidity()`. The native Element.remove() method remains available for disconnecting the element. Events: `ui-input`, `ui-change`.
 - `ui-filter-builder`: assign `fields` descriptors with unique `key`, `label`, and optional `operators`; assign `rules` as `{ field, operator, value }`; set `matchMode` to `all` or `any`. Methods: `addRule()`, `removeRule(index)`, `updateRule(index, patch)`. Emits `ui-change`. It edits rules only; the consuming application evaluates them against data.
-- `ui-json-viewer`: assign `value`; configure `collapsed-depth`, `max-depth`, and `max-children`. Cycles are represented safely and deep/large branches are bounded. Methods: `refresh()`, `expandAll()`, `collapseAll()`. Values are rendered as text, not trusted HTML.
 - `ui-code-block`: assign `value`; configure `language`, `title`, `line-numbers`, `wrap`, and `label`. Code is rendered as text; clipboard support delegates to `ui-copy-button`. Method: `copy()`.
 - `ui-diff-viewer`: assign `beforeText` and `afterText`; `mode` is `unified` or `split`. This is a line-based LCS diff, bounded by `max-lines` and a 500,000-cell comparison budget. It does not syntax-highlight or perform semantic AST diffs.
 - `ui-duration-input`: numeric `value` is an integer number of seconds. The text field accepts seconds, `mm:ss`, or `hh:mm:ss`; supports `min`, `max`, `step`, `required`, `disabled`, and `name`. Invalid drafts remain visible and are omitted from form submission. Methods: `commit()`, `checkValidity()`, `reportValidity()`, `parseSeconds()`, `formatSeconds()`.
