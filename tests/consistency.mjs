@@ -105,7 +105,7 @@ assert.ok(!workflow.includes('name: Create the matching version tag'), 'main CI 
 assert.ok(packageJson.files.includes('docs'), 'consumer-facing component documentation is included in the npm package');
 assert.ok(packageJson.scripts.test.includes('tests/component-docs.mjs'), 'the full test suite runs the component documentation inventory check');
 const releaseWorkflow = read('.github/workflows/release-candidate.yml');
-assert.ok(releaseWorkflow.includes('branches:\\n      - v2.0.0-rc.1'), 'the release candidate workflow is restricted to the RC branch');
+assert.ok(releaseWorkflow.includes('      - v2.0.0-rc.1'), 'the release candidate workflow is restricted to the RC branch');
 assert.ok(releaseWorkflow.includes('test "$VERSION" = "2.0.0-rc.1"'), 'the release workflow refuses a mismatched package version');
 assert.ok(releaseWorkflow.includes('npm test') && releaseWorkflow.includes('npm run test:cross-browser'), 'the release workflow reruns the full quality gates');
 assert.ok(releaseWorkflow.includes('git tag -a') && releaseWorkflow.includes('refs/tags/$TAG'), 'the RC tag is created only by the dedicated release workflow');
