@@ -9487,6 +9487,8 @@ var Omorphia = (() => {
     }
     preview(value) {
       if (value === null) return "null";
+      if (Array.isArray(value) && value.length === 0) return "[]";
+      if (value && typeof value === "object" && Object.keys(value).length === 0) return "{}";
       if (typeof value === "string") return JSON.stringify(value);
       if (typeof value === "undefined") return "undefined";
       if (typeof value === "function") return "[Function]";
@@ -9814,29 +9816,32 @@ var Omorphia = (() => {
     set required(value) {
       this.toggleAttribute("required", !!value);
     }
+    get bounds() {
+      const minRaw = this.getAttribute("min"), maxRaw = this.getAttribute("max");
+      const min = minRaw == null || minRaw.trim() === "" ? 0 : Number(minRaw);
+      const max = maxRaw == null || maxRaw.trim() === "" ? Number.MAX_SAFE_INTEGER : Number(maxRaw);
+      return Number.isSafeInteger(min) && min >= 0 && Number.isSafeInteger(max) && max >= min ? { min, max } : null;
+    }
     clampValue(value) {
-      return clamp5(value, Number(this.getAttribute("min") || 0), Number(this.getAttribute("max") || Number.MAX_SAFE_INTEGER));
+      const bounds = this.bounds;
+      if (!bounds) throw new RangeError("Duration min and max must be non-negative safe integers, with max greater than or equal to min.");
+      return clamp5(value, bounds.min, bounds.max);
     }
     onInput() {
       this._draft = this.input.value;
       const parsed = this.parseSeconds(this._draft);
-      this.input.setAttribute("aria-invalid", String(parsed == null));
-      this.hiddenValue.name = "";
-      if (parsed == null) emit(this, "ui-invalid", { value: this._draft, reason: "invalid-duration" });
-      else {
-        this._value = this.clampValue(parsed);
-        this.hiddenValue.value = String(this._value);
-        this.hiddenValue.name = this.disabled ? "" : this.getAttribute("name") || "";
-        emit(this, "ui-input", { value: this.value });
-      }
+      if (parsed != null) this._value = parsed;
+      this.sync();
+      if (parsed == null || !this.checkValidity()) emit(this, "ui-invalid", { value: this._draft, reason: "invalid-duration" });
+      else emit(this, "ui-input", { value: parsed });
     }
     commit() {
       if (this.disabled) return false;
-      const parsed = this.parseSeconds(this.input.value);
-      if (parsed == null || this.hasAttribute("required") && this.input.value.trim() === "") {
-        this._draft = this.input.value;
-        this.input.setAttribute("aria-invalid", "true");
-        this.hiddenValue.name = "";
+      const raw = this.input.value;
+      const parsed = this.parseSeconds(raw);
+      if (parsed == null || !this.bounds) {
+        this._draft = raw;
+        this.sync();
         emit(this, "ui-invalid", { value: this._draft, reason: "invalid-duration" });
         return false;
       }
@@ -9850,7 +9855,8 @@ var Omorphia = (() => {
     checkValidity() {
       if (this.disabled || this.input?.matches(":disabled")) return true;
       const parsed = this._draft == null ? this._value : this.parseSeconds(this._draft);
-      return parsed != null && (!this.hasAttribute("required") || parsed > 0) && parsed >= Number(this.getAttribute("min") || 0) && parsed <= Number(this.getAttribute("max") || Number.MAX_SAFE_INTEGER);
+      const bounds = this.bounds;
+      return !!bounds && parsed != null && parsed >= bounds.min && parsed <= bounds.max;
     }
     reportValidity() {
       const valid = this.checkValidity();
