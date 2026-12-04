@@ -171,7 +171,7 @@ try {
 
   await page.locator('#idx').evaluate((tree) => tree.select('ui-navigation-menu'));
   assert.equal(await page.locator('.component-page ui-navigation-menu nav a[href]').count(), 7, 'library navigation exposes the component and pattern links');
-  assert.equal(await page.locator('.component-page ui-navigation-menu .ui-navigation-menu__trigger > ui-icon').count(), 2, 'nested navigation groups include clear submenu indicators');
+  assert.equal(await page.locator('.component-page ui-navigation-menu .ui-navigation-menu__trigger > ui-icon:last-child').count(), 2, 'nested navigation groups include clear submenu indicators');
   await page.screenshot({ path: resolve(output, 'navigation-menu-dark.png'), fullPage: true, animations: 'disabled' });
 
   await page.locator('#idx').evaluate((tree) => tree.select('ui-shortcut'));
