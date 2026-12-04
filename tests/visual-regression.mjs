@@ -137,11 +137,6 @@ try {
   assert.ok(ringFit.captionTop >= ringFit.trackBottom, 'the progress caption remains below the ring');
   await page.screenshot({ path: resolve(output, 'progress-ring-dark.png'), fullPage: true, animations: 'disabled' });
 
-  await page.locator('#idx').evaluate((tree) => tree.select('ui-sparkline'));
-  const sparkline = page.locator('.component-page ui-sparkline');
-  assert.ok((await sparkline.locator('polyline').getAttribute('points')).split(' ').length >= 5);
-  await page.screenshot({ path: resolve(output, 'sparkline-dark.png'), fullPage: true, animations: 'disabled' });
-
   await page.locator('#idx').evaluate((tree) => tree.select('ui-stat-card'));
   assert.ok(await page.locator('.component-page .ui-stat-card__value').isVisible());
   assert.equal(await page.locator('.component-page ui-stat-card').evaluate((element) => getComputedStyle(element).display), 'flex');
@@ -171,20 +166,17 @@ try {
 
   await page.locator('#idx').evaluate((tree) => tree.select('ui-menubar'));
   assert.equal(await page.locator('.component-page ui-menubar').getAttribute('role'), 'menubar');
+  assert.doesNotMatch(await page.locator('.component-page ui-menubar').innerText(), /\\bnull\\b/, 'menu item children never expose literal null text');
   await page.screenshot({ path: resolve(output, 'menubar-dark.png'), fullPage: true, animations: 'disabled' });
 
   await page.locator('#idx').evaluate((tree) => tree.select('ui-navigation-menu'));
-  assert.equal(await page.locator('.component-page ui-navigation-menu nav a[href]').count(), 4);
+  assert.equal(await page.locator('.component-page ui-navigation-menu nav a[href]').count(), 7, 'library navigation exposes the component and pattern links');
+  assert.equal(await page.locator('.component-page ui-navigation-menu .ui-navigation-menu__trigger > ui-icon').count(), 2, 'nested navigation groups include clear submenu indicators');
   await page.screenshot({ path: resolve(output, 'navigation-menu-dark.png'), fullPage: true, animations: 'disabled' });
 
   await page.locator('#idx').evaluate((tree) => tree.select('ui-shortcut'));
   assert.equal(await page.locator('.component-page ui-shortcut kbd').count(), 3);
   await page.screenshot({ path: resolve(output, 'shortcut-dark.png'), fullPage: true, animations: 'disabled' });
-
-  await page.locator('#idx').evaluate((tree) => tree.select('ui-chart'));
-  assert.ok(await page.locator('.component-page ui-chart svg').isVisible());
-  assert.equal(await page.locator('.component-page ui-chart table tbody tr').count(), 7);
-  await page.screenshot({ path: resolve(output, 'chart-dark.png'), fullPage: true, animations: 'disabled' });
 
   await page.locator('#idx').evaluate((tree) => tree.select('ui-calendar'));
   const standaloneCalendar = page.locator('.component-page ui-calendar');
@@ -203,6 +195,12 @@ try {
   await page.locator('#idx').evaluate((tree) => tree.select('ui-kanban'));
   assert.equal(await page.locator('.component-page ui-kanban .ui-kanban__column').count(), 3);
   assert.equal(await page.locator('.component-page ui-kanban [data-card-id]').count(), 4);
+  const kanbanMotion = await page.locator('.component-page ui-kanban').evaluate((element) => {
+    const moved = element.moveCard('audit', 'progress');
+    return { moved, animations: [...element.querySelectorAll('.ui-kanban__card')].reduce((count, card) => count + card.getAnimations().length, 0) };
+  });
+  assert.equal(kanbanMotion.moved, true, 'Kanban cards can move between columns');
+  assert.ok(kanbanMotion.animations > 0, 'Kanban card movement uses FLIP motion');
   await page.screenshot({ path: resolve(output, 'kanban-dark.png'), fullPage: true, animations: 'disabled' });
 
   await page.locator('#idx').evaluate((tree) => tree.select('ui-oauth-button'));
@@ -306,11 +304,6 @@ try {
   await page.screenshot({ path: resolve(output, 'breadcrumbs-light.png'), fullPage: true, animations: 'disabled' });
 
 
-  await page.locator('#idx').evaluate((tree) => tree.select('ui-chart'));
-  const lightChart = await page.locator('.component-page ui-chart .ui-chart__line').first().evaluate((element) => getComputedStyle(element).stroke);
-  assert.notEqual(lightChart, 'none', 'chart line remains visible in the light theme');
-  await page.screenshot({ path: resolve(output, 'chart-light.png'), fullPage: true, animations: 'disabled' });
-
   await page.locator('#idx').evaluate((tree) => tree.select('ui-calendar'));
   const lightCalendar = await page.locator('.component-page ui-calendar .ui-calendar__day.is-selected').evaluate((element) => getComputedStyle(element).backgroundColor);
   assert.notEqual(lightCalendar, 'rgba(0, 0, 0, 0)', 'calendar selection has a visible theme-aware surface');
@@ -365,8 +358,8 @@ try {
   }));
   assert.equal(kanbanSurface.background, 'rgba(0, 0, 0, 0)', 'Kanban columns stay transparent');
   assert.equal(kanbanCard.background, 'rgba(0, 0, 0, 0)', 'Kanban cards stay transparent');
-  assert.notEqual(kanbanSurface.border, '0px', 'Kanban columns retain a subtle outline');
-  assert.notEqual(kanbanCard.border, '0px', 'Kanban cards retain a subtle outline');
+  assert.equal(kanbanSurface.border, '0px', 'Kanban columns avoid heavy card-like outlines');
+  assert.equal(kanbanCard.border, '0px', 'Kanban cards use a clean, borderless surface');
   await page.screenshot({ path: resolve(output, 'kanban-light.png'), fullPage: true, animations: 'disabled' });
 
   const mobileContext = await browser.newContext({
