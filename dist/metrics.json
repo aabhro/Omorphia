@@ -2,9 +2,9 @@
   "version": "2.0.0-rc.1",
   "files": {
     "css": {
-      "bytes": 112713,
-      "gzip": 18767,
-      "brotli": 16175
+      "bytes": 113179,
+      "gzip": 18816,
+      "brotli": 16218
     },
     "javascript": {
       "bytes": 321608,
