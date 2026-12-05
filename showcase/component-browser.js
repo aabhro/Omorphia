@@ -132,7 +132,7 @@
     if (!component) return;
     current = id;
     index.value = [id];
-    stage.innerHTML = '<div class="component-page"><p class="kind">' + esc(component.group) + '</p><h1>' + esc(component.tag) + '</h1><p class="lede">' + esc(component.desc) + '</p><div class="demo">' + component.html + '</div><div class="bar"><span>Markup</span><ui-button id="copy" variant="subtle" size="sm" icon="copy">Copy</ui-button></div><pre tabindex="0" aria-label="Markup for ' + esc(component.tag) + '">' + esc(component.html.replace(/></g, '>\n<')) + '</pre></div>';
+    stage.innerHTML = '<div class="component-page"><ui-breadcrumbs id="page-breadcrumbs" label="Page"></ui-breadcrumbs><h1>' + esc(component.tag) + '</h1><p class="lede">' + esc(component.desc) + '</p><div class="demo">' + component.html + '</div><div class="bar"><span>Markup</span><ui-button id="copy" variant="subtle" size="sm" icon="copy">Copy</ui-button></div><pre tabindex="0" aria-label="Markup for ' + esc(component.tag) + '">' + esc(component.html.replace(/></g, '>\n<')) + '</pre></div>';
     $('#copy').addEventListener('click', async () => {
       try {
         await navigator.clipboard.writeText(component.html);
@@ -143,6 +143,11 @@
     });
 
     const by = (selector) => stage.querySelector(selector);
+    if (by('#page-breadcrumbs')) by('#page-breadcrumbs').items = [
+      { label: 'Omorphia', href: './' },
+      { label: component.group },
+      { label: component.tag, current: true }
+    ];
     if (by('#breadcrumbs-demo')) by('#breadcrumbs-demo').items = [{ label: 'Home', href: '#' }, { label: 'Library', href: '#' }, { label: 'Components', current: true }];
     if (by('#navigation-menu-demo')) by('#navigation-menu-demo').items = [
       { label: 'Overview', href: '#overview', icon: 'home', current: true },
