@@ -185,7 +185,7 @@ assert.ok(packageJson.files.includes('docs'), 'consumer-facing component documen
 assert.ok(packageJson.scripts.test.includes('tests/component-docs.mjs'), 'the full test suite runs the component documentation inventory check');
 const releaseWorkflow = read('.github/workflows/release-candidate.yml');
 assert.ok(releaseWorkflow.includes('  workflow_dispatch:'), 'release-candidate verification is started deliberately');
-assert.ok(releaseWorkflow.includes(\"github.ref == 'refs/heads/main'\"), 'the release workflow targets the current default branch');
+assert.ok(releaseWorkflow.includes("github.ref == 'refs/heads/main'"), 'the release workflow targets the current default branch');
 assert.ok(releaseWorkflow.includes('          ref: main'), 'the release workflow checks out main');
 assert.ok(releaseWorkflow.includes('git push origin HEAD:refs/heads/main'), 'generated release assets are committed back to main');
 assert.ok(!releaseWorkflow.includes('refs/heads/v2.0.0-rc.1'), 'the removed RC branch is not referenced');
