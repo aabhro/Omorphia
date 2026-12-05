@@ -3,7 +3,7 @@
 **Purpose:** Custom menu row used inside `ui-dropdown`.
 
 **Source:** [`src/js/components/menu-item.js`](../../src/js/components/menu-item.js)  
-**Verified inventory:** [AI/COMPONENT-CATALOG.md](../../AI/COMPONENT-CATALOG.md)
+**Verified inventory:** [ai/component-catalog.md](../../ai/component-catalog.md)
 
 ## Import
 
@@ -57,7 +57,7 @@ Preserve accessible names, descriptions, focus, disabled, and invalid states whe
 
 Inherits Omorphia's semantic `dark`, `light`, `auto`, and scoped theme tokens. Floating surfaces remain opaque with no visible exterior border. Input controls use restrained theme-aware borders.
 
-See [THEME-TOKENS.md](../../THEME-TOKENS.md) and [`src/css/`](../../src/css/).
+See [theme-tokens.md](../guides/theme-tokens.md) and [`src/css/`](../../src/css/).
 
 ## Example
 
