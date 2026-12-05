@@ -3,7 +3,7 @@
 **Purpose:** A responsive two-endpoint ISO local-date range picker with ordering, bounds, required validation, and form participation.
 
 **Source:** [`src/js/components/workflow-components.js`](../../src/js/components/workflow-components.js)  
-**Verified inventory:** [AI/COMPONENT-CATALOG.md](../../AI/COMPONENT-CATALOG.md)
+**Verified inventory:** [ai/component-catalog.md](../../ai/component-catalog.md)
 
 ## Import
 
@@ -60,7 +60,7 @@ The label is forwarded to endpoint controls. Invalid or incomplete required rang
 
 Inherits Omorphia's semantic `dark`, `light`, `auto`, and scoped theme tokens. The endpoints use equal grid tracks with `minmax(0, 1fr)` so their triggers do not force the range container to overflow. Narrow layouts stack the endpoints. Floating surfaces remain opaque and borderless. Controls use restrained, theme-aware borders and respect reduced motion.
 
-See [THEME-TOKENS.md](../../THEME-TOKENS.md) and the styles under [`src/css/`](../../src/css/).
+See [theme-tokens.md](../guides/theme-tokens.md) and the styles under [`src/css/`](../../src/css/).
 
 ## Example
 
