@@ -134,7 +134,7 @@ Load <code>core.min.css</code> first. It contains the design tokens and base sty
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/aabhro/Omorphia@v1.5.0/dist/css/feedback.min.css">
 ~~~
 
-Available modules: <code>core</code>, <code>button</code>, <code>forms</code>, <code>nav</code>, <code>nav-components</code>, <code>feedback</code>, <code>containers</code>, <code>advanced</code>, <code>advanced-components</code>, <code>data-components</code>, <code>workflow-components</code>, <code>overlays</code>, and <code>oauth</code>. Load <code>core</code> first, then only the modules your interface uses.
+Available modules: <code>core</code>, <code>button</code>, <code>forms</code>, <code>authentication</code>, <code>nav</code>, <code>nav-components</code>, <code>feedback</code>, <code>containers</code>, <code>advanced</code>, <code>advanced-components</code>, <code>data-components</code>, <code>workflow-components</code>, <code>overlays</code>, and <code>oauth</code>. Load <code>core</code> first, then only the modules your interface uses.
 
 The complete stylesheet is <a href="dist/omorphia.min.css"><code>dist/omorphia.min.css</code></a>. Integrity hashes for the published bundles are in <a href="dist/sri.json"><code>dist/sri.json</code></a>.
 

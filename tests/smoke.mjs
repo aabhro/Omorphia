@@ -26,14 +26,14 @@ await t('Modernimal neutral theme and opaque overlay defaults', () => {
   assert.match(css, /--ui-overlay-text:#0a0a0a/);
   assert.doesNotMatch(css, /#6ee7c8|#0f8f74/);
 });
-await t('picker showcase is transparent and control edges are restrained', () => {
+await t('active component browser demos are transparent and control edges stay restrained', () => {
   const advanced = readFileSync('src/css/advanced.css', 'utf8');
   const forms = readFileSync('src/css/forms.css', 'utf8');
-  const showcase = readFileSync('showcase/showcase.css', 'utf8');
+  const browser = readFileSync('showcase/component-browser.css', 'utf8');
   const tokens = readFileSync('src/css/tokens.css', 'utf8');
   assert.match(forms, /\.ui-time-field/);
   assert.match(advanced, /ui-time-picker\{display:inline-block/);
-  assert.match(showcase, /\.picker-demo-frame\s*\{[^}]*background:\s*transparent/);
+  assert.match(browser, /\.demo\s*\{[^}]*background:\s*transparent/);
   assert.match(tokens, /--ui-control-border:rgb\(245 245 245 \/ \.08\)/);
   assert.match(tokens, /--ui-control-border-focus:rgb\(245 245 245 \/ \.14\)/);
   assert.doesNotMatch(tokens, /--ui-edge-/);
@@ -44,14 +44,13 @@ await t('command palette has no exterior border', () => {
   const rule = advanced.slice(start, advanced.indexOf('}', start));
   assert.ok(start >= 0 && rule.includes('border:0'), 'command palette has no outer border');
 });
-await t('showcase code blocks follow the active theme', () => {
-  const css = readFileSync('showcase/showcase.css', 'utf8');
-  for (const selector of ['.demo-code pre {']) {
-    const start = css.indexOf(selector);
-    const rule = css.slice(start, css.indexOf('}', start));
-    assert.ok(start >= 0 && rule.includes('background: var(--ui-bg-inset)'), selector + ' uses the active theme surface');
-    assert.ok(rule.includes('color: var(--ui-text)'), selector + ' uses the active theme text');
-  }
+await t('component browser markup snippets use theme-aware text and wrap safely', () => {
+  const css = readFileSync('showcase/component-browser.css', 'utf8');
+  const selector = '.component-page pre {';
+  const start = css.indexOf(selector);
+  const rule = css.slice(start, css.indexOf('}', start));
+  assert.ok(start >= 0 && rule.includes('color: var(--ui-text-muted)'), selector + ' uses theme-aware text');
+  assert.ok(rule.includes('overflow-wrap: anywhere'), selector + ' wraps long markup safely');
 });
 await t('control outlines stay subtle and floating surfaces stay borderless', () => {
   const sources = ['src/css/tokens.css', 'src/css/base.css', 'src/css/button.css', 'src/css/forms.css', 'src/css/advanced.css', 'src/css/feedback.css'].map((path) => readFileSync(path, 'utf8')).join('\n');

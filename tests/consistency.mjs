@@ -47,6 +47,7 @@ for (const name of documented) {
 const packageJson = JSON.parse(read('package.json'));
 const readme = read('README.md');
 assert.ok(readme.includes(`img.shields.io/static/v1?label=version&message=${packageJson.version}`), 'README version badge matches package.json');
+assert.match(readme, /Available modules:[^\\n]*<code>authentication<\\/code>/, 'README lists the generated authentication stylesheet module');
 
 const agents = read('AGENTS.md');
 assert.ok(agents.includes('68 registered custom elements'), 'agent instructions match the component inventory');
@@ -122,6 +123,11 @@ assert.ok(!existsSync('showcase/browser.js') && !existsSync('showcase/browser.cs
 const showcasePage = read('index.html');
 assert.ok(showcasePage.includes('showcase/component-browser.js') && showcasePage.includes('showcase/component-browser.css'), 'the showcase loads the renamed browser assets');
 assert.ok(!showcasePage.includes('showcase/browser.'), 'the showcase has no references to the old browser filenames');
+assert.ok(existsSync('showcase/component-browser.js') && existsSync('showcase/component-browser.css'), 'the active component browser assets exist');
+for (const retired of ['showcase/showcase.js', 'showcase/showcase.css', 'showcase/main-reference-3d.js']) {
+  assert.equal(existsSync(retired), false, retired + ' is retired and no longer part of the active component browser');
+}
+assert.doesNotMatch(showcasePage, /showcase\\/(?:showcase\\.(?:js|css)|main-reference-3d\\.js)/, 'the live showcase has no legacy asset references');
 const smokeTests = read('tests/smoke.mjs');
 assert.ok(smokeTests.includes('showcase/component-browser.css'), 'smoke tests use the renamed browser stylesheet');
 assert.ok(!smokeTests.includes('showcase/browser.'), 'smoke tests have no stale browser paths');
@@ -131,6 +137,9 @@ assert.equal((dateTimePickerSource.match(/get required\(\)/g) || []).length, 2, 
 assert.equal((dateTimePickerSource.match(/set required\(value\)/g) || []).length, 2, 'date and time pickers each declare one required setter');
 
 const buildScript = read('scripts/build.mjs');
+for (const match of buildScript.matchAll(/['\"](src\\/js\\/[^'\"]+\\.js)['\"]/g)) {
+  assert.ok(existsSync(match[1]), 'build script entry exists: ' + match[1]);
+}
 assert.ok(buildScript.includes("sourceModules('src/js/components')"), 'component entry points are discovered recursively');
 assert.ok(buildScript.includes("sourceModules('src/js/core')"), 'shared core modules are emitted as modular imports');
 assert.ok(buildScript.includes("'nav-components'") && buildScript.includes("'data-components'") && buildScript.includes("'workflow-components'"), 'navigation and data CSS modules are part of the build');
@@ -175,7 +184,11 @@ assert.ok(!workflow.includes('name: Create the matching version tag'), 'main CI 
 assert.ok(packageJson.files.includes('docs'), 'consumer-facing component documentation is included in the npm package');
 assert.ok(packageJson.scripts.test.includes('tests/component-docs.mjs'), 'the full test suite runs the component documentation inventory check');
 const releaseWorkflow = read('.github/workflows/release-candidate.yml');
-assert.ok(releaseWorkflow.includes('      - v2.0.0-rc.1'), 'the release candidate workflow is restricted to the RC branch');
+assert.ok(releaseWorkflow.includes('  workflow_dispatch:'), 'release-candidate verification is started deliberately');
+assert.ok(releaseWorkflow.includes(\"github.ref == 'refs/heads/main'\"), 'the release workflow targets the current default branch');
+assert.ok(releaseWorkflow.includes('          ref: main'), 'the release workflow checks out main');
+assert.ok(releaseWorkflow.includes('git push origin HEAD:refs/heads/main'), 'generated release assets are committed back to main');
+assert.ok(!releaseWorkflow.includes('refs/heads/v2.0.0-rc.1'), 'the removed RC branch is not referenced');
 assert.ok(releaseWorkflow.includes('test "$VERSION" = "2.0.0-rc.1"'), 'the release workflow refuses a mismatched package version');
 assert.ok(releaseWorkflow.includes('npm test') && releaseWorkflow.includes('npm run test:cross-browser'), 'the release workflow reruns the full quality gates');
 assert.ok(releaseWorkflow.includes('git tag -a') && releaseWorkflow.includes('refs/tags/$TAG'), 'the RC tag is created only by the dedicated release workflow');

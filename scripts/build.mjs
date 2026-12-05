@@ -42,7 +42,6 @@ const discoveredAuthModules = sourceModules('src/js/authentication');
 const authOrder = [
   'src/js/authentication/shared.js',
   'src/js/authentication/controls.js',
-  'src/js/authentication/inputs/password-input.js',
   'src/js/authentication/inputs/email-input.js',
   'src/js/authentication/inputs/username-input.js',
   'src/js/authentication/inputs/otp-input.js',

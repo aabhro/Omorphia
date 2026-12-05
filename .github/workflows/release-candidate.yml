@@ -1,21 +1,19 @@
 name: Prepare Omorphia v2 release candidate
 
 on:
-  push:
-    branches:
-      - v2.0.0-rc.1
+  workflow_dispatch:
 
 permissions:
   contents: write
 
 jobs:
   verify-and-tag:
-    if: github.ref == 'refs/heads/v2.0.0-rc.1' && github.actor != 'github-actions[bot]'
+    if: github.ref == 'refs/heads/main' && github.actor != 'github-actions[bot]'
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: v2.0.0-rc.1
+          ref: main
           fetch-depth: 0
       - uses: actions/setup-node@v4
         with:
@@ -43,7 +41,7 @@ jobs:
           git add dist
           if ! git diff --cached --quiet; then
             git commit -m "build(release): generate Omorphia v2.0.0-rc.1 distribution"
-            git push origin HEAD:refs/heads/v2.0.0-rc.1
+            git push origin HEAD:refs/heads/main
           fi
       - name: Create or verify immutable RC tag
         run: |
