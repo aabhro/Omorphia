@@ -1,0 +1,36 @@
+# Omorphia
+
+> Native custom elements and plain CSS UI library, delivered CDN-first. This is a login-free index of the files an AI agent should read. The URLs point at the `main` branch; replace `main` with the tag or commit your project actually loads (see AGENTS.md section 0.2). Do not use the npm package named `omorphia`: that name belongs to an unrelated project.
+
+## Start here
+
+- [AGENTS.md](https://raw.githubusercontent.com/aabhro/Omorphia/main/AGENTS.md): rules for every agent, including capability tiers for agents without repository access
+- [Agent prompt](https://raw.githubusercontent.com/aabhro/Omorphia/main/ai/agent-prompt.md): self-contained structured prompt you can paste into an agent
+- [Component catalog](https://raw.githubusercontent.com/aabhro/Omorphia/main/ai/component-catalog.md): verified inventory of registered elements and their APIs
+
+## API and reference
+
+- [TypeScript declarations and tag map](https://raw.githubusercontent.com/aabhro/Omorphia/main/types/index.d.ts)
+- [Per-element reference pages](https://raw.githubusercontent.com/aabhro/Omorphia/main/docs/components/README.md)
+- [Guides index](https://raw.githubusercontent.com/aabhro/Omorphia/main/docs/guides/README.md)
+- [Accessibility guide](https://raw.githubusercontent.com/aabhro/Omorphia/main/docs/guides/accessibility.md)
+- [Theme tokens](https://raw.githubusercontent.com/aabhro/Omorphia/main/docs/guides/theme-tokens.md)
+- [Migration guide (development branch)](https://raw.githubusercontent.com/aabhro/Omorphia/main/docs/guides/migration-v2.md)
+- [Authentication security guide](https://raw.githubusercontent.com/aabhro/Omorphia/main/docs/guides/security-authentication.md)
+- [Public entry point and registration](https://raw.githubusercontent.com/aabhro/Omorphia/main/src/js/index.js)
+- [README: install from the CDN](https://raw.githubusercontent.com/aabhro/Omorphia/main/README.md)
+
+## Distribution and integrity
+
+- [Integrity hashes for the published bundles](https://raw.githubusercontent.com/aabhro/Omorphia/main/dist/sri.json)
+
+## Policies
+
+- [Security policy](https://raw.githubusercontent.com/aabhro/Omorphia/main/SECURITY.md)
+- [Contributing](https://raw.githubusercontent.com/aabhro/Omorphia/main/CONTRIBUTING.md)
+
+## Optional: design references (separate public repository)
+
+- [Modernimal stylesheet](https://raw.githubusercontent.com/aabhro/Stylesheets/main/Styles/Modernimal%20Stylesheet.md)
+- [Modernimal component reference](https://raw.githubusercontent.com/aabhro/Stylesheets/main/Components/Modernimal.html)
+- [Motion system](https://raw.githubusercontent.com/aabhro/Stylesheets/main/motion/README.md)

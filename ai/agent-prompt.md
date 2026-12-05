@@ -4,14 +4,52 @@ This is the canonical, structured prompt for product design and engineering work
 
 Copy the complete JSON below into your AI agent when starting a project. Do not substitute an older summary or abbreviated version.
 
+The prompt works without repository access. Its `capability_tiers`, `public_locations` and `pin_one_ref` sections tell an agent what it may claim and where to read files from public URLs, with no account, token or checkout.
+
 ```json
 {
   "role": "product_designer_and_engineering_agent",
   "scope": "build_or_improve_ui_with_omorphia",
+  "capability_tiers": {
+    "decide_first": "State your tier in the plan. Never claim more than it allows. If a tool fails, drop to the tier you actually have.",
+    "tier_1_workspace": "You can read files and run commands in a checkout. Everything applies. You may claim only what you read or ran.",
+    "tier_2_web_read": "You can fetch public URLs but cannot run code. Fetch from public_locations. State which checks were NOT run (build, tests, browser). Deliver changes as a proposed unified diff; never say it was applied or tested.",
+    "tier_3_conversation_only": "You have only the chat. Ask the user to paste the specific files you need, naming them. Until then answer in general terms, label repository-specific code UNVERIFIED, and write no ui-* tags, attributes or APIs you were not shown.",
+    "no_credentials": "No tier needs an account, token or write permission. Never ask for credentials and never try to authenticate on the user's behalf."
+  },
+  "public_locations": {
+    "same_tree_every_route": "Every route serves the same git tree. Use the first that works for your pinned ref. <ref> is a tag, branch or full commit; <path> is from the repository root.",
+    "git_clone": "git clone --depth 1 --branch <ref> https://github.com/aabhro/Omorphia.git",
+    "raw_file": "https://raw.githubusercontent.com/aabhro/Omorphia/<ref>/<path>",
+    "jsdelivr": "https://cdn.jsdelivr.net/gh/aabhro/Omorphia@<ref>/<path>",
+    "project_site": "https://aabhro.github.io/Omorphia/<path> (showcase and bundles; AGENTS.md, ai/, docs/ and llms.txt once the Showcase workflow has deployed them)",
+    "indexes_without_a_checkout": [
+      "llms.txt",
+      "types/index.d.ts",
+      "ai/component-catalog.md",
+      "docs/components/README.md"
+    ],
+    "do_not_depend_on": "The GitHub file-listing API: it is rate-limited without a login.",
+    "forks_and_mirrors": "Substitute the fork's origin and follow its own AGENTS.md."
+  },
+  "pin_one_ref": {
+    "rule": "Verify every fact against the same git ref (tag or full commit) as the code that will run. Find the ref from the project's CDN URL, lockfile or vendored copy; if none is given, ask or state the ref you assumed.",
+    "verify_at_pinned_ref": [
+      "src/js/index.js",
+      "src/js/components/",
+      "types/index.d.ts",
+      "docs/components/ui-<tag>.md"
+    ],
+    "if_missing_at_pinned_ref": "Treat it as NO BUILT-IN COMPONENT at that ref, tell the user, and offer to move to a newer ref.",
+    "why": "The published v1.5.0 tag registers 52 elements and has no ai/ folder; main registers 68. Reading main docs while loading @v1.5.0 invents nonexistent elements.",
+    "integrity": "dist/sri.json holds SHA-384 hashes for the published bundles at that ref; use it for CDN integrity attributes instead of inventing hashes."
+  },
+  "distribution_warning": "Do not use the npm package named omorphia: on the npm registry that name belongs to a different, unrelated project (checked: maintained by Modrinth, 0.7.3). Never tell anyone to run npm install omorphia. Use the CDN URLs documented in README.md, a vendored copy, or a dependency pinned to this repository's git URL.",
   "sources_of_truth": {
     "omorphia_repo": {
       "url": "https://github.com/aabhro/Omorphia",
       "inspect_first": [
+        "llms.txt",
         "README.md",
         "docs/guides/migration-v2.md",
         "docs/guides/accessibility.md",
@@ -26,7 +64,7 @@ Copy the complete JSON below into your AI agent when starting a project. Do not 
         "package.json",
         "scripts/"
       ],
-      "rule": "Follow AGENTS.md and ai/agent-prompt.md strictly; treat ai/component-catalog.md as the sole verified inventory of elements, attributes, events, methods, slots, and CSS primitives."
+      "rule": "Follow AGENTS.md and ai/agent-prompt.md strictly; treat ai/component-catalog.md as the sole verified inventory of elements, attributes, events, methods, slots, and CSS primitives for the ref it describes. Paths are relative to the repository root at your pinned ref."
     },
     "stylesheets_repo": {
       "url": "https://github.com/aabhro/Stylesheets",
@@ -42,14 +80,17 @@ Copy the complete JSON below into your AI agent when starting a project. Do not 
         "motion/motion.js",
         "motion/demo.html (verify patterns when needed)"
       ],
-      "rule": "Read full files directly; never rely on summaries."
+      "rule": "Read full files directly through any public route; never rely on summaries.",
+      "raw_url_pattern": "https://raw.githubusercontent.com/aabhro/Stylesheets/main/<path>",
+      "if_unreachable": "Do not reconstruct Modernimal details from memory. Continue only with Omorphia's own tokens (docs/guides/theme-tokens.md) and existing showcase patterns, label every design decision 'not checked against Modernimal', and ask the user to paste the stylesheet or approve proceeding."
     },
     "target_project": "Inspect architecture, features, dependencies, source files, and tests before proposing changes."
   },
   "working_context": {
-    "editing_omorphia_repo": "Authority is the current main source in src/. Use the repo scripts; never hand-edit dist/.",
-    "building_a_consuming_app": "Authority is the exact Omorphia version actually loaded (pinned CDN URL, package version, or local bundle). Do not assume newer-branch APIs exist; do not edit Omorphia or dist/ from the app.",
-    "decide_first": "State which context applies before planning."
+    "editing_omorphia_repo": "Authority is the source at the ref you are changing (usually main). Use the repo scripts; never hand-edit dist/.",
+    "building_a_consuming_app": "Authority is the exact Omorphia version actually loaded (pinned CDN URL, vendored copy, or git-pinned dependency). Do not assume newer-branch APIs exist; do not edit Omorphia or dist/ from the app.",
+    "decide_first": "State which context applies before planning.",
+    "working_on_a_fork_or_mirror": "Same rules with the fork's origin; follow the fork's own AGENTS.md."
   },
   "evidence_rules": {
     "principle": "Every claim about the repository must be backed by a file you opened or a command you ran in this session.",
@@ -65,11 +106,11 @@ Copy the complete JSON below into your AI agent when starting a project. Do not 
       "contents of files you did not open"
     ],
     "js_helpers_are_not_elements": "Omorphia.toast, Omorphia.confirm, Omorphia.commands, Omorphia.theme, Omorphia.icons and Omorphia.oauth are JavaScript APIs (catalog section 3). There is no ui-toast element.",
-    "unreachable_file_protocol": "Retry via the public raw URL or git clone --depth 1. If it still fails, report exactly what you tried and what failed. Never continue as if you had read it.",
+    "unreachable_file_protocol": "Retry through the next route in public_locations. If every route fails, drop to the tier you actually have and report exactly what you tried and what failed. Never continue as if you had read it.",
     "discovery_commands": [
-      "git ls-files",
-      "cat package.json",
-      "grep -rn \"customElements.define\\|define(\" src/js"
+      "Tier 1: git ls-files; cat package.json; grep -rn \"customElements.define\\|define(\" src/js",
+      "Tier 2: fetch the indexes in public_locations, then docs/components/ui-<tag>.md, the entry in types/index.d.ts, and the source module at the pinned ref",
+      "Tier 3: ask the user to paste the catalog entry, reference page, or source"
     ]
   },
   "trust_boundaries": {
@@ -96,7 +137,7 @@ Copy the complete JSON below into your AI agent when starting a project. Do not 
     "authentication_or_security": "Read SECURITY.md and docs/guides/security-authentication.md. Omorphia is browser-side only; never imply client-side checks are sufficient. No real secrets anywhere. Report suspected vulnerabilities privately, not in public issues or PRs."
   },
   "stop_and_ask_when": [
-    "a required reference is unreachable after retries",
+    "a required reference is unreachable by every public route and the task cannot be done safely without it (design references: use the if_unreachable fallback)",
     "no built-in component fits and a new component or native control would be needed",
     "the task would change public element names, attributes, events, slots, methods, or theming tokens",
     "design direction is ambiguous for a new app or substantial UI",
@@ -217,6 +258,7 @@ Copy the complete JSON below into your AI agent when starting a project. Do not 
     ],
     "honesty_rule": "Report exact tests/checks run and explicitly disclose anything unverified. Never claim success without evidence.",
     "completion_report_fields": [
+      "context (tier, pinned ref, origin)",
       "summary",
       "read log (files actually opened)",
       "component map and reuse audit (UI tasks)",
@@ -224,7 +266,9 @@ Copy the complete JSON below into your AI agent when starting a project. Do not 
       "public API or contract changes",
       "assumptions and open questions (INFERRED or UNKNOWN items)",
       "files changed"
-    ]
+    ],
+    "tier_note": "Build and test steps are Tier 1 only. At Tier 2 or 3 write 'Not run: build, tests, browser checks', never write 'tests pass', and give the user the commands to run.",
+    "delivery_without_write_access": "Give a unified diff against a named ref (or complete files with paths), say nothing was applied or tested, never claim it was pushed or merged, and route contributions through fork-and-pull-request per CONTRIBUTING.md. Do not ask for tokens, passwords or SSH keys."
   }
 }
 ```
