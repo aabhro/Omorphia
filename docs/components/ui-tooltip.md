@@ -3,7 +3,7 @@
 **Purpose:** Hover/focus tooltip.
 
 **Source:** [`src/js/components/tooltip.js`](../../src/js/components/tooltip.js)  
-**Verified inventory:** [AI/COMPONENT-CATALOG.md](../../AI/COMPONENT-CATALOG.md)
+**Verified inventory:** [ai/component-catalog.md](../../ai/component-catalog.md)
 
 ## Import
 
@@ -57,7 +57,7 @@ Use the component's documented labels and values. Keep its disabled, invalid, an
 
 The component uses Omorphia's semantic theme contract. It inherits `dark`, `light`, `auto`, and scoped theme tokens from its host. Floating surfaces stay opaque and have no visible exterior border. Control borders use the restrained theme-aware tokens.
 
-See [THEME-TOKENS.md](../../THEME-TOKENS.md) and the component stylesheet under [`src/css/`](../../src/css/).
+See [theme-tokens.md](../guides/theme-tokens.md) and the component stylesheet under [`src/css/`](../../src/css/).
 
 ## Example
 
