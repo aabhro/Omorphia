@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="en" data-ui-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark light">
+  <meta name="description" content="Split a document into alternating page ranges for duplex or batch printing.">
+  <meta name="theme-color" content="#0a0a0a">
+  <title>Print Page Splitter · Omorphia</title>
+  <link rel="stylesheet" href="./dist/omorphia.min.css">
+  <style>
+    :root { font-family: var(--ui-font); }
+    * { box-sizing: border-box; }
+    body { min-height: 100vh; margin: 0; background: var(--ui-bg); color: var(--ui-text); }
+    .page { width: min(100% - 40px, 880px); margin: 0 auto; padding: clamp(48px, 9vh, 104px) 0 72px; }
+    .eyebrow { display: flex; align-items: center; gap: 9px; color: var(--ui-text-faint); font-size: 12px; letter-spacing: .12em; text-transform: uppercase; }
+    .eyebrow-mark { width: 7px; height: 7px; border-radius: 50%; background: var(--ui-success); }
+    h1 { margin: 18px 0 10px; font-size: clamp(34px, 6vw, 54px); line-height: 1.05; letter-spacing: -.055em; font-weight: 600; }
+    .intro { max-width: 570px; margin: 0; color: var(--ui-text-muted); font-size: 15px; line-height: 1.7; }
+    .workspace { display: grid; grid-template-columns: minmax(0, 1fr) minmax(220px, .8fr); gap: 16px; margin-top: 42px; align-items: start; }
+    .panel { min-width: 0; padding: 22px; border: 1px solid var(--ui-border); border-radius: var(--ui-radius-lg); background: var(--ui-surface); }
+    .panel-heading { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 22px; }
+    .panel-heading h2 { margin: 0; font-size: 14px; font-weight: 600; }
+    .panel-kicker { color: var(--ui-text-faint); font-size: 11px; }
+    .field { display: grid; gap: 9px; margin-top: 18px; }
+    .field:first-of-type { margin-top: 0; }
+    .field label { color: var(--ui-text-muted); font-size: 12px; font-weight: 500; }
+    .field ui-number-input { width: 100%; }
+    .field-note { color: var(--ui-text-faint); font-size: 11px; line-height: 1.5; }
+    .results { display: grid; gap: 12px; }
+    .range-card { padding: 16px; border: 1px solid var(--ui-border); border-radius: var(--ui-radius); background: var(--ui-bg); }
+    .range-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 13px; }
+    .range-head h3 { margin: 0; font-size: 13px; font-weight: 600; }
+    .range-list { display: flex; flex-wrap: wrap; gap: 7px; min-height: 26px; }
+    .range-chip { display: inline-flex; align-items: center; min-height: 27px; padding: 4px 8px; border-radius: 5px; background: var(--ui-surface-2); color: var(--ui-text); font: 12px var(--ui-font-mono); }
+    .empty { color: var(--ui-text-faint); font-size: 12px; }
+    .summary { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-top: 18px; margin-top: 18px; border-top: 1px solid var(--ui-border); color: var(--ui-text-faint); font-size: 11px; }
+    .summary strong { color: var(--ui-text-muted); font-weight: 600; }
+    .copy-all { width: 100%; margin-top: 14px; }
+    .how { margin-top: 28px; color: var(--ui-text-faint); font-size: 12px; line-height: 1.7; }
+    .how strong { color: var(--ui-text-muted); font-weight: 600; }
+    @media (max-width: 650px) {
+      .page { width: min(100% - 28px, 520px); padding-top: 42px; }
+      .workspace { grid-template-columns: 1fr; margin-top: 30px; }
+      .panel { padding: 18px; }
+    }
+    @media (prefers-reduced-motion: no-preference) {
+      .range-chip { transition: background-color 140ms ease; }
+    }
+  </style>
+</head>
+<body class="ui-root">
+  <main class="page">
+    <div class="eyebrow"><span class="eyebrow-mark" aria-hidden="true"></span> Omorphia utility</div>
+    <h1>Print page splitter</h1>
+    <p class="intro">Break a document into alternating page ranges. Print the odd batches first, reload the paper, then print the even batches.</p>
+
+    <div class="workspace">
+      <section class="panel" aria-labelledby="settings-title">
+        <div class="panel-heading">
+          <h2 id="settings-title">Document settings</h2>
+          <span class="panel-kicker">INPUT</span>
+        </div>
+        <div class="field">
+          <label for="total-pages">Total pages</label>
+          <ui-number-input id="total-pages" value="24" min="1" max="10000" step="1" label="Total pages"></ui-number-input>
+          <span class="field-note">The total number of pages in your document.</span>
+        </div>
+        <div class="field">
+          <label for="pages-per-batch">Pages per range</label>
+          <ui-number-input id="pages-per-batch" value="2" min="1" max="100" step="1" label="Pages per range"></ui-number-input>
+          <span class="field-note">How many consecutive pages each range should contain.</span>
+        </div>
+        <div class="how"><strong>How it works</strong><br>Ranges alternate between odd and even batches. With 24 pages and 2 pages per range, odd batches are 1–2, 5–6, 9–10… and even batches are 3–4, 7–8, 11–12…</div>
+      </section>
+
+      <section class="panel" aria-labelledby="ranges-title">
+        <div class="panel-heading">
+          <h2 id="ranges-title">Generated ranges</h2>
+          <span class="panel-kicker" id="range-count">12 RANGES</span>
+        </div>
+        <div class="results" aria-live="polite">
+          <article class="range-card">
+            <div class="range-head">
+              <h3>Range (Odd)</h3>
+              <ui-button id="copy-odd" size="sm" variant="subtle" icon="copy">Copy</ui-button>
+            </div>
+            <div class="range-list" id="odd-ranges"></div>
+          </article>
+          <article class="range-card">
+            <div class="range-head">
+              <h3>Range (Even)</h3>
+              <ui-button id="copy-even" size="sm" variant="subtle" icon="copy">Copy</ui-button>
+            </div>
+            <div class="range-list" id="even-ranges"></div>
+          </article>
+        </div>
+        <div class="summary">
+          <span>Pages covered</span>
+          <strong id="coverage">24 of 24</strong>
+        </div>
+        <ui-button id="copy-all" class="copy-all" variant="primary" icon="copy" block>Copy all ranges</ui-button>
+      </section>
+    </div>
+  </main>
+
+  <script src="./dist/omorphia.min.js"></script>
+  <script>
+    (() => {
+      const totalInput = document.getElementById('total-pages');
+      const batchInput = document.getElementById('pages-per-batch');
+      const oddOutput = document.getElementById('odd-ranges');
+      const evenOutput = document.getElementById('even-ranges');
+      const countOutput = document.getElementById('range-count');
+      const coverageOutput = document.getElementById('coverage');
+      let current = { odd: [], even: [] };
+
+      const formatRange = ({ start, end }) => start === end ? String(start) : start + '–' + end;
+      const rangeText = (ranges) => ranges.map(formatRange).join(', ');
+
+      function renderRanges(target, ranges) {
+        target.replaceChildren();
+        if (!ranges.length) {
+          const empty = document.createElement('span');
+          empty.className = 'empty';
+          empty.textContent = 'No ranges';
+          target.append(empty);
+          return;
+        }
+        ranges.forEach((range) => {
+          const chip = document.createElement('span');
+          chip.className = 'range-chip';
+          chip.textContent = formatRange(range);
+          target.append(chip);
+        });
+      }
+
+      function generate() {
+        const total = Math.floor(Number(totalInput.value));
+        const size = Math.floor(Number(batchInput.value));
+        if (!Number.isFinite(total) || !Number.isFinite(size) || total < 1 || size < 1) return;
+
+        const odd = [];
+        const even = [];
+        for (let start = 1, batch = 0; start <= total; start += size, batch++) {
+          const range = { start, end: Math.min(start + size - 1, total) };
+          (batch % 2 === 0 ? odd : even).push(range);
+        }
+        current = { odd, even };
+        renderRanges(oddOutput, odd);
+        renderRanges(evenOutput, even);
+        countOutput.textContent = (odd.length + even.length) + ' RANGES';
+        coverageOutput.textContent = total + ' of ' + total;
+      }
+
+      async function copy(text) {
+        try {
+          await navigator.clipboard.writeText(text);
+          Omorphia.toast({ message: 'Ranges copied to clipboard.', variant: 'success' });
+        } catch {
+          Omorphia.toast({ message: 'Clipboard access is unavailable in this browser.', variant: 'warning' });
+        }
+      }
+
+      totalInput.addEventListener('ui-input', generate);
+      totalInput.addEventListener('ui-change', generate);
+      batchInput.addEventListener('ui-input', generate);
+      batchInput.addEventListener('ui-change', generate);
+      document.getElementById('copy-odd').addEventListener('click', () => copy(rangeText(current.odd)));
+      document.getElementById('copy-even').addEventListener('click', () => copy(rangeText(current.even)));
+      document.getElementById('copy-all').addEventListener('click', () => copy(
+        'Range (Odd): ' + rangeText(current.odd) + '\\n' +
+        'Range (Even): ' + rangeText(current.even)
+      ));
+      generate();
+    })();
+  </script>
+</body>
+</html>
