@@ -143,7 +143,7 @@ try {
   await page.screenshot({ path: resolve(output, 'stat-card-dark.png'), fullPage: true, animations: 'disabled' });
 
   await page.locator('#idx').evaluate((tree) => tree.select('ui-breadcrumbs'));
-  assert.equal(await page.locator('.component-page ui-breadcrumbs [aria-current="page"]').count(), 1);
+  assert.equal(await page.locator('.component-page .demo ui-breadcrumbs [aria-current="page"]').count(), 1);
   await page.screenshot({ path: resolve(output, 'breadcrumbs-dark.png'), fullPage: true, animations: 'disabled' });
 
 
