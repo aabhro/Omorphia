@@ -3,7 +3,7 @@
 **Purpose:** A bounded in-memory activity log with semantic list entries and polite live updates.
 
 **Source:** [`src/js/components/workflow-components.js`](../../src/js/components/workflow-components.js)  
-**Verified inventory:** [AI/COMPONENT-CATALOG.md](../../AI/COMPONENT-CATALOG.md)
+**Verified inventory:** [ai/component-catalog.md](../../ai/component-catalog.md)
 
 ## Import
 
@@ -60,7 +60,7 @@ The list uses `role=log`, `aria-live=polite`, and an accessible label.
 
 Inherits Omorphia's semantic `dark`, `light`, `auto`, and scoped theme tokens. Floating surfaces remain opaque and borderless. Controls use restrained, theme-aware borders and respect reduced motion.
 
-See [THEME-TOKENS.md](../../THEME-TOKENS.md) and the styles under [`src/css/`](../../src/css/).
+See [theme-tokens.md](../guides/theme-tokens.md) and the styles under [`src/css/`](../../src/css/).
 
 ## Example
 
