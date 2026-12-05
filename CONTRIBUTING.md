@@ -37,6 +37,10 @@ npm run test:cross-browser
 
 Playwright and TypeScript are CI tooling. Follow the setup described in the README when running those checks locally.
 
+## AI-assisted contributions
+
+If you use an AI coding agent, point it at [`AGENTS.md`](AGENTS.md) first. Review its output yourself: confirm every custom element and API against the [component catalog](ai/component-catalog.md) and the source, and run the verification commands above rather than trusting a report that they passed.
+
 ## Pull requests
 
 Describe the problem, the approach, and any compatibility impact. Include the tests you ran and link relevant issues. Update docs when the change affects public behavior.
