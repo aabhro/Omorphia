@@ -47,7 +47,7 @@ for (const name of documented) {
 const packageJson = JSON.parse(read('package.json'));
 const readme = read('README.md');
 assert.ok(readme.includes(`img.shields.io/static/v1?label=version&message=${packageJson.version}`), 'README version badge matches package.json');
-assert.match(readme, /Available modules:[^\\n]*<code>authentication<\\/code>/, 'README lists the generated authentication stylesheet module');
+assert.match(readme, /Available modules:[^\n]*<code>authentication<\/code>/, 'README lists the generated authentication stylesheet module');
 
 const agents = read('AGENTS.md');
 assert.ok(agents.includes('68 registered custom elements'), 'agent instructions match the component inventory');
@@ -127,7 +127,7 @@ assert.ok(existsSync('showcase/component-browser.js') && existsSync('showcase/co
 for (const retired of ['showcase/showcase.js', 'showcase/showcase.css', 'showcase/main-reference-3d.js']) {
   assert.equal(existsSync(retired), false, retired + ' is retired and no longer part of the active component browser');
 }
-assert.doesNotMatch(showcasePage, /showcase\\/(?:showcase\\.(?:js|css)|main-reference-3d\\.js)/, 'the live showcase has no legacy asset references');
+assert.doesNotMatch(showcasePage, /showcase\/(?:showcase\.(?:js|css)|main-reference-3d\.js)/, 'the live showcase has no legacy asset references');
 const smokeTests = read('tests/smoke.mjs');
 assert.ok(smokeTests.includes('showcase/component-browser.css'), 'smoke tests use the renamed browser stylesheet');
 assert.ok(!smokeTests.includes('showcase/browser.'), 'smoke tests have no stale browser paths');
@@ -137,7 +137,7 @@ assert.equal((dateTimePickerSource.match(/get required\(\)/g) || []).length, 2, 
 assert.equal((dateTimePickerSource.match(/set required\(value\)/g) || []).length, 2, 'date and time pickers each declare one required setter');
 
 const buildScript = read('scripts/build.mjs');
-for (const match of buildScript.matchAll(/['\"](src\\/js\\/[^'\"]+\\.js)['\"]/g)) {
+for (const match of buildScript.matchAll(/['"](src\/js\/[^'"]+\.js)['"]/g)) {
   assert.ok(existsSync(match[1]), 'build script entry exists: ' + match[1]);
 }
 assert.ok(buildScript.includes("sourceModules('src/js/components')"), 'component entry points are discovered recursively');
