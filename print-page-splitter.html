@@ -169,7 +169,7 @@
       document.getElementById('copy-odd').addEventListener('click', () => copy(rangeText(current.odd)));
       document.getElementById('copy-even').addEventListener('click', () => copy(rangeText(current.even)));
       document.getElementById('copy-all').addEventListener('click', () => copy(
-        'Range (Odd): ' + rangeText(current.odd) + '\\n' +
+        'Range (Odd): ' + rangeText(current.odd) + String.fromCharCode(10) +
         'Range (Even): ' + rangeText(current.even)
       ));
       generate();
