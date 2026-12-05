@@ -108,6 +108,25 @@ html[data-theme="light"] .landing-mark { filter: invert(1); }
 .landing > .landing-description { margin-top: 8px; font-size: 14px; }
 .landing ui-button { margin-top: 27px; }
 .component-page { width: min(900px, 100%); margin: 0 auto; }
+.component-page > ui-breadcrumbs { display: block; margin: 0 0 14px; }
+ui-breadcrumbs .ui-breadcrumbs__list {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  color: var(--ui-text-faint);
+  font-size: 13px;
+  line-height: 1.5;
+}
+ui-breadcrumbs .ui-breadcrumbs__item { display: inline-flex; align-items: center; }
+ui-breadcrumbs .ui-breadcrumbs__separator { margin: 0 9px; color: var(--ui-text-faint); }
+ui-breadcrumbs .ui-breadcrumbs__link { color: var(--ui-text-muted); text-decoration: none; }
+ui-breadcrumbs .ui-breadcrumbs__link:hover { color: var(--ui-text); }
+ui-breadcrumbs .ui-breadcrumbs__link:focus-visible { outline: 2px solid var(--ui-focus); outline-offset: 3px; border-radius: 2px; }
+ui-breadcrumbs .ui-breadcrumbs__current { color: var(--ui-text); font-weight: 550; }
 .kind { margin: 0 0 10px; color: var(--ui-text-faint); font-size: 13px; }
 .component-page h1 {
   margin: 0 0 8px;
