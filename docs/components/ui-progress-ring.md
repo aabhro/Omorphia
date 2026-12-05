@@ -3,7 +3,7 @@
 **Purpose:** Accessible determinate progress indicator with a size-aware centered value and separate caption.
 
 **Source:** [`src/js/components/data-visualization.js`](../../src/js/components/data-visualization.js)  
-**Verified inventory:** [AI/COMPONENT-CATALOG.md](../../AI/COMPONENT-CATALOG.md)
+**Verified inventory:** [ai/component-catalog.md](../../ai/component-catalog.md)
 
 ## Import
 
@@ -59,7 +59,7 @@ The percentage label is constrained to the ring's inner diameter, uses a size-aw
 
 Inherits Omorphia's semantic `dark`, `light`, `auto`, and scoped theme tokens. Floating surfaces remain opaque and borderless. Controls use restrained, theme-aware borders.
 
-See [THEME-TOKENS.md](../../THEME-TOKENS.md) and [`src/css/`](../../src/css/).
+See [theme-tokens.md](../guides/theme-tokens.md) and [`src/css/`](../../src/css/).
 
 ## Example
 
