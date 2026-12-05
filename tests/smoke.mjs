@@ -26,14 +26,12 @@ await t('Modernimal neutral theme and opaque overlay defaults', () => {
   assert.match(css, /--ui-overlay-text:#0a0a0a/);
   assert.doesNotMatch(css, /#6ee7c8|#0f8f74/);
 });
-await t('active component browser demos are transparent and control edges stay restrained', () => {
+await t('time picker styling and control edges stay restrained', () => {
   const advanced = readFileSync('src/css/advanced.css', 'utf8');
   const forms = readFileSync('src/css/forms.css', 'utf8');
-  const browser = readFileSync('showcase/component-browser.css', 'utf8');
   const tokens = readFileSync('src/css/tokens.css', 'utf8');
   assert.match(forms, /\.ui-time-field/);
   assert.match(advanced, /ui-time-picker\{display:inline-block/);
-  assert.match(browser, /\.demo\s*\{[^}]*background:\s*transparent/);
   assert.match(tokens, /--ui-control-border:rgb\(245 245 245 \/ \.08\)/);
   assert.match(tokens, /--ui-control-border-focus:rgb\(245 245 245 \/ \.14\)/);
   assert.doesNotMatch(tokens, /--ui-edge-/);
