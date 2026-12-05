@@ -6,7 +6,6 @@
   <p>Native custom elements. Plain CSS. CDN-first delivery.</p>
   <p>
     <img src="https://img.shields.io/static/v1?label=version&message=2.0.0-rc.1&color=111111&style=flat-square" alt="Version 2.0.0-rc.1">
-    <a href="https://github.com/aabhro/Omorphia/actions/workflows/ci.yml"><img src="https://github.com/aabhro/Omorphia/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
     <img src="https://img.shields.io/badge/framework-free-111111?style=flat-square" alt="Framework free">
     <img src="https://img.shields.io/badge/license-MIT-111111?style=flat-square" alt="MIT license">
   </p>
