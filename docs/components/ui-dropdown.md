@@ -3,7 +3,7 @@
 **Purpose:** Keyboard-accessible action menu.
 
 **Source:** [`src/js/components/popover.js`](../../src/js/components/popover.js)  
-**Verified inventory:** [AI/COMPONENT-CATALOG.md](../../AI/COMPONENT-CATALOG.md)
+**Verified inventory:** [ai/component-catalog.md](../../ai/component-catalog.md)
 
 ## Import
 
@@ -57,7 +57,7 @@ Preserve accessible names, focus behavior, disabled state, and dialog/menu seman
 
 The component inherits Omorphia's semantic `dark`, `light`, `auto`, and scoped theme tokens. Floating surfaces remain opaque with no visible exterior border. Control borders remain restrained and theme-aware.
 
-See [THEME-TOKENS.md](../../THEME-TOKENS.md) and the component styles under [`src/css/`](../../src/css/).
+See [theme-tokens.md](../guides/theme-tokens.md) and the component styles under [`src/css/`](../../src/css/).
 
 ## Example
 

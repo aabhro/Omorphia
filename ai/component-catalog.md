@@ -484,7 +484,7 @@ If an instruction conflicts with implementation, inspect current source and expl
 
 ## 8. Visual and motion rules for floating surfaces
 
-- Menus, dropdowns, popovers, command panels, search panels, date/time panels, tooltips, and drawer surfaces use opaque `#0a0a0a` backgrounds.
+- Menus, dropdowns, popovers, command panels, search panels, date/time panels, tooltips, and drawer surfaces are opaque and theme-aware. Use `var(--ui-overlay)` and `var(--ui-overlay-text)` instead of a hard-coded color; in `src/css/tokens.css` the overlay is `#0a0a0a` in the dark theme and `#fafafa` in the light theme.
 - **Do not add borders or outlines to overlays, popups, menus, popovers, or drawer panels.** Use spacing, contrast, layering, and restrained shadow for separation.
 - Borders remain appropriate on input controls and buttons, consistent with the existing tokens.
 - Dropdown/select/date/time surfaces reuse the shared trigger-to-panel morph. Do not add competing entrance animations.
@@ -516,7 +516,7 @@ Include a brief **Component reuse audit** in the delivery report: name the Omorp
 
 ## Authentication API
 
-The authentication package lives in `src/js/authentication/`. The three registered `ui-auth-*` fields compose Omorphia's existing `ui-input`. They expose `.value`, `focus()`, `checkValidity()`, and `reportValidity()`, and forward the existing `ui-input` / `ui-change` events. Password adds `setVisible(boolean)`. The OTP entry point re-exports `UIOtpInput`; use the existing `<ui-otp-input>` element.
+The authentication package lives in `src/js/authentication/`. The three registered `ui-auth-*` fields compose Omorphia's existing `ui-input`. They expose `.value`, `focus()`, `checkValidity()`, and `reportValidity()`, and forward the existing `ui-input` / `ui-change` events. The OTP entry point re-exports `UIOtpInput`; use the existing `<ui-otp-input>` element.
 
 The `methods/` modules provide:
 - `oauth.js`: re-export of the existing OAuth API, not a second provider registry.

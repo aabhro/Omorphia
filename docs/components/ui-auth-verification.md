@@ -3,7 +3,7 @@
 **Purpose:** A one-time-code verification control with submit, resend, and abortable backend requests.
 
 **Source:** [`src/js/authentication/controls.js`](../../src/js/authentication/controls.js)  
-**Verified inventory:** [AI/COMPONENT-CATALOG.md](../../AI/COMPONENT-CATALOG.md)
+**Verified inventory:** [ai/component-catalog.md](../../ai/component-catalog.md)
 
 ## Import
 
@@ -57,7 +57,7 @@ The code field has an accessible group label. Loading and result text is announc
 
 Inherits Omorphia's semantic `dark`, `light`, `auto`, and scoped theme tokens. Floating surfaces remain opaque and borderless. Controls use restrained, theme-aware borders and respect reduced motion.
 
-See [THEME-TOKENS.md](../../THEME-TOKENS.md) and the styles under [`src/css/`](../../src/css/).
+See [theme-tokens.md](../guides/theme-tokens.md) and the styles under [`src/css/`](../../src/css/).
 
 ## Example
 

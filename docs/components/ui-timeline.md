@@ -3,7 +3,7 @@
 **Purpose:** Semantic timeline container.
 
 **Source:** [`src/js/components/advanced-data.js`](../../src/js/components/advanced-data.js)  
-**Verified inventory:** [AI/COMPONENT-CATALOG.md](../../AI/COMPONENT-CATALOG.md)
+**Verified inventory:** [ai/component-catalog.md](../../ai/component-catalog.md)
 
 ## Import
 
@@ -57,7 +57,7 @@ Preserve accessible names, status, focus, disabled, and invalid states when comp
 
 Inherits Omorphia's semantic `dark`, `light`, `auto`, and scoped theme tokens. Floating surfaces remain opaque and borderless. Controls use restrained, theme-aware borders.
 
-See [THEME-TOKENS.md](../../THEME-TOKENS.md) and [`src/css/`](../../src/css/).
+See [theme-tokens.md](../guides/theme-tokens.md) and [`src/css/`](../../src/css/).
 
 ## Example
 

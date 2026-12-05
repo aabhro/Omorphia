@@ -3,7 +3,7 @@
 **Purpose:** An integer-seconds input with mm:ss and hh:mm:ss parsing and native form validation.
 
 **Source:** [`src/js/components/workflow-components.js`](../../src/js/components/workflow-components.js)  
-**Verified inventory:** [AI/COMPONENT-CATALOG.md](../../AI/COMPONENT-CATALOG.md)
+**Verified inventory:** [ai/component-catalog.md](../../ai/component-catalog.md)
 
 ## Import
 
@@ -59,7 +59,7 @@ The control has an accessible label and `aria-invalid` state. Invalid drafts are
 
 Inherits Omorphia's semantic `dark`, `light`, `auto`, and scoped theme tokens. Floating surfaces remain opaque and borderless. Controls use restrained, theme-aware borders and respect reduced motion.
 
-See [THEME-TOKENS.md](../../THEME-TOKENS.md) and the styles under [`src/css/`](../../src/css/).
+See [theme-tokens.md](../guides/theme-tokens.md) and the styles under [`src/css/`](../../src/css/).
 
 ## Example
 

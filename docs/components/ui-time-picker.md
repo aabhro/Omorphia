@@ -3,7 +3,7 @@
 **Purpose:** Custom time picker.
 
 **Source:** [`src/js/components/date-time-picker.js`](../../src/js/components/date-time-picker.js)  
-**Verified inventory:** [AI/COMPONENT-CATALOG.md](../../AI/COMPONENT-CATALOG.md)
+**Verified inventory:** [ai/component-catalog.md](../../ai/component-catalog.md)
 
 ## Import
 
@@ -57,7 +57,7 @@ Keep labels, required/invalid states, focus, and disabled behavior intact when c
 
 Inherits Omorphia's semantic `dark`, `light`, `auto`, and scoped theme tokens. Floating surfaces remain opaque and have no visible exterior border. Inputs and buttons keep restrained theme-aware borders.
 
-See [THEME-TOKENS.md](../../THEME-TOKENS.md) and the component styles under [`src/css/`](../../src/css/).
+See [theme-tokens.md](../guides/theme-tokens.md) and the component styles under [`src/css/`](../../src/css/).
 
 ## Example
 
