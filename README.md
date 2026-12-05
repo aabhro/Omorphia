@@ -8,6 +8,7 @@
     <img src="https://img.shields.io/static/v1?label=version&message=2.0.0-rc.1&color=111111&style=flat-square" alt="Version 2.0.0-rc.1">
     <img src="https://img.shields.io/badge/framework-free-111111?style=flat-square" alt="Framework free">
     <img src="https://img.shields.io/badge/license-MIT-111111?style=flat-square" alt="MIT license">
+    <a href="https://github.com/aabhro/Omorphia/actions/workflows/ci.yml"><img src="https://github.com/aabhro/Omorphia/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
   </p>
   <p><a href="https://aabhro.github.io/Omorphia/"><strong>Open the live demo ↗</strong></a></p>
 </div>
@@ -64,6 +65,8 @@ The ES module API also exports `createLifecycleScope()` for owning event listene
 <h2 align="center" id="install-from-the-cdn"><img src="assets/icons/rocket.svg" width="18" height="18" alt="">&nbsp; Install from the CDN</h2>
 
 Omorphia is published through jsDelivr. The browser loads the library directly from this repository. No copied library files or build step are required in the consuming project.
+
+The examples below intentionally pin the published stable release, **v1.5.0**. The repository's `main` branch is the unreleased **v2.0.0-rc.1** development build. To try that build from the CDN, replace `@v1.5.0` with `@main` in the stylesheet and script URLs; for example, the browser ES module is `https://cdn.jsdelivr.net/gh/aabhro/Omorphia@main/dist/omorphia.esm.min.js`. Do not treat the development branch as a stable release.
 
 ### Classic script
 
