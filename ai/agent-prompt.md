@@ -69,7 +69,7 @@ Copy the complete JSON below into your AI agent when starting a project. Do not 
     "discovery_commands": [
       "git ls-files",
       "cat package.json",
-      "grep -rn \"customElements.define\\\\|define(\" src/js"
+      "grep -rn \"customElements.define\\|define(\" src/js"
     ]
   },
   "trust_boundaries": {
