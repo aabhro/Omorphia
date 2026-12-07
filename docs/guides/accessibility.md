@@ -21,7 +21,7 @@ npm run test:cross-browser
 - `tests/advanced-components.mjs`, `tests/v2-components.mjs`, and `tests/smoke.mjs` cover keyboard interaction, focus movement, disabled states, selection, event behavior, large-tree limits, responsive date-picker/date-range layout, date range validity, editor selection/paste sanitization, and tour target removal.
 - `tests/visual-regression.mjs` checks representative dark and light showcase states, 320px and 390px mobile layouts, touch-operated navigation, no horizontal overflow, and reduced-motion timing. Visual snapshots are regression evidence for the checked browsers and viewports only; they do not certify physical-device or assistive-technology output.
 - `tests/cross-browser.mjs` exercises representative component interactions in Chromium, Firefox, and WebKit.
-- `tests/legacy-api-audit.mjs` checks registration-to-catalog and registration-to-type-map parity, cleanup hooks for modules with global listeners, and theme-token usage. It is a structural audit, not a per-platform assistive-technology certification.
+- `tests/legacy-api-audit.mjs` checks registration-to-inventory and registration-to-type-map parity, cleanup hooks for modules with global listeners, and theme-token usage. It is a structural audit, not a per-platform assistive-technology certification.
 - Type declarations are checked separately with the strict TypeScript fixture.
 
 The automated suite is intentionally component-focused. It does not currently run a full axe-core scan, test every component/state combination, or certify a WCAG conformance level.

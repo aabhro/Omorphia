@@ -3,7 +3,7 @@
 **Purpose:** Global command search/actions.
 
 **Source:** [`src/js/components/command-palette.js`](../../src/js/components/command-palette.js)  
-**Verified inventory:** [ai/component-catalog.md](../../ai/component-catalog.md)
+**Verified inventory:** [guide.MD, component inventory](../../guide.MD#component-inventory)
 
 ## Import
 

@@ -17,8 +17,8 @@ const registered = new Set(
   [...source.matchAll(/define\(\s*['"]((?:ui-)[a-z-]+)['"]/g)].map((match) => match[1])
 );
 
-const catalog = read('ai/component-catalog.md');
-const sectionStart = catalog.indexOf('## 2. Actual custom elements');
+const catalog = read('guide.MD');
+const sectionStart = catalog.indexOf('## Component inventory');
 const sectionEnd = catalog.indexOf('### Buttons and icons', sectionStart);
 assert.ok(sectionStart >= 0 && sectionEnd > sectionStart, 'component inventory section exists');
 
@@ -49,7 +49,7 @@ const readme = read('README.md');
 assert.ok(readme.includes(`img.shields.io/static/v1?label=version&message=${packageJson.version}`), 'README version badge matches package.json');
 assert.match(readme, /Available modules:[^\n]*<code>authentication<\/code>/, 'README lists the generated authentication stylesheet module');
 
-const agents = read('AGENTS.md');
+const agents = read('guide.MD');
 assert.ok(agents.includes('68 registered custom elements'), 'agent instructions match the component inventory');
 assert.ok(!agents.includes('47 registered custom elements'), 'stale component count is removed');
 assert.ok(!existsSync('LEGACY-API-AUDIT.md'), 'temporary legacy audit document is not retained in the repository root');

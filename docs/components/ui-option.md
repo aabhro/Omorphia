@@ -3,7 +3,7 @@
 **Purpose:** Option definition used by `ui-select`.
 
 **Source:** [`src/js/components/select.js`](../../src/js/components/select.js)  
-**Verified inventory:** [ai/component-catalog.md](../../ai/component-catalog.md)
+**Verified inventory:** [guide.MD, component inventory](../../guide.MD#component-inventory)
 
 ## Import
 

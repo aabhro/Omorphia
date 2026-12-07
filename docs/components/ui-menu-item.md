@@ -3,7 +3,7 @@
 **Purpose:** Custom menu row used inside `ui-dropdown`.
 
 **Source:** [`src/js/components/menu-item.js`](../../src/js/components/menu-item.js)  
-**Verified inventory:** [ai/component-catalog.md](../../ai/component-catalog.md)
+**Verified inventory:** [guide.MD, component inventory](../../guide.MD#component-inventory)
 
 ## Import
 

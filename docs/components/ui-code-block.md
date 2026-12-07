@@ -3,7 +3,7 @@
 **Purpose:** A safe code renderer with built-in syntax highlighting, optional line numbers, wrapping, and integrated copy behavior.
 
 **Source:** [`src/js/components/workflow-components.js`](../../src/js/components/workflow-components.js)  
-**Verified inventory:** [ai/component-catalog.md](../../ai/component-catalog.md)
+**Verified inventory:** [guide.MD, component inventory](../../guide.MD#component-inventory)
 
 ## Import
 

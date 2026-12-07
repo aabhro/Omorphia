@@ -3,7 +3,7 @@
 **Purpose:** A one-time-code verification control with submit, resend, and abortable backend requests.
 
 **Source:** [`src/js/authentication/controls.js`](../../src/js/authentication/controls.js)  
-**Verified inventory:** [ai/component-catalog.md](../../ai/component-catalog.md)
+**Verified inventory:** [guide.MD, component inventory](../../guide.MD#component-inventory)
 
 ## Import
 

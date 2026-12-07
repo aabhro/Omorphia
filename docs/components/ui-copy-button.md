@@ -3,7 +3,7 @@
 **Purpose:** Copy a configured value or another element's value/text.
 
 **Source:** [`src/js/components/copy-button.js`](../../src/js/components/copy-button.js)  
-**Verified inventory:** [ai/component-catalog.md](../../ai/component-catalog.md)
+**Verified inventory:** [guide.MD, component inventory](../../guide.MD#component-inventory)
 
 ## Import
 

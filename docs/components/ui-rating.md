@@ -3,7 +3,7 @@
 **Purpose:** Numeric and star rating with optional half steps.
 
 **Source:** [`src/js/components/advanced-data.js`](../../src/js/components/advanced-data.js)  
-**Verified inventory:** [ai/component-catalog.md](../../ai/component-catalog.md)
+**Verified inventory:** [guide.MD, component inventory](../../guide.MD#component-inventory)
 
 ## Import
 

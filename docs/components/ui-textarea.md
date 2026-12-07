@@ -3,7 +3,7 @@
 **Purpose:** Custom multiline text field.
 
 **Source:** [`src/js/components/form-controls.js`](../../src/js/components/form-controls.js)  
-**Verified inventory:** [ai/component-catalog.md](../../ai/component-catalog.md)
+**Verified inventory:** [guide.MD, component inventory](../../guide.MD#component-inventory)
 
 ## Import
 

@@ -3,7 +3,7 @@
 **Purpose:** A responsive two-endpoint ISO local-date range picker with ordering, bounds, required validation, and form participation.
 
 **Source:** [`src/js/components/workflow-components.js`](../../src/js/components/workflow-components.js)  
-**Verified inventory:** [ai/component-catalog.md](../../ai/component-catalog.md)
+**Verified inventory:** [guide.MD, component inventory](../../guide.MD#component-inventory)
 
 ## Import
 

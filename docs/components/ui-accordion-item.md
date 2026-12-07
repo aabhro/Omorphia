@@ -3,7 +3,7 @@
 **Purpose:** Animated disclosure sections.
 
 **Source:** [`src/js/components/accordion.js`](../../src/js/components/accordion.js)  
-**Verified inventory:** [ai/component-catalog.md](../../ai/component-catalog.md)
+**Verified inventory:** [guide.MD, component inventory](../../guide.MD#component-inventory)
 
 ## Import
 
