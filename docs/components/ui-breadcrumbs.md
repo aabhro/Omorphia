@@ -3,7 +3,7 @@
 **Purpose:** Hierarchical navigation with current-page semantics.
 
 **Source:** [`src/js/components/breadcrumbs.js`](../../src/js/components/breadcrumbs.js)  
-**Verified inventory:** [ai/component-catalog.md](../../ai/component-catalog.md)
+**Verified inventory:** [guide.MD, component inventory](../../guide.MD#component-inventory)
 
 ## Import
 

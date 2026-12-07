@@ -3,7 +3,7 @@
 **Purpose:** An email address field with native email validation and common-domain typo suggestions.
 
 **Source:** [`src/js/authentication/controls.js`](../../src/js/authentication/controls.js)  
-**Verified inventory:** [ai/component-catalog.md](../../ai/component-catalog.md)
+**Verified inventory:** [guide.MD, component inventory](../../guide.MD#component-inventory)
 
 ## Import
 

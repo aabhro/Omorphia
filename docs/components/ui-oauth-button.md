@@ -3,7 +3,7 @@
 **Purpose:** Configurable OAuth provider sign-in action.
 
 **Source:** [`src/js/components/oauth.js`](../../src/js/components/oauth.js)  
-**Verified inventory:** [ai/component-catalog.md](../../ai/component-catalog.md)
+**Verified inventory:** [guide.MD, component inventory](../../guide.MD#component-inventory)
 
 ## Import
 

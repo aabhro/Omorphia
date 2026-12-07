@@ -34,7 +34,7 @@
 
 <h2 align="center" id="ai-agent-instructions">AI agent instructions</h2>
 
-AI-assisted work should follow the repository's canonical instructions. Read [`AGENTS.md`](AGENTS.md), [`ai/agent-prompt.md`](ai/agent-prompt.md), and [`ai/component-catalog.md`](ai/component-catalog.md) before making changes. The catalog is the verified component inventory. Do not rely on copied or shortened prompt text.
+All guidance for AI agents and contributors lives in one file, [`guide.MD`](guide.MD). It holds the design rules (banned looks and required choices), the evidence and workflow rules, and the verified component inventory. Read it in full before making changes. Do not rely on copied or shortened prompt text.
 
 <h2 align="center" id="overview"><img src="assets/icons/info.svg" width="18" height="18" alt="">&nbsp; Overview</h2>
 
@@ -661,15 +661,12 @@ The repository keeps source, generated output, documentation, automation, and te
 | [types/](types/) | Public TypeScript declarations |
 | [docs/components/](docs/components/) | API reference for all registered components |
 | [docs/guides/](docs/guides/) | Maintained migration, accessibility, security, and theme guides |
-| [ai/](ai/) | Verified component catalog and agent prompt |
-| [.github/](.github/) | CI workflows and GitHub automation instructions |
-| [.cursor/](.cursor/) | Cursor project rules |
+| [.github/](.github/) | CI workflows and GitHub automation |
 | [tests/](tests/) | Unit, package, browser, accessibility, performance, and visual tests |
 | [scripts/](scripts/) | Build and icon generation |
 | [showcase/](showcase/) | Component browser behavior and styles |
 | [assets/](assets/) | Logo and README assets |
-| [AGENTS.md](AGENTS.md) | Shared coding-agent instructions |
-| [CLAUDE.md](CLAUDE.md) | Claude Code entry point |
+| [guide.MD](guide.MD) | Design rules, agent rules, and the verified component inventory |
 | [CONTRIBUTING.md](CONTRIBUTING.md) | Contribution workflow |
 | [SECURITY.md](SECURITY.md) | Responsible vulnerability reporting |
 | [LICENSE](LICENSE) | MIT license |

@@ -16,7 +16,7 @@ const sourceByPath = new Map(componentFiles.map((path) => [path, read(path)]));
 const allSource = [...sourceByPath.values()].join('\n');
 const tags = [...new Set([...allSource.matchAll(/define\(\s*['"]((?:ui-)[a-z-]+)['"]/g)].map((match) => match[1]))].sort();
 const declarations = read('types/index.d.ts');
-const catalog = read('ai/component-catalog.md');
+const catalog = read('guide.MD');
 const coreDom = read('src/js/core/dom.js');
 const packageJson = JSON.parse(read('package.json'));
 assert.match(coreDom, /bubbles:\s*true/, 'shared event dispatch bubbles by default');

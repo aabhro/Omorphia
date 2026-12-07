@@ -3,7 +3,7 @@
 **Purpose:** Off-canvas drawer/sheet.
 
 **Source:** [`src/js/components/drawer.js`](../../src/js/components/drawer.js)  
-**Verified inventory:** [ai/component-catalog.md](../../ai/component-catalog.md)
+**Verified inventory:** [guide.MD, component inventory](../../guide.MD#component-inventory)
 
 ## Import
 

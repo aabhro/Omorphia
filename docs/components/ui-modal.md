@@ -3,7 +3,7 @@
 **Purpose:** Dialog with body and footer.
 
 **Source:** [`src/js/components/modal.js`](../../src/js/components/modal.js)  
-**Verified inventory:** [ai/component-catalog.md](../../ai/component-catalog.md)
+**Verified inventory:** [guide.MD, component inventory](../../guide.MD#component-inventory)
 
 ## Import
 

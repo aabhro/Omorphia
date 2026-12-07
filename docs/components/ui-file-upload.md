@@ -3,7 +3,7 @@
 **Purpose:** Local file picker and drag/drop with validation.
 
 **Source:** [`src/js/components/advanced-inputs.js`](../../src/js/components/advanced-inputs.js)  
-**Verified inventory:** [ai/component-catalog.md](../../ai/component-catalog.md)
+**Verified inventory:** [guide.MD, component inventory](../../guide.MD#component-inventory)
 
 ## Import
 

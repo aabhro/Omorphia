@@ -3,7 +3,7 @@
 **Purpose:** A structured filter-rule editor with field-specific operators and all/any matching.
 
 **Source:** [`src/js/components/workflow-components.js`](../../src/js/components/workflow-components.js)  
-**Verified inventory:** [ai/component-catalog.md](../../ai/component-catalog.md)
+**Verified inventory:** [guide.MD, component inventory](../../guide.MD#component-inventory)
 
 ## Import
 

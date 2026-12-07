@@ -3,7 +3,7 @@
 **Purpose:** Metric, context, and optional trend.
 
 **Source:** [`src/js/components/data-visualization.js`](../../src/js/components/data-visualization.js)  
-**Verified inventory:** [ai/component-catalog.md](../../ai/component-catalog.md)
+**Verified inventory:** [guide.MD, component inventory](../../guide.MD#component-inventory)
 
 ## Import
 

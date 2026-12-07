@@ -3,7 +3,7 @@
 **Purpose:** Anchored floating content.
 
 **Source:** [`src/js/components/popover.js`](../../src/js/components/popover.js)  
-**Verified inventory:** [ai/component-catalog.md](../../ai/component-catalog.md)
+**Verified inventory:** [guide.MD, component inventory](../../guide.MD#component-inventory)
 
 ## Import
 

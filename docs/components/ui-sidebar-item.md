@@ -3,7 +3,7 @@
 **Purpose:** Responsive navigation.
 
 **Source:** [`src/js/components/sidebar.js`](../../src/js/components/sidebar.js)  
-**Verified inventory:** [ai/component-catalog.md](../../ai/component-catalog.md)
+**Verified inventory:** [guide.MD, component inventory](../../guide.MD#component-inventory)
 
 ## Import
 

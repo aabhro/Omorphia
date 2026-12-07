@@ -3,7 +3,7 @@
 **Purpose:** Accessible determinate progress indicator with a size-aware centered value and separate caption.
 
 **Source:** [`src/js/components/data-visualization.js`](../../src/js/components/data-visualization.js)  
-**Verified inventory:** [ai/component-catalog.md](../../ai/component-catalog.md)
+**Verified inventory:** [guide.MD, component inventory](../../guide.MD#component-inventory)
 
 ## Import
 

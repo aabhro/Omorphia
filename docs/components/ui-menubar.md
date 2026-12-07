@@ -3,7 +3,7 @@
 **Purpose:** Application menu bar with keyboard navigation.
 
 **Source:** [`src/js/components/navigation.js`](../../src/js/components/navigation.js)  
-**Verified inventory:** [ai/component-catalog.md](../../ai/component-catalog.md)
+**Verified inventory:** [guide.MD, component inventory](../../guide.MD#component-inventory)
 
 ## Import
 

@@ -3,7 +3,7 @@
 **Purpose:** Search with local/async suggestions.
 
 **Source:** [`src/js/components/search.js`](../../src/js/components/search.js)  
-**Verified inventory:** [ai/component-catalog.md](../../ai/component-catalog.md)
+**Verified inventory:** [guide.MD, component inventory](../../guide.MD#component-inventory)
 
 ## Import
 

@@ -3,7 +3,7 @@
 **Purpose:** Keyboard- and drag-operable task board.
 
 **Source:** [`src/js/components/data-widgets.js`](../../src/js/components/data-widgets.js)  
-**Verified inventory:** [ai/component-catalog.md](../../ai/component-catalog.md)
+**Verified inventory:** [guide.MD, component inventory](../../guide.MD#component-inventory)
 
 ## Import
 

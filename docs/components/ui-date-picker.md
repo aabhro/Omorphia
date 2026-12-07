@@ -3,7 +3,7 @@
 **Purpose:** Custom calendar/date picker with a responsive trigger and anchored calendar surface.
 
 **Source:** [`src/js/components/date-time-picker.js`](../../src/js/components/date-time-picker.js)  
-**Verified inventory:** [ai/component-catalog.md](../../ai/component-catalog.md)
+**Verified inventory:** [guide.MD, component inventory](../../guide.MD#component-inventory)
 
 ## Import
 

@@ -3,7 +3,7 @@
 **Purpose:** Lucide icons.
 
 **Source:** [`src/js/icons.js`](../../src/js/icons.js)  
-**Verified inventory:** [ai/component-catalog.md](../../ai/component-catalog.md)
+**Verified inventory:** [guide.MD, component inventory](../../guide.MD#component-inventory)
 
 ## Import
 

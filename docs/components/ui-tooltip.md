@@ -3,7 +3,7 @@
 **Purpose:** Hover/focus tooltip.
 
 **Source:** [`src/js/components/tooltip.js`](../../src/js/components/tooltip.js)  
-**Verified inventory:** [ai/component-catalog.md](../../ai/component-catalog.md)
+**Verified inventory:** [guide.MD, component inventory](../../guide.MD#component-inventory)
 
 ## Import
 

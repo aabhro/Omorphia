@@ -1,6 +1,6 @@
 // Smoke tests: load the *built* production bundle in jsdom and exercise every component.
 import { JSDOM } from 'jsdom';
-import { readFileSync, readdirSync } from 'node:fs';
+import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import assert from 'node:assert/strict';
 
 const dom = new JSDOM('<!doctype html><html data-ui-theme="dark"><body></body></html>', { runScripts: 'outside-only', pretendToBeVisual: true, url: 'http://localhost/' });
@@ -84,9 +84,7 @@ await t('README links the canonical AI instructions and keeps its structure vali
   assert.ok(readme.startsWith('<div align="center">'), 'README keeps its centered masthead');
   assert.ok(instructionsStart > 0 && instructionsStart < overviewStart, 'AI instructions appear before the overview');
   const instructions = readme.slice(instructionsStart, overviewStart);
-  assert.ok(instructions.includes('AGENTS.md'), 'AI instructions link to repository rules');
-  assert.ok(instructions.includes('ai/agent-prompt.md'), 'AI instructions link to the canonical prompt');
-  assert.ok(instructions.includes('ai/component-catalog.md'), 'AI instructions link to the verified component catalog');
+  assert.ok(instructions.includes('guide.MD'), 'AI instructions link to the single guide');
   assert.doesNotMatch(readme, /quick-copy-ai-prompt|~~~text/, 'README does not duplicate the canonical prompt');
   assert.doesNotMatch(readme, /<details\s+open/i);
   let depth = 0;
@@ -108,7 +106,7 @@ await t('README links the canonical AI instructions and keeps its structure vali
   assert.equal(depth, 0, 'all collapsible README sections are closed');
 });
 await t('AI component catalog matches registered elements and every agent entry point', () => {
-  const catalog = readFileSync('ai/component-catalog.md', 'utf8');
+  const catalog = readFileSync('guide.MD', 'utf8');
   const componentFiles = readdirSync('src/js/components')
     .filter((file) => file.endsWith('.js'))
     .map((file) => 'src/js/components/' + file)
@@ -118,7 +116,7 @@ await t('AI component catalog matches registered elements and every agent entry 
     const source = readFileSync(file, 'utf8');
     for (const match of source.matchAll(/define\(['"]([^'"]+)['"]/g)) registered.add(match[1]);
   }
-  const inventoryStart = catalog.indexOf('## 2. Actual custom elements');
+  const inventoryStart = catalog.indexOf('## Component inventory');
   const inventoryEnd = catalog.indexOf('### ', inventoryStart + 10);
   assert.ok(inventoryStart >= 0 && inventoryEnd > inventoryStart, 'catalog has a bounded custom-element inventory');
   const inventory = catalog.slice(inventoryStart, inventoryEnd);
@@ -128,23 +126,22 @@ await t('AI component catalog matches registered elements and every agent entry 
   for (const falseTag of ['ui-card', 'ui-alert', 'ui-badge', 'ui-avatar', 'ui-progress', 'ui-collapsible']) {
     assert.ok(catalog.includes('<code>&lt;' + falseTag + '&gt;</code>'), falseTag + ' is explicitly identified as a non-element');
   }
-  for (const file of [
-    'AGENTS.md',
-    'ai/agent-prompt.md',
-    'README.md',
-    'CLAUDE.md',
-    '.github/copilot-instructions.md',
-    '.cursor/rules/omorphia.mdc'
-  ]) {
-    const instructions = readFileSync(file, 'utf8');
-    assert.ok(instructions.includes('ai/component-catalog.md') || instructions.includes('COMPONENT-CATALOG.md'), file + ' links the component catalog');
+  for (const retired of ['AGENTS.md', 'CLAUDE.md', 'llms.txt', 'ai/agent-prompt.md', 'ai/component-catalog.md', '.github/copilot-instructions.md', '.cursor/rules/omorphia.mdc']) {
+    assert.ok(!existsSync(retired), retired + ' is merged into guide.MD and removed');
+  }
+  assert.ok(!existsSync('ai'), 'the ai/ folder is merged into guide.MD and removed');
+  assert.ok(catalog.includes('Banned looks') && catalog.includes('Required design choices'), 'guide.MD holds the design rules');
+  for (const banned of ['Arrows on every button', 'Little dots between words', 'Overusing eyebrows', 'One italic word in the headline', 'Sparkle icons', 'Everything in a card', 'The word "Quiet"', 'Numbered sections', 'Pulsing green dots', 'Blurry glows behind the hero', 'Instrument Serif', 'Colored left borders', 'Three icon cards in a row', 'Pills above the headline', 'The word "Real"', 'Made up stats', 'Two word sentences', 'Sections fading on a scroll', 'Dithering']) {
+    assert.ok(catalog.includes('**' + banned + '**'), 'guide.MD bans: ' + banned);
+  }
+  for (const required of ['Delete filler badges', 'Drop redundant labels', 'Mono only where needed', 'Use a design system', 'Show the actual product', 'Enlarge the main feature', 'Group with spacing', 'Make headlines specific', 'Emphasize the CTA', 'Add an accent colour', 'Keep icons consistent', 'Remove embellishments', 'Inner radius = outer radius', 'Improve text contrast', 'Wrap headlines properly', 'Align by eye, not pixels', 'Use tabular numbers', 'Add loading states', 'Animate useful feedback']) {
+    assert.ok(catalog.includes(required), 'guide.MD requires: ' + required);
   }
   const readme = readFileSync('README.md', 'utf8');
   const instructionsStart = readme.indexOf('id="ai-agent-instructions"');
   const overviewStart = readme.indexOf('id="overview"');
   const instructions = readme.slice(instructionsStart, overviewStart);
-  assert.ok(instructions.includes('ai/component-catalog.md'), 'README links to the verified component catalog');
-  assert.ok(instructions.includes('ai/agent-prompt.md'), 'README links to the canonical agent prompt');
+  assert.ok(instructions.includes('guide.MD'), 'README links to the single guide');
   assert.doesNotMatch(readme, /~~~text|quick-copy-ai-prompt/, 'README does not duplicate the agent prompt');
   assert.match(catalog, /Component reuse audit/);
 });

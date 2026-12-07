@@ -34,9 +34,7 @@
     "src",
     "types",
     "docs",
-    "ai",
-    "AGENTS.md",
-    "llms.txt",
+    "guide.MD",
     "README.md",
     "LICENSE"
   ],

@@ -3,7 +3,7 @@
 **Purpose:** Tab navigation and panels.
 
 **Source:** [`src/js/components/tabs.js`](../../src/js/components/tabs.js)  
-**Verified inventory:** [ai/component-catalog.md](../../ai/component-catalog.md)
+**Verified inventory:** [guide.MD, component inventory](../../guide.MD#component-inventory)
 
 ## Import
 
