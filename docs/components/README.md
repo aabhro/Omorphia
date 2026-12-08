@@ -75,4 +75,4 @@ This is the source-linked API reference for all 68 registered custom elements. E
 
 ## Source of truth
 
-The [component inventory in guide.MD](../../guide.MD#component-inventory) is the authoritative inventory. The [source tree](../../src/js/) and matching TypeScript declarations define each implementation contract. These reference pages are packaged with Omorphia.
+The [component inventory in guide.md](../../guide.md#component-inventory) is the authoritative inventory. The [source tree](../../src/js/) and matching TypeScript declarations define each implementation contract. These reference pages are packaged with Omorphia.
