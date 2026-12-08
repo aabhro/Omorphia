@@ -4,20 +4,20 @@
   <p><strong>Native UI components. No framework. No runtime dependencies.</strong></p>
   <p>A lightweight, CDN-first component library built with Web Components and plain CSS.</p>
   <p>
-    <a href="https://aabhro.github.io/Omorphia/"><img src="https://img.shields.io/badge/Live_Showcase-Explore_components-7057ff?style=for-the-badge&logo=googlechrome&logoColor=white" alt="Live showcase"></a>
-    <a href="https://github.com/aabhro/Omorphia"><img src="https://img.shields.io/github/stars/aabhro/Omorphia?style=for-the-badge&logo=github&label=Stars" alt="GitHub stars"></a>
-    <a href="https://github.com/aabhro/Omorphia/fork"><img src="https://img.shields.io/github/forks/aabhro/Omorphia?style=for-the-badge&logo=github&label=Forks" alt="GitHub forks"></a>
+    <a href="https://aabhro.github.io/Omorphia/"><img src="https://api.jm26.net/badge?g&label=Showcase&message=Explore%20components&color=7b16ff" alt="Live showcase"></a>
+    <a href="https://github.com/aabhro/Omorphia"><img src="https://api.jm26.net/badge/beta?url=https%3A%2F%2Fshields.io%2Fgithub%2Fstars%2Faabhro%2FOmorphia.json&color=FFDB2D&label=Stars" alt="GitHub stars"></a>
+    <a href="https://github.com/aabhro/Omorphia/fork"><img src="https://api.jm26.net/badge/beta?url=https%3A%2F%2Fshields.io%2Fgithub%2Fforks%2Faabhro%2FOmorphia.json&color=blue&label=Forks" alt="GitHub forks"></a>
   </p>
   <p>
-    <img src="https://img.shields.io/github/actions/workflow/status/aabhro/Omorphia/ci.yml?branch=main&style=flat-square&logo=githubactions&label=CI" alt="CI status">
-    <img src="https://img.shields.io/badge/Development-2.0.0--rc.1-blue?style=flat-square" alt="Development version 2.0.0-rc.1">
-    <img src="https://img.shields.io/badge/Stable-v1.5.0-555?style=flat-square" alt="Stable version 1.5.0">
-    <img src="https://img.shields.io/github/license/aabhro/Omorphia?style=flat-square" alt="MIT license">
+    <img src="https://github.com/aabhro/Omorphia/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI status">
+    <img src="https://api.jm26.net/badge?g&label=Development&message=2.0.0--rc.1&color=blue" alt="Development version 2.0.0-rc.1">
+    <img src="https://api.jm26.net/badge?g&label=Stable&message=v1.5.0&color=grey" alt="Stable version 1.5.0">
+    <img src="https://api.jm26.net/badge?g&label=License&message=MIT&color=success" alt="MIT license">
   </p>
   <p>
-    <img src="https://img.shields.io/badge/JavaScript-Vanilla-F7DF1E?style=flat-square&logo=javascript&logoColor=111" alt="Vanilla JavaScript">
-    <img src="https://img.shields.io/badge/Web%20Components-Native-2f6f9f?style=flat-square" alt="Native Web Components">
-    <img src="https://img.shields.io/badge/CSS-Plain%20CSS-663399?style=flat-square&logo=css3&logoColor=white" alt="Plain CSS">
+    <img src="https://api.jm26.net/badge?g&label=JavaScript&message=Vanilla&color=yellow" alt="Vanilla JavaScript">
+    <img src="https://api.jm26.net/badge?g&label=Web%20Components&message=Native&color=blue" alt="Native Web Components">
+    <img src="https://api.jm26.net/badge?g&label=CSS&message=Plain%20CSS&color=violet" alt="Plain CSS">
   </p>
 </div>
 
@@ -107,9 +107,9 @@ Available modules: <code>core</code>, <code>button</code>, <code>forms</code>, <
 ## 📚 Documentation
 
 <p align="center">
-  <a href="https://aabhro.github.io/Omorphia/"><img src="https://img.shields.io/badge/Showcase-Browse%20components-7057ff?style=for-the-badge&logo=googlechrome&logoColor=white" alt="Browse showcase"></a>
-  <a href="guide.md"><img src="https://img.shields.io/badge/Project-Guide-222?style=for-the-badge&logo=markdown&logoColor=white" alt="Project guide"></a>
-  <a href="docs/components/README.md"><img src="https://img.shields.io/badge/API-Reference-222?style=for-the-badge&logo=readthedocs&logoColor=white" alt="Component API reference"></a>
+  <a href="https://aabhro.github.io/Omorphia/"><img src="https://api.jm26.net/badge?g&label=Showcase&message=Browse%20components&color=7b16ff" alt="Browse showcase"></a>
+  <a href="guide.md"><img src="https://api.jm26.net/badge?g&label=Project&message=Guide&color=black" alt="Project guide"></a>
+  <a href="docs/components/README.md"><img src="https://api.jm26.net/badge?g&label=API&message=Reference&color=black" alt="Component API reference"></a>
 </p>
 
 | Resource | What it covers |
