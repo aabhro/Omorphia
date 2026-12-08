@@ -4,8 +4,9 @@
   <p><strong>Native UI components. No framework. No runtime dependencies.</strong></p>
   <p>A lightweight, CDN-first component library built with Web Components and plain CSS.</p>
   <p>
-    <a href="https://aabhro.github.io/Omorphia/"><img src="https://cdn.jsdelivr.net/gh/JMcrafter26/badges@main/src/assets/built-with/github/compact-minimal.svg" alt="GitHub Pages showcase"></a>
-    <a href="docs/components/README.md"><img src="https://cdn.jsdelivr.net/gh/JMcrafter26/badges@main/src/assets/documentation/read-the-docs/cozy.svg" alt="Read the documentation"></a>
+    <a href="https://aabhro.github.io/Omorphia/" title="Open the live Omorphia showcase"><img src="https://cdn.jsdelivr.net/gh/JMcrafter26/badges@main/src/assets/built-with/github/compact-minimal.svg" alt="GitHub Pages"></a>
+    <a href="docs/components/README.md" title="Read the component documentation"><img src="https://cdn.jsdelivr.net/gh/JMcrafter26/badges@main/src/assets/documentation/read-the-docs/cozy.svg" alt="Read the Docs"></a>
+    <a href="https://github.com/aabhro/Omorphia/actions/workflows/ci.yml" title="View continuous integration"><img src="https://github.com/aabhro/Omorphia/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI status"></a>
   </p>
 </div>
 
@@ -95,8 +96,8 @@ Available modules: <code>core</code>, <code>button</code>, <code>forms</code>, <
 ## 📚 Documentation
 
 <p align="center">
-  <a href="https://aabhro.github.io/Omorphia/"><img src="https://cdn.jsdelivr.net/gh/JMcrafter26/badges@main/src/assets/built-with/github/compact-minimal.svg" alt="GitHub Pages showcase"></a>
-  <a href="docs/components/README.md"><img src="https://cdn.jsdelivr.net/gh/JMcrafter26/badges@main/src/assets/documentation/read-the-docs/cozy.svg" alt="Read the documentation"></a>
+  <a href="https://aabhro.github.io/Omorphia/" title="Open the live Omorphia showcase"><img src="https://cdn.jsdelivr.net/gh/JMcrafter26/badges@main/src/assets/built-with/github/compact-minimal.svg" alt="GitHub Pages"></a>
+  <a href="docs/components/README.md" title="Read the component documentation"><img src="https://cdn.jsdelivr.net/gh/JMcrafter26/badges@main/src/assets/documentation/read-the-docs/cozy.svg" alt="Read the Docs"></a>
 </p>
 
 | Resource | What it covers |
