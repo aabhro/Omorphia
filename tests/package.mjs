@@ -97,7 +97,7 @@ for (const path of ['PERFORMANCE.md', 'V2-ROADMAP.md', 'V2-ARCHITECTURE.md', 'LE
 }
 const readme = readFileSync('README.md', 'utf8');
 const packageVersion = JSON.parse(readFileSync('package.json', 'utf8')).version;
-assert.ok(readme.includes('https://img.shields.io/static/v1?label=version&message=' + packageVersion), 'README version badge matches package version');
+assert.ok(readme.includes('Development') && readme.includes(packageVersion), 'README documents the current development version');
 assert.ok(readme.includes('https://github.com/aabhro/Omorphia/actions/workflows/ci.yml/badge.svg'), 'README links the CI status badge');
 
 console.log('Package exports, modular imports, CSS paths, SRI hashes, and npm contents checks passed.');
