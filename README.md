@@ -1,47 +1,66 @@
 <div align="center">
-  <img src="assets/omorphia-mark-preview.webp" width="64" height="64" alt="Omorphia mark">
-
+  <img src="assets/omorphia-mark-preview.webp" width="76" height="76" alt="Omorphia logo">
   <h1>Omorphia</h1>
-  <p><strong>A framework-free UI library built with native custom elements and plain CSS.</strong></p>
-  <p>Load the stylesheet and browser bundle from a CDN, then use the elements directly in your HTML.</p>
+  <p><strong>Native UI components. No framework. No runtime dependencies.</strong></p>
+  <p>A lightweight, CDN-first component library built with Web Components and plain CSS.</p>
   <p>
-    <img src="https://img.shields.io/static/v1?label=version&message=2.0.0-rc.1&color=111111&style=flat-square" alt="Development version 2.0.0-rc.1">
-    <img src="https://img.shields.io/badge/license-MIT-111111?style=flat-square" alt="MIT license">
-    <a href="https://github.com/aabhro/Omorphia/actions/workflows/ci.yml"><img src="https://github.com/aabhro/Omorphia/actions/workflows/ci.yml/badge.svg" alt="CI status"></a>
+    <a href="https://aabhro.github.io/Omorphia/"><img src="https://img.shields.io/badge/Live_Showcase-Explore_components-7057ff?style=for-the-badge&logo=googlechrome&logoColor=white" alt="Live showcase"></a>
+    <a href="https://github.com/aabhro/Omorphia"><img src="https://img.shields.io/github/stars/aabhro/Omorphia?style=for-the-badge&logo=github&label=Stars" alt="GitHub stars"></a>
+    <a href="https://github.com/aabhro/Omorphia/fork"><img src="https://img.shields.io/github/forks/aabhro/Omorphia?style=for-the-badge&logo=github&label=Forks" alt="GitHub forks"></a>
   </p>
-  <p><a href="https://aabhro.github.io/Omorphia/"><strong>Browse the component showcase</strong></a></p>
+  <p>
+    <img src="https://img.shields.io/github/actions/workflow/status/aabhro/Omorphia/ci.yml?branch=main&style=flat-square&logo=githubactions&label=CI" alt="CI status">
+    <img src="https://img.shields.io/badge/Development-2.0.0--rc.1-blue?style=flat-square" alt="Development version 2.0.0-rc.1">
+    <img src="https://img.shields.io/badge/Stable-v1.5.0-555?style=flat-square" alt="Stable version 1.5.0">
+    <img src="https://img.shields.io/github/license/aabhro/Omorphia?style=flat-square" alt="MIT license">
+  </p>
+  <p>
+    <img src="https://img.shields.io/badge/JavaScript-Vanilla-F7DF1E?style=flat-square&logo=javascript&logoColor=111" alt="Vanilla JavaScript">
+    <img src="https://img.shields.io/badge/Web%20Components-Native-2f6f9f?style=flat-square" alt="Native Web Components">
+    <img src="https://img.shields.io/badge/CSS-Plain%20CSS-663399?style=flat-square&logo=css3&logoColor=white" alt="Plain CSS">
+  </p>
 </div>
+
+---
+
+<p align="center">
+  <a href="#-features">Features</a> ·
+  <a href="#-quick-start">Quick start</a> ·
+  <a href="#-documentation">Documentation</a> ·
+  <a href="#-theming">Theming</a> ·
+  <a href="#-development">Development</a>
+</p>
 
 <h2 id="ai-agent-instructions">Working with this repository</h2>
 
-Read [guide.md](guide.md) before planning or editing. It is the single reference for the project’s design rules, evidence requirements, contribution workflows, and verified component inventory. Keep agent guidance in that file rather than creating separate prompts or tool-specific instruction files.
+Read [guide.md](guide.md) before planning or editing. It is the project reference for design rules, evidence requirements, contribution workflows, and the verified component inventory.
 
-<h2 id="overview">Overview</h2>
+## ✨ Features
 
-Omorphia provides browser-native components for forms, navigation, menus, dialogs, pickers, search, and data workflows. The library ships as a classic browser bundle and an ES module, with a complete stylesheet or focused CSS modules.
+- **Framework-free:** use native custom elements in plain HTML, without a framework runtime.
+- **CDN-first:** load the complete library or individual CSS modules directly from jsDelivr.
+- **Composable:** classic browser bundle, ES module, and focused module entry points.
+- **Theme-aware:** semantic design tokens with dark, light, and automatic theme modes.
+- **Accessible foundations:** keyboard interaction, focus management, labeled controls, and reduced-motion support.
+- **Broad component set:** forms, navigation, menus, dialogs, pickers, feedback, search, and data widgets.
 
-Components use browser APIs and native custom elements. The library does not require a frontend framework or runtime dependency. Shared theme tokens, bundled Lucide icons, keyboard behavior, and reduced-motion support are included.
+## 🚀 Quick start
 
-## Quick start
-
-The published stable release is **v1.5.0**. Pin the stylesheet and script to the same release tag so both files come from the same version.
-
-### Classic browser bundle
+The latest stable release is **v1.5.0**. Pin both assets to the same version:
 
 ```html
 <link
   rel="stylesheet"
   href="https://cdn.jsdelivr.net/gh/aabhro/Omorphia@v1.5.0/dist/omorphia.min.css"
 >
-
 <script src="https://cdn.jsdelivr.net/gh/aabhro/Omorphia@v1.5.0/dist/omorphia.min.js"></script>
 
 <ui-button variant="primary">Save changes</ui-button>
 ```
 
-### ES module
+The classic bundle registers the custom elements and exposes the `Omorphia` global.
 
-Load the stylesheet separately and import the browser module:
+### ES module
 
 ```html
 <link
@@ -58,23 +77,20 @@ Load the stylesheet separately and import the browser module:
     variant: 'success'
   });
 </script>
-
-<ui-button variant="primary">Save changes</ui-button>
 ```
 
-The classic bundle exposes the `Omorphia` global. The ES module exports the same public API for browser imports.
+## 📦 Version channels
 
-## Version channels
+| Channel | Version | Use |
+| --- | --- | --- |
+| **Stable** | `v1.5.0` | Recommended for production CDN usage |
+| **Development** | `main` · `2.0.0-rc.1` | Preview the unreleased v2 component and module APIs |
 
-**Stable release — `v1.5.0`.** Use this tag for production CDN URLs. Its API is the stable v1 contract.
+The default branch contains the v2 release-candidate line. To preview it, replace `@v1.5.0` with `@main` in the CDN URLs. Because `main` moves, pin a commit for a reproducible preview. The current component reference and migration guide describe the development API; check your loaded version before using those APIs.
 
-**Development branch — `main`.** The default branch contains the unreleased `2.0.0-rc.1` development line. It adds components and typed module entry points that are not part of v1.5.0. To preview it, replace `@v1.5.0` with `@main` in the CDN URLs. Do not use the moving branch as a production version.
+## 🎨 Modular stylesheets
 
-The component reference and migration guide in this repository describe the current development API. Check the version your project loads before using an element or export from those documents.
-
-## Modular stylesheets
-
-The complete stylesheet, `dist/omorphia.min.css`, is the simplest option. For a smaller install, load `core.min.css` first, then the modules your interface needs.
+For the simplest setup, use `dist/omorphia.min.css`. To load selected styles, include `core.min.css` first, followed by the modules you need:
 
 ```html
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/aabhro/Omorphia@v1.5.0/dist/css/core.min.css">
@@ -82,25 +98,30 @@ The complete stylesheet, `dist/omorphia.min.css`, is the simplest option. For a 
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/aabhro/Omorphia@v1.5.0/dist/css/forms.min.css">
 ```
 
-Available modules: <code>core</code>, <code>button</code>, <code>forms</code>, <code>nav</code>, <code>feedback</code>, <code>containers</code>, <code>advanced</code>, <code>advanced-components</code>, <code>authentication</code>, <code>overlays</code>, and <code>oauth</code>. These are the v1.5.0 module names; each file is available under `dist/css/`. The complete bundle and its integrity hashes are available in [dist/](dist/) and [dist/sri.json](dist/sri.json).
+Available modules: <code>core</code>, <code>button</code>, <code>forms</code>, <code>nav</code>, <code>feedback</code>, <code>containers</code>, <code>advanced</code>, <code>advanced-components</code>, <code>authentication</code>, <code>overlays</code>, and <code>oauth</code>. These are the v1.5.0 module names; each file is available under `dist/css/`. See [dist/](dist/) and [dist/sri.json](dist/sri.json) for published files and integrity hashes.
 
-## Components and documentation
+## 📚 Documentation
 
-Use the [component showcase](https://aabhro.github.io/Omorphia/) to explore the library. The current development branch also includes a source-linked [component API reference](docs/components/README.md), with a page for each registered element.
+<p align="center">
+  <a href="https://aabhro.github.io/Omorphia/"><img src="https://img.shields.io/badge/Showcase-Browse%20components-7057ff?style=for-the-badge&logo=googlechrome&logoColor=white" alt="Browse showcase"></a>
+  <a href="guide.md"><img src="https://img.shields.io/badge/Project-Guide-222?style=for-the-badge&logo=markdown&logoColor=white" alt="Project guide"></a>
+  <a href="docs/components/README.md"><img src="https://img.shields.io/badge/API-Reference-222?style=for-the-badge&logo=readthedocs&logoColor=white" alt="Component API reference"></a>
+</p>
 
-The supporting guides cover:
+| Resource | What it covers |
+| --- | --- |
+| [Live showcase](https://aabhro.github.io/Omorphia/) | Interactive component demos |
+| [Component API reference](docs/components/README.md) | Registered elements and source-linked API details |
+| [Project guide](guide.md) | Design rules, component inventory, and contribution workflow |
+| [Migration to v2](docs/guides/migration-v2.md) | Release-candidate APIs and compatibility notes |
+| [Accessibility](docs/guides/accessibility.md) | Accessibility behavior and testing |
+| [Theme tokens](docs/guides/theme-tokens.md) | Theme scopes and semantic CSS variables |
+| [Authentication security](docs/guides/security-authentication.md) | Browser helpers and server-side verification |
+| [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md) | Project policies |
 
-- [Migration to v2](docs/guides/migration-v2.md), including the release-candidate API and compatibility notes.
-- [Accessibility](docs/guides/accessibility.md), including automated coverage and component requirements.
-- [Theme tokens](docs/guides/theme-tokens.md), including theme scopes and semantic CSS variables.
-- [Authentication security](docs/guides/security-authentication.md), including the boundary between browser helpers and server verification.
-- [Contributing](CONTRIBUTING.md) and the [security policy](SECURITY.md).
+## 🎨 Theming
 
-These development-branch documents do not change the API available from the stable v1.5.0 CDN tag.
-
-## Theming
-
-Dark is the default theme. Set `data-ui-theme` to `dark`, `light`, or `auto` on the document or a component subtree:
+Dark is the default theme. Set `data-ui-theme` to `dark`, `light`, or `auto` on the document or any component subtree:
 
 ```html
 <section data-ui-theme="light">
@@ -108,21 +129,21 @@ Dark is the default theme. Set `data-ui-theme` to `dark`, `light`, or `auto` on 
 </section>
 ```
 
-The JavaScript API can also switch the document theme:
+You can also switch the document theme through the JavaScript API:
 
 ```js
 Omorphia.theme.set('light'); // dark, light, or auto
 ```
 
-Components consume semantic `--ui-*` tokens. Override them on the smallest scope that needs a change; see the [theme token reference](docs/guides/theme-tokens.md) before introducing new values.
+Components use semantic `--ui-*` tokens. Override them at the smallest scope that needs customization; see the [theme token guide](docs/guides/theme-tokens.md).
 
-## Accessibility and security
+## ♿ Accessibility & security
 
-Components provide labeled controls, keyboard interaction, focus management, and reduced-motion behavior. The automated accessibility checks cover selected component semantics and interactions; they are not a WCAG certification or a substitute for testing the consuming application with its target browsers and assistive technologies. See the [accessibility guide](docs/guides/accessibility.md).
+Omorphia includes keyboard interaction, focus management, labeled controls, and reduced-motion behavior. Automated checks cover selected component semantics and interactions; they are not a WCAG certification. Test your application with its target browsers and assistive technologies. Read the [accessibility guide](docs/guides/accessibility.md).
 
-Omorphia includes browser-side authentication helpers, but it does not provide an authentication server, issue sessions, or authorize requests. Your backend must verify OAuth and WebAuthn responses, validate one-time codes, enforce authorization, and establish application sessions. Browser-side validation is not a replacement for server verification. See the [authentication security guide](docs/guides/security-authentication.md).
+Authentication helpers run in the browser; Omorphia does not provide an authentication server, issue sessions, or authorize requests. Your backend must verify OAuth and WebAuthn responses, validate one-time codes, enforce authorization, and establish application sessions. See the [authentication security guide](docs/guides/security-authentication.md).
 
-## Development
+## 🛠 Development
 
 ```sh
 git clone https://github.com/aabhro/Omorphia.git
@@ -131,9 +152,9 @@ npm ci
 npm test
 ```
 
-`npm test` runs the build first, then the Node-based test suites. To build the CDN files without running the tests, use `npm run build`.
+`npm test` builds the distribution files and runs the Node-based test suites. Run `npm run build` to build without running tests.
 
-The optional browser and tooling checks are also run in CI. Install their tools locally before running them:
+Optional browser and tooling checks:
 
 ```sh
 npm install --no-save --package-lock=false playwright@1.56.1 typescript@5.9.3
@@ -147,10 +168,14 @@ npm run test:visual
 npm run test:cross-browser
 ```
 
-Source files live in `src/js/` and `src/css/`. The build scripts generate `dist/`; do not edit generated bundles by hand. CI verifies the generated output and refreshes committed distribution files when needed.
+Source files are in `src/js/` and `src/css/`. Build scripts generate `dist/`; do not edit generated bundles by hand. CI checks the build and tests browser behavior in Chromium, Firefox, and WebKit.
 
-CI exercises Chromium, Firefox, and WebKit. Automated browser results are compatibility checks for the tested interactions and environments, not a guarantee for every device or assistive technology.
+## 📄 License
 
-## License
+Released under the [MIT License](LICENSE).
 
-Omorphia is released under the [MIT License](LICENSE).
+---
+
+<p align="center">
+  <sub>Built with native web technologies · <a href="#omorphia">Back to top ↑</a></sub>
+</p>
