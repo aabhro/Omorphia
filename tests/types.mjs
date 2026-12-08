@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 const declarations=readFileSync('types/index.d.ts','utf8');
-const catalog=readFileSync('guide.MD','utf8');
+const catalog=readFileSync('guide.md','utf8');
 const start=catalog.indexOf('## Component inventory');
 const end=catalog.indexOf('### ',start+10);
 assert.ok(start>=0&&end>start,'component inventory section exists');
