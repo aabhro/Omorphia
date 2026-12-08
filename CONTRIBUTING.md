@@ -19,7 +19,7 @@ The build reads source from `src/` and regenerates the committed distribution in
 
 ## Component changes
 
-When changing a public component, update the implementation, relevant styles, TypeScript declarations, tests, showcase example, and component reference. Update [the verified component inventory in `guide.MD`](guide.MD#component-inventory) when the public inventory or API changes.
+When changing a public component, update the implementation, relevant styles, TypeScript declarations, tests, showcase example, and component reference. Update [the verified component inventory in `guide.md`](guide.md#component-inventory) when the public inventory or API changes.
 
 Preserve Omorphia's framework-free browser architecture, CDN delivery, keyboard behavior, reduced-motion support, and dark/light theme contract. Document compatibility changes in the [migration guide](docs/guides/migration-v2.md).
 
@@ -39,7 +39,7 @@ Playwright and TypeScript are CI tooling. Follow the setup described in the READ
 
 ## AI-assisted contributions
 
-If you use an AI coding agent, point it at [`guide.MD`](guide.MD) first. Review its output yourself: check it against the design rules in that guide, confirm every custom element and API against its [component inventory](guide.MD#component-inventory) and the source, and run the verification commands above rather than trusting a report that they passed.
+If you use an AI coding agent, point it at [`guide.md`](guide.md) first. Review its output yourself: check it against the design rules in that guide, confirm every custom element and API against its [component inventory](guide.md#component-inventory) and the source, and run the verification commands above rather than trusting a report that they passed.
 
 ## Pull requests
 
