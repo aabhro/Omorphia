@@ -84,7 +84,7 @@ await t('README links the canonical AI instructions and keeps its structure vali
   assert.ok(readme.startsWith('<div align="center">'), 'README keeps its centered masthead');
   assert.ok(instructionsStart > 0 && instructionsStart < overviewStart, 'AI instructions appear before the overview');
   const instructions = readme.slice(instructionsStart, overviewStart);
-  assert.ok(instructions.includes('guide.MD'), 'AI instructions link to the single guide');
+  assert.ok(instructions.includes('guide.md'), 'AI instructions link to the single guide');
   assert.doesNotMatch(readme, /quick-copy-ai-prompt|~~~text/, 'README does not duplicate the canonical prompt');
   assert.doesNotMatch(readme, /<details\s+open/i);
   let depth = 0;
@@ -106,7 +106,7 @@ await t('README links the canonical AI instructions and keeps its structure vali
   assert.equal(depth, 0, 'all collapsible README sections are closed');
 });
 await t('AI component catalog matches registered elements and every agent entry point', () => {
-  const catalog = readFileSync('guide.MD', 'utf8');
+  const catalog = readFileSync('guide.md', 'utf8');
   const componentFiles = readdirSync('src/js/components')
     .filter((file) => file.endsWith('.js'))
     .map((file) => 'src/js/components/' + file)
@@ -127,21 +127,21 @@ await t('AI component catalog matches registered elements and every agent entry 
     assert.ok(catalog.includes('<code>&lt;' + falseTag + '&gt;</code>'), falseTag + ' is explicitly identified as a non-element');
   }
   for (const retired of ['AGENTS.md', 'CLAUDE.md', 'llms.txt', 'ai/agent-prompt.md', 'ai/component-catalog.md', '.github/copilot-instructions.md', '.cursor/rules/omorphia.mdc']) {
-    assert.ok(!existsSync(retired), retired + ' is merged into guide.MD and removed');
+    assert.ok(!existsSync(retired), retired + ' is merged into guide.md and removed');
   }
-  assert.ok(!existsSync('ai'), 'the ai/ folder is merged into guide.MD and removed');
-  assert.ok(catalog.includes('Banned looks') && catalog.includes('Required design choices'), 'guide.MD holds the design rules');
+  assert.ok(!existsSync('ai'), 'the ai/ folder is merged into guide.md and removed');
+  assert.ok(catalog.includes('Banned looks') && catalog.includes('Required design choices'), 'guide.md holds the design rules');
   for (const banned of ['Arrows on every button', 'Little dots between words', 'Overusing eyebrows', 'One italic word in the headline', 'Sparkle icons', 'Everything in a card', 'The word "Quiet"', 'Numbered sections', 'Pulsing green dots', 'Blurry glows behind the hero', 'Instrument Serif', 'Colored left borders', 'Three icon cards in a row', 'Pills above the headline', 'The word "Real"', 'Made up stats', 'Two word sentences', 'Sections fading on a scroll', 'Dithering']) {
-    assert.ok(catalog.includes('**' + banned + '**'), 'guide.MD bans: ' + banned);
+    assert.ok(catalog.includes('**' + banned + '**'), 'guide.md bans: ' + banned);
   }
   for (const required of ['Delete filler badges', 'Drop redundant labels', 'Mono only where needed', 'Use a design system', 'Show the actual product', 'Enlarge the main feature', 'Group with spacing', 'Make headlines specific', 'Emphasize the CTA', 'Add an accent colour', 'Keep icons consistent', 'Remove embellishments', 'Inner radius = outer radius', 'Improve text contrast', 'Wrap headlines properly', 'Align by eye, not pixels', 'Use tabular numbers', 'Add loading states', 'Animate useful feedback']) {
-    assert.ok(catalog.includes(required), 'guide.MD requires: ' + required);
+    assert.ok(catalog.includes(required), 'guide.md requires: ' + required);
   }
   const readme = readFileSync('README.md', 'utf8');
   const instructionsStart = readme.indexOf('id="ai-agent-instructions"');
   const overviewStart = readme.indexOf('id="overview"');
   const instructions = readme.slice(instructionsStart, overviewStart);
-  assert.ok(instructions.includes('guide.MD'), 'README links to the single guide');
+  assert.ok(instructions.includes('guide.md'), 'README links to the single guide');
   assert.doesNotMatch(readme, /~~~text|quick-copy-ai-prompt/, 'README does not duplicate the agent prompt');
   assert.match(catalog, /Component reuse audit/);
 });

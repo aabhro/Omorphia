@@ -34,7 +34,7 @@
 
 <h2 align="center" id="ai-agent-instructions">AI agent instructions</h2>
 
-All guidance for AI agents and contributors lives in one file, [`guide.MD`](guide.MD). It holds the design rules (banned looks and required choices), the evidence and workflow rules, and the verified component inventory. Read it in full before making changes. Do not rely on copied or shortened prompt text.
+All guidance for AI agents and contributors lives in one file, [`guide.md`](guide.md). It holds the design rules (banned looks and required choices), the evidence and workflow rules, and the verified component inventory. Read it in full before making changes. Do not rely on copied or shortened prompt text.
 
 <h2 align="center" id="overview"><img src="assets/icons/info.svg" width="18" height="18" alt="">&nbsp; Overview</h2>
 
@@ -666,7 +666,7 @@ The repository keeps source, generated output, documentation, automation, and te
 | [scripts/](scripts/) | Build and icon generation |
 | [showcase/](showcase/) | Component browser behavior and styles |
 | [assets/](assets/) | Logo and README assets |
-| [guide.MD](guide.MD) | Design rules, agent rules, and the verified component inventory |
+| [guide.md](guide.md) | Design rules, agent rules, and the verified component inventory |
 | [CONTRIBUTING.md](CONTRIBUTING.md) | Contribution workflow |
 | [SECURITY.md](SECURITY.md) | Responsible vulnerability reporting |
 | [LICENSE](LICENSE) | MIT license |
