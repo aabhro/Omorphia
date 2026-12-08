@@ -46,7 +46,7 @@ for (const name of documented) {
 
 const packageJson = JSON.parse(read('package.json'));
 const readme = read('README.md');
-assert.ok(readme.includes(`img.shields.io/static/v1?label=version&message=${packageJson.version}`), 'README version badge matches package.json');
+assert.ok(readme.includes(`label=Development&message=${packageJson.version.replaceAll('-', '--')}`) && readme.includes('api.jm26.net/badge'), 'README development badge uses PHP-Badges and matches package.json');
 assert.match(readme, /Available modules:[^\n]*<code>authentication<\/code>/, 'README lists the generated authentication stylesheet module');
 
 const agents = read('guide.md');
