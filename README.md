@@ -82,7 +82,7 @@ The complete stylesheet, `dist/omorphia.min.css`, is the simplest option. For a 
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/aabhro/Omorphia@v1.5.0/dist/css/forms.min.css">
 ```
 
-The v1.5.0 CSS modules are `core`, `button`, `forms`, `nav`, `feedback`, `containers`, `advanced`, `advanced-components`, `authentication`, `overlays`, and `oauth`. Each module is available under `dist/css/`. The complete bundle and its integrity hashes are available in [dist/](dist/) and [dist/sri.json](dist/sri.json).
+Available modules: <code>core</code>, <code>button</code>, <code>forms</code>, <code>nav</code>, <code>feedback</code>, <code>containers</code>, <code>advanced</code>, <code>advanced-components</code>, <code>authentication</code>, <code>overlays</code>, and <code>oauth</code>. These are the v1.5.0 module names; each file is available under `dist/css/`. The complete bundle and its integrity hashes are available in [dist/](dist/) and [dist/sri.json](dist/sri.json).
 
 ## Components and documentation
 
