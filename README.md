@@ -4,20 +4,8 @@
   <p><strong>Native UI components. No framework. No runtime dependencies.</strong></p>
   <p>A lightweight, CDN-first component library built with Web Components and plain CSS.</p>
   <p>
-    <a href="https://aabhro.github.io/Omorphia/"><img src="https://api.jm26.net/badge?g&label=Showcase&message=Explore%20components&color=7b16ff" alt="Live showcase"></a>
-    <a href="https://github.com/aabhro/Omorphia"><img src="https://api.jm26.net/badge/beta?url=https%3A%2F%2Fshields.io%2Fgithub%2Fstars%2Faabhro%2FOmorphia.json&color=FFDB2D&label=Stars" alt="GitHub stars"></a>
-    <a href="https://github.com/aabhro/Omorphia/fork"><img src="https://api.jm26.net/badge/beta?url=https%3A%2F%2Fshields.io%2Fgithub%2Fforks%2Faabhro%2FOmorphia.json&color=blue&label=Forks" alt="GitHub forks"></a>
-  </p>
-  <p>
-    <img src="https://github.com/aabhro/Omorphia/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI status">
-    <img src="https://api.jm26.net/badge?g&label=Development&message=2.0.0--rc.1&color=blue" alt="Development version 2.0.0-rc.1">
-    <img src="https://api.jm26.net/badge?g&label=Stable&message=v1.5.0&color=grey" alt="Stable version 1.5.0">
-    <img src="https://api.jm26.net/badge?g&label=License&message=MIT&color=success" alt="MIT license">
-  </p>
-  <p>
-    <img src="https://api.jm26.net/badge?g&label=JavaScript&message=Vanilla&color=yellow" alt="Vanilla JavaScript">
-    <img src="https://api.jm26.net/badge?g&label=Web%20Components&message=Native&color=blue" alt="Native Web Components">
-    <img src="https://api.jm26.net/badge?g&label=CSS&message=Plain%20CSS&color=violet" alt="Plain CSS">
+    <a href="https://aabhro.github.io/Omorphia/"><img src="https://cdn.jsdelivr.net/gh/JMcrafter26/badges@main/src/assets/built-with/github/compact-minimal.svg" alt="GitHub Pages showcase"></a>
+    <a href="docs/components/README.md"><img src="https://cdn.jsdelivr.net/gh/JMcrafter26/badges@main/src/assets/documentation/read-the-docs/cozy.svg" alt="Read the documentation"></a>
   </p>
 </div>
 
@@ -107,9 +95,8 @@ Available modules: <code>core</code>, <code>button</code>, <code>forms</code>, <
 ## 📚 Documentation
 
 <p align="center">
-  <a href="https://aabhro.github.io/Omorphia/"><img src="https://api.jm26.net/badge?g&label=Showcase&message=Browse%20components&color=7b16ff" alt="Browse showcase"></a>
-  <a href="guide.md"><img src="https://api.jm26.net/badge?g&label=Project&message=Guide&color=black" alt="Project guide"></a>
-  <a href="docs/components/README.md"><img src="https://api.jm26.net/badge?g&label=API&message=Reference&color=black" alt="Component API reference"></a>
+  <a href="https://aabhro.github.io/Omorphia/"><img src="https://cdn.jsdelivr.net/gh/JMcrafter26/badges@main/src/assets/built-with/github/compact-minimal.svg" alt="GitHub Pages showcase"></a>
+  <a href="docs/components/README.md"><img src="https://cdn.jsdelivr.net/gh/JMcrafter26/badges@main/src/assets/documentation/read-the-docs/cozy.svg" alt="Read the documentation"></a>
 </p>
 
 | Resource | What it covers |
