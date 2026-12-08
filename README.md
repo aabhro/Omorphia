@@ -1,13 +1,11 @@
 <div align="center">
-  <img src="assets/omorphia-mark-preview.webp" width="76" height="76" alt="Omorphia logo">
+  <img src="assets/Omorphia_Badge" width="260" alt="Omorphia">
   <h1>Omorphia</h1>
   <p><strong>Native UI components. No framework. No runtime dependencies.</strong></p>
   <p>A lightweight, CDN-first component library built with Web Components and plain CSS.</p>
-  <p>
-    <a href="https://github.com/aabhro/Omorphia/actions/workflows/ci.yml" title="View continuous integration"><img src="https://github.com/aabhro/Omorphia/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI status" height="28"></a>
-    &nbsp;
-    <a href="docs/components/README.md" title="Read the component documentation"><img src="https://cdn.jsdelivr.net/gh/JMcrafter26/badges@main/src/assets/documentation/read-the-docs/compact.svg" alt="Read Documentation" height="28"></a>
-    &nbsp;
+  <p align="center">
+    <a href="https://github.com/aabhro/Omorphia/actions/workflows/ci.yml" title="View continuous integration"><img src="https://github.com/aabhro/Omorphia/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI status" height="28"></a>&nbsp;&nbsp;
+    <a href="docs/components/README.md" title="Read the component documentation"><img src="https://cdn.jsdelivr.net/gh/JMcrafter26/badges@main/src/assets/documentation/read-the-docs/compact.svg" alt="Read Documentation" height="28"></a>&nbsp;&nbsp;
     <a href="https://aabhro.github.io/Omorphia/" title="Open the live Omorphia showcase"><img src="https://cdn.jsdelivr.net/gh/JMcrafter26/badges@main/src/assets/built-with/github-pages/compact.svg" alt="GitHub Pages" height="28"></a>
   </p>
 </div>
