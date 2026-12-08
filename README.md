@@ -35,6 +35,10 @@
 
 Read [guide.md](guide.md) before planning or editing. It is the project reference for design rules, evidence requirements, contribution workflows, and the verified component inventory.
 
+<h2 id="overview">Overview</h2>
+
+Omorphia is a framework-free UI library for building polished interfaces with native browser technologies. It combines reusable Web Components, modular stylesheets, and theme-aware design tokens.
+
 ## ✨ Features
 
 - **Framework-free:** use native custom elements in plain HTML, without a framework runtime.
