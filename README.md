@@ -1,6 +1,5 @@
 <div align="center">
   <img src="assets/Omorphia_Badge" width="260" alt="Omorphia">
-  <h1>Omorphia</h1>
   <p><strong>Native UI components. No framework. No runtime dependencies.</strong></p>
   <p>A lightweight, CDN-first component library built with Web Components and plain CSS.</p>
   <p align="center">
