@@ -4,9 +4,11 @@
   <p><strong>Native UI components. No framework. No runtime dependencies.</strong></p>
   <p>A lightweight, CDN-first component library built with Web Components and plain CSS.</p>
   <p>
-    <a href="https://github.com/aabhro/Omorphia/actions/workflows/ci.yml" title="View continuous integration"><img src="https://github.com/aabhro/Omorphia/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI status"></a><br>
-    <a href="docs/components/README.md" title="Read the component documentation"><img src="https://cdn.jsdelivr.net/gh/JMcrafter26/badges@main/src/assets/documentation/read-the-docs/cozy.svg" alt="Read the Docs"></a><br>
-    <a href="https://aabhro.github.io/Omorphia/" title="Open the live Omorphia showcase"><img src="https://cdn.jsdelivr.net/gh/JMcrafter26/badges@main/src/assets/built-with/github-pages/compact.svg" alt="GitHub Pages"></a>
+    <a href="https://github.com/aabhro/Omorphia/actions/workflows/ci.yml" title="View continuous integration"><img src="https://github.com/aabhro/Omorphia/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI status" height="20"></a>
+    &nbsp;·&nbsp;
+    <a href="docs/components/README.md" title="Read the component documentation">📖 Documentation</a>
+    &nbsp;·&nbsp;
+    <a href="https://aabhro.github.io/Omorphia/" title="Open the live Omorphia showcase">↗ Live demo</a>
   </p>
 </div>
 
@@ -94,11 +96,6 @@ For the simplest setup, use `dist/omorphia.min.css`. To load selected styles, in
 Available modules: <code>core</code>, <code>button</code>, <code>forms</code>, <code>nav</code>, <code>feedback</code>, <code>containers</code>, <code>advanced</code>, <code>advanced-components</code>, <code>authentication</code>, <code>overlays</code>, and <code>oauth</code>. These are the v1.5.0 module names; each file is available under `dist/css/`. See [dist/](dist/) and [dist/sri.json](dist/sri.json) for published files and integrity hashes.
 
 ## 📚 Documentation
-
-<p align="center">
-  <a href="https://aabhro.github.io/Omorphia/" title="Open the live Omorphia showcase"><img src="https://cdn.jsdelivr.net/gh/JMcrafter26/badges@main/src/assets/built-with/github-pages/compact.svg" alt="GitHub Pages"></a>
-  <a href="docs/components/README.md" title="Read the component documentation"><img src="https://cdn.jsdelivr.net/gh/JMcrafter26/badges@main/src/assets/documentation/read-the-docs/cozy.svg" alt="Read the Docs"></a>
-</p>
 
 | Resource | What it covers |
 | --- | --- |
