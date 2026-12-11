@@ -23,12 +23,9 @@ export class UIModal extends HTMLElement {
     this.sync(); if (this.hasAttribute('open') && !this.dialog.open) this.show();
   }
   disconnectedCallback() {
-    if (!this.dialog?.open) return;
-    if (typeof this.dialog.close === 'function') this.dialog.close();
-    else {
-      this.dialog.removeAttribute('open');
-      this._finish();
-    }
+    if (this.dialog?.open && typeof this.dialog.close === 'function') this.dialog.close();
+    else this.dialog?.removeAttribute('open');
+    this._finish('disconnect');
   }
   attributeChangedCallback(n) { if (!this.dialog) return; if (n === 'open') (this.hasAttribute('open') ? this.show() : this.close()); else this.sync(); }
   sync() {
@@ -40,7 +37,8 @@ export class UIModal extends HTMLElement {
   set open(v) { v ? this.show() : this.close(); }
   show() {
     if (this.dialog.open) return;
-    this._prev = document.activeElement; this.dialog.returnValue = '';
+    this._finished = false;
+    this._prev = this.ownerDocument.activeElement; this.dialog.returnValue = '';
     typeof this.dialog.showModal === 'function' ? this.dialog.showModal() : this.dialog.setAttribute('open', '');
     if (!this.hasAttribute('open')) this.setAttribute('open', '');
     (this.dialog.querySelector('[autofocus]') || this.body.querySelector('input,select,textarea,button,a[href]') || this.footer.querySelector('button') || this.dialog).focus?.();
@@ -55,7 +53,14 @@ export class UIModal extends HTMLElement {
     this.dialog.returnValue = returnValue;
     typeof this.dialog.close === 'function' ? this.dialog.close(returnValue) : (this.dialog.removeAttribute('open'), this._finish());
   }
-  _finish() { this.removeAttribute('open'); this._prev?.focus?.({ preventScroll: true }); emit(this, 'ui-close', { returnValue: this.dialog.returnValue }); }
+  _finish(reason) {
+    if (this._finished) return;
+    this._finished = true;
+    this.removeAttribute('open');
+    if (reason === 'disconnect') this.dialog?.removeAttribute('open');
+    if (this._prev?.isConnected) this._prev.focus?.({ preventScroll: true });
+    emit(this, 'ui-close', { returnValue: reason || this.dialog?.returnValue || '' });
+  }
   toggle() { this.open ? this.close() : this.show(); }
 }
 define('ui-modal', UIModal);
@@ -69,7 +74,13 @@ export function confirm({ title = 'Are you sure?', message = '', confirmLabel = 
     const m = h('ui-modal', { heading: title, size: 'sm' }, message, footer);
     let result = false;
     ok.addEventListener('click', () => { result = true; m.close('confirm'); }); no.addEventListener('click', () => m.close('cancel'));
-    m.addEventListener('ui-close', () => { m.remove(); resolve(result); });
+    let settled = false;
+    m.addEventListener('ui-close', () => {
+      if (settled) return;
+      settled = true;
+      m.remove();
+      resolve(result);
+    });
     document.body.append(m);
     m.show();
   });

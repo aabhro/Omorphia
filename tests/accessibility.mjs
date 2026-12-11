@@ -156,7 +156,19 @@ const cancel = new window.Event('cancel', { bubbles: false, cancelable: true });
 persistentModal.dialog.dispatchEvent(cancel);
 assert.equal(cancel.defaultPrevented, true, 'native dialog cancellation is intercepted');
 assert.equal(persistentModal.open, true, 'persistent modal remains open after Escape/cancel');
+const preventClose = (event) => event.preventDefault();
+persistentModal.addEventListener('ui-before-close', preventClose);
+persistentModal.close('cancelled');
+assert.equal(persistentModal.open, true, 'a canceled close leaves the native dialog open');
+assert.equal(persistentModal.hasAttribute('open'), true, 'a canceled close restores the open attribute');
 persistentModal.remove();
+
+const confirmPromise = window.Omorphia.confirm({ title: 'External removal' });
+await tick();
+const externalConfirm = document.querySelector('ui-modal');
+assert.ok(externalConfirm?.open, 'confirm opens its modal synchronously after connecting');
+externalConfirm.remove();
+assert.equal(await confirmPromise, false, 'removing a confirm modal externally resolves its promise as canceled');
 
 const editor = document.createElement('ui-rich-text-editor');
 editor.value = '<p>safe text</p><svg><script>alert(1)</script><style>bad</style></svg><math><mi>x</mi></math><a href="javascript:alert(1)">unsafe link</a>';
