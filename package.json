@@ -30,8 +30,13 @@
   "module": "dist/omorphia.esm.min.js",
   "style": "dist/omorphia.min.css",
   "files": [
-    "dist",
-    "src",
+    "dist/omorphia.min.js",
+    "dist/omorphia.esm.min.js",
+    "dist/omorphia.min.css",
+    "dist/esm",
+    "dist/css",
+    "dist/sri.json",
+    "dist/metrics.json",
     "types",
     "docs",
     "guide.md",
@@ -81,5 +86,14 @@
       "import": "./dist/esm/components/*.js"
     }
   },
-  "browser": "dist/omorphia.min.js"
+  "browser": "dist/omorphia.min.js",
+  "engines": {
+    "node": ">=20"
+  },
+  "sideEffects": [
+    "dist/esm/**/*.js",
+    "dist/omorphia.min.js",
+    "dist/omorphia.esm.min.js",
+    "dist/**/*.css"
+  ]
 }

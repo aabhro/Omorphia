@@ -65,3 +65,12 @@ TOTP comparisons and recovery-code helpers in this package are convenience primi
 - [ ] A penetration test or security review must validate the actual deployed application and session configuration.
 
 Do not describe Omorphia alone as providing end-to-end passkey authentication.
+
+## Browser-only helpers and OAuth boundaries
+
+- TOTP secret generation, code generation, and local verification are browser convenience/testing helpers, not second-factor authorities. A script running in the origin can read browser-held secrets. Provision secrets, verify codes, enforce attempt limits, and prevent time-step replay on the server.
+- Recovery-code generation and the bundled unsalted SHA-256 helper are convenience/testing primitives. Generate recovery codes on the server and store keyed or password-hash verifiers there.
+- Magic-link tokens are consumed from URL fragments (`#token=...`) rather than query strings. The helper removes a token only after a successful exchange so a failed request can be retried. Client-side redirect validation is not a substitute for server allow-listing.
+- `postJSON` accepts an optional `csrfToken` and sends it as `X-CSRF-Token` by default. Cookie-authenticated backends must validate that token or enforce strict `SameSite` cookies and `Origin` checks for state-changing requests.
+- OAuth PKCE state and verifiers are stored in `sessionStorage` to survive same-tab redirects. This is not an XSS boundary: same-origin script can read them. Use a strict CSP and constrain third-party scripts. Configured provider endpoints are protected from HTML attribute overrides; custom authorization hosts and cross-origin exchange endpoints must be explicitly allow-listed.
+- Google redirect mode still requires server-created, single-use `state` and backend-side validation. A client library cannot independently establish the trustworthiness of an application-provided state value.

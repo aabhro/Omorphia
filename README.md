@@ -44,13 +44,29 @@ The latest stable release is **v1.5.0**. Pin both assets to the same version:
 <link
   rel="stylesheet"
   href="https://cdn.jsdelivr.net/gh/aabhro/Omorphia@v1.5.0/dist/omorphia.min.css"
+  integrity="sha384-+Qb3veFKa+3A4kFXGrh6qqLlZqHpPJAWFkvFl93PF4GRoXNhwCl0TffcGsDHJjOt"
+  crossorigin="anonymous"
 >
-<script src="https://cdn.jsdelivr.net/gh/aabhro/Omorphia@v1.5.0/dist/omorphia.min.js"></script>
+<script src="https://cdn.jsdelivr.net/gh/aabhro/Omorphia@v1.5.0/dist/omorphia.min.js"
+  integrity="sha384-dlC50X6DPY0jGV+VreVWzEAzrz2dxJQ7LiOQGiaC9j85CBkuak6ylO/g7t3kjWK7"
+  crossorigin="anonymous"></script>
 
 <ui-button variant="primary">Save changes</ui-button>
 ```
 
 The classic bundle registers the custom elements and exposes the `Omorphia` global.
+
+### Content Security Policy
+
+Allow the CDN origin in `script-src` and `style-src`, and permit icon loading plus any configured OAuth exchange backend in `connect-src`. Omorphia's confirmation footer uses a stylesheet class rather than an inline `style` attribute.
+
+For example, adapt the backend origin to your deployment:
+
+```http
+Content-Security-Policy: default-src 'self'; script-src 'self' https://cdn.jsdelivr.net; style-src 'self' https://cdn.jsdelivr.net; img-src 'self' data:; connect-src 'self' https://cdn.jsdelivr.net https://auth.example.com
+```
+
+Keep the `connect-src` allow-list as narrow as possible. The icon loader fetches SVG files from `https://cdn.jsdelivr.net`; OAuth exchanges use a same-origin endpoint by default or the explicitly configured exchange origin.
 
 ### ES module
 
@@ -58,6 +74,13 @@ The classic bundle registers the custom elements and exposes the `Omorphia` glob
 <link
   rel="stylesheet"
   href="https://cdn.jsdelivr.net/gh/aabhro/Omorphia@v1.5.0/dist/omorphia.min.css"
+  integrity="sha384-+Qb3veFKa+3A4kFXGrh6qqLlZqHpPJAWFkvFl93PF4GRoXNhwCl0TffcGsDHJjOt"
+  crossorigin="anonymous"
+>
+<link rel="modulepreload"
+  href="https://cdn.jsdelivr.net/gh/aabhro/Omorphia@v1.5.0/dist/omorphia.esm.min.js"
+  integrity="sha384-OAJXvgCSg7H4ckJmOlLTS8vu9lE8vJw4ROo+wERXNq4MRj5RRQcGsN463CyfClx9"
+  crossorigin="anonymous"
 >
 
 <script type="module">
@@ -78,7 +101,7 @@ The classic bundle registers the custom elements and exposes the `Omorphia` glob
 | **Stable** | `v1.5.0` | Recommended for production CDN usage |
 | **Development** | `main` · `2.0.0-rc.1` | Preview the unreleased v2 component and module APIs |
 
-The default branch contains the v2 release-candidate line. To preview it, replace `@v1.5.0` with `@main` in the CDN URLs. Because `main` moves, pin a commit for a reproducible preview. The current component reference and migration guide describe the development API; check your loaded version before using those APIs.
+The default branch contains the v2 release-candidate line. Any `@main` CDN URL is **development-only** and must not be used in production. To preview it, replace `@v1.5.0` with `@main`; because `main` moves, pin a commit for a reproducible preview. The current component reference and migration guide describe the development API; check your loaded version before using those APIs.
 
 ## 🎨 Modular stylesheets
 
