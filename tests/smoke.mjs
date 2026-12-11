@@ -593,6 +593,15 @@ await t('command palette: open, filter+highlight, keyboard, callback, empty/no-r
   assert.ok(p.isOpen, 'Ctrl+Shift+K works while focus is inside a control');
   assert.ok(shortcut.defaultPrevented, 'the library prevents the matched shortcut default');
   p.close(); focused.remove();
+  let blockedNavigation = 0;
+  const priorOpen = Object.getOwnPropertyDescriptor(w, 'open');
+  Object.defineProperty(w, 'open', { configurable: true, value: () => { blockedNavigation++; } });
+  const unsafeCommand = { id: 'unsafe-js-url', label: 'Unsafe external command', href: 'javascript:alert(1)', target: '_blank' };
+  const unsafeOff = E.commands.register(unsafeCommand);
+  p.run(unsafeCommand);
+  assert.equal(blockedNavigation, 0, 'command palette rejects javascript: URLs before opening a window');
+  unsafeOff();
+  if (priorOpen) Object.defineProperty(w, 'open', priorOpen); else delete w.open;
   let ran = 0; const off = E.commands.register([{ id: 'a', label: 'Create project', group: 'Actions', onSelect: () => ran++ }, { id: 'b', label: 'Open settings', group: 'Go to', icon: 'settings', href: '#x' }]);
   d.dispatchEvent(new w.KeyboardEvent('keydown', { key: 'k', code: 'KeyK', ctrlKey: true, shiftKey: true, bubbles: true })); assert.ok(p.isOpen); assert.equal(p.list.querySelectorAll('.ui-option').length, 2);
   p.input.value = 'proj'; p.input.dispatchEvent(new w.Event('input')); assert.equal(p.list.querySelectorAll('.ui-option').length, 1); assert.equal(p.list.querySelector('mark').textContent, 'proj');
