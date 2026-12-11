@@ -23,7 +23,11 @@ assert.match(coreDom, /bubbles:\s*options\.bubbles\s*\?\?\s*true/, 'shared event
 assert.match(coreDom, /composed:\s*options\.composed\s*\?\?\s*true/, 'shared event dispatch crosses shadow boundaries by default unless a secret-bearing event opts out');
 assert.match(coreDom, /cancelable\s*=\s*false/, 'events are non-cancelable unless a pre-action opts in');
 assert.equal(packageJson.exports['./authentication']?.import, './dist/esm/authentication/index.js', 'authentication has a separate ESM entry');
-assert.equal(packageJson.exports['./authentication']?.types, './types/authentication.d.ts', 'authentication has a separate type entry');
+assert.equal(packageJson.exports['./authentication']?.types, './dist/types/authentication/index.d.ts', 'authentication types are generated from the source module graph');
+assert.equal(packageJson.exports['./components/data-widgets']?.types, './dist/types/components/data-widgets.d.ts', './components/data-widgets types use generated source declarations');
+assert.equal(packageJson.exports['./components/navigation']?.types, './dist/types/components/navigation.d.ts', './components/navigation types use generated source declarations');
+assert.equal(packageJson.exports['./core/keyboard']?.types, './dist/types/core/keyboard.d.ts', './core/keyboard types use generated source declarations');
+assert.equal(packageJson.exports['./components/*']?.types, './dist/types/components/*.d.ts', './components/* types use generated source declarations');
 
 assert.equal(tags.length, 68, 'all 68 public elements are registered exactly once');
 for (const tag of tags) {
