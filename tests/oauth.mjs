@@ -220,7 +220,12 @@ assert.equal(w.location.search.includes('state='), false);
 
 // A redirect URI on a different origin cannot access the tab's PKCE verifier.
 assert.equal(
-  (await O.oauth.buildAuthorizationUrl('discord', { redirectUri: 'https://other.example.test/callback' }).catch((error) => error.message))
+  (await O.oauth.buildAuthorizationUrl('redirect-check', {
+    clientId: 'redirect-check-client',
+    authorizationUrl: 'https://auth.example.test/oauth/authorize',
+    redirectUri: 'https://other.example.test/callback',
+    allowedAuthorizationHosts: ['auth.example.test']
+  }).catch((error) => error.message))
     .includes('same origin'),
   true
 );
