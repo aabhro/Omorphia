@@ -1,0 +1,2 @@
+/*! Omorphia v2.0.0-rc.1 | MIT | https://github.com/aabhro/Omorphia */
+import{h as r}from"./chunk-62O2MUBH.js";function u(t,e="Form value"){let i=r("input",{type:"text",class:"ui-sr-only",tabindex:"-1",autocomplete:"off","aria-hidden":"true","aria-label":e,"data-ui-validity-proxy":""});return i.addEventListener("invalid",a=>{a.preventDefault(),t.reportValidity?.()}),i}function d(t,{disabled:e=!1,required:i=!1,value:a="",valid:l=!0,message:n="Complete this field."}={}){t&&(t.disabled=!!e,t.required=!!i&&!e,t.value=a?"1":"",t.setCustomValidity(l?"":n))}export{u as a,d as b};

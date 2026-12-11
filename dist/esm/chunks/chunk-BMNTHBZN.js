@@ -1,0 +1,2 @@
+/*! Omorphia v2.0.0-rc.1 | MIT | https://github.com/aabhro/Omorphia */
+import{e as t}from"./chunk-HYRZ424Y.js";var e=class{constructor({listUrl:r,trustUrl:s,revokeUrl:i,fetch:o,signal:u}={}){Object.assign(this,{listUrl:r,trustUrl:s,revokeUrl:i,fetch:o,signal:u})}list(){return t(this.listUrl,{},this)}trust(r,s=!0){if(!r)throw new TypeError("A device ID is required.");return t(this.trustUrl,{deviceId:r,trusted:!!s},this)}revoke(r){if(!r)throw new TypeError("A device ID is required.");return t(this.revokeUrl,{deviceId:r},this)}};export{e as a};
