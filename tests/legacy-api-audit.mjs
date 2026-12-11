@@ -19,11 +19,15 @@ const declarations = read('types/index.d.ts');
 const catalog = read('guide.md');
 const coreDom = read('src/js/core/dom.js');
 const packageJson = JSON.parse(read('package.json'));
-assert.match(coreDom, /bubbles:\s*true/, 'shared event dispatch bubbles by default');
-assert.match(coreDom, /composed:\s*true/, 'shared event dispatch crosses shadow boundaries by default');
+assert.match(coreDom, /bubbles:\s*options\.bubbles\s*\?\?\s*true/, 'shared event dispatch bubbles by default unless a secret-bearing event opts out');
+assert.match(coreDom, /composed:\s*options\.composed\s*\?\?\s*true/, 'shared event dispatch crosses shadow boundaries by default unless a secret-bearing event opts out');
 assert.match(coreDom, /cancelable\s*=\s*false/, 'events are non-cancelable unless a pre-action opts in');
 assert.equal(packageJson.exports['./authentication']?.import, './dist/esm/authentication/index.js', 'authentication has a separate ESM entry');
-assert.equal(packageJson.exports['./authentication']?.types, './types/authentication.d.ts', 'authentication has a separate type entry');
+assert.equal(packageJson.exports['./authentication']?.types, './dist/types/authentication/index.d.ts', 'authentication types are generated from the source module graph');
+assert.equal(packageJson.exports['./components/data-widgets']?.types, './dist/types/components/data-widgets.d.ts', './components/data-widgets types use generated source declarations');
+assert.equal(packageJson.exports['./components/navigation']?.types, './dist/types/components/navigation.d.ts', './components/navigation types use generated source declarations');
+assert.equal(packageJson.exports['./core/keyboard']?.types, './dist/types/core/keyboard.d.ts', './core/keyboard types use generated source declarations');
+assert.equal(packageJson.exports['./components/*']?.types, './dist/types/components/*.d.ts', './components/* types use generated source declarations');
 
 assert.equal(tags.length, 68, 'all 68 public elements are registered exactly once');
 for (const tag of tags) {
@@ -91,7 +95,13 @@ assert.match(dateSource, /get required\(\)/, 'date picker exposes required state
 const richSource = sourceByPath.get('src/js/components/advanced-inputs.js');
 assert.match(richSource, /safeEditorHref/, 'rich text links are protocol-validated');
 assert.match(richSource, /onPaste\(event\)/, 'rich text clipboard HTML is sanitized before insertion');
-assert.match(richSource, /this\._onSelectionChange = null/, 'rich-text document listener reference is cleared on disconnect');
+assert.match(richSource, /const selectionObservers = new WeakMap\(\)/, 'rich-text selection observers are shared per document');
+assert.match(richSource, /observer = \{ editors: new Set\(\), listener: null \}/, 'rich-text observer tracks only connected editors');
+assert.match(richSource, /doc\.addEventListener\('selectionchange', observer\.listener\)/, 'first connected editor registers one shared listener');
+assert.match(richSource, /observer\.editors\.add\(editor\)/, 'each rich-text editor registers with the shared observer');
+assert.match(richSource, /observer\.editors\.delete\(editor\)/, 'disconnect unregisters the individual editor');
+assert.match(richSource, /if \(!observer\.editors\.size\)[\s\S]*?doc\.removeEventListener\('selectionchange', observer\.listener\)/, 'last editor disconnect releases the document listener');
+assert.match(richSource, /unobserveRichEditor\(this\)/, 'rich-text disconnect runs shared observer cleanup');
 
 const dataSource = sourceByPath.get('src/js/components/advanced-data.js');
 assert.match(dataSource, /validateRowKeys\(next\)/, 'data table validates row keys on data assignment');

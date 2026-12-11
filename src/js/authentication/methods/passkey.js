@@ -1,4 +1,6 @@
+import { encodeBase64url as encodeUrl, decodeBase64url as decodeUrl } from '../../core/encoding.js';
 import { authError, postJSON } from '../shared.js';
+import { debugWarn } from '../../core/dom.js';
 
 const BASE64URL = /^[A-Za-z0-9_-]+$/;
 const ALLOWED_TRANSPORTS = new Set(['usb', 'nfc', 'ble', 'internal', 'hybrid']);
@@ -13,9 +15,7 @@ function decodeBase64url(value, label, { min = 1, max = 2048 } = {}) {
   }
   let bytes;
   try {
-    const normalized = value.replace(/-/g, '+').replace(/_/g, '/');
-    const binary = atob(normalized + '='.repeat((4 - normalized.length % 4) % 4));
-    bytes = Uint8Array.from(binary, (character) => character.charCodeAt(0));
+    bytes = decodeUrl(value);
   } catch {
     throw authError('The passkey server returned an invalid ' + label + '.', 'invalid_options');
   }
@@ -26,13 +26,7 @@ function decodeBase64url(value, label, { min = 1, max = 2048 } = {}) {
 }
 
 function encodeBase64url(value) {
-  if (value == null) return undefined;
-  const bytes = value instanceof Uint8Array ? value : new Uint8Array(value);
-  let binary = '';
-  for (let offset = 0; offset < bytes.length; offset += 0x8000) {
-    binary += String.fromCharCode(...bytes.subarray(offset, offset + 0x8000));
-  }
-  return btoa(binary).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/g, '');
+  return value == null ? undefined : encodeUrl(value, globalThis);
 }
 
 function encodeCredentialBytes(value, label, { min = 1, max = 262144 } = {}) {
@@ -182,7 +176,7 @@ function supported() {
 async function platformAuthenticatorAvailable() {
   if (typeof globalThis.PublicKeyCredential?.isUserVerifyingPlatformAuthenticatorAvailable !== 'function') return false;
   try { return await globalThis.PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable(); }
-  catch { return false; }
+  catch (error) { debugWarn('Could not detect platform authenticator availability.', error); return false; }
 }
 
 async function requestCredential(method, options) {

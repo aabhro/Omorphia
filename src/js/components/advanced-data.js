@@ -1,4 +1,4 @@
-import { bindFormReset, define, h, uid, emit, bool } from '../core/index.js';
+import { bindFormReset, define, h, uid, emit, bool, debugWarn } from '../core/index.js';
 
 const attr = (el, key, fallback = '') => el.getAttribute(key) ?? fallback;
 const hiddenField = (name, value = '') => h('input', { type: 'hidden', id: uid('ui-data-value'), name: name || '', value: String(value ?? '') });
@@ -526,7 +526,7 @@ export class UISplitPanel extends HTMLElement {
           const saved = Number(stored);
           if (Number.isFinite(saved)) this._ratio = clamp(saved, this.minSize, this.maxSize);
         }
-      } catch {}
+      } catch (error) { debugWarn('Could not restore the saved split-panel ratio.', error); }
     }
     const slotted = [...this.children];
     this.start = h('div', { class: 'ui-split-start' }, ...slotted.filter((node) => node.getAttribute('slot') === 'start'));
@@ -670,7 +670,8 @@ export class UISplitPanel extends HTMLElement {
   persist() {
     const key = attr(this, 'storage-key');
     if (!key) return;
-    try { localStorage.setItem('omorphia:split:' + key, String(this.ratio)); } catch {}
+    try { localStorage.setItem('omorphia:split:' + key, String(this.ratio)); }
+    catch (error) { debugWarn('Could not persist the split-panel ratio.', error); }
   }
 }
 define('ui-split-panel', UISplitPanel);
@@ -1006,9 +1007,11 @@ export class UITour extends HTMLElement {
   renderStep() {
     const step = this.steps[this._index];
     let target = null;
-    try { target = step?.selector ? this.ownerDocument.querySelector(step.selector) : null; } catch {}
+    try { target = step?.selector ? this.ownerDocument.querySelector(step.selector) : null; }
+    catch (error) { debugWarn('Tour step has an invalid target selector.', error); }
     let targetStyle = null;
-    try { targetStyle = target && this._view?.getComputedStyle?.(target); } catch {}
+    try { targetStyle = target && this._view?.getComputedStyle?.(target); }
+    catch (error) { debugWarn('Could not inspect the tour target styles.', error); }
     const visuallyHidden = !!targetStyle && (
       targetStyle.display === 'none' ||
       targetStyle.visibility === 'hidden' ||
@@ -1033,8 +1036,11 @@ export class UITour extends HTMLElement {
     this.previousButton.disabled = this._index === 0;
     this.nextButton.textContent = this._index === this.steps.length - 1 ? 'Finish' : 'Next';
     const reducedMotion = !!this._view?.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-    try { target.scrollIntoView?.({ behavior: reducedMotion ? 'auto' : 'smooth', block: 'center', inline: 'nearest' }); } catch {
-      try { target.scrollIntoView?.(); } catch {}
+    try { target.scrollIntoView?.({ behavior: reducedMotion ? 'auto' : 'smooth', block: 'center', inline: 'nearest' }); }
+    catch (error) {
+      debugWarn('Could not scroll the tour target into view with the requested options.', error);
+      try { target.scrollIntoView?.(); }
+      catch (fallbackError) { debugWarn('Could not scroll the tour target into view.', fallbackError); }
     }
     this.schedulePosition();
     emit(this, 'ui-step', { index: this._index, step, target });

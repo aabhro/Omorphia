@@ -1,14 +1,23 @@
 // Shared helpers. No DOM side effects on import.
+import { safeHref } from './url.js';
+
 let _n = 0;
 export const uid = (p = 'ui') => `${p}-${++_n}`;
 export const define = (name, ctor) => { if (!customElements.get(name)) customElements.define(name, ctor); };
-export const emit = (el, name, detail = {}, cancelable = false) => {
-  const ev = new CustomEvent(name, { detail, bubbles: true, composed: true, cancelable });
-  el.dispatchEvent(ev); return ev;
+export const emit = (el, name, detail = {}, cancelable = false, options = {}) => {
+  const ev = new CustomEvent(name, { detail, bubbles: options.bubbles ?? true, composed: options.composed ?? true, cancelable });
+  el.dispatchEvent(ev);
+  return ev;
 };
 export const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 export const bool = (el, name) => el.hasAttribute(name) && el.getAttribute(name) !== 'false';
-export const isMac = () => /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent);
+
+/** Emit recoverable diagnostics only when the host application enables debug mode. */
+export function debugWarn(message, error) {
+  if (!globalThis.Omorphia?.config?.debug) return;
+  globalThis.console?.warn?.('[omorphia] ' + message, error ?? 'No additional error details.');
+}
+export const isMac = () => /Mac|iPhone|iPad/.test(globalThis.navigator?.userAgentData?.platform || globalThis.navigator?.userAgent || '');
 
 /**
  * Bind a component-owned reset handler to its nearest form.
@@ -39,8 +48,12 @@ export function h(tag, attrs = {}, ...kids) {
     if (v == null || v === false) continue;
     if (k === 'class') el.className = v;
     else if (k === 'text') el.textContent = v;
-    else if (k.startsWith('on') && typeof v === 'function') el.addEventListener(k.slice(2), v);
-    else el.setAttribute(k, v === true ? '' : v);
+    else if (k.toLowerCase().startsWith('on')) {
+      if (typeof v === 'function') el.addEventListener(k.slice(2).toLowerCase(), v);
+    } else if (k.toLowerCase() === 'href') {
+      const href = safeHref(v);
+      if (href) el.setAttribute(k, href);
+    } else el.setAttribute(k, v === true ? '' : v);
   }
   for (const kid of kids.flat()) if (kid != null && kid !== false) el.append(kid.nodeType ? kid : document.createTextNode(kid));
   return el;

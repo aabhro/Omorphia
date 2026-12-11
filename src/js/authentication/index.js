@@ -3,7 +3,7 @@ export { UIAuthEmail, UIAuthUsername, UIAuthVerification } from './controls.js';
 export { passkey } from './methods/passkey.js';
 export { requestMagicLink, consumeMagicLink } from './methods/magic-link.js';
 export { createTotpSecret, encodeBase32, decodeBase32, totpUri, generateTotp, verifyTotp } from './methods/totp.js';
-export { generateRecoveryCodes, hashRecoveryCode, prepareRecoveryCodes } from './methods/recovery-codes.js';
+export { generateRecoveryCodes, hashRecoveryCode, prepareRecoveryCodes, recoveryCodeEntropy } from './methods/recovery-codes.js';
 export { assessPasswordStrength, passwordStrength } from './security/password-strength.js';
 export { SessionManager } from './security/session-manager.js';
 export { DeviceManager } from './security/device-manager.js';

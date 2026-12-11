@@ -3,6 +3,7 @@ import { icon } from '../icons.js';
 import { config } from '../config.js';
 
 let region;
+const MAX_TOASTS = 5;
 const ICON = {
   success: 'circle-check',
   danger: 'circle-x',
@@ -26,9 +27,8 @@ function getRegion() {
   }
 
   region.dataset.position = config.toastPosition;
-  // Re-enter the top layer so notifications also appear above open dialogs.
-  hideFloat(region);
-  showFloat(region);
+  // Keep the live region mounted in the top layer; hiding/reopening it can drop announcements.
+  if (!region.hasAttribute('data-open')) showFloat(region);
   return region;
 }
 
@@ -41,7 +41,7 @@ function getRegion() {
  */
 export function toast(opts = {}) {
   const o = typeof opts === 'string' ? { title: opts } : opts;
-  const variant = o.variant || 'neutral';
+  const variant = ['success', 'danger', 'error', 'warning', 'info', 'neutral'].includes(o.variant) ? o.variant : 'neutral';
   const durationValue = Number(o.duration ?? 5000);
   const duration = Number.isFinite(durationValue) ? Math.max(0, durationValue) : 0;
 
@@ -116,6 +116,8 @@ export function toast(opts = {}) {
     timer = null;
     removeTimerListeners();
 
+    try { o.onDismiss?.(); }
+    catch (error) { if (config.debug) console.warn('[omorphia] Toast onDismiss failed:', error); }
     if (!el.isConnected) return;
     el.classList.add('is-leaving');
     const reducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
@@ -123,7 +125,6 @@ export function toast(opts = {}) {
       el.remove();
       if (!region?.children.length) hideFloat(region);
     }, reducedMotion ? 0 : 160);
-    o.onDismiss?.();
   };
 
   if (o.action) {
@@ -144,6 +145,12 @@ export function toast(opts = {}) {
 
   close.addEventListener('click', dismiss);
   const r = getRegion();
+  while (r.children.length >= MAX_TOASTS) {
+    const oldest = r.firstElementChild;
+    oldest?._uiToastDismiss?.();
+    oldest?.remove();
+  }
+  el._uiToastDismiss = dismiss;
   r.append(el);
 
   if (duration > 0) {

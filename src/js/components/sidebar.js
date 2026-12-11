@@ -1,5 +1,6 @@
 import { define, h, uid, emit, bool } from '../core/index.js';
 import { icon } from '../icons.js';
+import { safeHref } from '../core/url.js';
 
 /** <ui-sidebar-item icon="house" href="#" active expanded label="Text"> label…  [nested <ui-sidebar-item>] </ui-sidebar-item> */
 export class UISidebarItem extends HTMLElement {
@@ -8,7 +9,7 @@ export class UISidebarItem extends HTMLElement {
     if (this.link) return;
     const nested = [...this.children].filter((c) => c.localName === 'ui-sidebar-item');
     const labelNodes = [...this.childNodes].filter((n) => !nested.includes(n) && !(n.nodeType === 3 && !n.textContent.trim()));
-    this.isGroup = nested.length > 0; const href = this.getAttribute('href');
+    this.isGroup = nested.length > 0; const href = safeHref(this.getAttribute('href'));
     this.link = h(this.isGroup || !href ? 'button' : 'a', { class: 'ui-side-link', ...(this.isGroup || !href ? { type: 'button' } : { href }) });
     const label = h('span', { class: 'ui-side-label' }, labelNodes.length ? labelNodes : this.getAttribute('label') || '');
     this.text = label.textContent.trim();

@@ -268,3 +268,6 @@ export function verifySecondFactor(data: { challengeId: string; code: string; me
 export function resendSecondFactor(data: { challengeId: string; method?: string }, options: AuthRequestOptions): Promise<unknown>;
 export function disableSecondFactor(data: { password: string; code: string }, options: AuthRequestOptions): Promise<unknown>;
 declare global { interface HTMLElementTagNameMap { 'ui-auth-email': UIAuthEmail; 'ui-auth-username': UIAuthUsername; 'ui-auth-verification': UIAuthVerification; } }
+
+// Implementation declarations are generated from JSDoc during the distribution build.
+export * from '../dist/types/index.js';

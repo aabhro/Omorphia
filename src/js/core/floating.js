@@ -1,3 +1,4 @@
+import { debugWarn } from './dom.js';
 /* Floating surfaces are portalled out of clipped ancestors, then promoted to the native top layer when available. */
 const hasPopover = () => typeof HTMLElement !== 'undefined' && 'popover' in HTMLElement.prototype;
 let floatLayer = null;
@@ -141,7 +142,8 @@ export function showFloat(el) {
     try {
       if (!el.matches(':popover-open')) el.showPopover();
       el._uiFloatMode = 'native-portal';
-    } catch (_) {
+    } catch (error) {
+      debugWarn('Native popover setup failed; using the portal fallback.', error);
       el.removeAttribute('popover');
     }
   }
@@ -162,7 +164,8 @@ export function hideFloat(el) {
   closeFloatChildren(el);
   el.removeAttribute('data-open');
   if (el._uiFloatMode === 'native-portal') {
-    try { if (el.matches(':popover-open')) el.hidePopover(); } catch (_) {}
+    try { if (el.matches(':popover-open')) el.hidePopover(); }
+    catch (error) { debugWarn('Native popover could not be hidden.', error); }
   }
   if (el._uiFloatMode === 'portal' || el._uiFloatMode === 'native-portal') restoreFloat(el);
 }

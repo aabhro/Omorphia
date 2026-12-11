@@ -8,15 +8,40 @@ const w = dom.window; const errors = [];
 w.console.error = (...a) => errors.push(a.join(' ')); w.console.warn = (...a) => errors.push(a.join(' '));
 w.Element.prototype.scrollIntoView = () => {}; // jsdom lacks it
 w.fetch = async () => ({ ok: false });
-w.eval(readFileSync('dist/omorphia.min.js', 'utf8'));
+try {
+  w.eval(readFileSync('dist/omorphia.min.js', 'utf8'));
+} catch (error) {
+  throw new Error('Omorphia browser bundle failed to initialize: ' + (error?.name || 'Error') + ': ' + (error?.message || String(error)));
+}
+if (!w.Omorphia) throw new Error('Omorphia browser bundle did not expose the expected global API.');
 const E = w.Omorphia, d = w.document; const tick = (ms = 0) => new Promise((r) => setTimeout(r, ms));
 let passed = 0; const t = async (name, fn) => { await fn(); passed++; console.log('  ✓', name); };
 const mount = (html) => { const c = d.createElement('div'); c.innerHTML = html; d.body.append(c); return c; };
 
 await t('exports Omorphia API', () => { assert.ok(E.version); for (const k of ['toast', 'confirm', 'commands', 'icons', 'theme', 'config', 'parseShortcut', 'formatShortcut', 'formatShortcutParts', 'matchesShortcut', 'bindShortcut', 'normalizeShortcutKey', 'UIToolbar', 'UIContextMenu', 'UIMenubar', 'UINavigationMenu', 'UIShortcut', 'UICalendar', 'UIKanban', 'UIInput', 'UITextarea', 'UICheckbox', 'UIRadio', 'UISwitch', 'UIRange', 'UIOption', 'UISelect', 'UIDatePicker', 'UITimePicker', 'UIDrawer', 'UIAccordion', 'UIAccordionItem', 'UIMenuItem', 'UIColorPicker', 'UIFileUpload', 'UICombobox', 'UIMultiSelect', 'UINumberInput', 'UIOtpInput', 'UIRichTextEditor', 'UIDataTable', 'UITreeView', 'UISplitPanel', 'UIStepper', 'UIStep', 'UITimeline', 'UITimelineItem', 'UIRating', 'UISkeleton', 'UIEmptyState', 'UITour', 'oauth', 'UIOAuthButton', 'UIAuthEmail', 'UIAuthUsername', 'UIAuthVerification', 'UIAuthOtpInput', 'passkey', 'requestMagicLink', 'consumeMagicLink', 'createTotpSecret', 'totpUri', 'generateTotp', 'verifyTotp', 'generateRecoveryCodes', 'hashRecoveryCode', 'prepareRecoveryCodes', 'assessPasswordStrength', 'SessionManager', 'DeviceManager', 'LoginHistory', 'LoginFlow', 'SignupFlow', 'requestPasswordReset', 'confirmPasswordReset', 'sendVerificationEmail', 'verifyEmail', 'startAccountRecovery', 'completeAccountRecovery', 'verifySecondFactor', 'resendSecondFactor', 'disableSecondFactor']) assert.ok(E[k], k); });
+await t('icon names and external SVG markup are constrained', () => {
+  assert.equal(E.icons.has('constructor'), false, 'prototype properties are not icon aliases');
+  assert.throws(() => E.icons.register('../../untrusted-package', '<path d="M0 0"/>'), /lowercase kebab-case/);
+  E.icons.register('security-test-icon', '<svg xmlns="http://www.w3.org/2000/svg"><path d="M0 0" fill="url(https://attacker.example/paint.svg#paint)" stroke="url(#external)" onclick="alert(1)" onload="alert(1)"/><script>alert(1)</script><image href="javascript:alert(1)"/><foreignObject><div>unsafe</div></foreignObject></svg>');
+  const element = d.createElement('ui-icon');
+  element.setAttribute('name', 'security-test-icon');
+  d.body.append(element);
+  assert.equal(element.querySelector('script'), null);
+  assert.equal(element.querySelector('image'), null);
+  assert.equal(element.querySelector('foreignObject'), null);
+  const path = element.querySelector('path');
+  assert.ok(path);
+  assert.equal(path.hasAttribute('onclick'), false);
+  assert.equal(path.hasAttribute('onload'), false);
+  assert.equal(path.hasAttribute('fill'), false, 'external paint-server URLs are stripped');
+  assert.equal(path.hasAttribute('stroke'), false, 'external stroke paint-server URLs are stripped');
+  assert.equal(element.querySelectorAll('*').length, 2, 'only the generated SVG root and allow-listed path remain');
+  assert.equal(E.icons.has('security-test-icon'), true);
+  element.remove();
+});
 await t('registers every custom element once', () => { for (const n of ['ui-toolbar', 'ui-context-menu', 'ui-menubar', 'ui-navigation-menu', 'ui-shortcut', 'ui-calendar', 'ui-kanban', 'ui-button', 'ui-icon', 'ui-tooltip', 'ui-modal', 'ui-popover', 'ui-dropdown', 'ui-tabs', 'ui-tab', 'ui-pagination', 'ui-command-palette', 'ui-command', 'ui-search', 'ui-sidebar', 'ui-sidebar-item', 'ui-input', 'ui-textarea', 'ui-checkbox', 'ui-radio', 'ui-switch', 'ui-range', 'ui-option', 'ui-select', 'ui-date-picker', 'ui-time-picker', 'ui-drawer', 'ui-accordion', 'ui-accordion-item', 'ui-menu-item', 'ui-color-picker', 'ui-file-upload', 'ui-combobox', 'ui-multi-select', 'ui-number-input', 'ui-otp-input', 'ui-rich-text-editor', 'ui-data-table', 'ui-tree-view', 'ui-split-panel', 'ui-stepper', 'ui-step', 'ui-timeline', 'ui-timeline-item', 'ui-rating', 'ui-skeleton', 'ui-empty-state', 'ui-tour', 'ui-oauth-button', 'ui-auth-email', 'ui-auth-username', 'ui-auth-verification']) assert.ok(w.customElements.get(n), n); });
 await t('Modernimal neutral theme and opaque overlay defaults', () => {
-  const css = readFileSync('dist/omorphia.css', 'utf8');
+  const css = [...["tokens","base","button","forms","nav","nav-components","feedback","containers","advanced","advanced-components","data-components","workflow-components","overlays","oauth"].map((name) => readFileSync(`src/css/${name}.css`, 'utf8')), readFileSync('src/css/authentication.css', 'utf8')].join('\n');
   assert.match(css, /--ui-bg:\s*#0a0a0a/);
   assert.match(css, /--ui-text:\s*#f5f5f5/);
   assert.match(css, /--ui-overlay:\s*#0a0a0a/);
@@ -471,7 +496,7 @@ await t('floating morph and overlay surfaces avoid visible borders', () => {
 });
 
 await t('directional illumination is removed from the source and build', () => {
-  const css = readFileSync('dist/omorphia.css', 'utf8');
+  const css = [...["tokens","base","button","forms","nav","nav-components","feedback","containers","advanced","advanced-components","data-components","workflow-components","overlays","oauth"].map((name) => readFileSync(`src/css/${name}.css`, 'utf8')), readFileSync('src/css/authentication.css', 'utf8')].join('\n');
   const build = readFileSync('scripts/build.mjs', 'utf8');
   assert.doesNotMatch(css, /--ui-edge-|\.ui-edge|ui-edge--/);
   assert.doesNotMatch(build, /['"]edge['"]/);
@@ -486,7 +511,7 @@ await t('ui-button variants, loading, disabled, icon-only', async () => {
   assert.match(buttonStyles, /\.ui-btn\{[^}]*border-radius:999px/);
   assert.match(buttonStyles, /\.ui-btn-group\{[^}]*border-radius:999px/);
   assert.match(buttonStyles, /\.ui-btn-group>\.ui-btn,.ui-btn-group>ui-button>\.ui-btn\{[^}]*border-radius:999px/);
-  a.loading = true; assert.ok(a.querySelector('.is-loading') && a.querySelector('button').disabled); a.loading = false; a.disabled = true; assert.ok(a.querySelector('button').disabled);
+  let loadingClicks = 0; a.addEventListener('click', () => loadingClicks++); a.loading = true; assert.ok(a.querySelector('.is-loading') && a.querySelector('button').getAttribute('aria-disabled') === 'true' && !a.querySelector('button').disabled); a.click(); assert.equal(loadingClicks, 0, 'loading buttons remain focusable but reject activation'); a.loading = false; a.disabled = true; assert.ok(a.querySelector('button').disabled);
 });
 await t('ui-button inside form submits', () => { const c = mount('<form><ui-button type="submit">Go</ui-button></form>'); let sub = 0; c.firstChild.addEventListener('submit', (e) => { e.preventDefault(); sub++; }); c.querySelector('button').click(); assert.equal(sub, 1); });
 await t('dynamic insertion works', () => { const el = d.createElement('ui-button'); el.textContent = 'Later'; d.body.append(el); assert.ok(el.querySelector('button')); });
@@ -575,6 +600,15 @@ await t('command palette: open, filter+highlight, keyboard, callback, empty/no-r
   assert.ok(p.isOpen, 'Ctrl+Shift+K works while focus is inside a control');
   assert.ok(shortcut.defaultPrevented, 'the library prevents the matched shortcut default');
   p.close(); focused.remove();
+  let blockedNavigation = 0;
+  const priorOpen = Object.getOwnPropertyDescriptor(w, 'open');
+  Object.defineProperty(w, 'open', { configurable: true, value: () => { blockedNavigation++; } });
+  const unsafeCommand = { id: 'unsafe-js-url', label: 'Unsafe external command', href: 'javascript:alert(1)', target: '_blank' };
+  const unsafeOff = E.commands.register(unsafeCommand);
+  p.run(unsafeCommand);
+  assert.equal(blockedNavigation, 0, 'command palette rejects javascript: URLs before opening a window');
+  unsafeOff();
+  if (priorOpen) Object.defineProperty(w, 'open', priorOpen); else delete w.open;
   let ran = 0; const off = E.commands.register([{ id: 'a', label: 'Create project', group: 'Actions', onSelect: () => ran++ }, { id: 'b', label: 'Open settings', group: 'Go to', icon: 'settings', href: '#x' }]);
   d.dispatchEvent(new w.KeyboardEvent('keydown', { key: 'k', code: 'KeyK', ctrlKey: true, shiftKey: true, bubbles: true })); assert.ok(p.isOpen); assert.equal(p.list.querySelectorAll('.ui-option').length, 2);
   p.input.value = 'proj'; p.input.dispatchEvent(new w.Event('input')); assert.equal(p.list.querySelectorAll('.ui-option').length, 1); assert.equal(p.list.querySelector('mark').textContent, 'proj');

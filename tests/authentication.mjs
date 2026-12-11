@@ -12,25 +12,40 @@ Object.defineProperty(w, 'crypto', { value: webcrypto, configurable: true });
 w.TextEncoder = TextEncoder;
 w.eval(readFileSync('dist/omorphia.min.js', 'utf8'));
 const O = w.Omorphia;
-for (const name of ['UIAuthEmail','UIAuthUsername','UIAuthVerification','UIAuthOtpInput','passkey','requestMagicLink','consumeMagicLink','createTotpSecret','totpUri','generateTotp','verifyTotp','generateRecoveryCodes','hashRecoveryCode','prepareRecoveryCodes','assessPasswordStrength','SessionManager','DeviceManager','LoginHistory','LoginFlow','SignupFlow','requestPasswordReset','confirmPasswordReset','sendVerificationEmail','verifyEmail','startAccountRecovery','completeAccountRecovery','verifySecondFactor','resendSecondFactor','disableSecondFactor']) assert.ok(O[name], name);
+for (const name of ['UIAuthEmail','UIAuthUsername','UIAuthVerification','UIAuthOtpInput','passkey','requestMagicLink','consumeMagicLink','createTotpSecret','totpUri','generateTotp','verifyTotp','generateRecoveryCodes','hashRecoveryCode','prepareRecoveryCodes','recoveryCodeEntropy','assessPasswordStrength','SessionManager','DeviceManager','LoginHistory','LoginFlow','SignupFlow','requestPasswordReset','confirmPasswordReset','sendVerificationEmail','verifyEmail','startAccountRecovery','completeAccountRecovery','verifySecondFactor','resendSecondFactor','disableSecondFactor']) assert.ok(O[name], name);
 for (const tag of ['ui-auth-email','ui-auth-username','ui-auth-verification']) assert.ok(w.customElements.get(tag), tag);
 assert.equal(O.UIAuthOtpInput, O.UIOtpInput, 'auth OTP export reuses the existing OTP implementation');
 
 const email = w.document.createElement('ui-auth-email');
 w.document.body.append(email);
+let emailEvents = [];
+email.addEventListener('ui-input', (event) => emailEvents.push(event.detail));
 email.value = 'person@example.test';
 assert.equal(email.value, 'person@example.test');
 email.value = 'person@gmial.com';
 assert.equal(email.suggestion.hidden, false, 'email detects common domain typos');
 email.suggestion.click();
 assert.equal(email.value, 'person@gmail.com', 'email suggestion applies the corrected domain');
+email.input.value = 'not-an-email';
+email.input.dispatchEvent(new w.Event('input', { bubbles: true }));
+assert.equal(emailEvents.at(-1).valid, false, 'invalid email transitions are emitted');
+email.input.value = '';
+email.input.dispatchEvent(new w.Event('input', { bubbles: true }));
+assert.equal(emailEvents.at(-1).value, '', 'clearing an email field emits its empty value');
 const username = w.document.createElement('ui-auth-username');
 w.document.body.append(username);
+let usernameEvents = [];
+username.addEventListener('ui-input', (event) => usernameEvents.push(event.detail));
 username.value = 'sample-user';
 assert.equal(username.value, 'sample-user');
 assert.equal(username.status.dataset.state, 'success', 'username validates its format locally');
 username.value = 'bad username';
 assert.equal(username.status.dataset.state, 'error', 'username rejects invalid characters');
+assert.doesNotThrow(() => new RegExp(username.input.getAttribute('pattern'), 'v'), 'username pattern is valid under Unicode sets v mode');
+assert.equal(usernameEvents.at(-1).valid, false, 'invalid username transitions are emitted');
+username.input.value = '';
+username.input.dispatchEvent(new w.Event('input', { bubbles: true }));
+assert.equal(usernameEvents.at(-1).value, '', 'clearing a username field emits its empty value');
 username.setAttribute('availability-url', '/api/username/availability');
 const originalAvailabilityFetch = w.fetch;
 const availabilityRequests = [];
@@ -52,6 +67,40 @@ w.document.body.append(verification);
 verification.value = '123456';
 await verification.submit();
 assert.equal(verification.status.dataset.state, 'warning', 'verification requires configured backend endpoints');
+const protectedVerification = w.document.createElement('ui-auth-verification');
+protectedVerification.setAttribute('challenge-id', 'one-time-challenge');
+protectedVerification.setAttribute('verify-url', '/api/2fa/verify');
+w.document.body.append(protectedVerification);
+protectedVerification.value = '654321';
+const originalVerificationFetch = w.fetch;
+let authErrorDetail = null;
+let authErrorBubbled = false;
+w.fetch = async () => ({
+  ok: false,
+  status: 401,
+  headers: { get: () => 'application/json' },
+  json: async () => ({ message: 'Invalid verification code', code: 'invalid_code' })
+});
+protectedVerification.addEventListener('ui-auth-error', (event) => { authErrorDetail = event.detail; });
+w.document.addEventListener('ui-auth-error', () => { authErrorBubbled = true; }, { once: true });
+await protectedVerification.submit();
+assert.equal(authErrorDetail.message, 'Invalid verification code');
+assert.equal(authErrorDetail.code, 'invalid_code');
+assert.equal(Object.hasOwn(authErrorDetail, 'error'), false, 'auth error events do not expose raw Error objects');
+assert.equal(authErrorBubbled, true, 'ordinary auth error events follow the documented bubbling default');
+w.fetch = originalVerificationFetch;
+w.fetch = async () => ({ ok: true, status: 200, headers: { get: () => 'application/json' }, json: async () => ({ verified: true }) });
+let authSuccessDetail = null;
+let authSuccessBubbled = false;
+protectedVerification.addEventListener('ui-auth-success', (event) => { authSuccessDetail = event.detail; });
+w.document.addEventListener('ui-auth-success', () => { authSuccessBubbled = true; }, { once: true });
+await protectedVerification.submit();
+assert.equal(authSuccessDetail.challengeId, 'one-time-challenge');
+assert.equal(Object.hasOwn(authSuccessDetail, 'code'), false, 'successful OTP events omit the raw one-time code');
+assert.equal(Object.hasOwn(authSuccessDetail, 'result'), false, 'success events expose no server response payload');
+assert.equal(authSuccessBubbled, false, 'OTP success events do not bubble to document listeners');
+w.fetch = originalVerificationFetch;
+protectedVerification.remove();
 assert.equal(verification.verify.hasAttribute('block'), false, 'verification action keeps its natural button width');
 const verificationButtonStyle = authStyles.split('ui-auth-verification > ui-button{')[1]?.split('}')[0] || '';
 assert.match(verificationButtonStyle, /justify-self:center/, 'verification button aligns to the center of its layout');
@@ -69,10 +118,13 @@ const strength = O.assessPasswordStrength('S0mething!Longer');
 assert.equal(strength.level, 'strong');
 assert.equal(O.assessPasswordStrength('password').level, 'weak');
 assert.equal(O.assessPasswordStrength('password').valid, false);
+assert.equal(O.assessPasswordStrength('Password1!').level, 'weak', 'short composition-heavy passwords are not reported as strong');
+assert.equal(O.assessPasswordStrength('correct horse battery staple').checks.length, true, 'long passphrases do not require character composition rules');
 
 const secret = 'GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ';
 assert.equal(await O.generateTotp(secret, { timestamp: 59000, digits: 8 }), '94287082');
-assert.equal(await O.verifyTotp(secret, '94287082', { timestamp: 59000, digits: 8, window: 0 }), true);
+assert.equal(await O.verifyTotp(secret, '94287082', { timestamp: 59000, digits: 8, driftWindow: 0 }), true);
+assert.equal(await O.verifyTotp(secret, '94287082', { timestamp: 59000, digits: 8, window: 0 }), true, 'legacy window option remains compatible');
 assert.equal(await O.verifyTotp(secret, '000000', { timestamp: 59000, digits: 8, window: 0 }), false);
 assert.equal(await O.verifyTotp(secret, '9428708', { timestamp: 59000, digits: 8, window: 0 }), false, 'codes must match the configured digit count');
 assert.equal(await O.verifyTotp(secret, '94287082', { timestamp: 59000, digits: 8, window: 0 }), true);
@@ -88,6 +140,8 @@ assert.match(O.totpUri({ secret: generated, account: 'person@example.test' }), /
 const codes = O.generateRecoveryCodes({ count: 4 });
 assert.equal(codes.length, 4);
 assert.ok(codes.every(code => code.includes('-')));
+assert.ok(codes.every(code => /^[0-9A-HJKMNP-TV-Z]+(?:-[0-9A-HJKMNP-TV-Z]+)*$/i.test(code)), 'recovery codes use the unambiguous Crockford alphabet');
+assert.equal(O.recoveryCodeEntropy(), 70, 'default recovery codes have 70 bits of entropy');
 const prepared = await O.prepareRecoveryCodes({ count: 3 });
 assert.equal(prepared.codes.length, 3);
 assert.equal(prepared.hashes.length, 3);
@@ -213,15 +267,20 @@ w.navigator.credentials.create = originalCreate;
 
 let observedSignal = null;
 const abortController = new w.AbortController();
-const aborted = await O.passkey.register({
+const abortedRequest = O.passkey.register({
   optionsUrl: '/register/options', verifyUrl: '/register/verify',
   signal: abortController.signal,
-  fetch: async (_url, options) => {
+  fetch: async (_url, options) => new Promise((_resolve, reject) => {
     observedSignal = options.signal;
-    throw new w.DOMException('Request aborted', 'AbortError');
-  }
-}).catch(error => error);
-assert.equal(observedSignal, abortController.signal, 'the injected fetch receives the caller AbortSignal');
+    options.signal.addEventListener('abort', () => reject(new w.DOMException('Request aborted', 'AbortError')), { once: true });
+  })
+});
+while (!observedSignal) await Promise.resolve();
+assert.ok(typeof observedSignal.addEventListener === 'function', 'the injected fetch receives an AbortSignal');
+assert.equal(observedSignal.aborted, false, 'the forwarded signal begins active');
+abortController.abort();
+assert.equal(observedSignal.aborted, true, 'caller cancellation is forwarded through the timeout controller');
+const aborted = await abortedRequest.catch(error => error);
 assert.equal(aborted?.name, 'AbortError', 'network cancellation is not converted into a success response');
 
 const originalFetch = w.fetch;
@@ -256,10 +315,35 @@ const fetch = async (url, options) => {
   posted = { url, options };
   return { ok: true, status: 200, headers: { get: () => 'application/json' }, json: async () => ({ ok: true }) };
 };
-await O.requestMagicLink('person@example.test', { url: '/api/magic', fetch });
+await O.requestMagicLink('person@example.test', { url: '/api/magic', fetch, csrfToken: 'csrf-test-token' });
+assert.equal(posted.options.headers['X-CSRF-Token'], 'csrf-test-token');
+await assert.rejects(
+  () => O.requestMagicLink('person@example.test', { url: '/api/magic', fetch, csrfToken: 'csrf', csrfHeader: 'Content-Type' }),
+  /custom X- header/
+);
+await assert.rejects(
+  () => O.requestMagicLink('person@example.test', { url: '/api/magic', fetch, csrfToken: 'csrf', csrfHeader: 'Accept' }),
+  /custom X- header/
+);
+assert.throws(() => O.requestMagicLink('person@example.test', { url: '/api/magic', redirectTo: 'https://evil.example.test/landing' }), /same-origin/);
 assert.equal(posted.url, 'https://app.example.test/api/magic');
 assert.equal(posted.options.method, 'POST');
 assert.equal(JSON.parse(posted.options.body).email, 'person@example.test');
+
+w.history.pushState({}, '', '/auth/callback#token=retry-token');
+await O.consumeMagicLink({
+  url: w.location.href, exchangeUrl: '/api/magic/exchange',
+  fetch: async () => { throw new TypeError('temporary network failure'); }
+}).catch(() => {});
+assert.equal(w.location.hash, '#token=retry-token', 'a failed token exchange preserves the fragment for retry');
+await assert.rejects(() => O.consumeMagicLink({
+  url: 'https://app.example.test/auth/callback?token=query-token',
+  exchangeUrl: '/api/magic/exchange', fetch
+}), /missing its token in the URL fragment/);
+w.history.pushState({}, '', '/auth/callback#token=success-token');
+await O.consumeMagicLink({ url: w.location.href, exchangeUrl: '/api/magic/exchange', fetch });
+assert.equal(JSON.parse(posted.options.body).token, 'success-token');
+assert.equal(w.location.hash, '', 'a successful exchange cleans the token fragment');
 
 assert.doesNotThrow(() => O.assessPasswordStrength('x'));
 

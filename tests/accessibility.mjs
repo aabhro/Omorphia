@@ -8,6 +8,7 @@ const dom = new JSDOM('<!doctype html><html data-ui-theme="dark"><body></body></
 const { window } = dom, document = window.document;
 const tick = () => new Promise((resolve) => window.setTimeout(resolve, 0));
 window.Element.prototype.scrollIntoView = () => {};
+window.Element.prototype.getClientRects = () => [{ width: 1, height: 1 }];
 window.eval(readFileSync('dist/omorphia.min.js', 'utf8'));
 
 
@@ -123,6 +124,69 @@ assert.equal(authVerification.code.group.getAttribute('role'), 'group');
 assert.equal(authVerification.code.group.getAttribute('aria-label'), 'One-time verification code');
 assert.equal(authVerification.status.getAttribute('aria-live'), 'polite');
 assert.ok(authVerification.verify.button.getAttribute('type') === 'button');
+
+const outsideDrawer = document.createElement('button');
+document.body.append(outsideDrawer);
+const drawer = document.createElement('ui-drawer');
+drawer.innerHTML = '<ui-button>First control</ui-button><ui-button>Last control</ui-button>';
+document.body.append(drawer);
+drawer.show();
+assert.equal(outsideDrawer.inert, true, 'background content is inert while the drawer is open');
+await tick();
+const drawerButtons = [...drawer.panel.querySelectorAll('button')];
+assert.ok(drawerButtons.length >= 3, 'drawer includes its close button and inner component buttons');
+drawerButtons.at(-1).focus();
+const tabForward = new window.KeyboardEvent('keydown', { key: 'Tab', bubbles: true, cancelable: true });
+drawerButtons.at(-1).dispatchEvent(tabForward);
+assert.equal(tabForward.defaultPrevented, true, 'Tab is trapped at the last focusable descendant');
+assert.equal(document.activeElement, drawerButtons[0], 'Tab wraps to the first focusable descendant');
+const tabBackward = new window.KeyboardEvent('keydown', { key: 'Tab', shiftKey: true, bubbles: true, cancelable: true });
+drawerButtons[0].dispatchEvent(tabBackward);
+assert.equal(tabBackward.defaultPrevented, true, 'Shift+Tab is trapped at the first focusable descendant');
+assert.equal(document.activeElement, drawerButtons.at(-1), 'Shift+Tab wraps to the final focusable descendant');
+drawer.remove();
+assert.equal(outsideDrawer.inert, false, 'background inert state is restored when the drawer disconnects');
+outsideDrawer.remove();
+
+const persistentModal = document.createElement('ui-modal');
+persistentModal.setAttribute('persistent', '');
+document.body.append(persistentModal);
+persistentModal.show();
+const cancel = new window.Event('cancel', { bubbles: false, cancelable: true });
+persistentModal.dialog.dispatchEvent(cancel);
+assert.equal(cancel.defaultPrevented, true, 'native dialog cancellation is intercepted');
+assert.equal(persistentModal.open, true, 'persistent modal remains open after Escape/cancel');
+const preventClose = (event) => event.preventDefault();
+persistentModal.addEventListener('ui-before-close', preventClose);
+persistentModal.close('cancelled');
+assert.equal(persistentModal.open, true, 'a canceled close leaves the native dialog open');
+assert.equal(persistentModal.hasAttribute('open'), true, 'a canceled close restores the open attribute');
+persistentModal.remove();
+
+const confirmPromise = window.Omorphia.confirm({ title: 'External removal' });
+await tick();
+const externalConfirm = document.querySelector('ui-modal');
+assert.ok(externalConfirm?.open, 'confirm opens its modal synchronously after connecting');
+externalConfirm.remove();
+assert.equal(await confirmPromise, false, 'removing a confirm modal externally resolves its promise as canceled');
+
+const editor = document.createElement('ui-rich-text-editor');
+editor.value = '<p>safe text</p><svg><script>alert(1)</script><style>bad</style></svg><math><mi>x</mi></math><a href="javascript:alert(1)">unsafe link</a>';
+document.body.append(editor);
+assert.match(editor.value, /safe text/);
+assert.doesNotMatch(editor.value, /svg|script|style|math|javascript:/i, 'foreign namespaces, dangerous elements and unsafe links are removed');
+let committedChanges = 0;
+editor.addEventListener('ui-change', () => committedChanges++);
+editor.editor.dispatchEvent(new window.Event('input', { bubbles: true }));
+assert.equal(committedChanges, 0, 'rich editor does not announce a commit for every keystroke');
+editor.editor.dispatchEvent(new window.Event('blur'));
+assert.equal(committedChanges, 1, 'rich editor emits ui-change when editing is committed');
+const toolbarButtons = [...editor.toolbar.querySelectorAll('.ui-rich-tool')];
+toolbarButtons[0].focus();
+toolbarButtons[0].dispatchEvent(new window.KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true, cancelable: true }));
+assert.equal(document.activeElement, toolbarButtons[1], 'rich editor toolbar supports roving arrow-key focus');
+assert.equal(toolbarButtons[0].getAttribute('aria-pressed'), 'false');
+editor.remove();
 
 for (const element of [authEmail, authUsername, authVerification]) element.remove();
 

@@ -1,2 +1,2 @@
 /*! Omorphia v2.0.0-rc.1 | MIT | https://github.com/aabhro/Omorphia */
-import{a,b}from"../../chunks/chunk-ASL5342W.js";import"../../chunks/chunk-5FFKR6IA.js";import"../../chunks/chunk-HO6XSJHP.js";export{a as sendVerificationEmail,b as verifyEmail};
+import{a,b}from"../../chunks/chunk-XPRCLR2Z.js";import"../../chunks/chunk-2LCR2YHD.js";import"../../chunks/chunk-NPV2YMFW.js";import"../../chunks/chunk-ZXWYQ2DN.js";export{a as sendVerificationEmail,b as verifyEmail};

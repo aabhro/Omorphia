@@ -5,19 +5,34 @@ var LUCIDE_VERSION = "1.77.0";
 var ICONS = { "chevron-down": '<path d="m6 9 6 6 6-6" />', "chevron-up": '<path d="m18 15-6-6-6 6" />', "chevron-left": '<path d="m15 18-6-6 6-6" />', "chevron-right": '<path d="m9 18 6-6-6-6" />', "chevrons-left": '<path d="m11 17-5-5 5-5" /><path d="m18 17-5-5 5-5" />', "chevrons-right": '<path d="m6 17 5-5-5-5" /><path d="m13 17 5-5-5-5" />', "x": '<path d="M18 6 6 18" /><path d="m6 6 12 12" />', "check": '<path d="M20 6 9 17l-5-5" />', "search": '<path d="m21 21-4.34-4.34" /><circle cx="11" cy="11" r="8" />', "copy": '<rect width="14" height="14" x="8" y="8" rx="2" ry="2" /><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" />', "house": '<path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8" /><path d="M3 10a2 2 0 0 1 .709-1.528l7-6a2 2 0 0 1 2.582 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />', "settings": '<path d="M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915" /><circle cx="12" cy="12" r="3" />', "user": '<path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2" /><circle cx="12" cy="7" r="4" />', "users": '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" /><path d="M16 3.128a4 4 0 0 1 0 7.744" /><path d="M22 21v-2a4 4 0 0 0-3-3.87" /><circle cx="9" cy="7" r="4" />', "folder": '<path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z" />', "folder-open": '<path d="m6 14 1.5-2.9A2 2 0 0 1 9.24 10H20a2 2 0 0 1 1.94 2.5l-1.54 6a2 2 0 0 1-1.95 1.5H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h3.9a2 2 0 0 1 1.69.9l.81 1.2a2 2 0 0 0 1.67.9H18a2 2 0 0 1 2 2v2" />', "file-text": '<path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z" /><path d="M14 2v5a1 1 0 0 0 1 1h5" /><path d="M10 9H8" /><path d="M16 13H8" /><path d="M16 17H8" />', "plus": '<path d="M5 12h14" /><path d="M12 5v14" />', "minus": '<path d="M5 12h14" />', "trash-2": '<path d="M10 11v6" /><path d="M14 11v6" /><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6" /><path d="M3 6h18" /><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />', "pencil": '<path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z" /><path d="m15 5 4 4" />', "bell": '<path d="M10.268 21a2 2 0 0 0 3.464 0" /><path d="M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326" />', "mail": '<path d="m22 7-8.991 5.727a2 2 0 0 1-2.009 0L2 7" /><rect x="2" y="4" width="20" height="16" rx="2" />', "info": '<circle cx="12" cy="12" r="10" /><path d="M12 16v-4" /><path d="M12 8h.01" />', "circle-alert": '<circle cx="12" cy="12" r="10" /><line x1="12" x2="12" y1="8" y2="12" /><line x1="12" x2="12.01" y1="16" y2="16" />', "triangle-alert": '<path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3" /><path d="M12 9v4" /><path d="M12 17h.01" />', "circle-check": '<circle cx="12" cy="12" r="10" /><path d="m16 9-5.5 5.5L8 12" />', "circle-x": '<circle cx="12" cy="12" r="10" /><path d="m15 9-6 6" /><path d="m9 9 6 6" />', "loader-circle": '<path d="M21 12a9 9 0 1 1-6.219-8.56" />', "ellipsis": '<circle cx="12" cy="12" r="1" /><circle cx="19" cy="12" r="1" /><circle cx="5" cy="12" r="1" />', "ellipsis-vertical": '<circle cx="12" cy="12" r="1" /><circle cx="12" cy="5" r="1" /><circle cx="12" cy="19" r="1" />', "panel-left": '<rect width="18" height="18" x="3" y="3" rx="2" /><path d="M9 3v18" />', "panel-left-close": '<rect width="18" height="18" x="3" y="3" rx="2" /><path d="M9 3v18" /><path d="m16 15-3-3 3-3" />', "panel-left-open": '<rect width="18" height="18" x="3" y="3" rx="2" /><path d="M9 3v18" /><path d="m14 9 3 3-3 3" />', "menu": '<path d="M4 5h16" /><path d="M4 12h16" /><path d="M4 19h16" />', "sun": '<circle cx="12" cy="12" r="4" /><path d="M12 2v2" /><path d="M12 20v2" /><path d="m4.93 4.93 1.41 1.41" /><path d="m17.66 17.66 1.41 1.41" /><path d="M2 12h2" /><path d="M20 12h2" /><path d="m6.34 17.66-1.41 1.41" /><path d="m19.07 4.93-1.41 1.41" />', "moon": '<path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401" />', "command": '<path d="M15 6v12a3 3 0 1 0 3-3H6a3 3 0 1 0 3 3V6a3 3 0 1 0-3 3h12a3 3 0 1 0-3-3" />', "arrow-right": '<path d="M5 12h14" /><path d="m12 5 7 7-7 7" />', "arrow-up-right": '<path d="M7 7h10v10" /><path d="M7 17 17 7" />', "external-link": '<path d="M15 3h6v6" /><path d="M10 14 21 3" /><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" />', "download": '<path d="M12 15V3" /><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /><path d="m7 10 5 5 5-5" />', "upload": '<path d="M12 3v12" /><path d="m17 8-5-5-5 5" /><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />', "log-out": '<path d="m16 17 5-5-5-5" /><path d="M21 12H9" /><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />', "star": '<path d="M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.123 2.123 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.123 2.123 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.122 2.122 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.122 2.122 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.122 2.122 0 0 0 1.597-1.16z" />', "heart": '<path d="M2 9.5a5.5 5.5 0 0 1 9.591-3.676.56.56 0 0 0 .818 0A5.49 5.49 0 0 1 22 9.5c0 2.29-1.5 4-3 5.5l-5.492 5.313a2 2 0 0 1-3 .019L5 15c-1.5-1.5-3-3.2-3-5.5" />', "calendar": '<path d="M8 2v3" /><path d="M16 2v3" /><rect x="3" y="3" width="18" height="18" rx="2" /><path d="M3 9h18" />', "clock": '<circle cx="12" cy="12" r="10" /><path d="M12 6v6l4 2" />', "layout-dashboard": '<rect width="7" height="9" x="3" y="3" rx="1" /><rect width="7" height="5" x="14" y="3" rx="1" /><rect width="7" height="9" x="14" y="12" rx="1" /><rect width="7" height="5" x="3" y="16" rx="1" />', "chart-column": '<path d="M3 3v16a2 2 0 0 0 2 2h16" /><path d="M18 17V9" /><path d="M13 17V5" /><path d="M8 17v-3" />', "shield": '<path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z" />', "lock": '<rect width="18" height="11" x="3" y="11" rx="2" ry="2" /><path d="M7 11V7a5 5 0 0 1 10 0v4" />', "eye": '<path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0" /><circle cx="12" cy="12" r="3" />', "eye-off": '<path d="M10.733 5.076a10.744 10.744 0 0 1 11.205 6.575 1 1 0 0 1 0 .696 10.747 10.747 0 0 1-1.444 2.49" /><path d="M14.084 14.158a3 3 0 0 1-4.242-4.242" /><path d="M17.479 17.499a10.75 10.75 0 0 1-15.417-5.151 1 1 0 0 1 0-.696 10.75 10.75 0 0 1 4.446-5.143" /><path d="m2 2 20 20" />', "link": '<path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71" /><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71" />', "terminal": '<path d="M12 19h8" /><path d="m4 17 6-6-6-6" />', "palette": '<path d="M12 22a1 1 0 0 1 0-20 10 9 0 0 1 10 9 5 5 0 0 1-5 5h-2.25a1.75 1.75 0 0 0-1.4 2.8l.3.4a1.75 1.75 0 0 1-1.4 2.8z" /><circle cx="13.5" cy="6.5" r=".5" fill="currentColor" /><circle cx="17.5" cy="10.5" r=".5" fill="currentColor" /><circle cx="6.5" cy="12.5" r=".5" fill="currentColor" /><circle cx="8.5" cy="7.5" r=".5" fill="currentColor" />', "sparkles": '<path d="M11.017 2.814a1 1 0 0 1 1.966 0l1.051 5.558a2 2 0 0 0 1.594 1.594l5.558 1.051a1 1 0 0 1 0 1.966l-5.558 1.051a2 2 0 0 0-1.594 1.594l-1.051 5.558a1 1 0 0 1-1.966 0l-1.051-5.558a2 2 0 0 0-1.594-1.594l-5.558-1.051a1 1 0 0 1 0-1.966l5.558-1.051a2 2 0 0 0 1.594-1.594z" /><path d="M20 2v4" /><path d="M22 4h-4" /><circle cx="4" cy="20" r="2" />', "circle-help": '<circle cx="12" cy="12" r="10" /><path d="M9 9.5a3 2.5 0 016 0c0 2-2 2-3 3.5" /><path d="M12 17h.01" />', "corner-down-left": '<path d="M20 4v7a4 4 0 0 1-4 4H4" /><path d="m9 10-5 5 5 5" />', "arrow-up": '<path d="m5 12 7-7 7 7" /><path d="M12 19V5" />', "arrow-down": '<path d="M12 5v14" /><path d="m19 12-7 7-7-7" />', "bookmark": '<path d="M17 3a2 2 0 0 1 2 2v15a1 1 0 0 1-1.496.868l-4.512-2.578a2 2 0 0 0-1.984 0l-4.512 2.578A1 1 0 0 1 5 20V5a2 2 0 0 1 2-2z" />', "inbox": '<polyline points="22 12 16 12 14 15 10 15 8 12 2 12" /><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z" />', "send": '<path d="M14.536 21.686a.5.5 0 0 0 .937-.024l6.5-19a.496.496 0 0 0-.635-.635l-19 6.5a.5.5 0 0 0-.024.937l7.93 3.18a2 2 0 0 1 1.112 1.11z" /><path d="m21.854 2.147-10.94 10.939" />', "funnel": '<path d="M10 20a1 1 0 0 0 .553.895l2 1A1 1 0 0 0 14 21v-7a2 2 0 0 1 .517-1.341L21.74 4.67A1 1 0 0 0 21 3H3a1 1 0 0 0-.742 1.67l7.225 7.989A2 2 0 0 1 10 14z" />', "refresh-cw": '<path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8" /><path d="M21 3v5h-5" /><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16" /><path d="M8 16H3v5" />', "save": '<path d="M15.2 3a2 2 0 0 1 1.4.6l3.8 3.8a2 2 0 0 1 .6 1.4V19a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z" /><path d="M17 21v-7a1 1 0 0 0-1-1H8a1 1 0 0 0-1 1v7" /><path d="M7 3v4a1 1 0 0 0 1 1h7" />', "git-branch": '<path d="M15 6a9 9 0 0 0-9 9V3" /><circle cx="18" cy="6" r="3" /><circle cx="6" cy="18" r="3" />', "globe": '<circle cx="12" cy="12" r="10" /><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20" /><path d="M2 12h20" />', "layers": '<path d="M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83z" /><path d="M2 12a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 12" /><path d="M2 17a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 17" />', "package": '<path d="M11 21.73a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73z" /><path d="M12 22V12" /><polyline points="3.29 7 12 12 20.71 7" /><path d="m7.5 4.27 9 5.15" />', "book-open": '<path d="M12 5v16" /><path d="M20.001 19A2 2 0 0022 17V5a2 2 0 00-1.999-2L16 3.002A5 5 0 0012 5a5 5 0 00-4-2H4a2 2 0 00-2 2v12a2 2 0 001.999 2H8a5 5 0 014 2 5 5 0 014-2z" />', "rocket": '<path d="M12 15v5s3.03-.55 4-2c1.08-1.62 0-5 0-5" /><path d="M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09" /><path d="M9 12a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.4 22.4 0 0 1-4 2z" /><path d="M9 12H4s.55-3.03 2-4c1.62-1.08 5 .05 5 .05" />', "zap": '<path d="M15.914 4a1.5 1.5 0 00-2.474-1.561l-9 9A1.5 1.5 0 005.5 14h4.002a.5.5 0 01.471.666L8.086 20a1.5 1.5 0 002.475 1.56l9-9A1.5 1.5 0 0018.5 10h-3.997a.5.5 0 01-.472-.667z" />', "type": '<path d="M12 4v16" /><path d="M4 7V5a1 1 0 0 1 1-1h14a1 1 0 0 1 1 1v2" /><path d="M9 20h6" />' };
 var ALIASES = { "home": "house", "alert-circle": "circle-alert", "alert-triangle": "triangle-alert", "check-circle": "circle-check", "x-circle": "circle-x", "loader": "loader-circle", "more-horizontal": "ellipsis", "more-vertical": "ellipsis-vertical", "trash": "trash-2", "edit": "pencil", "filter": "funnel", "help": "circle-help", "help-circle": "circle-help", "sidebar": "panel-left" };
 
+// src/js/core/url.js
+var SAFE_PROTOCOLS = /* @__PURE__ */ new Set(["http:", "https:", "mailto:", "tel"]);
+function safeHref(value, base = globalThis.document?.baseURI || "https://localhost/") {
+  const raw = String(value ?? "").trim();
+  if (!raw) return "";
+  try {
+    const parsed = new URL(raw, base);
+    if (!SAFE_PROTOCOLS.has(parsed.protocol) || parsed.username || parsed.password) return "";
+    if ((parsed.protocol === "mailto:" || parsed.protocol === "tel:") && !parsed.pathname) return "";
+    return /^[a-z][a-z0-9+.-]*:/i.test(raw) || raw.startsWith("//") ? parsed.href : raw;
+  } catch {
+    return "";
+  }
+}
+
 // src/js/core/dom.js
 var _n = 0;
 var uid = (p = "ui") => `${p}-${++_n}`;
 var define = (name, ctor) => {
   if (!customElements.get(name)) customElements.define(name, ctor);
 };
-var emit = (el, name, detail = {}, cancelable = false) => {
-  const ev = new CustomEvent(name, { detail, bubbles: true, composed: true, cancelable });
+var emit = (el, name, detail = {}, cancelable = false, options = {}) => {
+  const ev = new CustomEvent(name, { detail, bubbles: options.bubbles ?? true, composed: options.composed ?? true, cancelable });
   el.dispatchEvent(ev);
   return ev;
 };
 var bool = (el, name) => el.hasAttribute(name) && el.getAttribute(name) !== "false";
-var isMac = () => /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent);
+var isMac = () => /Mac|iPhone|iPad/.test(globalThis.navigator?.userAgentData?.platform || globalThis.navigator?.userAgent || "");
 function bindFormReset(element, callback) {
   const form = element?.closest?.("form");
   if (!form || typeof callback !== "function") return () => {
@@ -42,8 +57,12 @@ function h(tag, attrs = {}, ...kids) {
     if (v == null || v === false) continue;
     if (k === "class") el.className = v;
     else if (k === "text") el.textContent = v;
-    else if (k.startsWith("on") && typeof v === "function") el.addEventListener(k.slice(2), v);
-    else el.setAttribute(k, v === true ? "" : v);
+    else if (k.toLowerCase().startsWith("on")) {
+      if (typeof v === "function") el.addEventListener(k.slice(2).toLowerCase(), v);
+    } else if (k.toLowerCase() === "href") {
+      const href = safeHref(v);
+      if (href) el.setAttribute(k, href);
+    } else el.setAttribute(k, v === true ? "" : v);
   }
   for (const kid of kids.flat()) if (kid != null && kid !== false) el.append(kid.nodeType ? kid : document.createTextNode(kid));
   return el;
@@ -612,47 +631,135 @@ function bindShortcut(target, shortcut, callback, options = {}) {
 }
 
 // src/js/icons.js
+var ICON_NAME = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+var SVG_TAGS = /* @__PURE__ */ new Set(["path", "circle", "rect", "line", "polyline", "polygon", "ellipse", "g"]);
+var SVG_ATTRIBUTES = /* @__PURE__ */ new Set([
+  "d",
+  "cx",
+  "cy",
+  "r",
+  "rx",
+  "ry",
+  "x",
+  "y",
+  "x1",
+  "x2",
+  "y1",
+  "y2",
+  "width",
+  "height",
+  "points",
+  "transform",
+  "fill",
+  "fill-rule",
+  "clip-rule",
+  "stroke",
+  "stroke-width",
+  "stroke-linecap",
+  "stroke-linejoin",
+  "stroke-dasharray",
+  "stroke-dashoffset",
+  "opacity",
+  "fill-opacity",
+  "stroke-opacity"
+]);
 var registry = new Map(Object.entries(ICONS));
 var pending = /* @__PURE__ */ new Map();
 var failed = /* @__PURE__ */ new Set();
-var resolve = (n) => ALIASES[n] || n;
-var config = { cdn: `https://cdn.jsdelivr.net/npm/lucide-static@${LUCIDE_VERSION}/icons/` };
+var queue = [];
+var MAX_CONCURRENT_ICON_LOADS = 4;
+var activeLoads = 0;
+var validName = (name) => typeof name === "string" && ICON_NAME.test(name);
+var resolve = (name) => Object.hasOwn(ALIASES, name) ? ALIASES[name] : name;
+function sanitizeSvgInner(markup) {
+  const Parser = globalThis.DOMParser;
+  if (typeof Parser !== "function") throw new Error("DOMParser is required to register SVG icons.");
+  const source = String(markup ?? "").trim();
+  const svgSource = /^<svg\b/i.test(source) ? source : '<svg xmlns="http://www.w3.org/2000/svg">' + source + "</svg>";
+  const parsed = new Parser().parseFromString(svgSource, "image/svg+xml");
+  if (parsed.querySelector("parsererror") || parsed.documentElement.localName !== "svg") {
+    throw new TypeError("Invalid SVG icon markup.");
+  }
+  const root = parsed.documentElement;
+  for (const element of [...root.querySelectorAll("*")]) {
+    if (!SVG_TAGS.has(element.localName)) {
+      element.remove();
+      continue;
+    }
+    for (const attribute of [...element.attributes]) {
+      if (!SVG_ATTRIBUTES.has(attribute.name.toLowerCase())) element.removeAttribute(attribute.name);
+    }
+  }
+  return root.innerHTML;
+}
+function refreshElements(name) {
+  if (typeof document === "undefined") return;
+  document.querySelectorAll("ui-icon").forEach((element) => {
+    if (element.getAttribute("name") === name) element.render?.();
+  });
+}
+function enqueue(task) {
+  return new Promise((resolveTask) => {
+    queue.push({ task, resolve: resolveTask });
+    pumpQueue();
+  });
+}
+function pumpQueue() {
+  while (activeLoads < MAX_CONCURRENT_ICON_LOADS && queue.length) {
+    const item = queue.shift();
+    activeLoads += 1;
+    Promise.resolve().then(item.task).then(item.resolve, () => item.resolve(false)).finally(() => {
+      activeLoads -= 1;
+      pumpQueue();
+    });
+  }
+}
 function svgFor(name) {
+  if (!validName(name)) return "";
   const inner = registry.get(resolve(name));
-  if (!inner) return "";
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" aria-hidden="true" focusable="false">${inner}</svg>`;
+  return inner ? '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" aria-hidden="true" focusable="false">' + inner + "</svg>" : "";
 }
 function icon(name, size) {
   const el = document.createElement("ui-icon");
-  el.setAttribute("name", name);
-  if (size) el.style.setProperty("--ui-icon-size", typeof size === "number" ? `${size}px` : size);
+  if (validName(name)) el.setAttribute("name", name);
+  if (size) el.style.setProperty("--ui-icon-size", typeof size === "number" ? size + "px" : size);
   return el;
 }
+var config = { cdn: "https://cdn.jsdelivr.net/npm/lucide-static@" + LUCIDE_VERSION + "/icons/" };
 var icons = {
-  has: (n) => registry.has(resolve(n)),
-  register(name, inner) {
-    registry.set(name, inner.replace(/^<svg[^>]*>|<\/svg>$/g, ""));
-    document.querySelectorAll(`ui-icon[name="${name}"]`).forEach((e) => e.render?.());
+  has(name) {
+    return validName(name) && registry.has(resolve(name));
+  },
+  register(name, markup) {
+    if (!validName(name)) throw new TypeError("Icon names must be lowercase kebab-case.");
+    const canonical = resolve(name);
+    registry.set(canonical, sanitizeSvgInner(markup));
+    failed.delete(canonical);
+    refreshElements(name);
+    if (canonical !== name) refreshElements(canonical);
   },
   registerAll(map) {
-    Object.entries(map).forEach(([k, v]) => icons.register(k, v));
+    Object.entries(map || {}).forEach(([name, markup]) => icons.register(name, markup));
   },
-  /** Load any Lucide icon not in the bundled set from the CDN (automatic on first use). */
   load(name) {
-    const n = resolve(name);
-    if (registry.has(n) || failed.has(n)) return Promise.resolve(registry.has(n));
-    if (!pending.has(n)) pending.set(n, fetch(`${config.cdn}${n}.svg`).then((r) => {
-      if (!r.ok) throw new Error(r.status);
-      return r.text();
-    }).then((t) => {
-      icons.register(n, t.replace(/<!--[\s\S]*?-->/g, "").replace(/<svg[^>]*>/, "").replace("</svg>", "").trim());
-      return true;
-    }).catch(() => {
-      failed.add(n);
-      console.warn(`[omorphia] Unknown icon "${name}".`);
-      return false;
-    }).finally(() => pending.delete(n)));
-    return pending.get(n);
+    if (!validName(name)) return Promise.resolve(false);
+    const canonical = resolve(name);
+    if (registry.has(canonical) || failed.has(canonical)) return Promise.resolve(registry.has(canonical));
+    if (!pending.has(canonical)) {
+      pending.set(canonical, enqueue(async () => {
+        try {
+          const response = await fetch(config.cdn + canonical + ".svg", { redirect: "error" });
+          if (!response.ok) throw new Error("Icon request failed: " + response.status);
+          icons.register(canonical, await response.text());
+          return true;
+        } catch (error) {
+          failed.add(canonical);
+          if (globalThis.Omorphia?.config?.debug) console.warn("[omorphia] Icon load failed:", canonical, error);
+          return false;
+        }
+      }).finally(() => pending.delete(canonical)));
+    }
+    return pending.get(canonical);
   }
 };
 var UIIcon = class extends HTMLElement {
@@ -665,25 +772,28 @@ var UIIcon = class extends HTMLElement {
   }
   render() {
     const name = this.getAttribute("name");
-    if (!name) {
-      this.innerHTML = "";
+    if (!validName(name)) {
+      this.replaceChildren();
       return;
     }
     const size = this.getAttribute("size");
-    if (size) this.style.setProperty("--ui-icon-size", /^\d+$/.test(size) ? `${size}px` : size);
+    if (size) this.style.setProperty("--ui-icon-size", /^\d+$/.test(size) ? size + "px" : size);
     const stroke = this.getAttribute("stroke");
     if (stroke) this.style.setProperty("--ui-icon-stroke", stroke);
     const label = this.getAttribute("label");
     if (label) {
       this.setAttribute("role", "img");
       this.setAttribute("aria-label", label);
+      this.removeAttribute("aria-hidden");
     } else {
       this.setAttribute("aria-hidden", "true");
+      this.removeAttribute("role");
+      this.removeAttribute("aria-label");
     }
     const svg = svgFor(name);
     if (svg) this.innerHTML = svg;
     else {
-      this.innerHTML = "";
+      this.replaceChildren();
       icons.load(name);
     }
   }
@@ -691,10 +801,11 @@ var UIIcon = class extends HTMLElement {
 define("ui-icon", UIIcon);
 
 // src/js/config.js
-var config2 = { toastPosition: "bottom-right" };
+var config2 = { toastPosition: "bottom-right", debug: false };
 
 // src/js/components/toast.js
 var region;
+var MAX_TOASTS = 5;
 var ICON = {
   success: "circle-check",
   danger: "circle-x",
@@ -716,13 +827,12 @@ function getRegion() {
     document.body.append(region);
   }
   region.dataset.position = config2.toastPosition;
-  hideFloat(region);
-  showFloat(region);
+  if (!region.hasAttribute("data-open")) showFloat(region);
   return region;
 }
 function toast(opts = {}) {
   const o = typeof opts === "string" ? { title: opts } : opts;
-  const variant = o.variant || "neutral";
+  const variant = ["success", "danger", "error", "warning", "info", "neutral"].includes(o.variant) ? o.variant : "neutral";
   const durationValue = Number(o.duration ?? 5e3);
   const duration = Number.isFinite(durationValue) ? Math.max(0, durationValue) : 0;
   const close = h("button", {
@@ -788,6 +898,11 @@ function toast(opts = {}) {
     if (timer) clearTimeout(timer);
     timer = null;
     removeTimerListeners();
+    try {
+      o.onDismiss?.();
+    } catch (error) {
+      if (config2.debug) console.warn("[omorphia] Toast onDismiss failed:", error);
+    }
     if (!el.isConnected) return;
     el.classList.add("is-leaving");
     const reducedMotion = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
@@ -795,7 +910,6 @@ function toast(opts = {}) {
       el.remove();
       if (!region?.children.length) hideFloat(region);
     }, reducedMotion ? 0 : 160);
-    o.onDismiss?.();
   };
   if (o.action) {
     const action = h("button", {
@@ -814,6 +928,12 @@ function toast(opts = {}) {
   }
   close.addEventListener("click", dismiss);
   const r = getRegion();
+  while (r.children.length >= MAX_TOASTS) {
+    const oldest = r.firstElementChild;
+    oldest?._uiToastDismiss?.();
+    oldest?.remove();
+  }
+  el._uiToastDismiss = dismiss;
   r.append(el);
   if (duration > 0) {
     el.addEventListener("pointerenter", onPointerEnter);
@@ -836,6 +956,12 @@ var UIButton = class extends HTMLElement {
     if (!this.button) {
       const kids = [...this.childNodes];
       this.button = h("button", { class: "ui-btn" });
+      this._guardLoading = (event) => {
+        if (!bool(this, "loading")) return;
+        event.preventDefault();
+        event.stopImmediatePropagation();
+      };
+      this.button.addEventListener("click", this._guardLoading, true);
       this.labelEl = h("span", { class: "ui-btn-label" });
       kids.forEach((k) => this.labelEl.append(k));
       this.append(this.button);
@@ -850,7 +976,8 @@ var UIButton = class extends HTMLElement {
     const hasText = !!this.labelEl.textContent.trim() || this.labelEl.children.length > 0;
     b.className = ["ui-btn", `ui-btn--${v}`, s && s !== "md" && `ui-btn--${s}`, !hasText && "ui-btn--icon", bool(this, "loading") && "is-loading"].filter(Boolean).join(" ");
     b.type = this.getAttribute("type") || "button";
-    b.disabled = bool(this, "disabled") || bool(this, "loading");
+    b.disabled = bool(this, "disabled");
+    b.setAttribute("aria-disabled", String(bool(this, "disabled") || bool(this, "loading")));
     bool(this, "loading") ? b.setAttribute("aria-busy", "true") : b.removeAttribute("aria-busy");
     const label = this.getAttribute("label") || this.getAttribute("aria-label");
     label ? b.setAttribute("aria-label", label) : b.removeAttribute("aria-label");
@@ -858,7 +985,10 @@ var UIButton = class extends HTMLElement {
       const value = this.getAttribute(name);
       value == null ? b.removeAttribute(name) : b.setAttribute(name, value);
     }
-    if (!hasText && !label) console.warn("[omorphia] Icon-only <ui-button> needs a label attribute for screen readers.", this);
+    if (!hasText && !label && !this._warnedIconOnly) {
+      this._warnedIconOnly = true;
+      console.warn("[omorphia] Icon-only <ui-button> needs a label attribute for screen readers.", this);
+    }
     const start = this.getAttribute("icon"), end = this.getAttribute("icon-end");
     b.replaceChildren(...[start && icon(start), hasText && this.labelEl, end && icon(end)].filter(Boolean));
   }
@@ -954,6 +1084,9 @@ var UICopyButton = class extends HTMLElement {
         throw new Error("The copy target selector is invalid.");
       }
       if (!target) throw new Error("The copy target could not be found.");
+      if (target.localName === "input" && target.type === "password") {
+        throw new Error("Copying password input values is not supported.");
+      }
       const value = "value" in target ? target.value : target.textContent;
       return String(value ?? "");
     }
@@ -971,7 +1104,7 @@ var UICopyButton = class extends HTMLElement {
       this._copied = true;
       this.render();
       if (this.status) this.status.textContent = this.getAttribute("copied-label") || "Copied";
-      emit(this, "ui-copy", { value });
+      emit(this, "ui-copy", {}, false, { bubbles: false, composed: false });
       const timeoutValue = this.getAttribute("timeout");
       const requestedTimeout = timeoutValue === null ? 1600 : Number(timeoutValue);
       const timeout = Number.isFinite(requestedTimeout) && requestedTimeout >= 0 ? requestedTimeout : 1600;
@@ -1074,6 +1207,7 @@ function validateHttpsUrl(value, label) {
     throw new Error(label + " must be an absolute URL.");
   }
   const localHttp = url.protocol === "http:" && ["localhost", "127.0.0.1", "[::1]"].includes(url.hostname);
+  if (url.username || url.password) throw new Error(label + " must not contain credentials.");
   if (url.protocol !== "https:" && !localHttp) {
     throw new Error(label + " must use HTTPS (HTTP is allowed only on localhost).");
   }
@@ -1082,12 +1216,56 @@ function validateHttpsUrl(value, label) {
 function resolveConfig(provider, overrides = {}) {
   const key = providerKey(provider);
   const preset = PROVIDERS[key] || { name: titleCase(key), logo: key, mode: "pkce" };
-  const config3 = { ...preset, ...providerConfigs.get(key) || {}, ...overrides };
+  const configured = providerConfigs.get(key) || {};
+  const suppliedOverrides = providerConfigs.has(key) ? Object.fromEntries(
+    Object.entries(overrides).filter(([name]) => ![
+      "exchangeUrl",
+      "authorizationUrl",
+      "redirectUri",
+      "mode",
+      "clientId",
+      "allowedExchangeOrigins",
+      "allowedAuthorizationHosts"
+    ].includes(name))
+  ) : overrides;
+  const config3 = { ...preset, ...configured, ...suppliedOverrides };
   validateConfig(config3);
   config3.provider = key;
   config3.name = config3.name || titleCase(key);
   config3.scope = normalizeScope(config3.scope);
   return config3;
+}
+function validateAuthorizationHost(provider, config3, authorizationUrl) {
+  const preset = PROVIDERS[provider];
+  if (preset?.authorizationUrl) {
+    if (authorizationUrl.origin !== new URL(preset.authorizationUrl).origin) {
+      throw new Error("authorizationUrl does not match the configured provider host.");
+    }
+    return;
+  }
+  const allowedHosts = Array.isArray(config3.allowedAuthorizationHosts) ? config3.allowedAuthorizationHosts : [];
+  const allowed = allowedHosts.some((entry) => {
+    try {
+      const candidate = String(entry).includes("://") ? new URL(String(entry)) : null;
+      return candidate ? candidate.hostname.toLowerCase() === authorizationUrl.hostname.toLowerCase() : String(entry).toLowerCase() === authorizationUrl.hostname.toLowerCase();
+    } catch {
+      return false;
+    }
+  });
+  if (!allowed) throw new Error("Custom OAuth providers must configure allowedAuthorizationHosts for authorizationUrl.");
+}
+function validateExchangeOrigin(config3, endpoint, view) {
+  if (endpoint.origin === view.location.origin) return;
+  const allowedOrigins = Array.isArray(config3.allowedExchangeOrigins) ? config3.allowedExchangeOrigins : [];
+  const allowed = allowedOrigins.some((entry) => {
+    try {
+      const candidate = new URL(String(entry));
+      return candidate.origin === endpoint.origin && candidate.pathname === "/" && !candidate.search && !candidate.hash && !candidate.username && !candidate.password;
+    } catch {
+      return false;
+    }
+  });
+  if (!allowed) throw new Error("exchangeUrl must be same-origin or listed in allowedExchangeOrigins.");
 }
 function saveRequest(view, state, request) {
   try {
@@ -1097,10 +1275,12 @@ function saveRequest(view, state, request) {
   }
 }
 async function preparePkce(provider, config3, view) {
+  if (!view?.crypto?.subtle) throw new Error("Web Crypto is required to create a PKCE challenge. Serve the application over HTTPS or localhost.");
   if (!config3.clientId) throw new Error('Missing clientId for OAuth provider "' + provider + '".');
   if (!config3.redirectUri) throw new Error('Missing redirectUri for OAuth provider "' + provider + '".');
   if (!config3.authorizationUrl) throw new Error('Missing authorizationUrl for OAuth provider "' + provider + '".');
   const authorizationUrl = validateHttpsUrl(config3.authorizationUrl, "authorizationUrl");
+  validateAuthorizationHost(provider, config3, authorizationUrl);
   const redirectUri = validateHttpsUrl(config3.redirectUri, "redirectUri");
   const expectedIssuer = config3.issuer == null ? "" : String(config3.issuer).trim();
   if (expectedIssuer) {
@@ -1111,9 +1291,6 @@ async function preparePkce(provider, config3, view) {
   }
   if (redirectUri.origin !== view.location.origin) {
     throw new Error("redirectUri must use the same origin as the app so the PKCE verifier can be recovered securely after redirect.");
-  }
-  if (!view?.crypto?.subtle) {
-    throw new Error("Web Crypto is required to create a PKCE challenge. Serve the application over HTTPS or localhost.");
   }
   const state = randomToken(view);
   const codeVerifier = randomToken(view, 48);
@@ -1217,25 +1394,46 @@ async function sendCode(config3, detail, view, source, googlePopup = false) {
   if (!config3.exchangeUrl) return null;
   if (typeof view.fetch !== "function") throw new Error("Fetch is unavailable for the configured OAuth exchange endpoint.");
   const endpoint = validateHttpsUrl(config3.exchangeUrl, "exchangeUrl");
-  const headers = {
-    "Content-Type": "application/json",
-    ...config3.exchangeHeaders || {}
-  };
+  validateExchangeOrigin(config3, endpoint, view);
+  const headers = Object.fromEntries(Object.entries(config3.exchangeHeaders || {}).filter(([name]) => !["accept", "content-type"].includes(name.toLowerCase())));
+  headers.Accept = "application/json";
+  headers["Content-Type"] = "application/json";
   if (googlePopup) headers["X-Requested-With"] = "XmlHttpRequest";
-  const response = await view.fetch(endpoint.href, {
-    method: "POST",
-    credentials: config3.exchangeCredentials || "same-origin",
-    headers,
-    body: JSON.stringify(detail)
-  });
-  const contentType = response.headers?.get?.("content-type") || "";
-  const payload = contentType.includes("json") ? await response.json() : await response.text();
-  if (!response.ok) {
-    const message = payload && typeof payload === "object" ? payload.message : payload;
-    throw new Error(message || "OAuth code exchange failed with HTTP " + response.status + ".");
+  const AbortControllerClass = view.AbortController || globalThis.AbortController;
+  const controller = new AbortControllerClass();
+  const timeout = view.setTimeout(() => controller.abort(), 15e3);
+  try {
+    const response = await view.fetch(endpoint.href, {
+      method: "POST",
+      credentials: config3.exchangeCredentials || "same-origin",
+      headers,
+      body: JSON.stringify(detail),
+      signal: controller.signal,
+      redirect: "error"
+    });
+    const contentType = response.headers?.get?.("content-type") || "";
+    let payload;
+    if (contentType.toLowerCase().includes("json")) {
+      try {
+        payload = await response.json();
+      } catch {
+        throw new Error("OAuth exchange endpoint returned invalid JSON.");
+      }
+    } else {
+      payload = await response.text();
+    }
+    if (!response.ok) {
+      const message = payload && typeof payload === "object" ? payload.message : payload;
+      throw new Error(message || "OAuth code exchange failed with HTTP " + response.status + ".");
+    }
+    if (source) emit(source, "ui-oauth-success", { provider: config3.provider }, false, { bubbles: false, composed: false });
+    return payload;
+  } catch (error) {
+    if (controller.signal.aborted) throw new Error("OAuth exchange request timed out.");
+    throw error;
+  } finally {
+    view.clearTimeout(timeout);
   }
-  if (source) emit(source, "ui-oauth-success", { provider: config3.provider, session: payload });
-  return payload;
 }
 function startGoogle(provider, config3, view, source) {
   if (!config3.clientId) throw new Error("Missing clientId for Google OAuth.");
@@ -1272,7 +1470,7 @@ function startGoogle(provider, config3, view, source) {
         return;
       }
       const detail = { provider, code: response.code, scope: response.scope || scope };
-      if (source) emit(source, "ui-oauth-code", detail);
+      if (source) emit(source, "ui-oauth-code", { provider }, false, { bubbles: false, composed: false });
       try {
         const session = await sendCode(config3, detail, view, source, true);
         resolve2(session == null ? detail : { ...detail, session });
@@ -1372,9 +1570,10 @@ var oauth = {
     }
     let record = null;
     try {
-      const raw = view.sessionStorage.getItem(STORAGE_PREFIX + state);
+      const storageKey = STORAGE_PREFIX + state;
+      const raw = view.sessionStorage.getItem(storageKey);
+      view.sessionStorage.removeItem(storageKey);
       if (raw) record = JSON.parse(raw);
-      view.sessionStorage.removeItem(STORAGE_PREFIX + state);
     } catch {
       return { provider: null, error: "state_storage_unavailable", state };
     }
@@ -1443,7 +1642,7 @@ var oauth = {
     const config3 = resolveConfig(callback.provider);
     if (!config3.exchangeUrl) {
       if (typeof config3.onCode === "function") await config3.onCode(callback);
-      if (source) emit(source, "ui-oauth-code", callback);
+      if (source) emit(source, "ui-oauth-code", { provider: callback.provider }, false, { bubbles: false, composed: false });
       return callback;
     }
     try {
@@ -1529,6 +1728,7 @@ var UIOAuthButton = class extends HTMLElement {
     this.toggleAttribute("disabled", !!value);
   }
   get options() {
+    if (providerConfigs.has(this.provider.toLowerCase())) return {};
     const result = {};
     const attrs = {
       "client-id": "clientId",
@@ -1573,7 +1773,7 @@ var UIOAuthButton = class extends HTMLElement {
     this.control.setAttribute("aria-label", this.labelNode.textContent.trim());
   }
   async start() {
-    if (this.disabled) return null;
+    if (this.disabled || this.control?.hasAttribute("loading")) return null;
     this.control?.setAttribute("loading", "");
     try {
       if (this.provider.toLowerCase() === "google") {
@@ -1651,7 +1851,7 @@ define("ui-tooltip", UITooltip);
 
 // src/js/components/modal.js
 var UIModal = class extends HTMLElement {
-  static observedAttributes = ["open", "heading", "size"];
+  static observedAttributes = ["open", "heading", "size", "persistent"];
   connectedCallback() {
     if (!this.dialog) {
       const footerKids = [...this.children].filter((c) => c.getAttribute("slot") === "footer");
@@ -1664,7 +1864,7 @@ var UIModal = class extends HTMLElement {
       this.dialog = h("dialog", { class: "ui-modal-panel", "aria-labelledby": tid }, h("div", { class: "ui-modal-header" }, this.titleEl, this.closeBtn), this.body, this.footer);
       this.dialog.addEventListener("cancel", (e) => {
         e.preventDefault();
-        this.close("escape");
+        if (!bool(this, "persistent")) this.close("escape");
       });
       this.dialog.addEventListener("pointerdown", (e) => {
         if (e.target !== this.dialog || bool(this, "persistent")) return;
@@ -1678,7 +1878,12 @@ var UIModal = class extends HTMLElement {
     if (this.hasAttribute("open") && !this.dialog.open) this.show();
   }
   disconnectedCallback() {
-    if (this.dialog?.open) this.dialog.close();
+    if (!this.dialog?.open) return;
+    if (typeof this.dialog.close === "function") this.dialog.close();
+    else {
+      this.dialog.removeAttribute("open");
+      this._finish();
+    }
   }
   attributeChangedCallback(n) {
     if (!this.dialog) return;
@@ -1712,7 +1917,10 @@ var UIModal = class extends HTMLElement {
       this.removeAttribute("open");
       return;
     }
-    if (emit(this, "ui-before-close", { reason: returnValue }, true).defaultPrevented) return;
+    if (emit(this, "ui-before-close", { reason: returnValue }, true).defaultPrevented) {
+      if (!this.hasAttribute("open")) this.setAttribute("open", "");
+      return;
+    }
     this.dialog.returnValue = returnValue;
     typeof this.dialog.close === "function" ? this.dialog.close(returnValue) : (this.dialog.removeAttribute("open"), this._finish());
   }
@@ -1728,9 +1936,9 @@ var UIModal = class extends HTMLElement {
 define("ui-modal", UIModal);
 function confirm({ title = "Are you sure?", message = "", confirmLabel = "Confirm", cancelLabel = "Cancel", destructive = false } = {}) {
   return new Promise((resolve2) => {
-    const ok = h("ui-button", { variant: destructive ? "destructive" : "primary", slot: "footer-ok", text: confirmLabel });
+    const ok = h("ui-button", { variant: destructive ? "destructive" : "primary", text: confirmLabel });
     const no = h("ui-button", { variant: "subtle", text: cancelLabel });
-    const footer = h("div", { slot: "footer", style: "display:contents" }, no, ok);
+    const footer = h("div", { slot: "footer", class: "ui-confirm-footer" }, no, ok);
     const m = h("ui-modal", { heading: title, size: "sm" }, message, footer);
     let result = false;
     ok.addEventListener("click", () => {
@@ -1743,7 +1951,7 @@ function confirm({ title = "Are you sure?", message = "", confirmLabel = "Confir
       resolve2(result);
     });
     document.body.append(m);
-    requestAnimationFrame(() => m.show());
+    m.show();
   });
 }
 
@@ -2476,7 +2684,9 @@ var UICommandPalette = class extends HTMLElement {
     const callback = command.onSelect || command.run;
     if (callback) callback(command);
     if (command.href) {
-      command.target === "_blank" ? window.open(command.href, "_blank", "noopener") : location.href = command.href;
+      const href = safeHref(command.href);
+      if (!href) return;
+      command.target === "_blank" ? window.open(href, "_blank", "noopener,noreferrer") : location.href = href;
     }
   }
 };
@@ -2714,7 +2924,7 @@ var UISidebarItem = class extends HTMLElement {
     const nested = [...this.children].filter((c) => c.localName === "ui-sidebar-item");
     const labelNodes = [...this.childNodes].filter((n) => !nested.includes(n) && !(n.nodeType === 3 && !n.textContent.trim()));
     this.isGroup = nested.length > 0;
-    const href = this.getAttribute("href");
+    const href = safeHref(this.getAttribute("href"));
     this.link = h(this.isGroup || !href ? "button" : "a", { class: "ui-side-link", ...this.isGroup || !href ? { type: "button" } : { href } });
     const label = h("span", { class: "ui-side-label" }, labelNodes.length ? labelNodes : this.getAttribute("label") || "");
     this.text = label.textContent.trim();
@@ -4618,7 +4828,7 @@ var UIDrawer = class extends HTMLElement {
     this.setAttribute("open", "");
     requestAnimationFrame(() => {
       if (!this.open) return;
-      const target = this.panel.querySelector('[autofocus],ui-button:not([disabled]),ui-input:not([disabled]),ui-textarea:not([disabled]),ui-select:not([disabled]),ui-date-picker:not([disabled]),ui-time-picker:not([disabled]),ui-checkbox:not([disabled]),ui-radio:not([disabled]),ui-switch:not([disabled]),ui-range:not([disabled]),ui-accordion-item:not([disabled]),[href],[tabindex]:not([tabindex="-1"])');
+      const target = this.panel.querySelector("[autofocus]") || getFocusable(this.panel)[0];
       (target || this.panel).focus?.({ preventScroll: true });
     });
     emit(this, "ui-open");
@@ -4649,17 +4859,18 @@ var UIDrawer = class extends HTMLElement {
       return;
     }
     if (event.key !== "Tab" || !this.open) return;
-    const focusable = [...this.panel.querySelectorAll('ui-button:not([disabled]),ui-input:not([disabled]),ui-textarea:not([disabled]),ui-select:not([disabled]),ui-date-picker:not([disabled]),ui-time-picker:not([disabled]),ui-checkbox:not([disabled]),ui-radio:not([disabled]),ui-switch:not([disabled]),ui-range:not([disabled]),ui-accordion-item:not([disabled]),[href],[tabindex]:not([tabindex="-1"])')].filter((node) => !node.hidden && node.getAttribute("aria-hidden") !== "true");
+    const focusable = getFocusable(this.panel);
+    const active = this.ownerDocument.activeElement;
     if (!focusable.length) {
       event.preventDefault();
       this.panel.focus();
       return;
     }
     const first = focusable[0], last = focusable[focusable.length - 1];
-    if (event.shiftKey && (document.activeElement === first || !this.panel.contains(document.activeElement))) {
+    if (event.shiftKey && (active === first || !this.panel.contains(active))) {
       event.preventDefault();
       last.focus();
-    } else if (!event.shiftKey && (document.activeElement === last || !this.panel.contains(document.activeElement))) {
+    } else if (!event.shiftKey && (active === last || !this.panel.contains(active))) {
       event.preventDefault();
       first.focus();
     }
@@ -5851,10 +6062,7 @@ var UIOtpInput = class extends HTMLElement {
       input.value = this._value[index] || "";
     });
     this.sync();
-    if (notify) {
-      emit(this, "ui-input", { value: this.value });
-      emit(this, "ui-change", { value: this.value });
-    }
+    if (notify) emit(this, "ui-input", { value: this._lastHtml });
   }
   onKey(event, index) {
     if (event.key === "ArrowLeft" && index > 0) {
@@ -5887,7 +6095,8 @@ var UIOtpInput = class extends HTMLElement {
     });
     this.group.setAttribute("aria-disabled", String(this.disabled));
     this.hiddenValue.name = this.disabled ? "" : valueAttr(this, "name");
-    this.hiddenValue.value = this.value;
+    this._lastHtml = sanitizeHtml(this.editor.innerHTML, this.ownerDocument);
+    this.hiddenValue.value = this._lastHtml;
     const valid = this.checkValidity();
     this.group.setAttribute("aria-invalid", String(!valid));
     syncValidityProxy(this.validityProxy, { disabled: this.disabled, required: bool(this, "required"), value: this.value.length === this.length, valid, message: "Enter the complete verification code." });
@@ -5913,7 +6122,11 @@ var UIOtpInput = class extends HTMLElement {
   }
 };
 define("ui-otp-input", UIOtpInput);
-var allowedTags = /* @__PURE__ */ new Set(["P", "BR", "STRONG", "B", "EM", "I", "U", "H2", "H3", "UL", "OL", "LI", "BLOCKQUOTE", "A"]);
+var allowedTags = /* @__PURE__ */ new Set(["p", "br", "strong", "b", "em", "i", "u", "h2", "h3", "ul", "ol", "li", "blockquote", "a"]);
+var dangerousTags = /* @__PURE__ */ new Set(["script", "style", "iframe", "object", "embed", "svg", "math", "template", "noscript"]);
+var XHTML_NAMESPACE = "http://www.w3.org/1999/xhtml";
+var MAX_PASTE_CHARS = 1e5;
+var selectionObservers = /* @__PURE__ */ new WeakMap();
 function safeEditorHref(value) {
   const href = String(value ?? "").trim();
   try {
@@ -5924,8 +6137,9 @@ function safeEditorHref(value) {
   }
   return "";
 }
-function sanitizeHtml(value) {
-  const template = document.createElement("template");
+function sanitizeHtml(value, ownerDocument = globalThis.document) {
+  if (!ownerDocument?.createElement) return "";
+  const template = ownerDocument.createElement("template");
   template.innerHTML = String(value ?? "");
   const clean = (node) => {
     [...node.childNodes].forEach((child) => {
@@ -5934,71 +6148,140 @@ function sanitizeHtml(value) {
         return;
       }
       if (child.nodeType !== 1) return;
-      if (!allowedTags.has(child.tagName)) {
-        if (["SCRIPT", "STYLE", "IFRAME", "OBJECT", "EMBED", "SVG", "MATH", "TEMPLATE", "NOSCRIPT"].includes(child.tagName)) {
-          child.remove();
-          return;
-        }
+      const tag = String(child.localName || child.tagName).toLowerCase();
+      if (child.namespaceURI !== XHTML_NAMESPACE || dangerousTags.has(tag)) {
+        child.remove();
+        return;
+      }
+      if (!allowedTags.has(tag)) {
         clean(child);
         child.replaceWith(...child.childNodes);
         return;
       }
-      const href = child.tagName === "A" ? safeEditorHref(child.getAttribute("href")) : "";
+      const href = tag === "a" ? safeEditorHref(child.getAttribute("href")) : "";
       [...child.attributes].forEach((attribute) => child.removeAttribute(attribute.name));
-      if (child.tagName === "A") {
-        if (href) {
-          child.setAttribute("href", href);
-          child.setAttribute("target", "_blank");
-          child.setAttribute("rel", "noopener noreferrer");
-        }
+      if (tag === "a" && href) {
+        child.setAttribute("href", href);
+        child.setAttribute("target", "_blank");
+        child.setAttribute("rel", "noopener noreferrer");
       }
       clean(child);
-      if (child.tagName === "A" && !href) child.replaceWith(...child.childNodes);
+      if (tag === "a" && !href) child.replaceWith(...child.childNodes);
     });
   };
   clean(template.content);
   return template.innerHTML;
 }
+function observeRichEditor(editor) {
+  const doc = editor.ownerDocument;
+  let observer = selectionObservers.get(doc);
+  if (!observer) {
+    observer = { editors: /* @__PURE__ */ new Set(), listener: null };
+    observer.listener = () => {
+      const anchor = doc.getSelection?.()?.anchorNode;
+      if (!anchor) return;
+      for (const instance of observer.editors) {
+        if (instance.editor?.contains(anchor)) instance.saveSelection();
+      }
+    };
+    doc.addEventListener("selectionchange", observer.listener);
+    selectionObservers.set(doc, observer);
+  }
+  observer.editors.add(editor);
+}
+function unobserveRichEditor(editor) {
+  const doc = editor.ownerDocument;
+  const observer = selectionObservers.get(doc);
+  if (!observer) return;
+  observer.editors.delete(editor);
+  if (!observer.editors.size) {
+    doc.removeEventListener("selectionchange", observer.listener);
+    selectionObservers.delete(doc);
+  }
+}
 var UIRichTextEditor = class extends HTMLElement {
   static observedAttributes = ["value", "placeholder", "name", "disabled", "readonly", "required", "label"];
   connectedCallback() {
     if (this.editor) {
-      if (!this._onSelectionChange) {
-        this._onSelectionChange = () => this.saveSelection();
-        this.ownerDocument.addEventListener("selectionchange", this._onSelectionChange);
-      }
+      observeRichEditor(this);
       this.attachFormReset();
       this.sync(false);
       return;
     }
     const initial = this._value ?? valueAttr(this, "value", this.innerHTML);
-    this._defaultValue = sanitizeHtml(initial);
+    this._defaultValue = sanitizeHtml(initial, this.ownerDocument);
     this._savedRange = null;
     this.toolbar = h("div", { class: "ui-rich-toolbar", role: "toolbar", "aria-label": "Text formatting" });
-    [["bold", "Bold", "B"], ["italic", "Italic", "I"], ["underline", "Underline", "U"], ["insertUnorderedList", "Bulleted list", "\u2022"], ["insertOrderedList", "Numbered list", "1."], ["formatBlock", "Heading", "H"], ["createLink", "Link", "\u2197"]].forEach(([command, label, glyph]) => {
-      const button = h("button", { type: "button", class: "ui-rich-tool", title: label, "aria-label": label }, h("span", { text: glyph }));
+    [["bold", "Bold", "B"], ["italic", "Italic", "I"], ["underline", "Underline", "U"], ["insertUnorderedList", "Bulleted list", "\u2022"], ["insertOrderedList", "Numbered list", "1."], ["formatBlock", "Heading", "H"], ["createLink", "Link", "\u2197"]].forEach(([command, label, glyph], index) => {
+      const button = h("button", {
+        type: "button",
+        class: "ui-rich-tool",
+        title: label,
+        "aria-label": label,
+        tabindex: index === 0 ? "0" : "-1",
+        ...["bold", "italic", "underline"].includes(command) ? { "aria-pressed": "false" } : {}
+      }, h("span", { text: glyph }));
       button.addEventListener("mousedown", (event) => {
         if (event.button === 0) event.preventDefault();
         this.saveSelection();
       });
       button.addEventListener("click", () => {
         if (command === "formatBlock") this.exec(command, "h3");
-        else if (command === "createLink") {
-          const prompt = this.ownerDocument.defaultView?.prompt;
-          const url = prompt?.("Link URL");
-          if (url) this.setLink(url);
-        } else this.exec(command);
+        else if (command === "createLink") this.openLinkEditor();
+        else this.exec(command);
+        this.updateToolbarState();
       });
       this.toolbar.append(button);
     });
+    this.linkEditor = h("div", { class: "ui-rich-link-editor", hidden: true });
+    this.linkInput = h("input", { type: "url", class: "ui-rich-link-input", placeholder: "https://example.com", "aria-label": "Link URL" });
+    this.linkApply = h("button", { type: "button", class: "ui-rich-link-action", text: "Apply link" });
+    this.linkCancel = h("button", { type: "button", class: "ui-rich-link-action", text: "Cancel" });
+    this.linkEditor.append(this.linkInput, this.linkApply, this.linkCancel);
+    this.linkApply.addEventListener("click", () => {
+      if (this.setLink(this.linkInput.value)) {
+        this.linkEditor.hidden = true;
+        this.linkInput.value = "";
+        this.editor.focus();
+      }
+    });
+    this.linkCancel.addEventListener("click", () => {
+      this.linkEditor.hidden = true;
+      this.linkInput.value = "";
+      this.editor.focus();
+    });
+    this.linkInput.addEventListener("keydown", (event) => {
+      if (event.key === "Enter") {
+        event.preventDefault();
+        this.linkApply.click();
+      }
+      if (event.key === "Escape") {
+        event.preventDefault();
+        this.linkCancel.click();
+      }
+    });
+    this.toolbar.addEventListener("keydown", (event) => {
+      if (!["ArrowRight", "ArrowLeft", "Home", "End"].includes(event.key)) return;
+      const buttons = [...this.toolbar.querySelectorAll(".ui-rich-tool:not(:disabled)")];
+      const current = buttons.indexOf(this.ownerDocument.activeElement);
+      if (current < 0 || !buttons.length) return;
+      event.preventDefault();
+      const next = event.key === "Home" ? 0 : event.key === "End" ? buttons.length - 1 : (current + (event.key === "ArrowRight" ? 1 : -1) + buttons.length) % buttons.length;
+      buttons.forEach((item, index) => {
+        item.tabIndex = index === next ? 0 : -1;
+      });
+      buttons[next].focus();
+    });
     this.editor = h("div", { class: "ui-rich-content", contenteditable: "true", role: "textbox", "aria-multiline": "true", "aria-label": valueAttr(this, "label", "Rich text editor"), "data-placeholder": valueAttr(this, "placeholder", "Write something\u2026") });
-    this.editor.innerHTML = sanitizeHtml(initial);
+    this.editor.innerHTML = this._defaultValue;
+    this._lastHtml = this._defaultValue;
     this.hiddenValue = hiddenField(valueAttr(this, "name"), this.editor.innerHTML);
     this.validityProxy = createValidityProxy(this, valueAttr(this, "label", "Rich text editor"));
     this.editor.addEventListener("input", () => {
       this.saveSelection();
       this.sync(true);
     });
+    this.editor.addEventListener("blur", () => emit(this, "ui-change", { value: this.value }));
     this.editor.addEventListener("mouseup", () => this.saveSelection());
     this.editor.addEventListener("pointerup", () => this.saveSelection());
     this.editor.addEventListener("keyup", () => this.saveSelection());
@@ -6009,8 +6292,7 @@ var UIRichTextEditor = class extends HTMLElement {
         this.exec({ b: "bold", i: "italic", u: "underline" }[event.key.toLowerCase()]);
       }
     });
-    this._onSelectionChange = () => this.saveSelection();
-    this.ownerDocument.addEventListener("selectionchange", this._onSelectionChange);
+    observeRichEditor(this);
     this.replaceChildren(this.toolbar, this.editor, this.hiddenValue, this.validityProxy);
     this.sync(false);
     this.attachFormReset();
@@ -6022,15 +6304,17 @@ var UIRichTextEditor = class extends HTMLElement {
   formResetCallback() {
     this._value = this._defaultValue;
     this._savedRange = null;
-    if (this.editor) this.editor.innerHTML = this._defaultValue;
+    if (this.editor) {
+      this.editor.innerHTML = this._defaultValue;
+      this._lastHtml = this._defaultValue;
+    }
     this.sync(false);
     emit(this, "ui-reset", { value: this.value });
   }
   disconnectedCallback() {
     this._formResetCleanup?.();
     this._formResetCleanup = null;
-    if (this._onSelectionChange) this.ownerDocument.removeEventListener("selectionchange", this._onSelectionChange);
-    this._onSelectionChange = null;
+    unobserveRichEditor(this);
     this._savedRange = null;
   }
   attributeChangedCallback(name) {
@@ -6039,10 +6323,10 @@ var UIRichTextEditor = class extends HTMLElement {
     else this.sync(false);
   }
   get value() {
-    return this.editor ? sanitizeHtml(this.editor.innerHTML) : sanitizeHtml(this._value || valueAttr(this, "value"));
+    return this.editor ? this._lastHtml ?? sanitizeHtml(this.editor.innerHTML, this.ownerDocument) : sanitizeHtml(this._value || valueAttr(this, "value"), this.ownerDocument);
   }
   set value(value) {
-    this._value = sanitizeHtml(value);
+    this._value = sanitizeHtml(value, this.ownerDocument);
     this._savedRange = null;
     if (this.editor) {
       this.editor.innerHTML = this._value;
@@ -6084,8 +6368,12 @@ var UIRichTextEditor = class extends HTMLElement {
     const html = clipboard.getData("text/html");
     const plain = clipboard.getData("text/plain");
     event.preventDefault();
+    if ((html || plain).length > MAX_PASTE_CHARS) {
+      emit(this, "ui-paste-rejected", { reason: "size-limit", maxLength: MAX_PASTE_CHARS });
+      return;
+    }
     const template = this.ownerDocument.createElement("template");
-    const safe = sanitizeHtml(html);
+    const safe = sanitizeHtml(html, this.ownerDocument);
     if (safe) template.innerHTML = safe;
     else template.content.append(this.ownerDocument.createTextNode(plain));
     const selection = this.ownerDocument.getSelection?.();
@@ -6145,6 +6433,18 @@ var UIRichTextEditor = class extends HTMLElement {
   focus(options) {
     this.editor?.focus(options);
   }
+  openLinkEditor() {
+    this.saveSelection();
+    this.linkEditor.hidden = false;
+    this.linkInput.focus();
+  }
+  updateToolbarState() {
+    const doc = this.ownerDocument;
+    for (const command of ["bold", "italic", "underline"]) {
+      const button = this.toolbar.querySelector('[aria-label="' + { bold: "Bold", italic: "Italic", underline: "Underline" }[command] + '"]');
+      button?.setAttribute("aria-pressed", String(Boolean(doc.queryCommandState?.(command))));
+    }
+  }
   sync(notify) {
     if (!this.editor) return;
     const blocked = this.disabled || this.readonly;
@@ -6170,16 +6470,6 @@ var UIRichTextEditor = class extends HTMLElement {
 define("ui-rich-text-editor", UIRichTextEditor);
 
 // src/js/components/breadcrumbs.js
-var safeHref = (value) => {
-  const href = String(value || "").trim();
-  if (!href || /^(?:javascript|data|vbscript):/i.test(href)) return "";
-  try {
-    const url = new URL(href, document.baseURI);
-    return ["http:", "https:"].includes(url.protocol) ? href : "";
-  } catch {
-    return "";
-  }
-};
 var UIBreadcrumbs = class extends HTMLElement {
   static observedAttributes = ["label", "separator"];
   connectedCallback() {
@@ -6228,16 +6518,6 @@ var UIBreadcrumbs = class extends HTMLElement {
 define("ui-breadcrumbs", UIBreadcrumbs);
 
 // src/js/components/navigation.js
-var SAFE_PROTOCOLS = /* @__PURE__ */ new Set(["http:", "https:"]);
-var safeHref2 = (value) => {
-  const href = String(value ?? "").trim();
-  if (!href || /^(?:javascript|data|vbscript):/i.test(href)) return "";
-  try {
-    return SAFE_PROTOCOLS.has(new URL(href, document.baseURI).protocol) ? href : "";
-  } catch {
-    return "";
-  }
-};
 var unavailable = (element) => element.disabled || element.getAttribute("aria-disabled") === "true" || element.closest('[hidden],[inert],[aria-hidden="true"]');
 var MENU_ITEMS = 'ui-menu-item,[role="menuitem"],a[href],button:not([disabled])';
 var UIToolbar = class extends HTMLElement {
@@ -6636,7 +6916,7 @@ var UINavigationMenu = class extends HTMLElement {
         });
         li.append(control, sub);
       } else {
-        const href = safeHref2(item.href);
+        const href = safeHref(item.href);
         control = href ? h("a", { class: "ui-navigation-menu__link", href, ...item.current ? { "aria-current": "page" } : {} }, label) : h("span", { class: "ui-navigation-menu__label" }, label);
         li.append(control);
       }
@@ -9069,9 +9349,21 @@ var languageAliases = {
 };
 var noKeywords = /* @__PURE__ */ new Set();
 var literalWords = /* @__PURE__ */ new Set(["true", "false", "null", "undefined", "NaN", "Infinity", "None", "True", "False", "nil", "nullptr", "NULL"]);
-var operatorPattern = /^(?:>>>=|===|!==|=>|==|!=|<=|>=|&&|\|\||\?\?=|\?\?|\?\.|\+\+|--|\+=|-=|\*=|\/=|%=|<<=|>>=|<<|>>>|>>|::|->|\*\*|[+\-*\/%=<>!&|^~?:])/;
+var operatorPattern = /(?:>>>=|===|!==|=>|==|!=|<=|>=|&&|\|\||\?\?=|\?\?|\?\.|\+\+|--|\+=|-=|\*=|\/=|%=|<<=|>>=|<<|>>>|>>|::|->|\*\*|[+\-*\/%=<>!&|^~?:])/y;
+var tagNamePattern = /<\/?([A-Za-z][\w:-]*)/y;
+var attributePattern = /[^\s=/>]+/y;
+var numberPattern = /(?:0[xX][\da-fA-F]+n?|0[bB][01]+n?|0[oO][0-7]+n?|(?:\d+\.?\d*|\.\d+)(?:[eE][+-]?\d+)?n?)/y;
+var wordPattern = /[A-Za-z_$][\w$]*/y;
+var MAX_HIGHLIGHT_CHARS = 2e5;
+var MAX_HIGHLIGHT_LINES = 5e3;
+var MAX_HIGHLIGHT_LINE_LENGTH = 1e4;
+function skipWhitespace(line, index) {
+  while (index < line.length && /\s/.test(line[index])) index++;
+  return index;
+}
 function highlightHtmlTag(line, start, add) {
-  const name = line.slice(start).match(/^<\/?([A-Za-z][\w:-]*)/);
+  tagNamePattern.lastIndex = start;
+  const name = tagNamePattern.exec(line);
   if (!name) return start;
   let i = start + name[0].length;
   add("tag", name[0]);
@@ -9108,7 +9400,8 @@ function highlightHtmlTag(line, start, add) {
       i = Math.min(end, line.length);
       continue;
     }
-    const attribute = line.slice(i).match(/^[^\s=/>]+/);
+    attributePattern.lastIndex = i;
+    const attribute = attributePattern.exec(line);
     if (attribute) {
       add("property", attribute[0]);
       i += attribute[0].length;
@@ -9221,30 +9514,33 @@ function highlightCodeLine(line, language, state) {
         end++;
       }
       const value = line.slice(i, Math.min(end, line.length));
-      const rest = line.slice(Math.min(end, line.length)).trimStart();
-      add(lang === "json" && rest.startsWith(":") ? "property" : "string", value);
+      const restIndex = skipWhitespace(line, Math.min(end, line.length));
+      add(lang === "json" && line[restIndex] === ":" ? "property" : "string", value);
       i = Math.min(end, line.length);
       continue;
     }
-    const number = line.slice(i).match(/^(?:0[xX][\da-fA-F]+n?|0[bB][01]+n?|0[oO][0-7]+n?|(?:\d+\.?\d*|\.\d+)(?:[eE][+-]?\d+)?n?)/);
+    numberPattern.lastIndex = i;
+    const number = numberPattern.exec(line);
     if (number && (i === 0 || !/[\w$]/.test(line[i - 1]))) {
       add("number", number[0]);
       i += number[0].length;
       continue;
     }
-    const word = line.slice(i).match(/^[A-Za-z_$][\w$]*/);
+    wordPattern.lastIndex = i;
+    const word = wordPattern.exec(line);
     if (word) {
-      const value = word[0], rest = line.slice(i + value.length).trimStart();
+      const value = word[0], restIndex = skipWhitespace(line, i + value.length);
       let kind = "";
       if (keywords.has(value)) kind = "keyword";
       else if (literalWords.has(value)) kind = "literal";
-      else if (lang === "css" && rest.startsWith(":")) kind = "property";
-      else if (rest.startsWith("(")) kind = "function";
+      else if (lang === "css" && line[restIndex] === ":") kind = "property";
+      else if (line[restIndex] === "(") kind = "function";
       add(kind, value);
       i += value.length;
       continue;
     }
-    const operator = line.slice(i).match(operatorPattern);
+    operatorPattern.lastIndex = i;
+    const operator = operatorPattern.exec(line);
     if (operator) {
       add("operator", operator[0]);
       i += operator[0].length;
@@ -9257,8 +9553,13 @@ function highlightCodeLine(line, language, state) {
   return output.join("");
 }
 function highlightCode(value, language, lineNumbers) {
+  const source = String(value);
+  const lines = source.split("\n");
+  if (source.length > MAX_HIGHLIGHT_CHARS || lines.length > MAX_HIGHLIGHT_LINES || lines.some((line) => line.length > MAX_HIGHLIGHT_LINE_LENGTH)) {
+    return escapeCodeHTML(source);
+  }
   const state = { blockComment: false, htmlComment: false, multilineString: "" };
-  return String(value).split("\n").map((line, index) => {
+  return lines.map((line, index) => {
     const highlighted = highlightCodeLine(line, language, state);
     return lineNumbers ? '<span class="ui-code-block__line"><span class="ui-code-block__number" aria-hidden="true">' + (index + 1) + '</span><span class="ui-code-block__text">' + highlighted + "</span></span>" : highlighted;
   }).join("\n");
@@ -9649,39 +9950,113 @@ var UIActivityFeed = class extends HTMLElement {
 define("ui-activity-feed", UIActivityFeed);
 
 // src/js/authentication/shared.js
-var AUTH_EVENTS = Object.freeze({ start: "ui-auth-start", success: "ui-auth-success", error: "ui-auth-error", cancel: "ui-auth-cancel" });
+var AUTH_EVENTS = Object.freeze({
+  start: "ui-auth-start",
+  success: "ui-auth-success",
+  error: "ui-auth-error",
+  cancel: "ui-auth-cancel"
+});
 function authError(message, code = "auth_error") {
   const error = new Error(message);
   error.name = "AuthenticationError";
   error.code = code;
   return error;
 }
-function dispatchAuth(target, type, detail = {}) {
-  if (target?.dispatchEvent) emit(target, type, detail);
+function dispatchAuth(target, type, detail = {}, options = {}) {
+  if (target?.dispatchEvent) emit(target, type, detail, false, options);
 }
-function requireEndpoint(url) {
-  if (typeof url !== "string" || !url.trim()) throw new TypeError("A backend endpoint URL is required.");
-  const parsed = new URL(url, globalThis.location?.href || "https://localhost/");
-  if (globalThis.location && parsed.origin !== location.origin && parsed.protocol !== "https:") throw new TypeError("Cross-origin authentication endpoints must use HTTPS.");
+function isValidEmail(value) {
+  const normalized = String(value ?? "").trim();
+  if (!normalized) return false;
+  const document2 = globalThis.document;
+  if (document2?.createElement) {
+    const input = document2.createElement("input");
+    input.type = "email";
+    input.value = normalized;
+    return input.checkValidity();
+  }
+  return /^[^\s@]+@[^\s@]+$/.test(normalized);
+}
+function requireEndpoint(value) {
+  if (typeof value !== "string" || !value.trim()) throw new TypeError("A backend endpoint URL is required.");
+  let parsed;
+  try {
+    parsed = new URL(value, globalThis.location?.href || "https://localhost/");
+  } catch {
+    throw new TypeError("The authentication endpoint must be a valid URL.");
+  }
+  const localHttp = parsed.protocol === "http:" && ["localhost", "127.0.0.1", "[::1]"].includes(parsed.hostname);
+  if (parsed.protocol !== "https:" && !localHttp) throw new TypeError("Authentication endpoints must use HTTPS (HTTP is allowed only on localhost).");
   return parsed.href;
 }
 async function postJSON(url, body = {}, options = {}) {
   const fetcher = options.fetch || globalThis.fetch;
   if (typeof fetcher !== "function") throw authError("Fetch is unavailable.", "fetch_unavailable");
-  const response = await fetcher(requireEndpoint(url), { method: "POST", credentials: options.credentials || "same-origin", headers: { Accept: "application/json", "Content-Type": "application/json", ...options.headers }, body: JSON.stringify(body), signal: options.signal });
-  let data = null;
-  if (response.headers?.get?.("content-type")?.includes("json")) data = await response.json();
-  if (!response.ok) throw authError(data?.message || `Authentication request failed (${response.status}).`, data?.code || "request_failed");
-  return data;
+  const headers = {};
+  for (const [name, value] of Object.entries(options.headers || {})) {
+    const lower = name.toLowerCase();
+    if (lower !== "accept" && lower !== "content-type") headers[name] = value;
+  }
+  headers.Accept = "application/json";
+  headers["Content-Type"] = "application/json";
+  if (options.csrfToken != null) headers[options.csrfHeader || "X-CSRF-Token"] = String(options.csrfToken);
+  let signal = options.signal;
+  let timer = null;
+  let timedOut = false;
+  let controller = null;
+  let abortFromCaller = null;
+  const timeoutMs = options.timeout === 0 ? null : Number.isFinite(options.timeout) ? options.timeout : 15e3;
+  if (typeof AbortController === "function") {
+    controller = new AbortController();
+    signal = controller.signal;
+    if (options.signal?.aborted) controller.abort(options.signal.reason);
+    else if (options.signal) {
+      abortFromCaller = () => controller.abort(options.signal.reason);
+      options.signal.addEventListener("abort", abortFromCaller, { once: true });
+    }
+    if (timeoutMs !== null) {
+      timer = setTimeout(() => {
+        timedOut = true;
+        controller.abort();
+      }, timeoutMs);
+    }
+  }
+  try {
+    const response = await fetcher(requireEndpoint(url), {
+      method: "POST",
+      credentials: options.credentials || "same-origin",
+      headers,
+      body: JSON.stringify(body),
+      signal,
+      redirect: "error"
+    });
+    let data = null;
+    const contentType = response.headers?.get?.("content-type") || "";
+    if (contentType.toLowerCase().includes("json")) {
+      try {
+        data = await response.json();
+      } catch (error) {
+        if (timedOut) throw error;
+        throw authError("The authentication server returned invalid JSON.", "invalid_response");
+      }
+    }
+    if (!response.ok) {
+      throw authError(data?.message || "Authentication request failed (" + response.status + ").", data?.code || "request_failed");
+    }
+    return data;
+  } catch (error) {
+    if (timedOut || error?.name === "TimeoutError") {
+      throw authError("The authentication request timed out.", "request_timeout");
+    }
+    throw error;
+  } finally {
+    if (timer !== null) clearTimeout(timer);
+    if (abortFromCaller) options.signal.removeEventListener("abort", abortFromCaller);
+  }
 }
 function secureRandom(length = 32) {
   if (!globalThis.crypto?.getRandomValues) throw authError("A secure browser context is required.", "crypto_unavailable");
-  return crypto.getRandomValues(new Uint8Array(length));
-}
-function base64url(bytes) {
-  let binary = "";
-  for (const byte of bytes) binary += String.fromCharCode(byte);
-  return btoa(binary).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/g, "");
+  return globalThis.crypto.getRandomValues(new Uint8Array(length));
 }
 
 // src/js/authentication/flows/two-factor.js
@@ -9702,12 +10077,7 @@ function disableSecondFactor({ password, code } = {}, { url, fetch: fetch2, sign
 var text2 = (node, value) => {
   if (node) node.textContent = value;
 };
-var safeEndpoint = (value) => {
-  if (!value) return "";
-  const url = new URL(value, globalThis.location?.href || "https://localhost/");
-  if (globalThis.location && url.origin !== location.origin && url.protocol !== "https:") throw new TypeError("Cross-origin authentication endpoints must use HTTPS.");
-  return url.href;
-};
+var safeEndpoint = (value) => value ? requireEndpoint(value) : "";
 var UIAuthEmail = class extends HTMLElement {
   static observedAttributes = ["label", "placeholder", "name", "required", "disabled"];
   connectedCallback() {
@@ -9750,12 +10120,15 @@ var UIAuthEmail = class extends HTMLElement {
   validate() {
     if (!this.input) return;
     const value = this.value;
+    const valid = this.input.validity.valid;
+    emit(this, "ui-input", { value, valid });
     this.suggestion.hidden = true;
     if (!value) {
       text2(this.status, "");
+      this.status.dataset.state = "";
       return;
     }
-    if (!this.input.validity.valid) {
+    if (!valid) {
       text2(this.status, "Enter a valid email address.");
       this.status.dataset.state = "error";
       return;
@@ -9773,7 +10146,6 @@ var UIAuthEmail = class extends HTMLElement {
       text2(this.status, "Email format looks valid.");
       this.status.dataset.state = "success";
     }
-    emit(this, "ui-input", { value });
   }
   attributeChangedCallback(name, oldValue, value) {
     if (!this.input || oldValue === value) return;
@@ -9800,7 +10172,7 @@ var UIAuthUsername = class extends HTMLElement {
     if (this.input) return;
     this._inputId = uid("ui-auth-username");
     this.labelNode = h("label", { class: "ui-auth-label", for: this._inputId, text: this.getAttribute("label") || "Username" });
-    this.input = h("input", { id: this._inputId, class: "ui-auth-control", type: "text", name: this.getAttribute("name") || "username", placeholder: this.getAttribute("placeholder") || "Choose a username", autocomplete: "username", minlength: this.getAttribute("minlength") || "3", maxlength: this.getAttribute("maxlength") || "24", pattern: "[A-Za-z0-9_-]+", "aria-label": this.getAttribute("label") || "Username" });
+    this.input = h("input", { id: this._inputId, class: "ui-auth-control", type: "text", name: this.getAttribute("name") || "username", placeholder: this.getAttribute("placeholder") || "Choose a username", autocomplete: "username", minlength: this.getAttribute("minlength") || "3", maxlength: this.getAttribute("maxlength") || "24", pattern: "[A-Za-z0-9_\\-]+", "aria-label": this.getAttribute("label") || "Username" });
     this.status = h("div", { class: "ui-auth-status", "aria-live": "polite" });
     this.rules = h("div", { class: "ui-auth-hint", text: "3\u201324 characters \xB7 letters, numbers, underscores or hyphens" });
     this.append(this.labelNode, this.input, this.status, this.rules);
@@ -9875,12 +10247,14 @@ var UIAuthUsername = class extends HTMLElement {
     this.controller = null;
     const value = this.value;
     this.input.setCustomValidity("");
+    const valid = !value || this.isValidUsername(value);
+    emit(this, "ui-input", { value, valid });
     if (!value) {
       text2(this.status, "");
       this.status.dataset.state = "";
       return;
     }
-    if (!this.isValidUsername(value)) {
+    if (!valid) {
       const message = `Use ${this.minLength}\u2013${this.maxLength} characters with letters, numbers, underscores or hyphens.`;
       this.input.setCustomValidity(message);
       text2(this.status, message);
@@ -9895,7 +10269,6 @@ var UIAuthUsername = class extends HTMLElement {
       this.status.dataset.state = "loading";
       this.timer = setTimeout(() => this.checkAvailability(), 350);
     }
-    emit(this, "ui-input", { value });
   }
   async checkAvailability() {
     clearTimeout(this.timer);
@@ -9938,7 +10311,7 @@ var UIAuthUsername = class extends HTMLElement {
   }
 };
 var UIAuthVerification = class extends HTMLElement {
-  static observedAttributes = ["challenge-id", "verify-url", "resend-url", "method", "length", "label", "disabled"];
+  static observedAttributes = ["challenge-id", "verify-url", "resend-url", "method", "resend-method", "length", "label", "disabled"];
   connectedCallback() {
     if (this.code) {
       this.sync();
@@ -10014,7 +10387,8 @@ var UIAuthVerification = class extends HTMLElement {
       if (controller.signal.aborted || !this.isConnected || this._verifyController !== controller) return;
       text2(this.status, "Code verified.");
       this.status.dataset.state = "success";
-      emit(this, "ui-auth-success", { result, code });
+      emit(this, "ui-auth-success", { challengeId, result }, false, { bubbles: false, composed: false });
+      return result;
     } catch (error) {
       if (controller.signal.aborted || error?.name === "AbortError" || !this.isConnected || this._verifyController !== controller) return;
       text2(this.status, error.message || "That code could not be verified.");
@@ -10041,7 +10415,7 @@ var UIAuthVerification = class extends HTMLElement {
     this.sync();
     text2(this.status, "Sending a new code\u2026");
     try {
-      await resendSecondFactor({ challengeId, method: this.getAttribute("method") || "email" }, { url, signal: controller.signal });
+      await resendSecondFactor({ challengeId, method: this.getAttribute("resend-method") || "email" }, { url, signal: controller.signal });
       if (controller.signal.aborted || !this.isConnected || this._resendController !== controller) return;
       text2(this.status, "A new code has been sent.");
       this.status.dataset.state = "success";
@@ -10279,20 +10653,52 @@ var passkey = Object.freeze({
 });
 
 // src/js/authentication/methods/magic-link.js
-function requestMagicLink(email, { url, fetch: fetch2, signal, redirectTo } = {}) {
-  if (!email || !String(email).includes("@")) throw new TypeError("A valid email address is required.");
-  return postJSON(url, { email: String(email).trim(), ...redirectTo ? { redirectTo } : {} }, { fetch: fetch2, signal });
+function safeRedirectTo(value) {
+  if (!value) return void 0;
+  const current = globalThis.location?.href || "https://localhost/";
+  let destination;
+  try {
+    destination = new URL(value, current);
+  } catch {
+    throw new TypeError("redirectTo must be a valid same-origin URL.");
+  }
+  if (destination.origin !== new URL(current).origin) {
+    throw new TypeError("redirectTo must be same-origin. The server must validate it again before redirecting.");
+  }
+  return destination.href;
 }
-function consumeMagicLink({ url = globalThis.location?.href, exchangeUrl, fetch: fetch2, signal, parameter = "token", cleanUrl = true } = {}) {
+function requestMagicLink(email, { url, fetch: fetch2, signal, redirectTo, csrfToken, timeout } = {}) {
+  const normalized = String(email ?? "").trim();
+  if (!isValidEmail(normalized)) throw new TypeError("A valid email address is required.");
+  const destination = safeRedirectTo(redirectTo);
+  return postJSON(url, {
+    email: normalized,
+    ...destination ? { redirectTo: destination } : {}
+  }, { fetch: fetch2, signal, csrfToken, timeout });
+}
+async function consumeMagicLink({
+  url = globalThis.location?.href,
+  exchangeUrl,
+  fetch: fetch2,
+  signal,
+  parameter = "token",
+  cleanUrl = true,
+  csrfToken,
+  timeout
+} = {}) {
   if (!url) throw new TypeError("A callback URL is required.");
   const parsed = new URL(url, globalThis.location?.href || "https://localhost/");
-  const token = parsed.searchParams.get(parameter);
-  if (!token) throw new Error("The sign-in link is missing its token.");
-  if (cleanUrl && globalThis.location && parsed.origin === location.origin) {
-    parsed.searchParams.delete(parameter);
-    history.replaceState(history.state, "", parsed.pathname + parsed.search + parsed.hash);
+  const fragment = new URLSearchParams(parsed.hash.replace(/^#/, ""));
+  const token = fragment.get(parameter);
+  if (!token) throw new Error("The sign-in link is missing its token in the URL fragment.");
+  const result = await postJSON(exchangeUrl, { token }, { fetch: fetch2, signal, csrfToken, timeout });
+  if (cleanUrl && globalThis.location && parsed.origin === globalThis.location.origin) {
+    fragment.delete(parameter);
+    const remainder = fragment.toString();
+    parsed.hash = remainder ? "#" + remainder : "";
+    globalThis.history.replaceState(globalThis.history.state, "", parsed.pathname + parsed.search + parsed.hash);
   }
-  return postJSON(exchangeUrl, { token }, { fetch: fetch2, signal });
+  return result;
 }
 
 // src/js/authentication/methods/totp.js
@@ -10421,16 +10827,17 @@ function codesMatch(left, right) {
   for (let index = 0; index < left.length; index++) difference |= left.charCodeAt(index) ^ right.charCodeAt(index);
   return difference === 0;
 }
-async function verifyTotp(secret, token, { timestamp = Date.now(), window: window2 = 1, ...options } = {}) {
+async function verifyTotp(secret, token, { timestamp = Date.now(), driftWindow, window: legacyWindow = 1, ...options } = {}) {
   const digits = validateDigits(options.digits ?? 6);
   const period = validatePeriod(options.period ?? 30);
   validateTimestamp(timestamp);
-  if (!Number.isInteger(window2) || window2 < 0 || window2 > 10) {
-    throw new RangeError("TOTP verification window must be an integer between 0 and 10.");
+  const allowedDriftWindow = driftWindow ?? legacyWindow;
+  if (!Number.isInteger(allowedDriftWindow) || allowedDriftWindow < 0 || allowedDriftWindow > 10) {
+    throw new RangeError("TOTP verification driftWindow must be an integer between 0 and 10.");
   }
   const candidate = String(token ?? "");
   if (!new RegExp("^\\d{" + digits + "}$").test(candidate)) return false;
-  for (let drift = -window2; drift <= window2; drift++) {
+  for (let drift = -allowedDriftWindow; drift <= allowedDriftWindow; drift++) {
     const candidateTime = timestamp + drift * period * 1e3;
     if (candidateTime < 0) continue;
     const expected = await generateTotp(secret, { ...options, digits, period, timestamp: candidateTime });
@@ -10440,16 +10847,31 @@ async function verifyTotp(secret, token, { timestamp = Date.now(), window: windo
 }
 
 // src/js/authentication/methods/recovery-codes.js
+var ALPHABET = "0123456789ABCDEFGHJKMNPQRSTVWXYZ";
+var CODE_PATTERN = /^[0-9A-HJKMNP-TV-Z]+$/i;
 function generateRecoveryCodes({ count = 10, bytes = 9 } = {}) {
   if (!Number.isInteger(count) || count < 1 || count > 100) throw new RangeError("Count must be 1\u2013100.");
   if (!Number.isInteger(bytes) || bytes < 6 || bytes > 32) throw new RangeError("Entropy must be 6\u201332 bytes.");
-  return Array.from({ length: count }, () => base64url(secureRandom(bytes)).toUpperCase().match(/.{1,4}/g).join("-"));
+  const symbols = Math.floor(bytes * 8 / 5);
+  const format = (raw) => {
+    let value = 0n;
+    for (const byte of raw) value = value << 8n | BigInt(byte);
+    const output = Array(symbols);
+    for (let index = symbols - 1; index >= 0; index--) {
+      output[index] = ALPHABET[Number(value & 31n)];
+      value >>= 5n;
+    }
+    return output.join("").match(/.{1,4}/g).join("-");
+  };
+  return Array.from({ length: count }, () => format(secureRandom(bytes)));
 }
 async function hashRecoveryCode(code) {
-  const value = String(code ?? "").replace(/[^a-z0-9]/gi, "").toUpperCase();
-  if (!value) throw new TypeError("A recovery code is required.");
-  const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(value));
-  return [...new Uint8Array(digest)].map((x) => x.toString(16).padStart(2, "0")).join("");
+  const normalized = String(code ?? "").replace(/[\s-]/g, "").toUpperCase();
+  if (!normalized || !CODE_PATTERN.test(normalized)) throw new TypeError("A valid Crockford base32 recovery code is required.");
+  const subtle = globalThis.crypto?.subtle;
+  if (!subtle) throw new Error("Web Crypto is unavailable. Use HTTPS or hash recovery codes on the server.");
+  const digest = await subtle.digest("SHA-256", new TextEncoder().encode(normalized));
+  return [...new Uint8Array(digest)].map((byte) => byte.toString(16).padStart(2, "0")).join("");
 }
 async function prepareRecoveryCodes(options) {
   const codes = generateRecoveryCodes(options);
@@ -10457,12 +10879,46 @@ async function prepareRecoveryCodes(options) {
 }
 
 // src/js/authentication/security/password-strength.js
-var common = /* @__PURE__ */ new Set(["password", "password1", "12345678", "qwerty123", "letmein", "admin123", "welcome123"]);
-function assessPasswordStrength(password, { minLength = 12 } = {}) {
+var common = /* @__PURE__ */ new Set([
+  "password",
+  "password1",
+  "password123",
+  "12345678",
+  "123456789",
+  "qwerty",
+  "qwerty123",
+  "letmein",
+  "admin123",
+  "welcome123",
+  "iloveyou",
+  "changeme"
+]);
+function assessPasswordStrength(password, { minLength = 12, blocklist = [], estimator } = {}) {
   const value = String(password ?? "");
-  const checks = { length: [...value].length >= minLength, lowercase: /[a-z]/.test(value), uppercase: /[A-Z]/.test(value), number: /\d/.test(value), symbol: /[^A-Za-z0-9]/.test(value), notCommon: !common.has(value.toLowerCase()), notRepeated: !/^(.)\1+$/.test(value) };
-  const score = Object.values(checks).filter(Boolean).length;
-  return { score, maxScore: 7, checks, valid: Object.values(checks).every(Boolean), level: score <= 2 ? "weak" : score <= 4 ? "fair" : score <= 6 ? "good" : "strong" };
+  const normalized = value.normalize("NFKC").toLowerCase();
+  const length = [...value].length;
+  const blocked = new Set([...common, ...blocklist].map((item) => String(item).normalize("NFKC").toLowerCase()));
+  const checks = {
+    length: length >= minLength,
+    long: length >= Math.max(16, minLength + 4),
+    veryLong: length >= Math.max(20, minLength + 8),
+    notCommon: !blocked.has(normalized),
+    notRepeated: !/^(.)\1+$/u.test(value)
+  };
+  let score = (checks.length ? 2 : 0) + (checks.long ? 1 : 0) + (checks.veryLong ? 1 : 0) + (checks.notCommon ? 1 : 0) + (checks.notRepeated ? 1 : 0);
+  if (typeof estimator === "function") {
+    const estimate = Number(estimator(value));
+    if (Number.isFinite(estimate)) score = Math.max(score, Math.max(0, Math.min(5, Math.round(estimate))));
+  }
+  const valid = checks.length && checks.notCommon && checks.notRepeated;
+  return {
+    score,
+    maxScore: 5,
+    checks,
+    valid,
+    level: score <= 1 ? "weak" : score <= 2 ? "fair" : score <= 4 ? "good" : "strong",
+    advisory: "Advisory only. Enforce password policy and breached-password checks on the server."
+  };
 }
 var passwordStrength = assessPasswordStrength;
 

@@ -1,4 +1,4 @@
-import { define, h, uid, emit, bool } from '../core/index.js';
+import { define, h, uid, emit, bool, getFocusable } from '../core/index.js';
 
 const drawers = new Set();
 let previousOverflow = '';
@@ -45,10 +45,35 @@ export class UIDrawer extends HTMLElement {
   }
   get open() { return this.dataset.state === 'open'; }
   set open(value) { value ? this.show() : this.close(); }
+  setBackgroundInert(active) {
+    if (active) {
+      if (this._inertedNodes) return;
+      const saved = [];
+      let current = this;
+      const body = this.ownerDocument.body;
+      while (current && current !== body) {
+        const parent = current.parentElement;
+        if (!parent) break;
+        for (const sibling of parent.children) {
+          if (sibling === current || saved.some(([node]) => node === sibling)) continue;
+          saved.push([sibling, Boolean(sibling.inert)]);
+          sibling.inert = true;
+        }
+        current = parent;
+      }
+      this._inertedNodes = saved;
+      return;
+    }
+    for (const [node, wasInert] of [...(this._inertedNodes || [])].reverse()) {
+      if (node.isConnected) node.inert = wasInert;
+    }
+    this._inertedNodes = null;
+  }
   show() {
     if (this.open || !this.panel) return;
     clearTimeout(this._closeTimer);
     this._previousFocus = this.ownerDocument.activeElement;
+    this.setBackgroundInert(true);
     if (!drawers.size) { previousOverflow = document.body.style.overflow; document.body.style.overflow = 'hidden'; }
     drawers.add(this);
     this.hidden = false;
@@ -56,7 +81,7 @@ export class UIDrawer extends HTMLElement {
     this.setAttribute('open', '');
     requestAnimationFrame(() => {
       if (!this.open) return;
-      const target = this.panel.querySelector('[autofocus],ui-button:not([disabled]),ui-input:not([disabled]),ui-textarea:not([disabled]),ui-select:not([disabled]),ui-date-picker:not([disabled]),ui-time-picker:not([disabled]),ui-checkbox:not([disabled]),ui-radio:not([disabled]),ui-switch:not([disabled]),ui-range:not([disabled]),ui-accordion-item:not([disabled]),[href],[tabindex]:not([tabindex="-1"])');
+      const target = this.panel.querySelector('[autofocus]') || getFocusable(this.panel)[0];
       (target || this.panel).focus?.({ preventScroll: true });
     });
     emit(this, 'ui-open');
@@ -73,6 +98,7 @@ export class UIDrawer extends HTMLElement {
       if (this.dataset.state !== 'closing') return;
       delete this.dataset.state;
       this.hidden = true;
+      this.setBackgroundInert(false);
       this._previousFocus?.isConnected && this._previousFocus.focus?.({ preventScroll: true });
       emit(this, 'ui-close', { reason });
     }, reduced ? 0 : 240);
@@ -81,15 +107,16 @@ export class UIDrawer extends HTMLElement {
   onKey(event) {
     if (event.key === 'Escape' && !bool(this, 'persistent')) { event.preventDefault(); this.close('escape'); return; }
     if (event.key !== 'Tab' || !this.open) return;
-    const focusable = [...this.panel.querySelectorAll('ui-button:not([disabled]),ui-input:not([disabled]),ui-textarea:not([disabled]),ui-select:not([disabled]),ui-date-picker:not([disabled]),ui-time-picker:not([disabled]),ui-checkbox:not([disabled]),ui-radio:not([disabled]),ui-switch:not([disabled]),ui-range:not([disabled]),ui-accordion-item:not([disabled]),[href],[tabindex]:not([tabindex="-1"])')]
-      .filter((node) => !node.hidden && node.getAttribute('aria-hidden') !== 'true');
+    const focusable = getFocusable(this.panel);
+    const active = this.ownerDocument.activeElement;
     if (!focusable.length) { event.preventDefault(); this.panel.focus(); return; }
     const first = focusable[0], last = focusable[focusable.length - 1];
-    if (event.shiftKey && (document.activeElement === first || !this.panel.contains(document.activeElement))) { event.preventDefault(); last.focus(); }
-    else if (!event.shiftKey && (document.activeElement === last || !this.panel.contains(document.activeElement))) { event.preventDefault(); first.focus(); }
+    if (event.shiftKey && (active === first || !this.panel.contains(active))) { event.preventDefault(); last.focus(); }
+    else if (!event.shiftKey && (active === last || !this.panel.contains(active))) { event.preventDefault(); first.focus(); }
   }
   disconnectedCallback() {
     clearTimeout(this._closeTimer);
+    this.setBackgroundInert(false);
     if (drawers.delete(this) && !drawers.size) document.body.style.overflow = previousOverflow;
     delete this.dataset.state;
     this.hidden = true;

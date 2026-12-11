@@ -9,3 +9,5 @@
   transition:left var(--ui-duration) var(--ui-ease);
 }
 @media(prefers-reduced-motion:reduce){.ui-page-fade{transition:none}}
+
+.ui-confirm-footer{display:contents}

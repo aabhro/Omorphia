@@ -4,7 +4,7 @@ import { icon } from '../icons.js';
 /** <ui-modal heading="Title" size="sm|md|lg" persistent> body… <div slot="footer">buttons</div></ui-modal>
  *  Methods: show(), close(returnValue), toggle(). Events: ui-open, ui-before-close (cancelable), ui-close. */
 export class UIModal extends HTMLElement {
-  static observedAttributes = ['open', 'heading', 'size'];
+  static observedAttributes = ['open', 'heading', 'size', 'persistent'];
   connectedCallback() {
     if (!this.dialog) {
       const footerKids = [...this.children].filter((c) => c.getAttribute('slot') === 'footer');
@@ -15,14 +15,18 @@ export class UIModal extends HTMLElement {
       this.body = h('div', { class: 'ui-modal-body' }, bodyKids);
       this.footer = h('div', { class: 'ui-modal-footer' }, footerKids);
       this.dialog = h('dialog', { class: 'ui-modal-panel', 'aria-labelledby': tid }, h('div', { class: 'ui-modal-header' }, this.titleEl, this.closeBtn), this.body, this.footer);
-      this.dialog.addEventListener('cancel', (e) => { e.preventDefault(); this.close('escape'); });
+      this.dialog.addEventListener('cancel', (e) => { e.preventDefault(); if (!bool(this, 'persistent')) this.close('escape'); });
       this.dialog.addEventListener('pointerdown', (e) => { if (e.target !== this.dialog || bool(this, 'persistent')) return; const r = this.dialog.getBoundingClientRect(); if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) this.close('backdrop'); });
       this.dialog.addEventListener('close', () => this._finish());
       this.replaceChildren(this.dialog);
     }
     this.sync(); if (this.hasAttribute('open') && !this.dialog.open) this.show();
   }
-  disconnectedCallback() { if (this.dialog?.open) this.dialog.close(); }
+  disconnectedCallback() {
+    if (this.dialog?.open && typeof this.dialog.close === 'function') this.dialog.close();
+    else this.dialog?.removeAttribute('open');
+    this._finish('disconnect');
+  }
   attributeChangedCallback(n) { if (!this.dialog) return; if (n === 'open') (this.hasAttribute('open') ? this.show() : this.close()); else this.sync(); }
   sync() {
     this.titleEl.textContent = this.getAttribute('heading') || '';
@@ -33,7 +37,8 @@ export class UIModal extends HTMLElement {
   set open(v) { v ? this.show() : this.close(); }
   show() {
     if (this.dialog.open) return;
-    this._prev = document.activeElement; this.dialog.returnValue = '';
+    this._finished = false;
+    this._prev = this.ownerDocument.activeElement; this.dialog.returnValue = '';
     typeof this.dialog.showModal === 'function' ? this.dialog.showModal() : this.dialog.setAttribute('open', '');
     if (!this.hasAttribute('open')) this.setAttribute('open', '');
     (this.dialog.querySelector('[autofocus]') || this.body.querySelector('input,select,textarea,button,a[href]') || this.footer.querySelector('button') || this.dialog).focus?.();
@@ -41,11 +46,21 @@ export class UIModal extends HTMLElement {
   }
   close(returnValue = '') {
     if (!this.dialog?.open) { this.removeAttribute('open'); return; }
-    if (emit(this, 'ui-before-close', { reason: returnValue }, true).defaultPrevented) return;
+    if (emit(this, 'ui-before-close', { reason: returnValue }, true).defaultPrevented) {
+      if (!this.hasAttribute('open')) this.setAttribute('open', '');
+      return;
+    }
     this.dialog.returnValue = returnValue;
     typeof this.dialog.close === 'function' ? this.dialog.close(returnValue) : (this.dialog.removeAttribute('open'), this._finish());
   }
-  _finish() { this.removeAttribute('open'); this._prev?.focus?.({ preventScroll: true }); emit(this, 'ui-close', { returnValue: this.dialog.returnValue }); }
+  _finish(reason) {
+    if (this._finished) return;
+    this._finished = true;
+    this.removeAttribute('open');
+    if (reason === 'disconnect') this.dialog?.removeAttribute('open');
+    if (this._prev?.isConnected) this._prev.focus?.({ preventScroll: true });
+    emit(this, 'ui-close', { returnValue: reason || this.dialog?.returnValue || '' });
+  }
   toggle() { this.open ? this.close() : this.show(); }
 }
 define('ui-modal', UIModal);
@@ -53,13 +68,20 @@ define('ui-modal', UIModal);
 /** confirm({ title, message, confirmLabel, cancelLabel, destructive }) → Promise<boolean> */
 export function confirm({ title = 'Are you sure?', message = '', confirmLabel = 'Confirm', cancelLabel = 'Cancel', destructive = false } = {}) {
   return new Promise((resolve) => {
-    const ok = h('ui-button', { variant: destructive ? 'destructive' : 'primary', slot: 'footer-ok', text: confirmLabel });
+    const ok = h('ui-button', { variant: destructive ? 'destructive' : 'primary', text: confirmLabel });
     const no = h('ui-button', { variant: 'subtle', text: cancelLabel });
-    const footer = h('div', { slot: 'footer', style: 'display:contents' }, no, ok);
+    const footer = h('div', { slot: 'footer', class: 'ui-confirm-footer' }, no, ok);
     const m = h('ui-modal', { heading: title, size: 'sm' }, message, footer);
     let result = false;
     ok.addEventListener('click', () => { result = true; m.close('confirm'); }); no.addEventListener('click', () => m.close('cancel'));
-    m.addEventListener('ui-close', () => { m.remove(); resolve(result); });
-    document.body.append(m); requestAnimationFrame(() => m.show());
+    let settled = false;
+    m.addEventListener('ui-close', () => {
+      if (settled) return;
+      settled = true;
+      m.remove();
+      resolve(result);
+    });
+    document.body.append(m);
+    m.show();
   });
 }

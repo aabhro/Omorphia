@@ -17,6 +17,16 @@ await test('registers and exports all advanced elements',()=>{
  assert.equal(O.UIAuthPasskey, undefined, 'retired passkey control is not exported');
  for(const tag of ['ui-toolbar','ui-context-menu','ui-menubar','ui-navigation-menu','ui-shortcut','ui-calendar','ui-kanban','ui-breadcrumbs','ui-progress-ring','ui-stat-card','ui-copy-button','ui-color-picker','ui-file-upload','ui-combobox','ui-multi-select','ui-number-input','ui-otp-input','ui-rich-text-editor','ui-data-table','ui-tree-view','ui-split-panel','ui-stepper','ui-step','ui-timeline','ui-timeline-item','ui-rating','ui-skeleton','ui-empty-state','ui-tour'])assert.ok(w.customElements.get(tag),tag);
 });
+await test('command palette rejects unsafe navigation targets',()=>{
+ const root=mount('<ui-command-palette></ui-command-palette>');
+ const palette=root.querySelector('ui-command-palette');
+ let selected=0;
+ const before=w.location.href;
+ palette.run({label:'Unsafe destination',href:'javascript:alert(1)',onSelect(){selected++;}});
+ assert.equal(selected,1,'the selected command callback still runs');
+ assert.equal(w.location.href,before,'unsafe href values do not navigate the page');
+ root.remove();
+});
 await test('breadcrumbs render safe links and announce the current page',()=>{
  const crumbs=d.createElement('ui-breadcrumbs');crumbs.items=[{label:'Home',href:'/'},{label:'Projects',href:'/projects'},{label:'Current project',href:'javascript:alert(1)'}];d.body.append(crumbs);
  assert.equal(crumbs.querySelectorAll('a').length,2);assert.equal(crumbs.querySelector('[aria-current="page"]').textContent,'Current project');
@@ -42,15 +52,29 @@ await test('copy button copies values and target text with accessible feedback',
  const root=mount('<ui-copy-button value="install command" timeout="20"></ui-copy-button>');
  const el=root.querySelector('ui-copy-button');
  let eventValue='';
- el.addEventListener('ui-copy',(event)=>{eventValue=event.detail.value;});
+ let bubbledCopy=false;
+ el.addEventListener('ui-copy',(event)=>{eventValue=event.detail.value ?? '';});
+ d.addEventListener('ui-copy',()=>{bubbledCopy=true;},{once:true});
  assert.equal(await el.copy(),true);
  assert.equal(copied,'install command');
- assert.equal(eventValue,'install command');
+ assert.equal(eventValue,'','copy events no longer expose copied text');
+ assert.equal(bubbledCopy,false,'copy events do not bubble to document listeners');
  assert.equal(el.button.textContent,'Copied');
  assert.equal(el.status.textContent,'Copied','copy completion is announced to assistive technology');
  assert.equal(el.status.getAttribute('aria-live'),'polite');
  await new Promise(resolve=>setTimeout(resolve,30));
  assert.equal(el.button.textContent,'Copy');
+ const passwordComponentRoot=mount('<ui-input id="password-component-target" type="password" value="do-not-copy"></ui-input><ui-copy-button target="#password-component-target"></ui-copy-button>');
+ const passwordComponentCopy=passwordComponentRoot.querySelector('ui-copy-button');
+ assert.equal(await passwordComponentCopy.copy(),false,'custom input hosts backed by password controls are also rejected');
+ passwordComponentRoot.remove();
+ const passwordRoot=mount('<input id="secret-copy-target" type="password" value="do-not-copy"><ui-copy-button target="#secret-copy-target"></ui-copy-button>');
+ const passwordCopy=passwordRoot.querySelector('ui-copy-button');
+ let passwordCopyError='';
+ passwordCopy.addEventListener('ui-copy-error',(event)=>{passwordCopyError=event.detail.message;});
+ assert.equal(await passwordCopy.copy(),false,'password inputs are rejected as copy targets');
+ assert.match(passwordCopyError,/password input values is not supported/i);
+ passwordRoot.remove();
  const target=mount('<pre id="copy-source">target text</pre><ui-copy-button target="#copy-source"></ui-copy-button>').querySelector('ui-copy-button');
  assert.equal(await target.copy(),true);
  assert.equal(copied,'target text');
@@ -217,6 +241,23 @@ await test('color picker wheel selects hue, saturation, brightness, alpha and he
  el.remove();
  assert.equal(el._dragCleanup,null,'disconnect cleans up active pointer listeners');
 });
+await test('segmented OTP control keeps its own value cache and hidden form field',()=>{
+ const el=mount('<ui-otp-input name="code" value="123456"></ui-otp-input>').querySelector('ui-otp-input');
+ assert.equal(el.value,'123456');
+ assert.equal(el.hiddenValue.value,'123456');
+ assert.equal(el.hiddenValue.value.includes('<'),false,'OTP form data is plain text, not rich-text HTML');
+ let lastInput=null, committedValue=null;
+ el.addEventListener('ui-input',(event)=>{lastInput=event.detail.value;});
+ el.addEventListener('ui-change',(event)=>{committedValue=event.detail.value;});
+ el.setValue('654321',true);
+ assert.equal(lastInput,'654321','OTP input events publish the OTP value on the originating component');
+ assert.equal(el.hiddenValue.value,'654321');
+ el.setValue('123456',true);
+ assert.equal(lastInput,'123456');
+ assert.equal(committedValue,'123456','a complete programmatic/pasted OTP value emits its commit event');
+ assert.equal(el.hiddenValue.value,'123456');
+ el.remove();
+});
 await test('composite controls serialize through native FormData and honor disabled fieldsets',()=>{
  const root=mount('<form><fieldset disabled><legend><ui-select name="legendChoice" value="yes"><ui-option value="yes">Yes</ui-option></ui-select></legend><ui-select name="blockedChoice" value="no"><ui-option value="no">No</ui-option></ui-select><ui-date-picker name="blockedDate" value="2026-12-01"></ui-date-picker><ui-date-range-picker name="blockedPeriod" start="2026-12-01" end="2026-12-02"></ui-date-range-picker><ui-combobox name="blockedCity" value="Dhaka"></ui-combobox><ui-color-picker name="blockedColor" value="#b58bbf"></ui-color-picker><ui-number-input name="blockedCount" value="3"></ui-number-input><ui-otp-input name="blockedCode" value="123456"></ui-otp-input><ui-rich-text-editor name="blockedContent" value="&lt;p&gt;Hello&lt;/p&gt;"></ui-rich-text-editor><ui-duration-input name="blockedDuration" value="90"></ui-duration-input></fieldset><ui-tag-input name="tags"></ui-tag-input></form>');
  const form=root.querySelector('form'),tags=root.querySelector('ui-tag-input');
@@ -286,6 +327,17 @@ await test('rating restores its initial value on form reset', async () => {
  root.remove();
 });
 
+await test('color picker emits live input and a committed change',()=>{
+ const el=mount('<ui-color-picker value="#000000"></ui-color-picker>').querySelector('ui-color-picker');
+ const events=[];
+ el.addEventListener('ui-input',event=>events.push(['input',event.detail.value]));
+ el.addEventListener('ui-change',event=>events.push(['change',event.detail.value]));
+ el.setColor('#ff0000',true,false);
+ assert.deepEqual(events.map(event=>event[0]),['input'],'live color updates do not announce a commit on every pointer move');
+ el.setColor('#00ff00',true,true);
+ assert.deepEqual(events.map(event=>event[0]),['input','input','change'],'a committed color edit follows its live input event');
+ el.remove();
+});
 await test('file upload validates and preserves a valid file on invalid replacement',()=>{
  const el=mount('<ui-file-upload name="docs" accept=".pdf" multiple max-files="2" max-size="100"></ui-file-upload>').querySelector('ui-file-upload');
  assert.equal(el.addFiles([{name:'guide.pdf',type:'application/pdf',size:50},{name:'pic.png',type:'image/png',size:20},{name:'large.pdf',type:'application/pdf',size:200}]).length,1);
@@ -450,31 +502,53 @@ await test('OTP input combines segmented values and disabled state',()=>{
  assert.equal(el.value,'123456');assert.equal(el.inputs.length,6);assert.equal(el.hiddenValue.value,'123456');el.setAttribute('mask','');el.sync();assert.equal(el.inputs[0].value,'1');
  el.disabled=true;assert.ok(el.inputs.every(i=>i.disabled));el.disabled=false;assert.ok(el.inputs.every(i=>!i.disabled));
 });
-await test('rich text editor sanitizes markup and unsafe links',()=>{
- const root=mount('<ui-rich-text-editor name="body"></ui-rich-text-editor>');
- const el=root.querySelector('ui-rich-text-editor');
- el.value='<p>Hello <strong>world</strong><script>alert(1)</script><a href="javascript:alert(1)" onclick="alert(2)">link</a></p>';
- assert.match(el.value,/<strong>world<\/strong>/);assert.doesNotMatch(el.value,/script|javascript:|onclick/i);assert.equal(el.setLink('javascript:alert(1)'),false);
- const range=d.createRange();range.selectNodeContents(el.editor);range.collapse(false);
- const selection=d.getSelection();selection.removeAllRanges();selection.addRange(range);
- const paste=new w.Event('paste',{bubbles:true,cancelable:true});
- Object.defineProperty(paste,'clipboardData',{value:{getData(type){return type==='text/html'?'<p onclick="run()">Safe<img src=x onerror="run()"><a href="javascript:run()">link</a><script>run()</script></p>':'Plain safe text';}}});
- el.onPaste(paste);
- assert.equal(paste.defaultPrevented,true);
- assert.doesNotMatch(el.value,/onclick|onerror|javascript:|<script|<img/i,'pasted markup is sanitized before insertion');
- assert.ok(el.value.includes('Safe') && el.value.includes('link'));
- assert.equal(el.hiddenValue.value,el.value);
- el.setAttribute('readonly','');
- assert.equal(el.editor.getAttribute('aria-readonly'),'true');
- assert.equal(el.editor.getAttribute('aria-disabled'),'false');
- el.setAttribute('disabled','');
- assert.equal(el.editor.getAttribute('aria-disabled'),'true');
- const selectionListener=el._onSelectionChange;
- el.remove();
- assert.equal(el._onSelectionChange,null,'disconnect releases document selection listener');
- root.append(el);
- assert.notEqual(el._onSelectionChange,selectionListener,'reconnection installs a fresh selection listener');
- el.remove();
+await test('rich text editor sanitizes markup and shares a document selection listener',()=>{
+ const originalAdd=d.addEventListener;
+ const originalRemove=d.removeEventListener;
+ let selectionAdds=0, selectionRemoves=0;
+ d.addEventListener=function(type,...args){if(type==='selectionchange')selectionAdds++;return originalAdd.call(this,type,...args);};
+ d.removeEventListener=function(type,...args){if(type==='selectionchange')selectionRemoves++;return originalRemove.call(this,type,...args);};
+ try {
+  const root=mount('<ui-rich-text-editor name="body"></ui-rich-text-editor><ui-rich-text-editor name="secondary"></ui-rich-text-editor>');
+  const [el,second]=root.querySelectorAll('ui-rich-text-editor');
+  el.value='<p>Hello <strong>world</strong><script>alert(1)</script><svg><style>body{display:none}</style><script>alert(2)</script></svg><math><mi>x</mi></math><a href="javascript:alert(1)" onclick="alert(2)">link</a></p>';
+  assert.ok(el.value.includes('<strong>world</strong>'));
+  assert.doesNotMatch(el.value,/script|javascript:|onclick/i);
+  assert.doesNotMatch(el.value,/<svg|<math|<style/i,'foreign SVG and MathML subtrees are removed, not unwrapped');
+  assert.equal(el.setLink('javascript:alert(1)'),false);
+  el.openLinkEditor();
+  assert.equal(el.linkEditor.isConnected,true,'the inline link editor is mounted inside the rich-text control');
+  assert.equal(el.linkInput.isConnected,true,'the URL input is attached before receiving focus');
+  assert.equal(d.activeElement,el.linkInput,'opening the link editor moves focus to its URL input');
+  el.linkCancel.click();
+  assert.equal(el.linkEditor.hidden,true,'cancel dismisses the inline link editor');
+  const range=d.createRange();range.selectNodeContents(el.editor);range.collapse(false);
+  const selection=d.getSelection();selection.removeAllRanges();selection.addRange(range);
+  const paste=new w.Event('paste',{bubbles:true,cancelable:true});
+  Object.defineProperty(paste,'clipboardData',{value:{getData(type){return type==='text/html'?'<p onclick="run()">Safe<img src=x onerror="run()"><a href="javascript:run()">link</a><script>run()</script><svg><foreignObject><p>foreign</p></foreignObject></svg><math><mi>unsafe</mi></math></p>':'Plain safe text';}}});
+  el.onPaste(paste);
+  assert.equal(paste.defaultPrevented,true);
+  assert.doesNotMatch(el.value,/onclick|onerror|javascript:|<script|<img/i,'pasted markup is sanitized before insertion');
+  assert.doesNotMatch(el.value,/<svg|<math|foreignObject/i,'pasted foreign-namespace content is removed');
+  assert.ok(el.value.includes('Safe') && el.value.includes('link'));
+  assert.equal(el.hiddenValue.value,el.value);
+  el.setAttribute('readonly','');
+  assert.equal(el.editor.getAttribute('aria-readonly'),'true');
+  assert.equal(el.editor.getAttribute('aria-disabled'),'false');
+  el.setAttribute('disabled','');
+  assert.equal(el.editor.getAttribute('aria-disabled'),'true');
+  assert.equal(selectionAdds,1,'multiple rich-text editors share one document listener');
+  el.remove();
+  assert.equal(selectionRemoves,0,'the shared listener remains while another editor is connected');
+  second.remove();
+  assert.equal(selectionRemoves,1,'disconnecting the last editor releases the shared listener');
+  root.append(el);
+  assert.equal(selectionAdds,2,'reconnection installs one new shared listener');
+  el.remove();
+ } finally {
+  d.addEventListener=originalAdd;
+  d.removeEventListener=originalRemove;
+ }
 });
 await test('data table filters, sorts, paginates, hides columns and selects rows',()=>{
  const el=mount('<ui-data-table page-size="2" selectable sortable filterable></ui-data-table>').querySelector('ui-data-table');

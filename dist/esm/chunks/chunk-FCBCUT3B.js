@@ -1,2 +1,0 @@
-/*! Omorphia v2.0.0-rc.1 | MIT | https://github.com/aabhro/Omorphia */
-import{e as t}from"./chunk-5FFKR6IA.js";var e=class{constructor({listUrl:r,revokeUrl:s,revokeOthersUrl:i,fetch:o,signal:h}={}){Object.assign(this,{listUrl:r,revokeUrl:s,revokeOthersUrl:i,fetch:o,signal:h})}list(r={}){return t(this.listUrl,r,this)}revoke(r){if(!r)throw new TypeError("A session ID is required.");return t(this.revokeUrl,{sessionId:r},this)}revokeOthers(r){return t(this.revokeOthersUrl,{except:r||null},this)}};export{e as a};

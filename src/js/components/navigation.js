@@ -1,12 +1,4 @@
-import { define, h, uid, emit, createLifecycleScope, inheritTheme, floatEl, showFloat, hideFloat, whileOpen, formatShortcutParts } from '../core/index.js';
-
-const SAFE_PROTOCOLS = new Set(['http:', 'https:']);
-const safeHref = (value) => {
-  const href = String(value ?? '').trim();
-  if (!href || /^(?:javascript|data|vbscript):/i.test(href)) return '';
-  try { return SAFE_PROTOCOLS.has(new URL(href, document.baseURI).protocol) ? href : ''; }
-  catch { return ''; }
-};
+import { define, h, uid, emit, createLifecycleScope, inheritTheme, floatEl, showFloat, hideFloat, whileOpen, formatShortcutParts, safeHref, debugWarn } from '../core/index.js';
 const unavailable = (element) => element.disabled || element.getAttribute('aria-disabled') === 'true' || element.closest('[hidden],[inert],[aria-hidden="true"]');
 const MENU_ITEMS = 'ui-menu-item,[role="menuitem"],a[href],button:not([disabled])';
 
@@ -105,7 +97,8 @@ export class UIContextMenu extends HTMLElement {
   resolveTarget() {
     const selector = this.getAttribute('for');
     if (!selector) return this;
-    try { return this.ownerDocument.querySelector(selector) || this; } catch { return this; }
+    try { return this.ownerDocument.querySelector(selector) || this; }
+    catch (error) { debugWarn('Invalid context-menu target selector.', error); return this; }
   }
   restoreTargetAttributes() {
     if (!this._triggerTarget || !this._triggerAttributes) return;
@@ -331,7 +324,7 @@ export class UINavigationMenu extends HTMLElement {
     try {
       const parsed = JSON.parse(this.getAttribute('items') || '[]');
       return Array.isArray(parsed) ? parsed : [];
-    } catch { return []; }
+    } catch (error) { debugWarn('Could not parse navigation-menu items.', error); return []; }
   }
   set items(value) { this._items = Array.isArray(value) ? [...value] : []; this.render(); }
   renderItems(items, parent = this.list, visited = new WeakSet()) {

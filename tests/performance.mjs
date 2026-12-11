@@ -50,6 +50,16 @@ const kanbanTime = measure('Kanban render and move', () => {
   assert.equal(board.data[1].items[0].id, 'card-0');
   board.remove();
 });
+const highlightFallbackTime = measure('bounded syntax highlighter fallback', () => {
+  const block = window.document.createElement('ui-code-block');
+  block.language = 'js';
+  const source = 'const value = "' + 'x'.repeat(10001) + '";';
+  block.value = source;
+  window.document.body.append(block);
+  assert.equal(block.code.textContent, source, 'oversized lines are rendered as escaped plain text');
+  assert.equal(block.code.querySelector('.ui-code-token'), null, 'oversized lines skip expensive syntax tokenization');
+  block.remove();
+});
 const reconnectTime = measure('repeated component mount/unmount', () => {
   const toolbar = window.document.createElement('ui-toolbar');
   toolbar.innerHTML = '<ui-button>One</ui-button><ui-button>Two</ui-button>';
@@ -65,6 +75,7 @@ console.log(JSON.stringify({
   calendarRenderMs: calendarTime,
   kanban100CardsAndMoveMs: kanbanTime,
   toolbar30MountsMs: reconnectTime,
+  oversizedHighlightFallbackMs: highlightFallbackTime,
   cssBytes: metrics.files.css.bytes,
   javascriptBytes: metrics.files.javascript.bytes,
   moduleBytes: metrics.files.module.bytes
