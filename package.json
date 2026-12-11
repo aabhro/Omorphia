@@ -91,11 +91,12 @@
     "node": ">=20"
   },
   "sideEffects": [
-    "src/js/*.js",
-    "src/js/**/*.js",
-    "dist/esm/**/*.js",
-    "dist/omorphia.min.js",
-    "dist/omorphia.esm.min.js",
-    "**/*.css"
+    "**/*.css",
+    "./dist/omorphia.min.js",
+    "./dist/omorphia.esm.min.js",
+    "./dist/esm/icons.js",
+    "./dist/esm/components/**/*.js",
+    "./dist/esm/authentication/controls.js",
+    "./dist/esm/authentication/inputs/**/*.js"
   ]
 }

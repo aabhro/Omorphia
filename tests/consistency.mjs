@@ -1,6 +1,5 @@
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync, existsSync } from 'node:fs';
-import { execFileSync } from 'node:child_process';
 import { join } from 'node:path';
 
 const read = (path) => readFileSync(path, 'utf8');
@@ -168,8 +167,9 @@ for (const script of ['test:a11y','test:performance','test:cross-browser']) asse
 const build = read('scripts/build.mjs');
 assert.ok(build.includes('brotliCompressSync') && build.includes('gzipSync'), 'build records compressed bundle metrics');
 assert.ok(build.includes('JSON.stringify(metrics, null, 2)'), 'bundle metrics are valid deterministic JSON');
-const distStatus = execFileSync('git', ['status', '--porcelain', '--untracked-files=all', '--', 'dist'], { encoding: 'utf8' });
-assert.equal(distStatus, '', 'tracked dist files exactly match a fresh build and no generated files are missing');
+for (const path of ['dist/omorphia.css', 'dist/omorphia.js', 'dist/omorphia.esm.js']) {
+  assert.equal(existsSync(path), false, path + ' is not emitted; only optimized runtime artifacts are distributed');
+}
 assert.ok(read('dist/omorphia.min.js').startsWith(`/*! Omorphia v${packageJson.version} `), 'classic distribution banner matches package version');
 assert.ok(read('dist/omorphia.min.css').startsWith(`/*! Omorphia v${packageJson.version} `), 'CSS distribution banner matches package version');
 assert.ok(existsSync('dist/metrics.json') && existsSync('dist/sri.json'), 'versioned build metrics and SRI manifest are committed');

@@ -105,13 +105,7 @@ The default branch contains the v2 release-candidate line. Any `@main` CDN URL i
 
 ## 🎨 Modular stylesheets
 
-For the simplest setup, use `dist/omorphia.min.css`. To load selected styles, include `core.min.css` first, followed by the modules you need:
-
-```html
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/aabhro/Omorphia@v1.5.0/dist/css/core.min.css">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/aabhro/Omorphia@v1.5.0/dist/css/button.min.css">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/aabhro/Omorphia@v1.5.0/dist/css/forms.min.css">
-```
+For the simplest setup, use the SRI-protected full stylesheet shown above. To load selected styles, include `core.min.css` first, followed by the modules you need. Every generated module stylesheet has its own `sha384` value in [dist/sri.json](dist/sri.json); use that matching value as the `integrity` attribute and set `crossorigin="anonymous"` on each CDN link. Do not reuse the full-bundle hash for a module file.
 
 Available modules: <code>core</code>, <code>button</code>, <code>forms</code>, <code>nav</code>, <code>feedback</code>, <code>containers</code>, <code>advanced</code>, <code>advanced-components</code>, <code>authentication</code>, <code>overlays</code>, and <code>oauth</code>. These are the v1.5.0 module names; each file is available under `dist/css/`. See [dist/](dist/) and [dist/sri.json](dist/sri.json) for published files and integrity hashes.
 

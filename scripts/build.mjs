@@ -63,7 +63,13 @@ const authModules = [
 ];
 await build({ ...common, entryPoints: [...coreModules, ...components, ...authModules, 'src/js/icons.js'], format: 'esm', splitting: true, outdir: 'dist/esm', chunkNames: 'chunks/[name]-[hash]', minify: true });
 const sri = {};
-for (const file of ['omorphia.min.css', 'omorphia.min.js', 'omorphia.esm.min.js']) sri[file] = 'sha384-' + createHash('sha384').update(readFileSync(`dist/${file}`)).digest('base64');
+for (const file of ['omorphia.min.css', 'omorphia.min.js', 'omorphia.esm.min.js']) {
+  sri[file] = 'sha384-' + createHash('sha384').update(readFileSync(`dist/${file}`)).digest('base64');
+}
+for (const file of readdirSync('dist/css').filter((name) => name.endsWith('.min.css'))) {
+  const path = `css/${file}`;
+  sri[path] = 'sha384-' + createHash('sha384').update(readFileSync(`dist/${path}`)).digest('base64');
+}
 writeFileSync('dist/sri.json', JSON.stringify({ name: 'Omorphia', version: pkg.version, files: sri }, null, 2) + '\n');
 const measure = (file) => {
   const bytes = readFileSync(file);
