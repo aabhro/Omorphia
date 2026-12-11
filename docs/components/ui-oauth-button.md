@@ -37,9 +37,11 @@ The source's `observedAttributes` list is authoritative. Additional JavaScript p
 
 ## Events
 
-No direct custom event emission was found in this class body.
+§ui-oauth-start§ reports authorization request metadata. §ui-oauth-code§ is non-bubbling/non-composed and carries only §{ provider }§; it never exposes the authorization code or PKCE verifier. §ui-oauth-success§ is also non-bubbling/non-composed and carries only §{ provider }§, not the server session payload. §ui-oauth-error§ is non-bubbling/non-composed and carries §{ provider, error }§, with §error§ as a message string.
 
-Shared component events bubble and are composed by default. Only vetoable actions opt into cancellation. Event detail is component-specific; inspect the source dispatch for its exact payload.
+Once a provider is configured with §Omorphia.oauth.configure()§, HTML attributes cannot override its security-sensitive endpoints, mode, client ID, or redirect URI. Custom authorization hosts and cross-origin exchange origins must be allow-listed.
+
+See the [event contract guide](../guides/events.md).
 
 ## Slots
 

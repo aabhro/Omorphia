@@ -246,13 +246,15 @@ await test('segmented OTP control keeps its own value cache and hidden form fiel
  assert.equal(el.value,'123456');
  assert.equal(el.hiddenValue.value,'123456');
  assert.equal(el.hiddenValue.value.includes('<'),false,'OTP form data is plain text, not rich-text HTML');
- let lastInput=null;
+ let lastInput=null, committedValue=null;
  el.addEventListener('ui-input',(event)=>{lastInput=event.detail.value;});
+ el.addEventListener('ui-change',(event)=>{committedValue=event.detail.value;});
  el.setValue('654321',true);
  assert.equal(lastInput,'654321','OTP input events publish the OTP value on the originating component');
  assert.equal(el.hiddenValue.value,'654321');
  el.setValue('123456',true);
  assert.equal(lastInput,'123456');
+ assert.equal(committedValue,'123456','a complete programmatic/pasted OTP value emits its commit event');
  assert.equal(el.hiddenValue.value,'123456');
  el.remove();
 });
