@@ -42,10 +42,13 @@ await test('copy button copies values and target text with accessible feedback',
  const root=mount('<ui-copy-button value="install command" timeout="20"></ui-copy-button>');
  const el=root.querySelector('ui-copy-button');
  let eventValue='';
- el.addEventListener('ui-copy',(event)=>{eventValue=event.detail.value;});
+ let bubbledCopy=false;
+ el.addEventListener('ui-copy',(event)=>{eventValue=event.detail.value ?? '';});
+ d.addEventListener('ui-copy',()=>{bubbledCopy=true;},{once:true});
  assert.equal(await el.copy(),true);
  assert.equal(copied,'install command');
- assert.equal(eventValue,'install command');
+ assert.equal(eventValue,'','copy events no longer expose copied text');
+ assert.equal(bubbledCopy,false,'copy events do not bubble to document listeners');
  assert.equal(el.button.textContent,'Copied');
  assert.equal(el.status.textContent,'Copied','copy completion is announced to assistive technology');
  assert.equal(el.status.getAttribute('aria-live'),'polite');
