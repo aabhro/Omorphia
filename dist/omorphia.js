@@ -9878,39 +9878,83 @@ var Omorphia = (() => {
   define("ui-activity-feed", UIActivityFeed);
 
   // src/js/authentication/shared.js
-  var AUTH_EVENTS = Object.freeze({ start: "ui-auth-start", success: "ui-auth-success", error: "ui-auth-error", cancel: "ui-auth-cancel" });
+  var AUTH_EVENTS = Object.freeze({
+    start: "ui-auth-start",
+    success: "ui-auth-success",
+    error: "ui-auth-error",
+    cancel: "ui-auth-cancel"
+  });
   function authError(message, code = "auth_error") {
     const error = new Error(message);
     error.name = "AuthenticationError";
     error.code = code;
     return error;
   }
-  function dispatchAuth(target, type, detail = {}) {
-    if (target?.dispatchEvent) emit(target, type, detail);
+  function dispatchAuth(target, type, detail = {}, options = {}) {
+    if (target?.dispatchEvent) emit(target, type, detail, false, options);
   }
-  function requireEndpoint(url) {
-    if (typeof url !== "string" || !url.trim()) throw new TypeError("A backend endpoint URL is required.");
-    const parsed = new URL(url, globalThis.location?.href || "https://localhost/");
-    if (globalThis.location && parsed.origin !== location.origin && parsed.protocol !== "https:") throw new TypeError("Cross-origin authentication endpoints must use HTTPS.");
+  function requireEndpoint(value) {
+    if (typeof value !== "string" || !value.trim()) throw new TypeError("A backend endpoint URL is required.");
+    let parsed;
+    try {
+      parsed = new URL(value, globalThis.location?.href || "https://localhost/");
+    } catch {
+      throw new TypeError("The authentication endpoint must be a valid URL.");
+    }
+    const localHttp = parsed.protocol === "http:" && ["localhost", "127.0.0.1", "[::1]"].includes(parsed.hostname);
+    if (parsed.protocol !== "https:" && !localHttp) throw new TypeError("Authentication endpoints must use HTTPS (HTTP is allowed only on localhost).");
     return parsed.href;
   }
   async function postJSON(url, body = {}, options = {}) {
     const fetcher = options.fetch || globalThis.fetch;
     if (typeof fetcher !== "function") throw authError("Fetch is unavailable.", "fetch_unavailable");
-    const response = await fetcher(requireEndpoint(url), { method: "POST", credentials: options.credentials || "same-origin", headers: { Accept: "application/json", "Content-Type": "application/json", ...options.headers }, body: JSON.stringify(body), signal: options.signal });
+    const headers = {};
+    for (const [name, value] of Object.entries(options.headers || {})) {
+      const lower = name.toLowerCase();
+      if (lower !== "accept" && lower !== "content-type") headers[name] = value;
+    }
+    headers.Accept = "application/json";
+    headers["Content-Type"] = "application/json";
+    if (options.csrfToken != null) headers[options.csrfHeader || "X-CSRF-Token"] = String(options.csrfToken);
+    let signal = options.signal;
+    let timer = null;
+    let controller = null;
+    if (!signal && options.timeout !== 0 && typeof AbortController === "function") {
+      controller = new AbortController();
+      signal = controller.signal;
+      timer = setTimeout(() => controller.abort(), Number.isFinite(options.timeout) ? options.timeout : 15e3);
+    }
+    let response;
+    try {
+      response = await fetcher(requireEndpoint(url), {
+        method: "POST",
+        credentials: options.credentials || "same-origin",
+        headers,
+        body: JSON.stringify(body),
+        signal,
+        redirect: "error"
+      });
+    } catch (error) {
+      if (error?.name === "AbortError" || error?.name === "TimeoutError") throw authError("The authentication request timed out.", "request_timeout");
+      throw error;
+    } finally {
+      if (timer !== null) clearTimeout(timer);
+    }
     let data = null;
-    if (response.headers?.get?.("content-type")?.includes("json")) data = await response.json();
+    const contentType = response.headers?.get?.("content-type") || "";
+    if (contentType.toLowerCase().includes("json")) {
+      try {
+        data = await response.json();
+      } catch {
+        throw authError("The authentication server returned invalid JSON.", "invalid_response");
+      }
+    }
     if (!response.ok) throw authError(data?.message || `Authentication request failed (${response.status}).`, data?.code || "request_failed");
     return data;
   }
   function secureRandom(length = 32) {
     if (!globalThis.crypto?.getRandomValues) throw authError("A secure browser context is required.", "crypto_unavailable");
-    return crypto.getRandomValues(new Uint8Array(length));
-  }
-  function base64url(bytes) {
-    let binary = "";
-    for (const byte of bytes) binary += String.fromCharCode(byte);
-    return btoa(binary).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/g, "");
+    return globalThis.crypto.getRandomValues(new Uint8Array(length));
   }
 
   // src/js/authentication/flows/two-factor.js
@@ -10508,20 +10552,53 @@ var Omorphia = (() => {
   });
 
   // src/js/authentication/methods/magic-link.js
-  function requestMagicLink(email, { url, fetch: fetch2, signal, redirectTo } = {}) {
-    if (!email || !String(email).includes("@")) throw new TypeError("A valid email address is required.");
-    return postJSON(url, { email: String(email).trim(), ...redirectTo ? { redirectTo } : {} }, { fetch: fetch2, signal });
+  var EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+  function safeRedirectTo(value) {
+    if (!value) return void 0;
+    const current = globalThis.location?.href || "https://localhost/";
+    let destination;
+    try {
+      destination = new URL(value, current);
+    } catch {
+      throw new TypeError("redirectTo must be a valid same-origin URL.");
+    }
+    if (destination.origin !== new URL(current).origin) {
+      throw new TypeError("redirectTo must be same-origin. The server must validate it again before redirecting.");
+    }
+    return destination.href;
   }
-  function consumeMagicLink({ url = globalThis.location?.href, exchangeUrl, fetch: fetch2, signal, parameter = "token", cleanUrl = true } = {}) {
+  function requestMagicLink(email, { url, fetch: fetch2, signal, redirectTo, csrfToken, timeout } = {}) {
+    const normalized = String(email ?? "").trim();
+    if (!EMAIL_PATTERN.test(normalized)) throw new TypeError("A valid email address is required.");
+    const destination = safeRedirectTo(redirectTo);
+    return postJSON(url, {
+      email: normalized,
+      ...destination ? { redirectTo: destination } : {}
+    }, { fetch: fetch2, signal, csrfToken, timeout });
+  }
+  async function consumeMagicLink({
+    url = globalThis.location?.href,
+    exchangeUrl,
+    fetch: fetch2,
+    signal,
+    parameter = "token",
+    cleanUrl = true,
+    csrfToken,
+    timeout
+  } = {}) {
     if (!url) throw new TypeError("A callback URL is required.");
     const parsed = new URL(url, globalThis.location?.href || "https://localhost/");
-    const token = parsed.searchParams.get(parameter);
-    if (!token) throw new Error("The sign-in link is missing its token.");
-    if (cleanUrl && globalThis.location && parsed.origin === location.origin) {
-      parsed.searchParams.delete(parameter);
-      history.replaceState(history.state, "", parsed.pathname + parsed.search + parsed.hash);
+    const fragment = new URLSearchParams(parsed.hash.replace(/^#/, ""));
+    const token = fragment.get(parameter);
+    if (!token) throw new Error("The sign-in link is missing its token in the URL fragment.");
+    const result = await postJSON(exchangeUrl, { token }, { fetch: fetch2, signal, csrfToken, timeout });
+    if (cleanUrl && globalThis.location && parsed.origin === globalThis.location.origin) {
+      fragment.delete(parameter);
+      const remainder = fragment.toString();
+      parsed.hash = remainder ? "#" + remainder : "";
+      globalThis.history.replaceState(globalThis.history.state, "", parsed.pathname + parsed.search + parsed.hash);
     }
-    return postJSON(exchangeUrl, { token }, { fetch: fetch2, signal });
+    return result;
   }
 
   // src/js/authentication/methods/totp.js
@@ -10650,16 +10727,17 @@ var Omorphia = (() => {
     for (let index = 0; index < left.length; index++) difference |= left.charCodeAt(index) ^ right.charCodeAt(index);
     return difference === 0;
   }
-  async function verifyTotp(secret, token, { timestamp = Date.now(), window: window2 = 1, ...options } = {}) {
+  async function verifyTotp(secret, token, { timestamp = Date.now(), driftWindow, window: legacyWindow = 1, ...options } = {}) {
     const digits = validateDigits(options.digits ?? 6);
     const period = validatePeriod(options.period ?? 30);
     validateTimestamp(timestamp);
-    if (!Number.isInteger(window2) || window2 < 0 || window2 > 10) {
-      throw new RangeError("TOTP verification window must be an integer between 0 and 10.");
+    const allowedDriftWindow = driftWindow ?? legacyWindow;
+    if (!Number.isInteger(allowedDriftWindow) || allowedDriftWindow < 0 || allowedDriftWindow > 10) {
+      throw new RangeError("TOTP verification driftWindow must be an integer between 0 and 10.");
     }
     const candidate = String(token ?? "");
     if (!new RegExp("^\\d{" + digits + "}$").test(candidate)) return false;
-    for (let drift = -window2; drift <= window2; drift++) {
+    for (let drift = -allowedDriftWindow; drift <= allowedDriftWindow; drift++) {
       const candidateTime = timestamp + drift * period * 1e3;
       if (candidateTime < 0) continue;
       const expected = await generateTotp(secret, { ...options, digits, period, timestamp: candidateTime });
@@ -10669,16 +10747,35 @@ var Omorphia = (() => {
   }
 
   // src/js/authentication/methods/recovery-codes.js
+  var ALPHABET = "0123456789ABCDEFGHJKMNPQRSTVWXYZ";
+  var CODE_PATTERN = /^[0-9A-HJKMNP-TV-Z]+$/i;
   function generateRecoveryCodes({ count = 10, bytes = 9 } = {}) {
     if (!Number.isInteger(count) || count < 1 || count > 100) throw new RangeError("Count must be 1\u2013100.");
     if (!Number.isInteger(bytes) || bytes < 6 || bytes > 32) throw new RangeError("Entropy must be 6\u201332 bytes.");
-    return Array.from({ length: count }, () => base64url(secureRandom(bytes)).toUpperCase().match(/.{1,4}/g).join("-"));
+    const symbols = Math.floor(bytes * 8 / 5);
+    const format = (raw) => {
+      let buffer = 0;
+      let bits = 0;
+      let output = "";
+      for (const byte of raw) {
+        buffer = buffer << 8 | byte;
+        bits += 8;
+        while (bits >= 5) {
+          output += ALPHABET[buffer >>> bits - 5 & 31];
+          bits -= 5;
+        }
+      }
+      return output.slice(0, symbols).match(/.{1,4}/g).join("-");
+    };
+    return Array.from({ length: count }, () => format(secureRandom(bytes)));
   }
   async function hashRecoveryCode(code) {
-    const value = String(code ?? "").replace(/[^a-z0-9]/gi, "").toUpperCase();
-    if (!value) throw new TypeError("A recovery code is required.");
-    const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(value));
-    return [...new Uint8Array(digest)].map((x) => x.toString(16).padStart(2, "0")).join("");
+    const normalized = String(code ?? "").replace(/[\s-]/g, "").toUpperCase();
+    if (!normalized || !CODE_PATTERN.test(normalized)) throw new TypeError("A valid Crockford base32 recovery code is required.");
+    const subtle = globalThis.crypto?.subtle;
+    if (!subtle) throw new Error("Web Crypto is unavailable. Use HTTPS or hash recovery codes on the server.");
+    const digest = await subtle.digest("SHA-256", new TextEncoder().encode(normalized));
+    return [...new Uint8Array(digest)].map((byte) => byte.toString(16).padStart(2, "0")).join("");
   }
   async function prepareRecoveryCodes(options) {
     const codes = generateRecoveryCodes(options);
@@ -10686,12 +10783,46 @@ var Omorphia = (() => {
   }
 
   // src/js/authentication/security/password-strength.js
-  var common = /* @__PURE__ */ new Set(["password", "password1", "12345678", "qwerty123", "letmein", "admin123", "welcome123"]);
-  function assessPasswordStrength(password, { minLength = 12 } = {}) {
+  var common = /* @__PURE__ */ new Set([
+    "password",
+    "password1",
+    "password123",
+    "12345678",
+    "123456789",
+    "qwerty",
+    "qwerty123",
+    "letmein",
+    "admin123",
+    "welcome123",
+    "iloveyou",
+    "changeme"
+  ]);
+  function assessPasswordStrength(password, { minLength = 12, blocklist = [], estimator } = {}) {
     const value = String(password ?? "");
-    const checks = { length: [...value].length >= minLength, lowercase: /[a-z]/.test(value), uppercase: /[A-Z]/.test(value), number: /\d/.test(value), symbol: /[^A-Za-z0-9]/.test(value), notCommon: !common.has(value.toLowerCase()), notRepeated: !/^(.)\1+$/.test(value) };
-    const score = Object.values(checks).filter(Boolean).length;
-    return { score, maxScore: 7, checks, valid: Object.values(checks).every(Boolean), level: score <= 2 ? "weak" : score <= 4 ? "fair" : score <= 6 ? "good" : "strong" };
+    const normalized = value.normalize("NFKC").toLowerCase();
+    const length = [...value].length;
+    const blocked = new Set([...common, ...blocklist].map((item) => String(item).normalize("NFKC").toLowerCase()));
+    const checks = {
+      length: length >= minLength,
+      long: length >= Math.max(16, minLength + 4),
+      veryLong: length >= Math.max(20, minLength + 8),
+      notCommon: !blocked.has(normalized),
+      notRepeated: !/^(.)\1+$/u.test(value)
+    };
+    let score = (checks.length ? 2 : 0) + (checks.long ? 1 : 0) + (checks.veryLong ? 1 : 0) + (checks.notCommon ? 1 : 0) + (checks.notRepeated ? 1 : 0);
+    if (typeof estimator === "function") {
+      const estimate = Number(estimator(value));
+      if (Number.isFinite(estimate)) score = Math.max(score, Math.max(0, Math.min(5, Math.round(estimate))));
+    }
+    const valid = checks.length && checks.notCommon && checks.notRepeated;
+    return {
+      score,
+      maxScore: 5,
+      checks,
+      valid,
+      level: score <= 1 ? "weak" : score <= 2 ? "fair" : score <= 4 ? "good" : "strong",
+      advisory: "Advisory only. Enforce password policy and breached-password checks on the server."
+    };
   }
   var passwordStrength = assessPasswordStrength;
 
