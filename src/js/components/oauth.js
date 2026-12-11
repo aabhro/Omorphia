@@ -267,27 +267,40 @@ async function sendCode(config, detail, view, source, googlePopup = false) {
   headers['Content-Type'] = 'application/json';
   if (googlePopup) headers['X-Requested-With'] = 'XmlHttpRequest';
 
-  const controller = new view.AbortController();
+  const AbortControllerClass = view.AbortController || globalThis.AbortController;
+  const controller = new AbortControllerClass();
   const timeout = view.setTimeout(() => controller.abort(), 15000);
-  let response;
   try {
-    response = await view.fetch(endpoint.href, {
-      method: 'POST', credentials: config.exchangeCredentials || 'same-origin',
-      headers, body: JSON.stringify(detail), signal: controller.signal, redirect: 'error'
+    const response = await view.fetch(endpoint.href, {
+      method: 'POST',
+      credentials: config.exchangeCredentials || 'same-origin',
+      headers,
+      body: JSON.stringify(detail),
+      signal: controller.signal,
+      redirect: 'error'
     });
-  } finally { view.clearTimeout(timeout); }
-  const contentType = response.headers?.get?.('content-type') || '';
-  let payload;
-  if (contentType.toLowerCase().includes('json')) {
-    try { payload = await response.json(); }
-    catch { throw new Error('OAuth exchange endpoint returned invalid JSON.'); }
-  } else payload = await response.text();
-  if (!response.ok) {
-    const message = payload && typeof payload === 'object' ? payload.message : payload;
-    throw new Error(message || 'OAuth code exchange failed with HTTP ' + response.status + '.');
+
+    const contentType = response.headers?.get?.('content-type') || '';
+    let payload;
+    if (contentType.toLowerCase().includes('json')) {
+      try { payload = await response.json(); }
+      catch { throw new Error('OAuth exchange endpoint returned invalid JSON.'); }
+    } else {
+      payload = await response.text();
+    }
+
+    if (!response.ok) {
+      const message = payload && typeof payload === 'object' ? payload.message : payload;
+      throw new Error(message || 'OAuth code exchange failed with HTTP ' + response.status + '.');
+    }
+    if (source) emit(source, 'ui-oauth-success', { provider: config.provider }, false, { bubbles: false, composed: false });
+    return payload;
+  } catch (error) {
+    if (controller.signal.aborted) throw new Error('OAuth exchange request timed out.');
+    throw error;
+  } finally {
+    view.clearTimeout(timeout);
   }
-  if (source) emit(source, 'ui-oauth-success', { provider: config.provider }, false, { bubbles: false, composed: false });
-  return payload;
 }
 
 function startGoogle(provider, config, view, source) {

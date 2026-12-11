@@ -3,6 +3,12 @@ import { secureRandom } from '../shared.js';
 const ALPHABET = '0123456789ABCDEFGHJKMNPQRSTVWXYZ';
 const CODE_PATTERN = /^[0-9A-HJKMNP-TV-Z]+$/i;
 
+/** Effective entropy in bits from the configured byte count and 32-symbol alphabet. */
+export function recoveryCodeEntropy({ bytes = 9 } = {}) {
+  if (!Number.isInteger(bytes) || bytes < 6 || bytes > 32) throw new RangeError('Entropy must be 6–32 bytes.');
+  return Math.floor(bytes * 8 / 5) * Math.log2(ALPHABET.length);
+}
+
 /** @deprecated Generate and store recovery-code verifiers on the server in production. */
 export function generateRecoveryCodes({ count = 10, bytes = 9 } = {}) {
   if (!Number.isInteger(count) || count < 1 || count > 100) throw new RangeError('Count must be 1–100.');

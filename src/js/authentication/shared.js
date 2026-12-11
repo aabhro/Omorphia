@@ -25,7 +25,7 @@ export function isValidEmail(value) {
     input.value = normalized;
     return input.checkValidity();
   }
-  return /^[^\\s@]+@[^\\s@]+$/.test(normalized);
+  return /^[^\s@]+@[^\s@]+$/.test(normalized);
 }
 
 export function requireEndpoint(value) {
@@ -41,6 +41,7 @@ export function requireEndpoint(value) {
 export async function postJSON(url, body = {}, options = {}) {
   const fetcher = options.fetch || globalThis.fetch;
   if (typeof fetcher !== 'function') throw authError('Fetch is unavailable.', 'fetch_unavailable');
+
   const headers = {};
   for (const [name, value] of Object.entries(options.headers || {})) {
     const lower = name.toLowerCase();
@@ -52,35 +53,61 @@ export async function postJSON(url, body = {}, options = {}) {
 
   let signal = options.signal;
   let timer = null;
+  let timedOut = false;
   let controller = null;
-  if (!signal && options.timeout !== 0 && typeof AbortController === 'function') {
+  let abortFromCaller = null;
+  const timeoutMs = options.timeout === 0 ? null : (Number.isFinite(options.timeout) ? options.timeout : 15000);
+
+  if (typeof AbortController === 'function') {
     controller = new AbortController();
     signal = controller.signal;
-    timer = setTimeout(() => controller.abort(), Number.isFinite(options.timeout) ? options.timeout : 15000);
+    if (options.signal?.aborted) controller.abort(options.signal.reason);
+    else if (options.signal) {
+      abortFromCaller = () => controller.abort(options.signal.reason);
+      options.signal.addEventListener('abort', abortFromCaller, { once: true });
+    }
+    if (timeoutMs !== null) {
+      timer = setTimeout(() => {
+        timedOut = true;
+        controller.abort();
+      }, timeoutMs);
+    }
   }
-  let response;
+
   try {
-    response = await fetcher(requireEndpoint(url), {
-      method: 'POST', credentials: options.credentials || 'same-origin',
-      headers, body: JSON.stringify(body), signal, redirect: 'error'
+    const response = await fetcher(requireEndpoint(url), {
+      method: 'POST',
+      credentials: options.credentials || 'same-origin',
+      headers,
+      body: JSON.stringify(body),
+      signal,
+      redirect: 'error'
     });
+
+    let data = null;
+    const contentType = response.headers?.get?.('content-type') || '';
+    if (contentType.toLowerCase().includes('json')) {
+      try {
+        data = await response.json();
+      } catch (error) {
+        if (timedOut) throw error;
+        throw authError('The authentication server returned invalid JSON.', 'invalid_response');
+      }
+    }
+    if (!response.ok) {
+      throw authError(data?.message || 'Authentication request failed (' + response.status + ').', data?.code || 'request_failed');
+    }
+    return data;
   } catch (error) {
-    if (error?.name === 'AbortError' || error?.name === 'TimeoutError') throw authError('The authentication request timed out.', 'request_timeout');
+    if (timedOut || error?.name === 'TimeoutError') {
+      throw authError('The authentication request timed out.', 'request_timeout');
+    }
     throw error;
   } finally {
     if (timer !== null) clearTimeout(timer);
+    if (abortFromCaller) options.signal.removeEventListener('abort', abortFromCaller);
   }
-
-  let data = null;
-  const contentType = response.headers?.get?.('content-type') || '';
-  if (contentType.toLowerCase().includes('json')) {
-    try { data = await response.json(); }
-    catch { throw authError('The authentication server returned invalid JSON.', 'invalid_response'); }
-  }
-  if (!response.ok) throw authError(data?.message || `Authentication request failed (${response.status}).`, data?.code || 'request_failed');
-  return data;
 }
-
 export function secureRandom(length = 32) {
   if (!globalThis.crypto?.getRandomValues) throw authError('A secure browser context is required.', 'crypto_unavailable');
   return globalThis.crypto.getRandomValues(new Uint8Array(length));

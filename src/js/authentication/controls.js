@@ -128,7 +128,7 @@ export class UIAuthVerification extends HTMLElement {
       if(controller.signal.aborted||!this.isConnected||this._verifyController!==controller)return;
       text(this.status,'Code verified.');
       this.status.dataset.state='success';
-      emit(this,'ui-auth-success',{challengeId},false,{bubbles:false,composed:false});
+      emit(this,'ui-auth-success',{challengeId,result},false,{bubbles:false,composed:false});
       return result;
     }catch(error){
       if(controller.signal.aborted||error?.name==='AbortError'||!this.isConnected||this._verifyController!==controller)return;
