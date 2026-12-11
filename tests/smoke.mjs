@@ -34,7 +34,7 @@ await t('icon names and external SVG markup are constrained', () => {
 });
 await t('registers every custom element once', () => { for (const n of ['ui-toolbar', 'ui-context-menu', 'ui-menubar', 'ui-navigation-menu', 'ui-shortcut', 'ui-calendar', 'ui-kanban', 'ui-button', 'ui-icon', 'ui-tooltip', 'ui-modal', 'ui-popover', 'ui-dropdown', 'ui-tabs', 'ui-tab', 'ui-pagination', 'ui-command-palette', 'ui-command', 'ui-search', 'ui-sidebar', 'ui-sidebar-item', 'ui-input', 'ui-textarea', 'ui-checkbox', 'ui-radio', 'ui-switch', 'ui-range', 'ui-option', 'ui-select', 'ui-date-picker', 'ui-time-picker', 'ui-drawer', 'ui-accordion', 'ui-accordion-item', 'ui-menu-item', 'ui-color-picker', 'ui-file-upload', 'ui-combobox', 'ui-multi-select', 'ui-number-input', 'ui-otp-input', 'ui-rich-text-editor', 'ui-data-table', 'ui-tree-view', 'ui-split-panel', 'ui-stepper', 'ui-step', 'ui-timeline', 'ui-timeline-item', 'ui-rating', 'ui-skeleton', 'ui-empty-state', 'ui-tour', 'ui-oauth-button', 'ui-auth-email', 'ui-auth-username', 'ui-auth-verification']) assert.ok(w.customElements.get(n), n); });
 await t('Modernimal neutral theme and opaque overlay defaults', () => {
-  const css = readFileSync('dist/omorphia.css', 'utf8');
+  const css = [...["tokens","base","button","forms","nav","nav-components","feedback","containers","advanced","advanced-components","data-components","workflow-components","overlays","oauth"].map((name) => readFileSync(`src/css/${name}.css`, 'utf8')), readFileSync('src/css/authentication.css', 'utf8')].join('\n');
   assert.match(css, /--ui-bg:\s*#0a0a0a/);
   assert.match(css, /--ui-text:\s*#f5f5f5/);
   assert.match(css, /--ui-overlay:\s*#0a0a0a/);
@@ -489,7 +489,7 @@ await t('floating morph and overlay surfaces avoid visible borders', () => {
 });
 
 await t('directional illumination is removed from the source and build', () => {
-  const css = readFileSync('dist/omorphia.css', 'utf8');
+  const css = [...["tokens","base","button","forms","nav","nav-components","feedback","containers","advanced","advanced-components","data-components","workflow-components","overlays","oauth"].map((name) => readFileSync(`src/css/${name}.css`, 'utf8')), readFileSync('src/css/authentication.css', 'utf8')].join('\n');
   const build = readFileSync('scripts/build.mjs', 'utf8');
   assert.doesNotMatch(css, /--ui-edge-|\.ui-edge|ui-edge--/);
   assert.doesNotMatch(build, /['"]edge['"]/);

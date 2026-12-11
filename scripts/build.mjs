@@ -12,7 +12,6 @@ const read = (file) => readFileSync(`src/css/${file}.css`, 'utf8');
 const order = ['tokens', 'base', 'button', 'forms', 'nav', 'nav-components', 'feedback', 'containers', 'advanced', 'advanced-components', 'data-components', 'workflow-components', 'overlays', 'oauth'];
 const authenticationStyles = readFileSync('src/css/authentication.css', 'utf8');
 const all = [...order.map(read), authenticationStyles].join('\n');
-writeFileSync('dist/omorphia.css', `${banner}\n${all}`);
 writeFileSync('dist/omorphia.min.css', `${banner}\n${(await transform(all, { loader: 'css', minify: true })).code}`);
 const core = ['tokens', 'base'].map(read).join('\n');
 writeFileSync('dist/css/core.min.css', `${banner}\n${(await transform(core, { loader: 'css', minify: true })).code}`);
@@ -21,11 +20,8 @@ for (const module of order.slice(2)) {
 }
 writeFileSync('dist/css/authentication.min.css', `${banner}\n${(await transform(authenticationStyles, { loader: 'css', minify: true })).code}`);
 const common = { bundle: true, banner: { js: banner }, define: { __VERSION__: JSON.stringify(pkg.version) }, target: ['es2022'], legalComments: 'none' };
-for (const min of [false, true]) {
-  const suffix = min ? '.min' : '';
-  await build({ ...common, entryPoints: ['src/js/index.js'], format: 'iife', globalName: 'Omorphia', outfile: `dist/omorphia${suffix}.js`, minify: min });
-  await build({ ...common, entryPoints: ['src/js/index.js'], format: 'esm', outfile: `dist/omorphia.esm${suffix}.js`, minify: min });
-}
+await build({ ...common, entryPoints: ['src/js/index.js'], format: 'iife', globalName: 'Omorphia', outfile: 'dist/omorphia.min.js', minify: true });
+await build({ ...common, entryPoints: ['src/js/index.js'], format: 'esm', outfile: 'dist/omorphia.esm.min.js', minify: true });
 function sourceModules(directory) {
   return readdirSync(directory, { withFileTypes: true })
     .flatMap((entry) => {
