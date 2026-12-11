@@ -1538,11 +1538,11 @@ var Omorphia = (() => {
     headers.Accept = "application/json";
     headers["Content-Type"] = "application/json";
     if (googlePopup) headers["X-Requested-With"] = "XmlHttpRequest";
-    const controller = new view.AbortController();
+    const AbortControllerClass = view.AbortController || globalThis.AbortController;
+    const controller = new AbortControllerClass();
     const timeout = view.setTimeout(() => controller.abort(), 15e3);
-    let response;
     try {
-      response = await view.fetch(endpoint.href, {
+      const response = await view.fetch(endpoint.href, {
         method: "POST",
         credentials: config3.exchangeCredentials || "same-origin",
         headers,
@@ -1550,24 +1550,29 @@ var Omorphia = (() => {
         signal: controller.signal,
         redirect: "error"
       });
+      const contentType = response.headers?.get?.("content-type") || "";
+      let payload;
+      if (contentType.toLowerCase().includes("json")) {
+        try {
+          payload = await response.json();
+        } catch {
+          throw new Error("OAuth exchange endpoint returned invalid JSON.");
+        }
+      } else {
+        payload = await response.text();
+      }
+      if (!response.ok) {
+        const message = payload && typeof payload === "object" ? payload.message : payload;
+        throw new Error(message || "OAuth code exchange failed with HTTP " + response.status + ".");
+      }
+      if (source) emit(source, "ui-oauth-success", { provider: config3.provider }, false, { bubbles: false, composed: false });
+      return payload;
+    } catch (error) {
+      if (controller.signal.aborted) throw new Error("OAuth exchange request timed out.");
+      throw error;
     } finally {
       view.clearTimeout(timeout);
     }
-    const contentType = response.headers?.get?.("content-type") || "";
-    let payload;
-    if (contentType.toLowerCase().includes("json")) {
-      try {
-        payload = await response.json();
-      } catch {
-        throw new Error("OAuth exchange endpoint returned invalid JSON.");
-      }
-    } else payload = await response.text();
-    if (!response.ok) {
-      const message = payload && typeof payload === "object" ? payload.message : payload;
-      throw new Error(message || "OAuth code exchange failed with HTTP " + response.status + ".");
-    }
-    if (source) emit(source, "ui-oauth-success", { provider: config3.provider }, false, { bubbles: false, composed: false });
-    return payload;
   }
   function startGoogle(provider, config3, view, source) {
     if (!config3.clientId) throw new Error("Missing clientId for Google OAuth.");
@@ -10109,7 +10114,7 @@ var Omorphia = (() => {
       input.value = normalized;
       return input.checkValidity();
     }
-    return /^[^\\s@]+@[^\\s@]+$/.test(normalized);
+    return /^[^\s@]+@[^\s@]+$/.test(normalized);
   }
   function requireEndpoint(value) {
     if (typeof value !== "string" || !value.trim()) throw new TypeError("A backend endpoint URL is required.");
@@ -10136,15 +10141,27 @@ var Omorphia = (() => {
     if (options.csrfToken != null) headers[options.csrfHeader || "X-CSRF-Token"] = String(options.csrfToken);
     let signal = options.signal;
     let timer = null;
+    let timedOut = false;
     let controller = null;
-    if (!signal && options.timeout !== 0 && typeof AbortController === "function") {
+    let abortFromCaller = null;
+    const timeoutMs = options.timeout === 0 ? null : Number.isFinite(options.timeout) ? options.timeout : 15e3;
+    if (typeof AbortController === "function") {
       controller = new AbortController();
       signal = controller.signal;
-      timer = setTimeout(() => controller.abort(), Number.isFinite(options.timeout) ? options.timeout : 15e3);
+      if (options.signal?.aborted) controller.abort(options.signal.reason);
+      else if (options.signal) {
+        abortFromCaller = () => controller.abort(options.signal.reason);
+        options.signal.addEventListener("abort", abortFromCaller, { once: true });
+      }
+      if (timeoutMs !== null) {
+        timer = setTimeout(() => {
+          timedOut = true;
+          controller.abort();
+        }, timeoutMs);
+      }
     }
-    let response;
     try {
-      response = await fetcher(requireEndpoint(url), {
+      const response = await fetcher(requireEndpoint(url), {
         method: "POST",
         credentials: options.credentials || "same-origin",
         headers,
@@ -10152,23 +10169,29 @@ var Omorphia = (() => {
         signal,
         redirect: "error"
       });
+      let data = null;
+      const contentType = response.headers?.get?.("content-type") || "";
+      if (contentType.toLowerCase().includes("json")) {
+        try {
+          data = await response.json();
+        } catch (error) {
+          if (timedOut) throw error;
+          throw authError("The authentication server returned invalid JSON.", "invalid_response");
+        }
+      }
+      if (!response.ok) {
+        throw authError(data?.message || "Authentication request failed (" + response.status + ").", data?.code || "request_failed");
+      }
+      return data;
     } catch (error) {
-      if (error?.name === "AbortError" || error?.name === "TimeoutError") throw authError("The authentication request timed out.", "request_timeout");
+      if (timedOut || error?.name === "TimeoutError") {
+        throw authError("The authentication request timed out.", "request_timeout");
+      }
       throw error;
     } finally {
       if (timer !== null) clearTimeout(timer);
+      if (abortFromCaller) options.signal.removeEventListener("abort", abortFromCaller);
     }
-    let data = null;
-    const contentType = response.headers?.get?.("content-type") || "";
-    if (contentType.toLowerCase().includes("json")) {
-      try {
-        data = await response.json();
-      } catch {
-        throw authError("The authentication server returned invalid JSON.", "invalid_response");
-      }
-    }
-    if (!response.ok) throw authError(data?.message || `Authentication request failed (${response.status}).`, data?.code || "request_failed");
-    return data;
   }
   function secureRandom(length = 32) {
     if (!globalThis.crypto?.getRandomValues) throw authError("A secure browser context is required.", "crypto_unavailable");
@@ -10503,7 +10526,7 @@ var Omorphia = (() => {
         if (controller.signal.aborted || !this.isConnected || this._verifyController !== controller) return;
         text2(this.status, "Code verified.");
         this.status.dataset.state = "success";
-        emit(this, "ui-auth-success", { challengeId }, false, { bubbles: false, composed: false });
+        emit(this, "ui-auth-success", { challengeId, result }, false, { bubbles: false, composed: false });
         return result;
       } catch (error) {
         if (controller.signal.aborted || error?.name === "AbortError" || !this.isConnected || this._verifyController !== controller) return;
