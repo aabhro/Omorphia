@@ -799,10 +799,11 @@ var UIIcon = class extends HTMLElement {
 define("ui-icon", UIIcon);
 
 // src/js/config.js
-var config2 = { toastPosition: "bottom-right" };
+var config2 = { toastPosition: "bottom-right", debug: false };
 
 // src/js/components/toast.js
 var region;
+var MAX_TOASTS = 5;
 var ICON = {
   success: "circle-check",
   danger: "circle-x",
@@ -824,13 +825,12 @@ function getRegion() {
     document.body.append(region);
   }
   region.dataset.position = config2.toastPosition;
-  hideFloat(region);
-  showFloat(region);
+  if (!region.hasAttribute("data-open")) showFloat(region);
   return region;
 }
 function toast(opts = {}) {
   const o = typeof opts === "string" ? { title: opts } : opts;
-  const variant = o.variant || "neutral";
+  const variant = ["success", "danger", "error", "warning", "info", "neutral"].includes(o.variant) ? o.variant : "neutral";
   const durationValue = Number(o.duration ?? 5e3);
   const duration = Number.isFinite(durationValue) ? Math.max(0, durationValue) : 0;
   const close = h("button", {
@@ -896,6 +896,11 @@ function toast(opts = {}) {
     if (timer) clearTimeout(timer);
     timer = null;
     removeTimerListeners();
+    try {
+      o.onDismiss?.();
+    } catch (error) {
+      if (config2.debug) console.warn("[omorphia] Toast onDismiss failed:", error);
+    }
     if (!el.isConnected) return;
     el.classList.add("is-leaving");
     const reducedMotion = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
@@ -903,7 +908,6 @@ function toast(opts = {}) {
       el.remove();
       if (!region?.children.length) hideFloat(region);
     }, reducedMotion ? 0 : 160);
-    o.onDismiss?.();
   };
   if (o.action) {
     const action = h("button", {
@@ -922,6 +926,12 @@ function toast(opts = {}) {
   }
   close.addEventListener("click", dismiss);
   const r = getRegion();
+  while (r.children.length >= MAX_TOASTS) {
+    const oldest = r.firstElementChild;
+    oldest?._uiToastDismiss?.();
+    oldest?.remove();
+  }
+  el._uiToastDismiss = dismiss;
   r.append(el);
   if (duration > 0) {
     el.addEventListener("pointerenter", onPointerEnter);
