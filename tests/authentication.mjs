@@ -299,6 +299,14 @@ const fetch = async (url, options) => {
 };
 await O.requestMagicLink('person@example.test', { url: '/api/magic', fetch, csrfToken: 'csrf-test-token' });
 assert.equal(posted.options.headers['X-CSRF-Token'], 'csrf-test-token');
+await assert.rejects(
+  () => O.requestMagicLink('person@example.test', { url: '/api/magic', fetch, csrfToken: 'csrf', csrfHeader: 'Content-Type' }),
+  /custom X- header/
+);
+await assert.rejects(
+  () => O.requestMagicLink('person@example.test', { url: '/api/magic', fetch, csrfToken: 'csrf', csrfHeader: 'Accept' }),
+  /custom X- header/
+);
 assert.throws(() => O.requestMagicLink('person@example.test', { url: '/api/magic', redirectTo: 'https://evil.example.test/landing' }), /same-origin/);
 assert.equal(posted.url, 'https://app.example.test/api/magic');
 assert.equal(posted.options.method, 'POST');

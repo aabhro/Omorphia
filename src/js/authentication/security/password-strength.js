@@ -19,11 +19,11 @@ export function assessPasswordStrength(password, { minLength = 12, blocklist = [
   };
   let score = (checks.length ? 2 : 0) + (checks.long ? 1 : 0) +
     (checks.veryLong ? 1 : 0) + (checks.notCommon ? 1 : 0) + (checks.notRepeated ? 1 : 0);
-  if (!checks.length || !checks.notCommon || !checks.notRepeated) score = Math.min(score, 1);
   if (typeof estimator === 'function') {
     const estimate = Number(estimator(value));
     if (Number.isFinite(estimate)) score = Math.max(score, Math.max(0, Math.min(5, Math.round(estimate))));
   }
+  if (!checks.length || !checks.notCommon || !checks.notRepeated) score = Math.min(score, 1);
   const valid = checks.length && checks.notCommon && checks.notRepeated;
   return {
     score, maxScore: 5, checks, valid,

@@ -50,7 +50,13 @@ export async function postJSON(url, body = {}, options = {}) {
   }
   headers.Accept = 'application/json';
   headers['Content-Type'] = 'application/json';
-  if (options.csrfToken != null) headers[options.csrfHeader || 'X-CSRF-Token'] = String(options.csrfToken);
+  if (options.csrfToken != null) {
+    const csrfHeader = String(options.csrfHeader || 'X-CSRF-Token');
+    if (!/^x-[a-z0-9-]+$/i.test(csrfHeader)) {
+      throw new TypeError('csrfHeader must be a custom X- header; Accept and Content-Type are reserved.');
+    }
+    headers[csrfHeader] = String(options.csrfToken);
+  }
 
   let signal = options.signal;
   let timer = null;
