@@ -3,7 +3,7 @@
   "version": "2.0.0-rc.1",
   "files": {
     "omorphia.min.css": "sha384-TvmXK4LmO1WAPb4r+gc+KGKzVuOkDW2mYmBS7ssHbLnkAo56G5IM4mhJq8BK68N/",
-    "omorphia.min.js": "sha384-M4SoMk/Jvty4Yqr687QTTqwMX07/YzYTabrmZp6OMcYotmThfOnLDNl9Id6ZF+1q",
-    "omorphia.esm.min.js": "sha384-ymFwmchTYioGfU9tspWhHUaSksEHBGnBqiswb49kQnBpJ+qh3m/dOFLyqXgbD5n5"
+    "omorphia.min.js": "sha384-j4rPwwKOZw8XSKZ94c74YcuTP57DfH2+TIjE2HxKsmQZBELlJr8qY8Prj3L6dmMI",
+    "omorphia.esm.min.js": "sha384-cx/lCpjH/Hlo2zEib6xz5S6bySykQ2ezBm47Xr3YlWxtzaEn7zqaXCI3hTGtrUE/"
   }
 }
