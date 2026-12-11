@@ -15,18 +15,16 @@ export function generateRecoveryCodes({ count = 10, bytes = 9 } = {}) {
   if (!Number.isInteger(bytes) || bytes < 6 || bytes > 32) throw new RangeError('Entropy must be 6–32 bytes.');
   const symbols = Math.floor(bytes * 8 / 5);
   const format = (raw) => {
-    let buffer = 0;
-    let bits = 0;
-    let output = '';
-    for (const byte of raw) {
-      buffer = (buffer << 8) | byte;
-      bits += 8;
-      while (bits >= 5) {
-        output += ALPHABET[(buffer >>> (bits - 5)) & 31];
-        bits -= 5;
-      }
+    // Consume exactly five bits per symbol. BigInt avoids 32-bit shifts
+    // truncating the accumulated bytes and preserves a uniform 32-symbol alphabet.
+    let value = 0n;
+    for (const byte of raw) value = (value << 8n) | BigInt(byte);
+    const output = Array(symbols);
+    for (let index = symbols - 1; index >= 0; index--) {
+      output[index] = ALPHABET[Number(value & 31n)];
+      value >>= 5n;
     }
-    return output.slice(0, symbols).match(/.{1,4}/g).join('-');
+    return output.join('').match(/.{1,4}/g).join('-');
   };
   return Array.from({ length: count }, () => format(secureRandom(bytes)));
 }
