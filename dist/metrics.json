@@ -8,13 +8,13 @@
     },
     "javascript": {
       "bytes": 329862,
-      "gzip": 87144,
-      "brotli": 72253
+      "gzip": 87142,
+      "brotli": 72185
     },
     "module": {
       "bytes": 329269,
-      "gzip": 86872,
-      "brotli": 72068
+      "gzip": 86871,
+      "brotli": 72054
     }
   }
 }
