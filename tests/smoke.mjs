@@ -17,7 +17,7 @@ await t('exports Omorphia API', () => { assert.ok(E.version); for (const k of ['
 await t('icon names and external SVG markup are constrained', () => {
   assert.equal(E.icons.has('constructor'), false, 'prototype properties are not icon aliases');
   assert.throws(() => E.icons.register('../../untrusted-package', '<path d="M0 0"/>'), /lowercase kebab-case/);
-  E.icons.register('security-test-icon', '<svg xmlns="http://www.w3.org/2000/svg"><path d="M0 0" onclick="alert(1)" onload="alert(1)"/><script>alert(1)</script><image href="javascript:alert(1)"/><foreignObject><div>unsafe</div></foreignObject></svg>');
+  E.icons.register('security-test-icon', '<svg xmlns="http://www.w3.org/2000/svg"><path d="M0 0" fill="url(https://attacker.example/paint.svg#paint)" stroke="url(#external)" onclick="alert(1)" onload="alert(1)"/><script>alert(1)</script><image href="javascript:alert(1)"/><foreignObject><div>unsafe</div></foreignObject></svg>');
   const element = d.createElement('ui-icon');
   element.setAttribute('name', 'security-test-icon');
   d.body.append(element);
@@ -28,6 +28,8 @@ await t('icon names and external SVG markup are constrained', () => {
   assert.ok(path);
   assert.equal(path.hasAttribute('onclick'), false);
   assert.equal(path.hasAttribute('onload'), false);
+  assert.equal(path.hasAttribute('fill'), false, 'external paint-server URLs are stripped');
+  assert.equal(path.hasAttribute('stroke'), false, 'external stroke paint-server URLs are stripped');
   assert.equal(element.querySelectorAll('*').length, 2, 'only the generated SVG root and allow-listed path remain');
   assert.equal(E.icons.has('security-test-icon'), true);
   element.remove();

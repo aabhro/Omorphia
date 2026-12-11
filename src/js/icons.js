@@ -35,7 +35,10 @@ function sanitizeSvgInner(markup) {
       continue;
     }
     for (const attribute of [...element.attributes]) {
-      if (!SVG_ATTRIBUTES.has(attribute.name.toLowerCase())) element.removeAttribute(attribute.name);
+      const name = attribute.name.toLowerCase();
+      if (!SVG_ATTRIBUTES.has(name) || ((name === 'fill' || name === 'stroke') && /url\\s*\\(/i.test(attribute.value))) {
+        element.removeAttribute(attribute.name);
+      }
     }
   }
   return root.innerHTML;
