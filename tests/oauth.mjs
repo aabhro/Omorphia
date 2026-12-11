@@ -53,7 +53,7 @@ customProviderButton.setAttribute('authorization-url', 'https://evil.example.tes
 customProviderButton.setAttribute('exchange-url', 'https://evil.example.test/exchange');
 customProviderButton.setAttribute('redirect-uri', 'https://evil.example.test/callback');
 customProviderButton.setAttribute('client-id', 'attacker-client');
-assert.deepEqual(customProviderButton.options, {}, 'HTML attributes cannot override a provider configured through JavaScript');
+assert.equal(Object.keys(customProviderButton.options).length, 0, 'HTML attributes cannot override a provider configured through JavaScript');
 let customEventDetail = null;
 let customEventBubbled = false;
 customProviderButton.addEventListener('ui-oauth-code', (event) => { customEventDetail = event.detail; });
