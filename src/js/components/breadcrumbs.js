@@ -1,15 +1,4 @@
-import { define, h } from '../core/index.js';
-
-const safeHref = (value) => {
-  const href = String(value || '').trim();
-  if (!href || /^(?:javascript|data|vbscript):/i.test(href)) return '';
-  try {
-    const url = new URL(href, document.baseURI);
-    return ['http:', 'https:'].includes(url.protocol) ? href : '';
-  } catch {
-    return '';
-  }
-};
+import { define, h, safeHref } from '../core/index.js';
 
 export class UIBreadcrumbs extends HTMLElement {
   static observedAttributes = ['label', 'separator'];

@@ -1,4 +1,4 @@
-import { define, h, uid, emit, fuzzy, highlight, isMac, createLifecycleScope } from '../core/index.js';
+import { define, h, uid, emit, fuzzy, highlight, isMac, createLifecycleScope, safeHref } from '../core/index.js';
 import { icon } from '../icons.js';
 
 const registry = new Map();
@@ -431,9 +431,11 @@ export class UICommandPalette extends HTMLElement {
     const callback = command.onSelect || command.run;
     if (callback) callback(command);
     if (command.href) {
+      const href = safeHref(command.href);
+      if (!href) return;
       command.target === '_blank'
-        ? window.open(command.href, '_blank', 'noopener')
-        : (location.href = command.href);
+        ? window.open(href, '_blank', 'noopener,noreferrer')
+        : (location.href = href);
     }
   }
 }
