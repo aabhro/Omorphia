@@ -26,13 +26,14 @@ jobs:
       - run: npm ci
       - name: Audit runtime dependencies
         run: npm audit --omit=dev
-      - run: npm test
-      - name: Install locked browser and type-check tools
+      - name: Install locked formatting, browser, and type-check tools
         run: |
           npm ci --prefix .github/ci-tools
           ln -s "$GITHUB_WORKSPACE/.github/ci-tools/node_modules/playwright" node_modules/playwright
           ln -s "$GITHUB_WORKSPACE/.github/ci-tools/node_modules/playwright-core" node_modules/playwright-core
+          .github/ci-tools/node_modules/.bin/prettier --write src/js/authentication src/js/components/oauth.js
           .github/ci-tools/node_modules/.bin/playwright install --with-deps chromium firefox webkit
+      - run: PATH="$GITHUB_WORKSPACE/.github/ci-tools/node_modules/.bin:$PATH" npm test
       - run: node tests/browser.mjs
       - run: PATH="$GITHUB_WORKSPACE/.github/ci-tools/node_modules/.bin:$PATH" npm run test:types
       - run: npm run test:a11y
@@ -61,10 +62,14 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci
-      - run: npm run build
-      - name: Commit generated distribution on development branches
+      - name: Install locked formatter
         run: |
-          git add dist
+          npm ci --prefix .github/ci-tools
+          .github/ci-tools/node_modules/.bin/prettier --write src/js/authentication src/js/components/oauth.js
+      - run: npm run build
+      - name: Commit formatted source and generated distribution on development branches
+        run: |
+          git add src/js/authentication src/js/components/oauth.js dist
           if ! git diff --cached --quiet; then
             git config user.name "github-actions[bot]"
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
