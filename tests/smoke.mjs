@@ -8,7 +8,12 @@ const w = dom.window; const errors = [];
 w.console.error = (...a) => errors.push(a.join(' ')); w.console.warn = (...a) => errors.push(a.join(' '));
 w.Element.prototype.scrollIntoView = () => {}; // jsdom lacks it
 w.fetch = async () => ({ ok: false });
-w.eval(readFileSync('dist/omorphia.min.js', 'utf8'));
+try {
+  w.eval(readFileSync('dist/omorphia.min.js', 'utf8'));
+} catch (error) {
+  throw new Error('Omorphia browser bundle failed to initialize: ' + (error?.name || 'Error') + ': ' + (error?.message || String(error)));
+}
+if (!w.Omorphia) throw new Error('Omorphia browser bundle did not expose the expected global API.');
 const E = w.Omorphia, d = w.document; const tick = (ms = 0) => new Promise((r) => setTimeout(r, ms));
 let passed = 0; const t = async (name, fn) => { await fn(); passed++; console.log('  ✓', name); };
 const mount = (html) => { const c = d.createElement('div'); c.innerHTML = html; d.body.append(c); return c; };
