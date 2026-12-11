@@ -63,7 +63,7 @@ Allow the CDN origin in `script-src` and `style-src`, and permit icon loading pl
 For example, adapt the backend origin to your deployment:
 
 ```http
-Content-Security-Policy: default-src 'self'; script-src 'self' https://cdn.jsdelivr.net; style-src 'self' https://cdn.jsdelivr.net; img-src 'self' data:; connect-src 'self' https://cdn.jsdelivr.net https://auth.example.com
+Content-Security-Policy: default-src 'self'; script-src 'self' https://cdn.jsdelivr.net; style-src 'self' https://cdn.jsdelivr.net; img-src 'self' data: https://cdn.simpleicons.org; connect-src 'self' https://cdn.jsdelivr.net https://auth.example.com
 ```
 
 Keep the `connect-src` allow-list as narrow as possible. The icon loader fetches SVG files from `https://cdn.jsdelivr.net`; OAuth exchanges use a same-origin endpoint by default or the explicitly configured exchange origin.
