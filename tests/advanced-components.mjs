@@ -475,7 +475,7 @@ await test('rich text editor sanitizes markup and shares a document selection li
   const root=mount('<ui-rich-text-editor name="body"></ui-rich-text-editor><ui-rich-text-editor name="secondary"></ui-rich-text-editor>');
   const [el,second]=root.querySelectorAll('ui-rich-text-editor');
   el.value='<p>Hello <strong>world</strong><script>alert(1)</script><a href="javascript:alert(1)" onclick="alert(2)">link</a></p>';
-  assert.match(el.value,/<strong>world<\\/strong>/);
+  assert.ok(el.value.includes('<strong>world</strong>'));
   assert.doesNotMatch(el.value,/script|javascript:|onclick/i);
   assert.equal(el.setLink('javascript:alert(1)'),false);
   el.openLinkEditor();
