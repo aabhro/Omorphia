@@ -91,7 +91,13 @@ assert.match(dateSource, /get required\(\)/, 'date picker exposes required state
 const richSource = sourceByPath.get('src/js/components/advanced-inputs.js');
 assert.match(richSource, /safeEditorHref/, 'rich text links are protocol-validated');
 assert.match(richSource, /onPaste\(event\)/, 'rich text clipboard HTML is sanitized before insertion');
-assert.match(richSource, /this\._onSelectionChange = null/, 'rich-text document listener reference is cleared on disconnect');
+assert.match(richSource, /const selectionObservers = new WeakMap\(\)/, 'rich-text selection observers are shared per document');
+assert.match(richSource, /observer = \{ editors: new Set\(\), listener: null \}/, 'rich-text observer tracks only connected editors');
+assert.match(richSource, /doc\.addEventListener\('selectionchange', observer\.listener\)/, 'first connected editor registers one shared listener');
+assert.match(richSource, /observer\.editors\.add\(editor\)/, 'each rich-text editor registers with the shared observer');
+assert.match(richSource, /observer\.editors\.delete\(editor\)/, 'disconnect unregisters the individual editor');
+assert.match(richSource, /if \(!observer\.editors\.size\)[\s\S]*?doc\.removeEventListener\('selectionchange', observer\.listener\)/, 'last editor disconnect releases the document listener');
+assert.match(richSource, /unobserveRichEditor\(this\)/, 'rich-text disconnect runs shared observer cleanup');
 
 const dataSource = sourceByPath.get('src/js/components/advanced-data.js');
 assert.match(dataSource, /validateRowKeys\(next\)/, 'data table validates row keys on data assignment');
