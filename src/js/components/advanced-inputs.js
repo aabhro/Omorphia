@@ -1036,7 +1036,7 @@ export class UIRichTextEditor extends HTMLElement {
       }
     });
     observeRichEditor(this);
-    this.replaceChildren(this.toolbar, this.editor, this.hiddenValue, this.validityProxy);
+    this.replaceChildren(this.toolbar, this.linkEditor, this.editor, this.hiddenValue, this.validityProxy);
     this.sync(false);
     this.attachFormReset();
   }

@@ -478,6 +478,12 @@ await test('rich text editor sanitizes markup and shares a document selection li
   assert.match(el.value,/<strong>world<\\/strong>/);
   assert.doesNotMatch(el.value,/script|javascript:|onclick/i);
   assert.equal(el.setLink('javascript:alert(1)'),false);
+  el.openLinkEditor();
+  assert.equal(el.linkEditor.isConnected,true,'the inline link editor is mounted inside the rich-text control');
+  assert.equal(el.linkInput.isConnected,true,'the URL input is attached before receiving focus');
+  assert.equal(d.activeElement,el.linkInput,'opening the link editor moves focus to its URL input');
+  el.linkCancel.click();
+  assert.equal(el.linkEditor.hidden,true,'cancel dismisses the inline link editor');
   const range=d.createRange();range.selectNodeContents(el.editor);range.collapse(false);
   const selection=d.getSelection();selection.removeAllRanges();selection.addRange(range);
   const paste=new w.Event('paste',{bubbles:true,cancelable:true});

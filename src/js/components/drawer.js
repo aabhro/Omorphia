@@ -116,6 +116,7 @@ export class UIDrawer extends HTMLElement {
   }
   disconnectedCallback() {
     clearTimeout(this._closeTimer);
+    this.setBackgroundInert(false);
     if (drawers.delete(this) && !drawers.size) document.body.style.overflow = previousOverflow;
     delete this.dataset.state;
     this.hidden = true;
