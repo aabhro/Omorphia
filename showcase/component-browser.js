@@ -252,7 +252,7 @@
   }
 
   document.addEventListener('ui-oauth-error', (event) => {
-    Omorphia.toast({
+    window.Omorphia.toast({
       title: 'OAuth is not configured',
       description: event.detail.error,
       variant: 'warning'
