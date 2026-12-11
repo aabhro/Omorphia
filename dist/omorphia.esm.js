@@ -944,6 +944,12 @@ var UIButton = class extends HTMLElement {
     if (!this.button) {
       const kids = [...this.childNodes];
       this.button = h("button", { class: "ui-btn" });
+      this._guardLoading = (event) => {
+        if (!bool(this, "loading")) return;
+        event.preventDefault();
+        event.stopImmediatePropagation();
+      };
+      this.button.addEventListener("click", this._guardLoading, true);
       this.labelEl = h("span", { class: "ui-btn-label" });
       kids.forEach((k) => this.labelEl.append(k));
       this.append(this.button);
@@ -958,7 +964,8 @@ var UIButton = class extends HTMLElement {
     const hasText = !!this.labelEl.textContent.trim() || this.labelEl.children.length > 0;
     b.className = ["ui-btn", `ui-btn--${v}`, s && s !== "md" && `ui-btn--${s}`, !hasText && "ui-btn--icon", bool(this, "loading") && "is-loading"].filter(Boolean).join(" ");
     b.type = this.getAttribute("type") || "button";
-    b.disabled = bool(this, "disabled") || bool(this, "loading");
+    b.disabled = bool(this, "disabled");
+    b.setAttribute("aria-disabled", String(bool(this, "disabled") || bool(this, "loading")));
     bool(this, "loading") ? b.setAttribute("aria-busy", "true") : b.removeAttribute("aria-busy");
     const label = this.getAttribute("label") || this.getAttribute("aria-label");
     label ? b.setAttribute("aria-label", label) : b.removeAttribute("aria-label");
@@ -966,7 +973,10 @@ var UIButton = class extends HTMLElement {
       const value = this.getAttribute(name);
       value == null ? b.removeAttribute(name) : b.setAttribute(name, value);
     }
-    if (!hasText && !label) console.warn("[omorphia] Icon-only <ui-button> needs a label attribute for screen readers.", this);
+    if (!hasText && !label && !this._warnedIconOnly) {
+      this._warnedIconOnly = true;
+      console.warn("[omorphia] Icon-only <ui-button> needs a label attribute for screen readers.", this);
+    }
     const start = this.getAttribute("icon"), end = this.getAttribute("icon-end");
     b.replaceChildren(...[start && icon(start), hasText && this.labelEl, end && icon(end)].filter(Boolean));
   }
@@ -1062,6 +1072,9 @@ var UICopyButton = class extends HTMLElement {
         throw new Error("The copy target selector is invalid.");
       }
       if (!target) throw new Error("The copy target could not be found.");
+      if (target.localName === "input" && target.type === "password") {
+        throw new Error("Copying password input values is not supported.");
+      }
       const value = "value" in target ? target.value : target.textContent;
       return String(value ?? "");
     }
@@ -1079,7 +1092,7 @@ var UICopyButton = class extends HTMLElement {
       this._copied = true;
       this.render();
       if (this.status) this.status.textContent = this.getAttribute("copied-label") || "Copied";
-      emit(this, "ui-copy", { value });
+      emit(this, "ui-copy", {}, false, { bubbles: false, composed: false });
       const timeoutValue = this.getAttribute("timeout");
       const requestedTimeout = timeoutValue === null ? 1600 : Number(timeoutValue);
       const timeout = Number.isFinite(requestedTimeout) && requestedTimeout >= 0 ? requestedTimeout : 1600;
@@ -1822,7 +1835,7 @@ define("ui-tooltip", UITooltip);
 
 // src/js/components/modal.js
 var UIModal = class extends HTMLElement {
-  static observedAttributes = ["open", "heading", "size"];
+  static observedAttributes = ["open", "heading", "size", "persistent"];
   connectedCallback() {
     if (!this.dialog) {
       const footerKids = [...this.children].filter((c) => c.getAttribute("slot") === "footer");
@@ -1835,7 +1848,7 @@ var UIModal = class extends HTMLElement {
       this.dialog = h("dialog", { class: "ui-modal-panel", "aria-labelledby": tid }, h("div", { class: "ui-modal-header" }, this.titleEl, this.closeBtn), this.body, this.footer);
       this.dialog.addEventListener("cancel", (e) => {
         e.preventDefault();
-        this.close("escape");
+        if (!bool(this, "persistent")) this.close("escape");
       });
       this.dialog.addEventListener("pointerdown", (e) => {
         if (e.target !== this.dialog || bool(this, "persistent")) return;
@@ -1883,7 +1896,10 @@ var UIModal = class extends HTMLElement {
       this.removeAttribute("open");
       return;
     }
-    if (emit(this, "ui-before-close", { reason: returnValue }, true).defaultPrevented) return;
+    if (emit(this, "ui-before-close", { reason: returnValue }, true).defaultPrevented) {
+      if (!this.hasAttribute("open")) this.setAttribute("open", "");
+      return;
+    }
     this.dialog.returnValue = returnValue;
     typeof this.dialog.close === "function" ? this.dialog.close(returnValue) : (this.dialog.removeAttribute("open"), this._finish());
   }
@@ -1899,9 +1915,9 @@ var UIModal = class extends HTMLElement {
 define("ui-modal", UIModal);
 function confirm({ title = "Are you sure?", message = "", confirmLabel = "Confirm", cancelLabel = "Cancel", destructive = false } = {}) {
   return new Promise((resolve2) => {
-    const ok = h("ui-button", { variant: destructive ? "destructive" : "primary", slot: "footer-ok", text: confirmLabel });
+    const ok = h("ui-button", { variant: destructive ? "destructive" : "primary", text: confirmLabel });
     const no = h("ui-button", { variant: "subtle", text: cancelLabel });
-    const footer = h("div", { slot: "footer", style: "display:contents" }, no, ok);
+    const footer = h("div", { slot: "footer", class: "ui-confirm-footer" }, no, ok);
     const m = h("ui-modal", { heading: title, size: "sm" }, message, footer);
     let result = false;
     ok.addEventListener("click", () => {
@@ -1914,7 +1930,7 @@ function confirm({ title = "Are you sure?", message = "", confirmLabel = "Confir
       resolve2(result);
     });
     document.body.append(m);
-    requestAnimationFrame(() => m.show());
+    m.show();
   });
 }
 
@@ -4791,7 +4807,7 @@ var UIDrawer = class extends HTMLElement {
     this.setAttribute("open", "");
     requestAnimationFrame(() => {
       if (!this.open) return;
-      const target = this.panel.querySelector('[autofocus],ui-button:not([disabled]),ui-input:not([disabled]),ui-textarea:not([disabled]),ui-select:not([disabled]),ui-date-picker:not([disabled]),ui-time-picker:not([disabled]),ui-checkbox:not([disabled]),ui-radio:not([disabled]),ui-switch:not([disabled]),ui-range:not([disabled]),ui-accordion-item:not([disabled]),[href],[tabindex]:not([tabindex="-1"])');
+      const target = this.panel.querySelector("[autofocus]") || getFocusable(this.panel)[0];
       (target || this.panel).focus?.({ preventScroll: true });
     });
     emit(this, "ui-open");
@@ -4822,17 +4838,18 @@ var UIDrawer = class extends HTMLElement {
       return;
     }
     if (event.key !== "Tab" || !this.open) return;
-    const focusable = [...this.panel.querySelectorAll('ui-button:not([disabled]),ui-input:not([disabled]),ui-textarea:not([disabled]),ui-select:not([disabled]),ui-date-picker:not([disabled]),ui-time-picker:not([disabled]),ui-checkbox:not([disabled]),ui-radio:not([disabled]),ui-switch:not([disabled]),ui-range:not([disabled]),ui-accordion-item:not([disabled]),[href],[tabindex]:not([tabindex="-1"])')].filter((node) => !node.hidden && node.getAttribute("aria-hidden") !== "true");
+    const focusable = getFocusable(this.panel);
+    const active = this.ownerDocument.activeElement;
     if (!focusable.length) {
       event.preventDefault();
       this.panel.focus();
       return;
     }
     const first = focusable[0], last = focusable[focusable.length - 1];
-    if (event.shiftKey && (document.activeElement === first || !this.panel.contains(document.activeElement))) {
+    if (event.shiftKey && (active === first || !this.panel.contains(active))) {
       event.preventDefault();
       last.focus();
-    } else if (!event.shiftKey && (document.activeElement === last || !this.panel.contains(document.activeElement))) {
+    } else if (!event.shiftKey && (active === last || !this.panel.contains(active))) {
       event.preventDefault();
       first.focus();
     }
