@@ -85,6 +85,7 @@ export function decodeBase32(input) {
   return new Uint8Array(output);
 }
 
+/** @deprecated Browser-generated TOTP secrets are convenience/test data only. Provision secrets on the server. */
 export function createTotpSecret(bytes = 20) {
   if (!Number.isInteger(bytes) || bytes < 10 || bytes > 64) {
     throw new RangeError('TOTP secrets must contain between 10 and 64 random bytes.');
@@ -111,6 +112,7 @@ export function totpUri({ secret, account, issuer = 'Omorphia', digits = 6, peri
   return `otpauth://totp/${label}?${query}`;
 }
 
+/** @deprecated Client-side TOTP generation is for display/testing only, never an authentication authority. */
 export async function generateTotp(secret, { timestamp = Date.now(), digits = 6, period = 30, algorithm = 'SHA-1' } = {}) {
   validateDigits(digits);
   validatePeriod(period);
@@ -137,16 +139,18 @@ function codesMatch(left, right) {
   return difference === 0;
 }
 
-export async function verifyTotp(secret, token, { timestamp = Date.now(), window = 1, ...options } = {}) {
+/** @deprecated Browser-side TOTP verification is a test/convenience helper only; verify OTPs on the server. */
+export async function verifyTotp(secret, token, { timestamp = Date.now(), driftWindow, window: legacyWindow = 1, ...options } = {}) {
   const digits = validateDigits(options.digits ?? 6);
   const period = validatePeriod(options.period ?? 30);
   validateTimestamp(timestamp);
-  if (!Number.isInteger(window) || window < 0 || window > 10) {
-    throw new RangeError('TOTP verification window must be an integer between 0 and 10.');
+  const allowedDriftWindow = driftWindow ?? legacyWindow;
+  if (!Number.isInteger(allowedDriftWindow) || allowedDriftWindow < 0 || allowedDriftWindow > 10) {
+    throw new RangeError('TOTP verification driftWindow must be an integer between 0 and 10.');
   }
   const candidate = String(token ?? '');
   if (!new RegExp('^\\d{' + digits + '}$').test(candidate)) return false;
-  for (let drift = -window; drift <= window; drift++) {
+  for (let drift = -allowedDriftWindow; drift <= allowedDriftWindow; drift++) {
     const candidateTime = timestamp + drift * period * 1000;
     if (candidateTime < 0) continue;
     const expected = await generateTotp(secret, { ...options, digits, period, timestamp: candidateTime });
