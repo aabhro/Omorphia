@@ -1,4 +1,4 @@
-import { bindFormReset, createValidityProxy, syncValidityProxy, define, h, uid, emit, bool } from '../core/index.js';
+import { bindFormReset, createValidityProxy, syncValidityProxy, define, h, uid, emit, bool, safeHref } from '../core/index.js';
 import { UISelect, matchPopoverWidth } from './select.js';
 
 const valueAttr = (el, key, fallback = '') => el.getAttribute(key) ?? fallback;
@@ -849,7 +849,7 @@ export class UIOtpInput extends HTMLElement {
     this._value = next.slice(0, this.length);
     if (this.inputs) this.inputs.forEach((input, index) => { input.value = this._value[index] || ''; });
     this.sync();
-    if (notify) emit(this, 'ui-input', { value: this._lastHtml });
+    if (notify) emit(this, 'ui-input', { value: this.value });
   }
   onKey(event, index) {
     if (event.key === 'ArrowLeft' && index > 0) { event.preventDefault(); this.inputs[index - 1].focus(); }
@@ -867,8 +867,7 @@ export class UIOtpInput extends HTMLElement {
     });
     this.group.setAttribute('aria-disabled', String(this.disabled));
     this.hiddenValue.name = this.disabled ? '' : valueAttr(this, 'name');
-    this._lastHtml = sanitizeHtml(this.editor.innerHTML, this.ownerDocument);
-    this.hiddenValue.value = this._lastHtml;
+    this.hiddenValue.value = this.value;
     const valid = this.checkValidity();
     this.group.setAttribute('aria-invalid', String(!valid));
     syncValidityProxy(this.validityProxy, { disabled: this.disabled, required: bool(this, 'required'), value: this.value.length === this.length, valid, message: 'Enter the complete verification code.' });
@@ -891,15 +890,7 @@ const XHTML_NAMESPACE = 'http://www.w3.org/1999/xhtml';
 const MAX_PASTE_CHARS = 100000;
 const selectionObservers = new WeakMap();
 
-function safeEditorHref(value) {
-  const href = String(value ?? '').trim();
-  try {
-    const url = new URL(href);
-    if (url.protocol === 'mailto:') return url.href;
-    if ((url.protocol === 'http:' || url.protocol === 'https:') && url.hostname && !url.username && !url.password) return url.href;
-  } catch {}
-  return '';
-}
+const safeEditorHref = (value) => safeHref(value, globalThis.document?.baseURI);
 
 function sanitizeHtml(value, ownerDocument = globalThis.document) {
   if (!ownerDocument?.createElement) return '';

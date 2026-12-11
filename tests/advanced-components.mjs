@@ -220,6 +220,18 @@ await test('color picker wheel selects hue, saturation, brightness, alpha and he
  el.remove();
  assert.equal(el._dragCleanup,null,'disconnect cleans up active pointer listeners');
 });
+await test('segmented OTP control keeps its own value cache and hidden form field',()=>{
+ const el=mount('<ui-otp-input name="code" value="123456"></ui-otp-input>').querySelector('ui-otp-input');
+ assert.equal(el.value,'123456');
+ assert.equal(el.hiddenValue.value,'123456');
+ assert.equal(el.hiddenValue.value.includes('<'),false,'OTP form data is plain text, not rich-text HTML');
+ let lastInput=null;
+ el.addEventListener('ui-input',(event)=>{lastInput=event.detail.value;});
+ el.setValue('654321',true);
+ assert.equal(lastInput,'654321','OTP input events publish the OTP value on the originating component');
+ assert.equal(el.hiddenValue.value,'654321');
+ el.remove();
+});
 await test('composite controls serialize through native FormData and honor disabled fieldsets',()=>{
  const root=mount('<form><fieldset disabled><legend><ui-select name="legendChoice" value="yes"><ui-option value="yes">Yes</ui-option></ui-select></legend><ui-select name="blockedChoice" value="no"><ui-option value="no">No</ui-option></ui-select><ui-date-picker name="blockedDate" value="2026-12-01"></ui-date-picker><ui-date-range-picker name="blockedPeriod" start="2026-12-01" end="2026-12-02"></ui-date-range-picker><ui-combobox name="blockedCity" value="Dhaka"></ui-combobox><ui-color-picker name="blockedColor" value="#b58bbf"></ui-color-picker><ui-number-input name="blockedCount" value="3"></ui-number-input><ui-otp-input name="blockedCode" value="123456"></ui-otp-input><ui-rich-text-editor name="blockedContent" value="&lt;p&gt;Hello&lt;/p&gt;"></ui-rich-text-editor><ui-duration-input name="blockedDuration" value="90"></ui-duration-input></fieldset><ui-tag-input name="tags"></ui-tag-input></form>');
  const form=root.querySelector('form'),tags=root.querySelector('ui-tag-input');
