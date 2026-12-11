@@ -12,7 +12,8 @@
     "test:a11y": "node tests/accessibility.mjs",
     "test:performance": "node tests/performance.mjs",
     "test:cross-browser": "node tests/cross-browser.mjs",
-    "format:check": "prettier --check src/js/authentication/**/*.js src/js/components/oauth.js"
+    "format:check": "prettier --check src/js/authentication/**/*.js src/js/components/oauth.js",
+    "lint": "eslint src/js"
   },
   "keywords": [
     "ui",
