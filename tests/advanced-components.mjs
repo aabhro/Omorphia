@@ -54,6 +54,13 @@ await test('copy button copies values and target text with accessible feedback',
  assert.equal(el.status.getAttribute('aria-live'),'polite');
  await new Promise(resolve=>setTimeout(resolve,30));
  assert.equal(el.button.textContent,'Copy');
+ const passwordRoot=mount('<input id="secret-copy-target" type="password" value="do-not-copy"><ui-copy-button target="#secret-copy-target"></ui-copy-button>');
+ const passwordCopy=passwordRoot.querySelector('ui-copy-button');
+ let passwordCopyError='';
+ passwordCopy.addEventListener('ui-copy-error',(event)=>{passwordCopyError=event.detail.message;});
+ assert.equal(await passwordCopy.copy(),false,'password inputs are rejected as copy targets');
+ assert.match(passwordCopyError,/password input values is not supported/i);
+ passwordRoot.remove();
  const target=mount('<pre id="copy-source">target text</pre><ui-copy-button target="#copy-source"></ui-copy-button>').querySelector('ui-copy-button');
  assert.equal(await target.copy(),true);
  assert.equal(copied,'target text');
