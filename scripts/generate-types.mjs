@@ -27,7 +27,7 @@ const options = {
 };
 
 const program = ts.createProgram({
-  rootNames: [resolve(sourceRoot, 'index.js')],
+  rootNames: [resolve(sourceRoot, 'index.js'), resolve(sourceRoot, 'authentication/index.js')],
   options
 });
 const diagnostics = ts.getPreEmitDiagnostics(program);
