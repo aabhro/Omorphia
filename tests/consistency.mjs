@@ -189,7 +189,9 @@ assert.ok(packageJson.files.includes('docs'), 'consumer-facing component documen
 assert.ok(!packageJson.files.includes('src'), 'raw source files are excluded from the published npm package');
 assert.ok(packageJson.files.includes('dist/omorphia.min.js') && !packageJson.files.includes('dist'), 'the npm package ships optimized bundles rather than the entire build directory');
 assert.ok(packageJson.engines?.node === '>=20', 'the supported Node.js runtime is declared');
-assert.ok(packageJson.sideEffects.includes('src/js/**/*.js'), 'source modules that register custom elements are marked side-effectful for the build');
+assert.ok(packageJson.sideEffects.includes('./dist/esm/components/**/*.js'), 'modular component entries that register custom elements are marked side-effectful');
+assert.ok(packageJson.sideEffects.includes('./dist/esm/icons.js'), 'the icon registry entry is marked side-effectful');
+assert.ok(!packageJson.sideEffects.some((path) => path.startsWith('src/')), 'unpublished source files are not included in the package side-effect list');
 assert.ok(packageJson.scripts.test.includes('tests/component-docs.mjs'), 'the full test suite runs the component documentation inventory check');
 const releaseWorkflow = read('.github/workflows/release-candidate.yml');
 assert.ok(releaseWorkflow.includes('  workflow_dispatch:'), 'release-candidate verification is started deliberately');
