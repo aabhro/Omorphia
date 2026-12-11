@@ -195,7 +195,7 @@ var Omorphia = (() => {
       if (k === "class") el.className = v;
       else if (k === "text") el.textContent = v;
       else if (k.toLowerCase().startsWith("on")) {
-        if (typeof v === "function") el.addEventListener(k.slice(2), v);
+        if (typeof v === "function") el.addEventListener(k.slice(2).toLowerCase(), v);
       } else if (k.toLowerCase() === "href") {
         const href = safeHref(v);
         if (href) el.setAttribute(k, href);
@@ -1532,10 +1532,9 @@ var Omorphia = (() => {
     if (typeof view.fetch !== "function") throw new Error("Fetch is unavailable for the configured OAuth exchange endpoint.");
     const endpoint = validateHttpsUrl(config3.exchangeUrl, "exchangeUrl");
     validateExchangeOrigin(config3, endpoint, view);
-    const headers = {
-      ...config3.exchangeHeaders || {},
-      "Content-Type": "application/json"
-    };
+    const headers = Object.fromEntries(Object.entries(config3.exchangeHeaders || {}).filter(([name]) => !["accept", "content-type"].includes(name.toLowerCase())));
+    headers.Accept = "application/json";
+    headers["Content-Type"] = "application/json";
     if (googlePopup) headers["X-Requested-With"] = "XmlHttpRequest";
     const controller = new view.AbortController();
     const timeout = view.setTimeout(() => controller.abort(), 15e3);
@@ -2011,7 +2010,12 @@ var Omorphia = (() => {
       if (this.hasAttribute("open") && !this.dialog.open) this.show();
     }
     disconnectedCallback() {
-      if (this.dialog?.open) this.dialog.close();
+      if (!this.dialog?.open) return;
+      if (typeof this.dialog.close === "function") this.dialog.close();
+      else {
+        this.dialog.removeAttribute("open");
+        this._finish();
+      }
     }
     attributeChangedCallback(n) {
       if (!this.dialog) return;
