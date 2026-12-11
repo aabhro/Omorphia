@@ -15,6 +15,19 @@ export function dispatchAuth(target, type, detail = {}, options = {}) {
   if (target?.dispatchEvent) emit(target, type, detail, false, options);
 }
 
+export function isValidEmail(value) {
+  const normalized = String(value ?? '').trim();
+  if (!normalized) return false;
+  const document = globalThis.document;
+  if (document?.createElement) {
+    const input = document.createElement('input');
+    input.type = 'email';
+    input.value = normalized;
+    return input.checkValidity();
+  }
+  return /^[^\\s@]+@[^\\s@]+$/.test(normalized);
+}
+
 export function requireEndpoint(value) {
   if (typeof value !== 'string' || !value.trim()) throw new TypeError('A backend endpoint URL is required.');
   let parsed;

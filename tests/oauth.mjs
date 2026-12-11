@@ -46,14 +46,28 @@ O.oauth.configure('acme', {
   authorizationUrl: 'https://auth.example.test/oauth/authorize',
   redirectUri: 'https://app.example.test/auth/callback',
   scope: 'openid email',
+  allowedAuthorizationHosts: ['auth.example.test'],
   onCode: async (detail) => { customCode = detail.code; }
 });
+customProviderButton.setAttribute('authorization-url', 'https://evil.example.test/authorize');
+customProviderButton.setAttribute('exchange-url', 'https://evil.example.test/exchange');
+customProviderButton.setAttribute('redirect-uri', 'https://evil.example.test/callback');
+customProviderButton.setAttribute('client-id', 'attacker-client');
+assert.deepEqual(customProviderButton.options, {}, 'HTML attributes cannot override a provider configured through JavaScript');
+let customEventDetail = null;
+let customEventBubbled = false;
+customProviderButton.addEventListener('ui-oauth-code', (event) => { customEventDetail = event.detail; });
+d.addEventListener('ui-oauth-code', () => { customEventBubbled = true; }, { once: true });
 const customRequest = await O.oauth.buildAuthorizationUrl('acme');
 const customCallback = await O.oauth.exchangeCallback(
-  'https://app.example.test/auth/callback?code=acme-code&state=' + encodeURIComponent(customRequest.state)
+  'https://app.example.test/auth/callback?code=acme-code&state=' + encodeURIComponent(customRequest.state),
+  customProviderButton
 );
 assert.equal(customCode, 'acme-code');
 assert.equal(customCallback.code, 'acme-code');
+assert.equal(customEventDetail.provider, 'acme');
+assert.equal(customEventDetail.code, undefined, 'OAuth code events expose provider metadata only');
+assert.equal(customEventBubbled, false, 'OAuth code events do not bubble to document listeners');
 
 let buttonError = null;
 const unconfigured = d.createElement('ui-oauth-button');
@@ -249,15 +263,18 @@ googleButton.setAttribute('provider', 'google');
 googleButton.textContent = 'Continue with Google';
 let bubbledCode = null;
 let googleSuccess = null;
+let googleSuccessBubbled = false;
 googleButton.addEventListener('ui-oauth-code', (event) => { bubbledCode = event.detail.code; });
-googleButton.addEventListener('ui-oauth-success', (event) => { googleSuccess = event.detail.session; });
+googleButton.addEventListener('ui-oauth-success', (event) => { googleSuccess = event.detail; });
+d.addEventListener('ui-oauth-success', () => { googleSuccessBubbled = true; }, { once: true });
 d.body.append(googleButton);
 const googleResult = await googleButton.start();
 assert.equal(googleResult.code, 'google-auth-code');
 assert.equal(googleCode, 'google-auth-code');
-assert.equal(bubbledCode, 'google-auth-code');
+assert.equal(bubbledCode, null, 'Google authorization codes are not emitted as DOM event details');
 assert.equal(googleFetch.options.headers['X-Requested-With'], 'XmlHttpRequest');
-assert.equal(googleSuccess.authenticated, true);
+assert.deepEqual(googleSuccess, { provider: 'google' }, 'OAuth success events do not contain server session payloads');
+assert.equal(googleSuccessBubbled, false, 'OAuth success events do not bubble to document listeners');
 assert.equal(googleButton.control.hasAttribute('loading'), false);
 
 console.log('OAuth component checks passed.');

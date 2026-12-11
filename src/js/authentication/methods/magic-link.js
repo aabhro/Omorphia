@@ -1,6 +1,5 @@
-import { postJSON } from '../shared.js';
+import { postJSON, isValidEmail } from '../shared.js';
 
-const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 function safeRedirectTo(value) {
   if (!value) return undefined;
@@ -16,7 +15,7 @@ function safeRedirectTo(value) {
 
 export function requestMagicLink(email, { url, fetch, signal, redirectTo, csrfToken, timeout } = {}) {
   const normalized = String(email ?? '').trim();
-  if (!EMAIL_PATTERN.test(normalized)) throw new TypeError('A valid email address is required.');
+  if (!isValidEmail(normalized)) throw new TypeError('A valid email address is required.');
   const destination = safeRedirectTo(redirectTo);
   return postJSON(url, {
     email: normalized,
