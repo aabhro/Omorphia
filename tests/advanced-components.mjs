@@ -481,9 +481,10 @@ await test('rich text editor sanitizes markup and shares a document selection li
  try {
   const root=mount('<ui-rich-text-editor name="body"></ui-rich-text-editor><ui-rich-text-editor name="secondary"></ui-rich-text-editor>');
   const [el,second]=root.querySelectorAll('ui-rich-text-editor');
-  el.value='<p>Hello <strong>world</strong><script>alert(1)</script><a href="javascript:alert(1)" onclick="alert(2)">link</a></p>';
+  el.value='<p>Hello <strong>world</strong><script>alert(1)</script><svg><style>body{display:none}</style><script>alert(2)</script></svg><math><mi>x</mi></math><a href="javascript:alert(1)" onclick="alert(2)">link</a></p>';
   assert.ok(el.value.includes('<strong>world</strong>'));
   assert.doesNotMatch(el.value,/script|javascript:|onclick/i);
+  assert.doesNotMatch(el.value,/<svg|<math|<style/i,'foreign SVG and MathML subtrees are removed, not unwrapped');
   assert.equal(el.setLink('javascript:alert(1)'),false);
   el.openLinkEditor();
   assert.equal(el.linkEditor.isConnected,true,'the inline link editor is mounted inside the rich-text control');
@@ -494,10 +495,11 @@ await test('rich text editor sanitizes markup and shares a document selection li
   const range=d.createRange();range.selectNodeContents(el.editor);range.collapse(false);
   const selection=d.getSelection();selection.removeAllRanges();selection.addRange(range);
   const paste=new w.Event('paste',{bubbles:true,cancelable:true});
-  Object.defineProperty(paste,'clipboardData',{value:{getData(type){return type==='text/html'?'<p onclick="run()">Safe<img src=x onerror="run()"><a href="javascript:run()">link</a><script>run()</script></p>':'Plain safe text';}}});
+  Object.defineProperty(paste,'clipboardData',{value:{getData(type){return type==='text/html'?'<p onclick="run()">Safe<img src=x onerror="run()"><a href="javascript:run()">link</a><script>run()</script><svg><foreignObject><p>foreign</p></foreignObject></svg><math><mi>unsafe</mi></math></p>':'Plain safe text';}}});
   el.onPaste(paste);
   assert.equal(paste.defaultPrevented,true);
   assert.doesNotMatch(el.value,/onclick|onerror|javascript:|<script|<img/i,'pasted markup is sanitized before insertion');
+  assert.doesNotMatch(el.value,/<svg|<math|foreignObject/i,'pasted foreign-namespace content is removed');
   assert.ok(el.value.includes('Safe') && el.value.includes('link'));
   assert.equal(el.hiddenValue.value,el.value);
   el.setAttribute('readonly','');
