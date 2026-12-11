@@ -34,7 +34,7 @@ import { UIAuthOtpInput } from './authentication/inputs/otp-input.js';
 import { passkey } from './authentication/methods/passkey.js';
 import { requestMagicLink, consumeMagicLink } from './authentication/methods/magic-link.js';
 import { createTotpSecret, encodeBase32, decodeBase32, totpUri, generateTotp, verifyTotp } from './authentication/methods/totp.js';
-import { generateRecoveryCodes, hashRecoveryCode, prepareRecoveryCodes, recoveryCodeEntropy, recoveryCodeEntropy } from './authentication/methods/recovery-codes.js';
+import { generateRecoveryCodes, hashRecoveryCode, prepareRecoveryCodes, recoveryCodeEntropy } from './authentication/methods/recovery-codes.js';
 import { assessPasswordStrength, passwordStrength } from './authentication/security/password-strength.js';
 import { SessionManager } from './authentication/security/session-manager.js';
 import { DeviceManager } from './authentication/security/device-manager.js';
@@ -56,7 +56,7 @@ export {
   config, createLifecycleScope, getFocusable, focusFirst, restoreFocus, parseShortcut, formatShortcut, formatShortcutParts, matchesShortcut, bindShortcut, normalizeShortcutKey, toast, confirm, commands, icons, icon, iconConfig, oauth, UIOAuthButton, UIButton, UICopyButton, UITooltip, UIModal, UIPopover, UIDropdown, UITabs, UITab, UIPagination, UICommandPalette, shortcutLabel, UISearch, UISidebar, UISidebarItem, UIInput, UITextarea, UICheckbox, UIRadio, UISwitch, UIRange, UIOption, UISelect, UIDatePicker, UITimePicker, UIDrawer, UIAccordion, UIAccordionItem, UIMenuItem, UIColorPicker, UIFileUpload, UICombobox, UIMultiSelect, UINumberInput, UIOtpInput, UIRichTextEditor, UIBreadcrumbs, UIProgressRing, UIStatCard, UIDataTable, UITreeView, UISplitPanel, UIStepper, UIStep, UITimeline, UITimelineItem, UIRating, UISkeleton, UIEmptyState, UITour, UIDateRangePicker, UITagInput, UIFilterBuilder, UICodeBlock, UIDiffViewer, UIDurationInput, UIActivityFeed,
   UIToolbar, UIContextMenu, UIMenubar, UINavigationMenu, UIShortcut, UICalendar, UIKanban,
   UIAuthEmail, UIAuthUsername, UIAuthVerification, UIAuthOtpInput, passkey, requestMagicLink, consumeMagicLink,
-  createTotpSecret, encodeBase32, decodeBase32, totpUri, generateTotp, verifyTotp, generateRecoveryCodes, hashRecoveryCode, prepareRecoveryCodes,
+  createTotpSecret, encodeBase32, decodeBase32, totpUri, generateTotp, verifyTotp, generateRecoveryCodes, hashRecoveryCode, prepareRecoveryCodes, recoveryCodeEntropy,
   assessPasswordStrength, passwordStrength, SessionManager, DeviceManager, LoginHistory, LoginFlow, SignupFlow,
   requestPasswordReset, confirmPasswordReset, sendVerificationEmail, verifyEmail, startAccountRecovery, completeAccountRecovery,
   verifySecondFactor, resendSecondFactor, disableSecondFactor
