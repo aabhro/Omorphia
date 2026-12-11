@@ -1,2 +1,2 @@
 /*! Omorphia v2.0.0-rc.1 | MIT | https://github.com/aabhro/Omorphia */
-import{a,b}from"../../chunks/chunk-WBSR6GWT.js";import"../../chunks/chunk-JBJRHBDJ.js";import"../../chunks/chunk-62O2MUBH.js";import"../../chunks/chunk-BT7NXOML.js";export{b as consumeMagicLink,a as requestMagicLink};
+import{a,b}from"../../chunks/chunk-CSND6U2X.js";import"../../chunks/chunk-NDBBKNSO.js";import"../../chunks/chunk-62O2MUBH.js";import"../../chunks/chunk-BT7NXOML.js";export{b as consumeMagicLink,a as requestMagicLink};

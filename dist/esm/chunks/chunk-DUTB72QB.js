@@ -1,0 +1,2 @@
+/*! Omorphia v2.0.0-rc.1 | MIT | https://github.com/aabhro/Omorphia */
+import{f as n}from"./chunk-NDBBKNSO.js";function u({identifier:r,method:e="email"}={},{url:o,fetch:t,signal:c}={}){if(!r)throw new TypeError("Account identifier is required.");return n(o,{identifier:r,method:e},{fetch:t,signal:c})}function p({token:r,proof:e}={},{url:o,fetch:t,signal:c}={}){if(!r||!e)throw new TypeError("Recovery token and proof are required.");return n(o,{token:r,proof:e},{fetch:t,signal:c})}export{u as a,p as b};

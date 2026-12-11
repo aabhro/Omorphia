@@ -9954,6 +9954,18 @@ function authError(message, code = "auth_error") {
 function dispatchAuth(target, type, detail = {}, options = {}) {
   if (target?.dispatchEvent) emit(target, type, detail, false, options);
 }
+function isValidEmail(value) {
+  const normalized = String(value ?? "").trim();
+  if (!normalized) return false;
+  const document2 = globalThis.document;
+  if (document2?.createElement) {
+    const input = document2.createElement("input");
+    input.type = "email";
+    input.value = normalized;
+    return input.checkValidity();
+  }
+  return /^[^\\s@]+@[^\\s@]+$/.test(normalized);
+}
 function requireEndpoint(value) {
   if (typeof value !== "string" || !value.trim()) throw new TypeError("A backend endpoint URL is required.");
   let parsed;
@@ -10612,7 +10624,6 @@ var passkey = Object.freeze({
 });
 
 // src/js/authentication/methods/magic-link.js
-var EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 function safeRedirectTo(value) {
   if (!value) return void 0;
   const current = globalThis.location?.href || "https://localhost/";
@@ -10629,7 +10640,7 @@ function safeRedirectTo(value) {
 }
 function requestMagicLink(email, { url, fetch: fetch2, signal, redirectTo, csrfToken, timeout } = {}) {
   const normalized = String(email ?? "").trim();
-  if (!EMAIL_PATTERN.test(normalized)) throw new TypeError("A valid email address is required.");
+  if (!isValidEmail(normalized)) throw new TypeError("A valid email address is required.");
   const destination = safeRedirectTo(redirectTo);
   return postJSON(url, {
     email: normalized,

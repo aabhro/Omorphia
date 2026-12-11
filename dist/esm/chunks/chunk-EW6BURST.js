@@ -1,0 +1,2 @@
+/*! Omorphia v2.0.0-rc.1 | MIT | https://github.com/aabhro/Omorphia */
+import{f as i}from"./chunk-NDBBKNSO.js";function u(r,{url:e,fetch:t,signal:o}={}){if(!r)throw new TypeError("Email is required.");return i(e,{email:String(r).trim()},{fetch:t,signal:o})}function w({token:r,password:e},{url:t,fetch:o,signal:n}={}){if(!r||!e)throw new TypeError("Reset token and new password are required.");return i(t,{token:r,password:e},{fetch:o,signal:n})}export{u as a,w as b};
