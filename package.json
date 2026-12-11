@@ -5,7 +5,7 @@
   "main": "dist/omorphia.esm.min.js",
   "scripts": {
     "icons": "node scripts/gen-icons.mjs",
-    "build": "node scripts/gen-icons.mjs && node scripts/build.mjs",
+    "build": "node scripts/gen-icons.mjs && node scripts/build.mjs && node scripts/generate-types.mjs",
     "test": "npm run build && npm run format:check && node tests/utilities.mjs && node tests/smoke.mjs && node tests/advanced-components.mjs && node tests/v2-components.mjs && node tests/legacy-api-audit.mjs && node tests/oauth.mjs && node tests/authentication.mjs && node tests/showcase.mjs && node tests/types.mjs && node tests/consistency.mjs && node tests/component-docs.mjs && node tests/package.mjs",
     "test:visual": "node tests/visual-regression.mjs",
     "test:types": "tsc --noEmit --strict --lib DOM,ES2022 --moduleResolution bundler --module esnext tests/types.fixture.ts",
@@ -13,7 +13,8 @@
     "test:performance": "node tests/performance.mjs",
     "test:cross-browser": "node tests/cross-browser.mjs",
     "format:check": "prettier --check src/js/authentication/**/*.js src/js/components/oauth.js",
-    "lint": "eslint src/js"
+    "lint": "eslint src/js",
+    "generate:types": "node scripts/generate-types.mjs"
   },
   "keywords": [
     "ui",
@@ -27,7 +28,8 @@
   "devDependencies": {
     "esbuild": "^0.28.2",
     "jsdom": "^31.0.1",
-    "lucide-static": "^1.77.0"
+    "lucide-static": "^1.77.0",
+    "typescript": "5.9.3"
   },
   "module": "dist/omorphia.esm.min.js",
   "style": "dist/omorphia.min.css",
@@ -43,7 +45,8 @@
     "docs",
     "guide.md",
     "README.md",
-    "LICENSE"
+    "LICENSE",
+    "dist/types"
   ],
   "type": "module",
   "repository": {
@@ -53,7 +56,7 @@
   "types": "types/index.d.ts",
   "exports": {
     "./authentication": {
-      "types": "./types/authentication.d.ts",
+      "types": "./dist/types/authentication/index.d.ts",
       "import": "./dist/esm/authentication/index.js"
     },
     ".": {
@@ -63,15 +66,15 @@
       "default": "./dist/omorphia.esm.min.js"
     },
     "./core/keyboard": {
-      "types": "./types/core/keyboard.d.ts",
+      "types": "./dist/types/core/keyboard.d.ts",
       "import": "./dist/esm/core/keyboard.js"
     },
     "./components/navigation": {
-      "types": "./types/components/navigation.d.ts",
+      "types": "./dist/types/components/navigation.d.ts",
       "import": "./dist/esm/components/navigation.js"
     },
     "./components/data-widgets": {
-      "types": "./types/components/data-widgets.d.ts",
+      "types": "./dist/types/components/data-widgets.d.ts",
       "import": "./dist/esm/components/data-widgets.js"
     },
     "./css/*": {
@@ -84,7 +87,7 @@
     },
     "./package.json": "./package.json",
     "./components/*": {
-      "types": "./types/components/*.d.ts",
+      "types": "./dist/types/components/*.d.ts",
       "import": "./dist/esm/components/*.js"
     }
   },
