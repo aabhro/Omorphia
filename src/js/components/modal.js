@@ -22,7 +22,14 @@ export class UIModal extends HTMLElement {
     }
     this.sync(); if (this.hasAttribute('open') && !this.dialog.open) this.show();
   }
-  disconnectedCallback() { if (this.dialog?.open) this.dialog.close(); }
+  disconnectedCallback() {
+    if (!this.dialog?.open) return;
+    if (typeof this.dialog.close === 'function') this.dialog.close();
+    else {
+      this.dialog.removeAttribute('open');
+      this._finish();
+    }
+  }
   attributeChangedCallback(n) { if (!this.dialog) return; if (n === 'open') (this.hasAttribute('open') ? this.show() : this.close()); else this.sync(); }
   sync() {
     this.titleEl.textContent = this.getAttribute('heading') || '';

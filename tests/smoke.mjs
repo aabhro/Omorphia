@@ -14,6 +14,24 @@ let passed = 0; const t = async (name, fn) => { await fn(); passed++; console.lo
 const mount = (html) => { const c = d.createElement('div'); c.innerHTML = html; d.body.append(c); return c; };
 
 await t('exports Omorphia API', () => { assert.ok(E.version); for (const k of ['toast', 'confirm', 'commands', 'icons', 'theme', 'config', 'parseShortcut', 'formatShortcut', 'formatShortcutParts', 'matchesShortcut', 'bindShortcut', 'normalizeShortcutKey', 'UIToolbar', 'UIContextMenu', 'UIMenubar', 'UINavigationMenu', 'UIShortcut', 'UICalendar', 'UIKanban', 'UIInput', 'UITextarea', 'UICheckbox', 'UIRadio', 'UISwitch', 'UIRange', 'UIOption', 'UISelect', 'UIDatePicker', 'UITimePicker', 'UIDrawer', 'UIAccordion', 'UIAccordionItem', 'UIMenuItem', 'UIColorPicker', 'UIFileUpload', 'UICombobox', 'UIMultiSelect', 'UINumberInput', 'UIOtpInput', 'UIRichTextEditor', 'UIDataTable', 'UITreeView', 'UISplitPanel', 'UIStepper', 'UIStep', 'UITimeline', 'UITimelineItem', 'UIRating', 'UISkeleton', 'UIEmptyState', 'UITour', 'oauth', 'UIOAuthButton', 'UIAuthEmail', 'UIAuthUsername', 'UIAuthVerification', 'UIAuthOtpInput', 'passkey', 'requestMagicLink', 'consumeMagicLink', 'createTotpSecret', 'totpUri', 'generateTotp', 'verifyTotp', 'generateRecoveryCodes', 'hashRecoveryCode', 'prepareRecoveryCodes', 'assessPasswordStrength', 'SessionManager', 'DeviceManager', 'LoginHistory', 'LoginFlow', 'SignupFlow', 'requestPasswordReset', 'confirmPasswordReset', 'sendVerificationEmail', 'verifyEmail', 'startAccountRecovery', 'completeAccountRecovery', 'verifySecondFactor', 'resendSecondFactor', 'disableSecondFactor']) assert.ok(E[k], k); });
+await t('icon names and external SVG markup are constrained', () => {
+  assert.equal(E.icons.has('constructor'), false, 'prototype properties are not icon aliases');
+  assert.throws(() => E.icons.register('../../untrusted-package', '<path d="M0 0"/>'), /lowercase kebab-case/);
+  E.icons.register('security-test-icon', '<svg xmlns="http://www.w3.org/2000/svg"><path d="M0 0" onclick="alert(1)" onload="alert(1)"/><script>alert(1)</script><image href="javascript:alert(1)"/><foreignObject><div>unsafe</div></foreignObject></svg>');
+  const element = d.createElement('ui-icon');
+  element.setAttribute('name', 'security-test-icon');
+  d.body.append(element);
+  assert.equal(element.querySelector('script'), null);
+  assert.equal(element.querySelector('image'), null);
+  assert.equal(element.querySelector('foreignObject'), null);
+  const path = element.querySelector('path');
+  assert.ok(path);
+  assert.equal(path.hasAttribute('onclick'), false);
+  assert.equal(path.hasAttribute('onload'), false);
+  assert.equal(element.querySelectorAll('*').length, 2, 'only the generated SVG root and allow-listed path remain');
+  assert.equal(E.icons.has('security-test-icon'), true);
+  element.remove();
+});
 await t('registers every custom element once', () => { for (const n of ['ui-toolbar', 'ui-context-menu', 'ui-menubar', 'ui-navigation-menu', 'ui-shortcut', 'ui-calendar', 'ui-kanban', 'ui-button', 'ui-icon', 'ui-tooltip', 'ui-modal', 'ui-popover', 'ui-dropdown', 'ui-tabs', 'ui-tab', 'ui-pagination', 'ui-command-palette', 'ui-command', 'ui-search', 'ui-sidebar', 'ui-sidebar-item', 'ui-input', 'ui-textarea', 'ui-checkbox', 'ui-radio', 'ui-switch', 'ui-range', 'ui-option', 'ui-select', 'ui-date-picker', 'ui-time-picker', 'ui-drawer', 'ui-accordion', 'ui-accordion-item', 'ui-menu-item', 'ui-color-picker', 'ui-file-upload', 'ui-combobox', 'ui-multi-select', 'ui-number-input', 'ui-otp-input', 'ui-rich-text-editor', 'ui-data-table', 'ui-tree-view', 'ui-split-panel', 'ui-stepper', 'ui-step', 'ui-timeline', 'ui-timeline-item', 'ui-rating', 'ui-skeleton', 'ui-empty-state', 'ui-tour', 'ui-oauth-button', 'ui-auth-email', 'ui-auth-username', 'ui-auth-verification']) assert.ok(w.customElements.get(n), n); });
 await t('Modernimal neutral theme and opaque overlay defaults', () => {
   const css = readFileSync('dist/omorphia.css', 'utf8');

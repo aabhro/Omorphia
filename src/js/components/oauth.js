@@ -261,10 +261,10 @@ async function sendCode(config, detail, view, source, googlePopup = false) {
 
   const endpoint = validateHttpsUrl(config.exchangeUrl, 'exchangeUrl');
   validateExchangeOrigin(config, endpoint, view);
-  const headers = {
-    ...(config.exchangeHeaders || {}),
-    'Content-Type': 'application/json'
-  };
+  const headers = Object.fromEntries(Object.entries(config.exchangeHeaders || {})
+    .filter(([name]) => !['accept', 'content-type'].includes(name.toLowerCase())));
+  headers.Accept = 'application/json';
+  headers['Content-Type'] = 'application/json';
   if (googlePopup) headers['X-Requested-With'] = 'XmlHttpRequest';
 
   const controller = new view.AbortController();

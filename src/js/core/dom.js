@@ -43,7 +43,7 @@ export function h(tag, attrs = {}, ...kids) {
     if (k === 'class') el.className = v;
     else if (k === 'text') el.textContent = v;
     else if (k.toLowerCase().startsWith('on')) {
-      if (typeof v === 'function') el.addEventListener(k.slice(2), v);
+      if (typeof v === 'function') el.addEventListener(k.slice(2).toLowerCase(), v);
     } else if (k.toLowerCase() === 'href') {
       const href = safeHref(v);
       if (href) el.setAttribute(k, href);
