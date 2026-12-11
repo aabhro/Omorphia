@@ -1,4 +1,4 @@
-import { bindFormReset, createValidityProxy, syncValidityProxy, define, h, uid, emit, bool, safeHref } from '../core/index.js';
+import { bindFormReset, createValidityProxy, syncValidityProxy, define, h, uid, emit, bool, safeHref, debugWarn } from '../core/index.js';
 import { UISelect, matchPopoverWidth } from './select.js';
 
 const valueAttr = (el, key, fallback = '') => el.getAttribute(key) ?? fallback;
@@ -1134,7 +1134,7 @@ export class UIRichTextEditor extends HTMLElement {
       const result = this.ownerDocument.execCommand(command, false, value) !== false;
       this.saveSelection();
       return result;
-    } catch { return false; }
+    } catch (error) { debugWarn('Rich-text editing command failed.', error); return false; }
   }
   get disabled() { return bool(this, 'disabled'); }
   get required() { return bool(this, 'required'); }

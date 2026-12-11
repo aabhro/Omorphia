@@ -1,4 +1,5 @@
 import { authError, postJSON } from '../shared.js';
+import { debugWarn } from '../../core/dom.js';
 
 const BASE64URL = /^[A-Za-z0-9_-]+$/;
 const ALLOWED_TRANSPORTS = new Set(['usb', 'nfc', 'ble', 'internal', 'hybrid']);
@@ -182,7 +183,7 @@ function supported() {
 async function platformAuthenticatorAvailable() {
   if (typeof globalThis.PublicKeyCredential?.isUserVerifyingPlatformAuthenticatorAvailable !== 'function') return false;
   try { return await globalThis.PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable(); }
-  catch { return false; }
+  catch (error) { debugWarn('Could not detect platform authenticator availability.', error); return false; }
 }
 
 async function requestCredential(method, options) {

@@ -11,6 +11,12 @@ export const emit = (el, name, detail = {}, cancelable = false, options = {}) =>
 };
 export const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 export const bool = (el, name) => el.hasAttribute(name) && el.getAttribute(name) !== 'false';
+
+/** Emit recoverable diagnostics only when the host application enables debug mode. */
+export function debugWarn(message, error) {
+  if (!globalThis.Omorphia?.config?.debug) return;
+  globalThis.console?.warn?.('[omorphia] ' + message, error ?? 'No additional error details.');
+}
 export const isMac = () => /Mac|iPhone|iPad/.test(globalThis.navigator?.userAgentData?.platform || globalThis.navigator?.userAgent || '');
 
 /**

@@ -1,4 +1,4 @@
-import { define, h, uid, emit, fuzzy, highlight, isMac, createLifecycleScope, safeHref } from '../core/index.js';
+import { define, h, uid, emit, fuzzy, highlight, isMac, createLifecycleScope, safeHref, debugWarn } from '../core/index.js';
 import { icon } from '../icons.js';
 
 const registry = new Map();
@@ -142,7 +142,8 @@ export class UICommandPalette extends HTMLElement {
         const previous = this._prev;
         this._prev = null;
         if (previous?.isConnected && typeof previous.focus === 'function') {
-          try { previous.focus({ preventScroll: true }); } catch (_) {}
+          try { previous.focus({ preventScroll: true }); }
+          catch (error) { debugWarn('Could not restore focus after closing the command palette.', error); }
         }
         emit(this, 'ui-close');
       });
@@ -249,14 +250,15 @@ export class UICommandPalette extends HTMLElement {
 
     if (typeof this.dialog.showModal === 'function') {
       try { this.dialog.showModal(); }
-      catch (_) { this.dialog.setAttribute('open', ''); }
+      catch (error) { debugWarn('Native dialog could not be opened; using the attribute fallback.', error); this.dialog.setAttribute('open', ''); }
     } else {
       this.dialog.setAttribute('open', '');
     }
     if (!this.isOpen) return;
 
     this.input.placeholder = this.getAttribute('placeholder') || 'Type a command or search…';
-    try { this.input.focus({ preventScroll: true }); } catch (_) { this.input.focus(); }
+    try { this.input.focus({ preventScroll: true }); }
+    catch (error) { debugWarn('Could not focus the command input with preventScroll.', error); this.input.focus(); }
     emit(this, 'ui-open');
   }
 
@@ -264,7 +266,8 @@ export class UICommandPalette extends HTMLElement {
     if (!this.isOpen) return;
     if (typeof this.dialog.close === 'function') {
       try { this.dialog.close(); }
-      catch (_) {
+      catch (error) {
+        debugWarn('Native dialog close failed; using the attribute fallback.', error);
         this.dialog.removeAttribute('open');
         this.dialog.dispatchEvent(new Event('close'));
       }
