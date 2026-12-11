@@ -1,0 +1,2 @@
+/*! Omorphia v2.0.0-rc.1 | MIT | https://github.com/aabhro/Omorphia */
+var a=new Set(["http:","https:","mailto:","tel"]);function s(e,o=globalThis.document?.baseURI||"https://localhost/"){let r=String(e??"").trim();if(!r)return"";try{let t=new URL(r,o);return!a.has(t.protocol)||t.username||t.password||(t.protocol==="mailto:"||t.protocol==="tel:")&&!t.pathname?"":/^[a-z][a-z0-9+.-]*:/i.test(r)||r.startsWith("//")?t.href:r}catch{return""}}export{s as a};

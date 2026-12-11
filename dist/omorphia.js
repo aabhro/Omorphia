@@ -145,13 +145,15 @@ var Omorphia = (() => {
   var ALIASES = { "home": "house", "alert-circle": "circle-alert", "alert-triangle": "triangle-alert", "check-circle": "circle-check", "x-circle": "circle-x", "loader": "loader-circle", "more-horizontal": "ellipsis", "more-vertical": "ellipsis-vertical", "trash": "trash-2", "edit": "pencil", "filter": "funnel", "help": "circle-help", "help-circle": "circle-help", "sidebar": "panel-left" };
 
   // src/js/core/url.js
-  var SAFE_PROTOCOLS = /* @__PURE__ */ new Set(["http:", "https:", "mailto:", "tel:"]);
+  var SAFE_PROTOCOLS = /* @__PURE__ */ new Set(["http:", "https:", "mailto:", "tel"]);
   function safeHref(value, base = globalThis.document?.baseURI || "https://localhost/") {
+    const raw = String(value ?? "").trim();
+    if (!raw) return "";
     try {
-      const url = new URL(String(value ?? "").trim(), base);
-      if (!SAFE_PROTOCOLS.has(url.protocol) || url.username || url.password) return "";
-      if ((url.protocol === "mailto:" || url.protocol === "tel:") && !url.pathname) return "";
-      return url.href;
+      const parsed = new URL(raw, base);
+      if (!SAFE_PROTOCOLS.has(parsed.protocol) || parsed.username || parsed.password) return "";
+      if ((parsed.protocol === "mailto:" || parsed.protocol === "tel:") && !parsed.pathname) return "";
+      return /^[a-z][a-z0-9+.-]*:/i.test(raw) || raw.startsWith("//") ? parsed.href : raw;
     } catch {
       return "";
     }
@@ -169,7 +171,7 @@ var Omorphia = (() => {
     return ev;
   };
   var bool = (el, name) => el.hasAttribute(name) && el.getAttribute(name) !== "false";
-  var isMac = () => /Mac|iPhone|iPad/.test(globalThis.navigator?.userAgentData?.platform || globalThis.navigator?.platform || globalThis.navigator?.userAgent || "");
+  var isMac = () => /Mac|iPhone|iPad/.test(globalThis.navigator?.userAgentData?.platform || globalThis.navigator?.userAgent || "");
   function bindFormReset(element, callback) {
     const form = element?.closest?.("form");
     if (!form || typeof callback !== "function") return () => {
