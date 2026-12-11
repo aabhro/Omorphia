@@ -1170,6 +1170,7 @@ export class UIRichTextEditor extends HTMLElement {
   sync(notify) {
     if (!this.editor) return;
     const blocked = this.disabled || this.readonly;
+    this._lastHtml = sanitizeHtml(this.editor.innerHTML, this.ownerDocument);
     this.editor.contentEditable = blocked ? 'false' : 'true';
     this.editor.setAttribute('aria-label', valueAttr(this, 'label', 'Rich text editor'));
     this.editor.setAttribute('aria-disabled', String(this.disabled));
@@ -1177,11 +1178,11 @@ export class UIRichTextEditor extends HTMLElement {
     this.editor.setAttribute('data-placeholder', valueAttr(this, 'placeholder', 'Write something…'));
     this.toolbar.querySelectorAll('button').forEach((button) => { button.disabled = blocked; });
     this.hiddenValue.name = this.disabled ? '' : valueAttr(this, 'name');
-    this.hiddenValue.value = this.value;
+    this.hiddenValue.value = this._lastHtml;
     const valid = this.checkValidity();
     this.editor.setAttribute('aria-invalid', String(!valid));
     syncValidityProxy(this.validityProxy, { disabled: this.disabled, required: bool(this, 'required'), value: !!this.textContentValue.trim(), valid, message: 'Enter some text.' });
-    if (notify) { emit(this, 'ui-input', { value: this.value }); emit(this, 'ui-change', { value: this.value }); }
+    if (notify) emit(this, 'ui-input', { value: this._lastHtml });
   }
 }
 define('ui-rich-text-editor', UIRichTextEditor);

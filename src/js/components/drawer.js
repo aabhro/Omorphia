@@ -45,10 +45,35 @@ export class UIDrawer extends HTMLElement {
   }
   get open() { return this.dataset.state === 'open'; }
   set open(value) { value ? this.show() : this.close(); }
+  setBackgroundInert(active) {
+    if (active) {
+      if (this._inertedNodes) return;
+      const saved = [];
+      let current = this;
+      const body = this.ownerDocument.body;
+      while (current && current !== body) {
+        const parent = current.parentElement;
+        if (!parent) break;
+        for (const sibling of parent.children) {
+          if (sibling === current || saved.some(([node]) => node === sibling)) continue;
+          saved.push([sibling, Boolean(sibling.inert)]);
+          sibling.inert = true;
+        }
+        current = parent;
+      }
+      this._inertedNodes = saved;
+      return;
+    }
+    for (const [node, wasInert] of [...(this._inertedNodes || [])].reverse()) {
+      if (node.isConnected) node.inert = wasInert;
+    }
+    this._inertedNodes = null;
+  }
   show() {
     if (this.open || !this.panel) return;
     clearTimeout(this._closeTimer);
     this._previousFocus = this.ownerDocument.activeElement;
+    this.setBackgroundInert(true);
     if (!drawers.size) { previousOverflow = document.body.style.overflow; document.body.style.overflow = 'hidden'; }
     drawers.add(this);
     this.hidden = false;
@@ -73,6 +98,7 @@ export class UIDrawer extends HTMLElement {
       if (this.dataset.state !== 'closing') return;
       delete this.dataset.state;
       this.hidden = true;
+      this.setBackgroundInert(false);
       this._previousFocus?.isConnected && this._previousFocus.focus?.({ preventScroll: true });
       emit(this, 'ui-close', { reason });
     }, reduced ? 0 : 240);

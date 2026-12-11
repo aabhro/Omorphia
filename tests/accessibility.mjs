@@ -125,10 +125,13 @@ assert.equal(authVerification.code.group.getAttribute('aria-label'), 'One-time v
 assert.equal(authVerification.status.getAttribute('aria-live'), 'polite');
 assert.ok(authVerification.verify.button.getAttribute('type') === 'button');
 
+const outsideDrawer = document.createElement('button');
+document.body.append(outsideDrawer);
 const drawer = document.createElement('ui-drawer');
 drawer.innerHTML = '<ui-button>First control</ui-button><ui-button>Last control</ui-button>';
 document.body.append(drawer);
 drawer.show();
+assert.equal(outsideDrawer.inert, true, 'background content is inert while the drawer is open');
 await tick();
 const drawerButtons = [...drawer.panel.querySelectorAll('button')];
 assert.ok(drawerButtons.length >= 3, 'drawer includes its close button and inner component buttons');
@@ -142,6 +145,8 @@ drawerButtons[0].dispatchEvent(tabBackward);
 assert.equal(tabBackward.defaultPrevented, true, 'Shift+Tab is trapped at the first focusable descendant');
 assert.equal(document.activeElement, drawerButtons.at(-1), 'Shift+Tab wraps to the final focusable descendant');
 drawer.remove();
+assert.equal(outsideDrawer.inert, false, 'background inert state is restored when the drawer disconnects');
+outsideDrawer.remove();
 
 const persistentModal = document.createElement('ui-modal');
 persistentModal.setAttribute('persistent', '');
