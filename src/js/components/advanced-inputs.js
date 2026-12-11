@@ -934,7 +934,10 @@ function observeRichEditor(editor) {
       const anchor = doc.getSelection?.()?.anchorNode;
       if (!anchor) return;
       for (const instance of observer.editors) {
-        if (instance.editor?.contains(anchor)) instance.saveSelection();
+        if (instance.editor?.contains(anchor)) {
+          instance.saveSelection();
+          instance.updateToolbarState();
+        }
       }
     };
     doc.addEventListener('selectionchange', observer.listener);

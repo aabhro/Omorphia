@@ -31,15 +31,15 @@ export class UIAuthVerification extends HTMLElement {
 
 ## Attributes
 
-`challenge-id`, `verify-url`, `resend-url`, `method`, `length`, `label`, `disabled`
+`challenge-id`, `verify-url`, `resend-url`, `resend-method`, `method`, `length`, `label`, `disabled`
 
 The source's `observedAttributes` list is authoritative.
 
 ## Events
 
-`ui-auth-success` carries the successful verification result. `ui-auth-error` reports verification/resend failures. `ui-auth-resend` reports a resend request.
+`ui-auth-success` carries only `{ challengeId }`; it never exposes the entered OTP or the backend response. This event is non-bubbling and non-composed. `ui-auth-error` reports verification/resend failures. `ui-auth-resend` reports a resend request.
 
-Shared Omorphia events bubble and are composed by default. Event details are component-specific.
+The verification `method` defaults to `totp`. The separate `resend-method` defaults to `email`; set it explicitly when the backend uses a different resend channel. Authentication success events are deliberately scoped to the originating control. Other Omorphia events bubble and are composed by default unless documented otherwise.
 
 ## Slots
 

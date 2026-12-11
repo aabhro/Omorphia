@@ -109,6 +109,12 @@ For the simplest setup, use the SRI-protected full stylesheet shown above. To lo
 
 Available modules: <code>core</code>, <code>button</code>, <code>forms</code>, <code>nav</code>, <code>feedback</code>, <code>containers</code>, <code>advanced</code>, <code>advanced-components</code>, <code>authentication</code>, <code>overlays</code>, and <code>oauth</code>. These are the v1.5.0 module names; each file is available under `dist/css/`. See [dist/](dist/) and [dist/sri.json](dist/sri.json) for published files and integrity hashes.
 
+## Event contracts
+
+Text and authentication controls use `ui-input` for live value changes and `ui-change` when a value is committed (for example, on blur). Event detail values are component-specific and are documented in the component reference.
+
+Most public component events bubble and are composed across the component boundary. Cancelable events are identified in their API documentation. Security-sensitive authentication events are deliberately scoped: OAuth code/success and OTP verification events do not bubble or expose authorization codes, PKCE verifiers, OTP values, or backend session payloads.
+
 ## 📚 Documentation
 
 | Resource | What it covers |

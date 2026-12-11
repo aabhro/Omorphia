@@ -35,7 +35,9 @@ The source's `observedAttributes` list is authoritative. Public properties and m
 
 `ui-reset`, `ui-invalid`, `ui-input`, `ui-change`
 
-Shared component events bubble and are composed by default. Only vetoable actions are cancelable. Event details are component-specific and are defined at the source dispatch.
+`ui-input` carries the sanitized HTML value while the user edits. `ui-change` is emitted when editing is committed by leaving the editor. The toolbar uses roving focus with arrow keys and exposes pressed state for bold, italic, and underline. The link editor is inline and does not use a blocking prompt.
+
+The toolbar currently uses `document.execCommand` as a compatibility fallback for browser editing operations; this API is deprecated. A Selection/Range plus `beforeinput`/`InputEvent` implementation remains a follow-up migration. Shared component events bubble and are composed by default unless a sensitive event is explicitly scoped.
 
 ## Slots
 

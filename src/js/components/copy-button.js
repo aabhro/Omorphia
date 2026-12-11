@@ -71,12 +71,15 @@ export class UICopyButton extends HTMLElement {
       let target;
       try {
         const root = this.getRootNode();
-        target = root?.querySelector?.(selector) || document.querySelector(selector);
+        target = root?.querySelector?.(selector) || this.ownerDocument.querySelector(selector);
       } catch {
         throw new Error('The copy target selector is invalid.');
       }
       if (!target) throw new Error('The copy target could not be found.');
-      if (target.localName === 'input' && target.type === 'password') {
+      const isPasswordTarget = (target.localName === 'input' && target.type === 'password') ||
+        target.input?.type === 'password' ||
+        !!target.querySelector?.('input[type="password"]');
+      if (isPasswordTarget) {
         throw new Error('Copying password input values is not supported.');
       }
       const value = 'value' in target ? target.value : target.textContent;
