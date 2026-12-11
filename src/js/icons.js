@@ -36,7 +36,7 @@ function sanitizeSvgInner(markup) {
     }
     for (const attribute of [...element.attributes]) {
       const name = attribute.name.toLowerCase();
-      if (!SVG_ATTRIBUTES.has(name) || ((name === 'fill' || name === 'stroke') && /url\\s*\\(/i.test(attribute.value))) {
+      if (!SVG_ATTRIBUTES.has(name) || ((name === 'fill' || name === 'stroke') && /url\s*\(/i.test(attribute.value))) {
         element.removeAttribute(attribute.name);
       }
     }
