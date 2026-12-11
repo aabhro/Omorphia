@@ -267,18 +267,20 @@ w.navigator.credentials.create = originalCreate;
 
 let observedSignal = null;
 const abortController = new w.AbortController();
-const aborted = await O.passkey.register({
+const abortedRequest = O.passkey.register({
   optionsUrl: '/register/options', verifyUrl: '/register/verify',
   signal: abortController.signal,
-  fetch: async (_url, options) => {
+  fetch: async (_url, options) => new Promise((_resolve, reject) => {
     observedSignal = options.signal;
-    throw new w.DOMException('Request aborted', 'AbortError');
-  }
-}).catch(error => error);
-assert.ok(observedSignal && typeof observedSignal.addEventListener === 'function', 'the injected fetch receives an AbortSignal');
+    options.signal.addEventListener('abort', () => reject(new w.DOMException('Request aborted', 'AbortError')), { once: true });
+  })
+});
+while (!observedSignal) await Promise.resolve();
+assert.ok(typeof observedSignal.addEventListener === 'function', 'the injected fetch receives an AbortSignal');
 assert.equal(observedSignal.aborted, false, 'the forwarded signal begins active');
 abortController.abort();
 assert.equal(observedSignal.aborted, true, 'caller cancellation is forwarded through the timeout controller');
+const aborted = await abortedRequest.catch(error => error);
 assert.equal(aborted?.name, 'AbortError', 'network cancellation is not converted into a success response');
 
 const originalFetch = w.fetch;
