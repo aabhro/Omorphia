@@ -74,6 +74,7 @@ function validateHttpsUrl(value, label) {
   let url;
   try { url = new URL(value); } catch { throw new Error(label + ' must be an absolute URL.'); }
   const localHttp = url.protocol === 'http:' && ['localhost', '127.0.0.1', '[::1]'].includes(url.hostname);
+  if (url.username || url.password) throw new Error(label + ' must not contain credentials.');
   if (url.protocol !== 'https:' && !localHttp) {
     throw new Error(label + ' must use HTTPS (HTTP is allowed only on localhost).');
   }
@@ -83,12 +84,49 @@ function validateHttpsUrl(value, label) {
 function resolveConfig(provider, overrides = {}) {
   const key = providerKey(provider);
   const preset = PROVIDERS[key] || { name: titleCase(key), logo: key, mode: 'pkce' };
-  const config = { ...preset, ...(providerConfigs.get(key) || {}), ...overrides };
+  const configured = providerConfigs.get(key) || {};
+  const suppliedOverrides = providerConfigs.has(key) ? Object.fromEntries(
+    Object.entries(overrides).filter(([name]) => ![
+      'exchangeUrl', 'authorizationUrl', 'redirectUri', 'mode', 'clientId',
+      'allowedExchangeOrigins', 'allowedAuthorizationHosts'
+    ].includes(name))
+  ) : overrides;
+  const config = { ...preset, ...configured, ...suppliedOverrides };
   validateConfig(config);
   config.provider = key;
   config.name = config.name || titleCase(key);
   config.scope = normalizeScope(config.scope);
   return config;
+}
+
+function validateAuthorizationHost(provider, config, authorizationUrl) {
+  const preset = PROVIDERS[provider];
+  if (preset?.authorizationUrl) {
+    if (authorizationUrl.origin !== new URL(preset.authorizationUrl).origin) {
+      throw new Error('authorizationUrl does not match the configured provider host.');
+    }
+    return;
+  }
+  const allowedHosts = Array.isArray(config.allowedAuthorizationHosts) ? config.allowedAuthorizationHosts : [];
+  const allowed = allowedHosts.some((entry) => {
+    try {
+      const candidate = String(entry).includes('://') ? new URL(String(entry)) : null;
+      return candidate ? candidate.hostname.toLowerCase() === authorizationUrl.hostname.toLowerCase() : String(entry).toLowerCase() === authorizationUrl.hostname.toLowerCase();
+    } catch { return false; }
+  });
+  if (!allowed) throw new Error('Custom OAuth providers must configure allowedAuthorizationHosts for authorizationUrl.');
+}
+
+function validateExchangeOrigin(config, endpoint, view) {
+  if (endpoint.origin === view.location.origin) return;
+  const allowedOrigins = Array.isArray(config.allowedExchangeOrigins) ? config.allowedExchangeOrigins : [];
+  const allowed = allowedOrigins.some((entry) => {
+    try {
+      const candidate = new URL(String(entry));
+      return candidate.origin === endpoint.origin && candidate.pathname === '/' && !candidate.search && !candidate.hash && !candidate.username && !candidate.password;
+    } catch { return false; }
+  });
+  if (!allowed) throw new Error('exchangeUrl must be same-origin or listed in allowedExchangeOrigins.');
 }
 
 function saveRequest(view, state, request) {
@@ -100,11 +138,13 @@ function saveRequest(view, state, request) {
 }
 
 async function preparePkce(provider, config, view) {
+  if (!view?.crypto?.subtle) throw new Error('Web Crypto is required to create a PKCE challenge. Serve the application over HTTPS or localhost.');
   if (!config.clientId) throw new Error('Missing clientId for OAuth provider "' + provider + '".');
   if (!config.redirectUri) throw new Error('Missing redirectUri for OAuth provider "' + provider + '".');
   if (!config.authorizationUrl) throw new Error('Missing authorizationUrl for OAuth provider "' + provider + '".');
 
   const authorizationUrl = validateHttpsUrl(config.authorizationUrl, 'authorizationUrl');
+  validateAuthorizationHost(provider, config, authorizationUrl);
   const redirectUri = validateHttpsUrl(config.redirectUri, 'redirectUri');
   const expectedIssuer = config.issuer == null ? '' : String(config.issuer).trim();
   if (expectedIssuer) {
@@ -116,10 +156,6 @@ async function preparePkce(provider, config, view) {
   if (redirectUri.origin !== view.location.origin) {
     throw new Error('redirectUri must use the same origin as the app so the PKCE verifier can be recovered securely after redirect.');
   }
-  if (!view?.crypto?.subtle) {
-    throw new Error('Web Crypto is required to create a PKCE challenge. Serve the application over HTTPS or localhost.');
-  }
-
   const state = randomToken(view);
   const codeVerifier = randomToken(view, 48);
   const digest = await view.crypto.subtle.digest('SHA-256', new TextEncoder().encode(codeVerifier));
@@ -224,25 +260,33 @@ async function sendCode(config, detail, view, source, googlePopup = false) {
   if (typeof view.fetch !== 'function') throw new Error('Fetch is unavailable for the configured OAuth exchange endpoint.');
 
   const endpoint = validateHttpsUrl(config.exchangeUrl, 'exchangeUrl');
+  validateExchangeOrigin(config, endpoint, view);
   const headers = {
-    'Content-Type': 'application/json',
-    ...(config.exchangeHeaders || {})
+    ...(config.exchangeHeaders || {}),
+    'Content-Type': 'application/json'
   };
   if (googlePopup) headers['X-Requested-With'] = 'XmlHttpRequest';
 
-  const response = await view.fetch(endpoint.href, {
-    method: 'POST',
-    credentials: config.exchangeCredentials || 'same-origin',
-    headers,
-    body: JSON.stringify(detail)
-  });
+  const controller = new view.AbortController();
+  const timeout = view.setTimeout(() => controller.abort(), 15000);
+  let response;
+  try {
+    response = await view.fetch(endpoint.href, {
+      method: 'POST', credentials: config.exchangeCredentials || 'same-origin',
+      headers, body: JSON.stringify(detail), signal: controller.signal, redirect: 'error'
+    });
+  } finally { view.clearTimeout(timeout); }
   const contentType = response.headers?.get?.('content-type') || '';
-  const payload = contentType.includes('json') ? await response.json() : await response.text();
+  let payload;
+  if (contentType.toLowerCase().includes('json')) {
+    try { payload = await response.json(); }
+    catch { throw new Error('OAuth exchange endpoint returned invalid JSON.'); }
+  } else payload = await response.text();
   if (!response.ok) {
     const message = payload && typeof payload === 'object' ? payload.message : payload;
     throw new Error(message || 'OAuth code exchange failed with HTTP ' + response.status + '.');
   }
-  if (source) emit(source, 'ui-oauth-success', { provider: config.provider, session: payload });
+  if (source) emit(source, 'ui-oauth-success', { provider: config.provider }, false, { bubbles: false, composed: false });
   return payload;
 }
 
@@ -280,7 +324,7 @@ function startGoogle(provider, config, view, source) {
         return;
       }
       const detail = { provider, code: response.code, scope: response.scope || scope };
-      if (source) emit(source, 'ui-oauth-code', detail);
+      if (source) emit(source, 'ui-oauth-code', { provider }, false, { bubbles: false, composed: false });
       try {
         const session = await sendCode(config, detail, view, source, true);
         resolve(session == null ? detail : { ...detail, session });
@@ -378,9 +422,10 @@ export const oauth = {
 
     let record = null;
     try {
-      const raw = view.sessionStorage.getItem(STORAGE_PREFIX + state);
+      const storageKey = STORAGE_PREFIX + state;
+      const raw = view.sessionStorage.getItem(storageKey);
+      view.sessionStorage.removeItem(storageKey);
       if (raw) record = JSON.parse(raw);
-      view.sessionStorage.removeItem(STORAGE_PREFIX + state);
     } catch {
       return { provider: null, error: 'state_storage_unavailable', state };
     }
@@ -453,7 +498,7 @@ export const oauth = {
     const config = resolveConfig(callback.provider);
     if (!config.exchangeUrl) {
       if (typeof config.onCode === 'function') await config.onCode(callback);
-      if (source) emit(source, 'ui-oauth-code', callback);
+      if (source) emit(source, 'ui-oauth-code', { provider: callback.provider }, false, { bubbles: false, composed: false });
       return callback;
     }
     try {
@@ -520,6 +565,7 @@ export class UIOAuthButton extends HTMLElement {
   set disabled(value) { this.toggleAttribute('disabled', !!value); }
 
   get options() {
+    if (providerConfigs.has(this.provider.toLowerCase())) return {};
     const result = {};
     const attrs = {
       'client-id': 'clientId',
@@ -567,7 +613,7 @@ export class UIOAuthButton extends HTMLElement {
   }
 
   async start() {
-    if (this.disabled) return null;
+    if (this.disabled || this.control?.hasAttribute('loading')) return null;
     this.control?.setAttribute('loading', '');
     try {
       if (this.provider.toLowerCase() === 'google') {
