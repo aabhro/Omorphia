@@ -73,6 +73,22 @@ protectedVerification.setAttribute('verify-url', '/api/2fa/verify');
 w.document.body.append(protectedVerification);
 protectedVerification.value = '654321';
 const originalVerificationFetch = w.fetch;
+let authErrorDetail = null;
+let authErrorBubbled = false;
+w.fetch = async () => ({
+  ok: false,
+  status: 401,
+  headers: { get: () => 'application/json' },
+  json: async () => ({ message: 'Invalid verification code', code: 'invalid_code' })
+});
+protectedVerification.addEventListener('ui-auth-error', (event) => { authErrorDetail = event.detail; });
+w.document.addEventListener('ui-auth-error', () => { authErrorBubbled = true; }, { once: true });
+await protectedVerification.submit();
+assert.equal(authErrorDetail.message, 'Invalid verification code');
+assert.equal(authErrorDetail.code, 'invalid_code');
+assert.equal(Object.hasOwn(authErrorDetail, 'error'), false, 'auth error events do not expose raw Error objects');
+assert.equal(authErrorBubbled, true, 'ordinary auth error events follow the documented bubbling default');
+w.fetch = originalVerificationFetch;
 w.fetch = async () => ({ ok: true, status: 200, headers: { get: () => 'application/json' }, json: async () => ({ verified: true }) });
 let authSuccessDetail = null;
 let authSuccessBubbled = false;

@@ -4,10 +4,8 @@ import { UISelect, matchPopoverWidth } from './select.js';
 const valueAttr = (el, key, fallback = '') => el.getAttribute(key) ?? fallback;
 const hiddenField = (name, value = '') => h('input', { type: 'hidden', id: uid('ui-advanced-value'), name: name || '', value: value == null ? '' : String(value) });
 const clamp = (n, min, max) => Math.min(max, Math.max(min, Number.isFinite(n) ? n : min));
-const dispatchValue = (el, value, input = true) => {
-  if (input) emit(el, 'ui-input', { value, color: el.color });
-  emit(el, 'ui-change', { value, color: el.color });
-};
+const dispatchInput = (el) => emit(el, 'ui-input', { value: el.value, color: el.color });
+const dispatchChange = (el) => emit(el, 'ui-change', { value: el.value, color: el.color });
 
 function normalizeColor(input) {
   const raw = String(input || '').trim().toLowerCase();
@@ -125,7 +123,8 @@ export class UIColorPicker extends HTMLElement {
     this.hueWheel.addEventListener('keydown', (event) => this.hueKey(event));
     this.saturation.addEventListener('pointerdown', (event) => this.pickSaturation(event));
     this.saturation.addEventListener('keydown', (event) => this.saturationKey(event));
-    this.alphaInput.addEventListener('input', () => this.updateAlpha());
+    this.alphaInput.addEventListener('input', () => this.updateAlpha(false));
+    this.alphaInput.addEventListener('change', () => dispatchChange(this));
     this.hexInput.addEventListener('change', () => {
       if (!this.setColor(this.hexInput.value)) {
         this.hexInput.value = this._value;
@@ -195,30 +194,43 @@ export class UIColorPicker extends HTMLElement {
   show() { if (!this.disabled) this.popoverElement?.show(); }
   hide() { this.popoverElement?.hide(); }
   focus(options) { this.trigger?.focus(options); }
-  setColor(value, notify = true) {
+  setColor(value, notify = true, commit = true) {
     const normalized = normalizeColor(value);
     if (!normalized) { emit(this, 'ui-error', { value, reason: 'invalid-color' }); return false; }
     this._value = normalized;
     this.setAttribute('value', normalized);
     this.sync();
-    if (notify) dispatchValue(this, this.value);
+    if (notify) {
+      dispatchInput(this);
+      if (commit) dispatchChange(this);
+    }
     return true;
   }
-  updateFromHsv() {
+  updateFromHsv(commit = false) {
     const rgb = hsvToRgb(this._hue ?? 0, this._satX ?? 1, 1 - (this._satY ?? 0));
-    this.setColor(rgbaToHex({ ...rgb, a: hexToRgba(this.value).a }), true);
+    this.setColor(rgbaToHex({ ...rgb, a: hexToRgba(this.value).a }), true, commit);
   }
-  updateAlpha() {
+  updateAlpha(commit = false) {
     const c = hexToRgba(this.value);
-    this.setColor(rgbaToHex({ ...c, a: Number(this.alphaInput.value) / 100 }), true);
+    this.setColor(rgbaToHex({ ...c, a: Number(this.alphaInput.value) / 100 }), true, commit);
   }
   trackPointer(event, update) {
     this._dragCleanup?.();
     const doc = this.ownerDocument;
     const pointerId = Number.isFinite(event.pointerId) ? event.pointerId : null;
     const matchesPointer = (next) => pointerId == null || !Number.isFinite(next.pointerId) || next.pointerId === pointerId;
-    const move = (next) => { if (matchesPointer(next)) update(next); };
-    const end = (next) => { if (matchesPointer(next)) cleanup(); };
+    let changed = false;
+    const apply = (next) => {
+      const before = this.value;
+      update(next);
+      if (this.value !== before) changed = true;
+    };
+    const move = (next) => { if (matchesPointer(next)) apply(next); };
+    const end = (next) => {
+      if (!matchesPointer(next)) return;
+      cleanup();
+      if (changed) dispatchChange(this);
+    };
     const cleanup = () => {
       doc.removeEventListener('pointermove', move);
       doc.removeEventListener('pointerup', end);
@@ -230,7 +242,7 @@ export class UIColorPicker extends HTMLElement {
     doc.addEventListener('pointerup', end);
     doc.addEventListener('pointercancel', end);
     event.preventDefault?.();
-    update(event);
+    apply(event);
   }
   pickHue(event) {
     if (this.disabled) return;
@@ -241,7 +253,7 @@ export class UIColorPicker extends HTMLElement {
       const dy = next.clientY - (rect.top + rect.height / 2);
       if (Math.hypot(dx, dy) < Math.min(rect.width, rect.height) * 0.34) return;
       this._hue = (Math.atan2(dy, dx) * 180 / Math.PI + 90 + 360) % 360;
-      this.updateFromHsv();
+      this.updateFromHsv(false);
     };
     this.trackPointer(event, update);
   }
@@ -269,7 +281,7 @@ export class UIColorPicker extends HTMLElement {
     else return;
     event.preventDefault();
     this._hue = (hue % 360 + 360) % 360;
-    this.updateFromHsv();
+    this.updateFromHsv(true);
   }
   saturationKey(event) {
     if (this.disabled) return;
@@ -278,7 +290,7 @@ export class UIColorPicker extends HTMLElement {
     event.preventDefault();
     this._satX = clamp((this._satX ?? 1) + (event.key === 'ArrowRight' ? step : event.key === 'ArrowLeft' ? -step : 0), 0, 1);
     this._satY = clamp((this._satY ?? 0) + (event.key === 'ArrowDown' ? step : event.key === 'ArrowUp' ? -step : 0), 0, 1);
-    this.updateFromHsv();
+    this.updateFromHsv(true);
   }
   sync() {
     if (!this.swatch) return;
@@ -850,7 +862,10 @@ export class UIOtpInput extends HTMLElement {
     this._value = next.slice(0, this.length);
     if (this.inputs) this.inputs.forEach((input, index) => { input.value = this._value[index] || ''; });
     this.sync();
-    if (notify) emit(this, 'ui-input', { value: this.value });
+    if (notify) {
+      emit(this, 'ui-input', { value: this.value });
+      if (this.value.length === this.length) emit(this, 'ui-change', { value: this.value });
+    }
   }
   onKey(event, index) {
     if (event.key === 'ArrowLeft' && index > 0) { event.preventDefault(); this.inputs[index - 1].focus(); }

@@ -251,6 +251,9 @@ await test('segmented OTP control keeps its own value cache and hidden form fiel
  el.setValue('654321',true);
  assert.equal(lastInput,'654321','OTP input events publish the OTP value on the originating component');
  assert.equal(el.hiddenValue.value,'654321');
+ el.setValue('123456',true);
+ assert.equal(lastInput,'123456');
+ assert.equal(el.hiddenValue.value,'123456');
  el.remove();
 });
 await test('composite controls serialize through native FormData and honor disabled fieldsets',()=>{
@@ -322,6 +325,17 @@ await test('rating restores its initial value on form reset', async () => {
  root.remove();
 });
 
+await test('color picker emits live input and a committed change',()=>{
+ const el=mount('<ui-color-picker value="#000000"></ui-color-picker>').querySelector('ui-color-picker');
+ const events=[];
+ el.addEventListener('ui-input',event=>events.push(['input',event.detail.value]));
+ el.addEventListener('ui-change',event=>events.push(['change',event.detail.value]));
+ el.setColor('#ff0000',true,false);
+ assert.deepEqual(events.map(event=>event[0]),['input'],'live color updates do not announce a commit on every pointer move');
+ el.setColor('#00ff00',true,true);
+ assert.deepEqual(events.map(event=>event[0]),['input','input','change'],'a committed color edit follows its live input event');
+ el.remove();
+});
 await test('file upload validates and preserves a valid file on invalid replacement',()=>{
  const el=mount('<ui-file-upload name="docs" accept=".pdf" multiple max-files="2" max-size="100"></ui-file-upload>').querySelector('ui-file-upload');
  assert.equal(el.addFiles([{name:'guide.pdf',type:'application/pdf',size:50},{name:'pic.png',type:'image/png',size:20},{name:'large.pdf',type:'application/pdf',size:200}]).length,1);
