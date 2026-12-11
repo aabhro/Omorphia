@@ -91,9 +91,11 @@
     "node": ">=20"
   },
   "sideEffects": [
+    "src/js/*.js",
+    "src/js/**/*.js",
     "dist/esm/**/*.js",
     "dist/omorphia.min.js",
     "dist/omorphia.esm.min.js",
-    "dist/**/*.css"
+    "**/*.css"
   ]
 }

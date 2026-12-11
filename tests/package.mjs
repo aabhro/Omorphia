@@ -75,6 +75,8 @@ assert.equal(sri.version, JSON.parse(readFileSync('package.json', 'utf8')).versi
 // Ensure the actual npm tarball file list includes the consumer-facing runtime and declarations.
 const packed = JSON.parse(execFileSync('npm', ['pack', '--dry-run', '--json'], { encoding: 'utf8' }))[0];
 const included = new Set(packed.files.map((item) => item.path));
+assert.ok(![...included].some((path) => path.startsWith('src/')), 'npm tarball excludes raw source files');
+assert.ok(!included.has('dist/omorphia.js') && !included.has('dist/omorphia.esm.js') && !included.has('dist/omorphia.css'), 'npm tarball excludes large unminified distribution files');
 for (const path of [
   'dist/omorphia.min.js',
   'dist/omorphia.esm.min.js',

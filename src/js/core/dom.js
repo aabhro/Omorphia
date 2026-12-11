@@ -11,7 +11,7 @@ export const emit = (el, name, detail = {}, cancelable = false, options = {}) =>
 };
 export const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 export const bool = (el, name) => el.hasAttribute(name) && el.getAttribute(name) !== 'false';
-export const isMac = () => /Mac|iPhone|iPad/.test(globalThis.navigator?.userAgentData?.platform || globalThis.navigator?.platform || globalThis.navigator?.userAgent || '');
+export const isMac = () => /Mac|iPhone|iPad/.test(globalThis.navigator?.userAgentData?.platform || globalThis.navigator?.userAgent || '');
 
 /**
  * Bind a component-owned reset handler to its nearest form.
