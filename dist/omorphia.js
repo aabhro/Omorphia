@@ -10038,12 +10038,7 @@ var Omorphia = (() => {
   var text2 = (node, value) => {
     if (node) node.textContent = value;
   };
-  var safeEndpoint = (value) => {
-    if (!value) return "";
-    const url = new URL(value, globalThis.location?.href || "https://localhost/");
-    if (globalThis.location && url.origin !== location.origin && url.protocol !== "https:") throw new TypeError("Cross-origin authentication endpoints must use HTTPS.");
-    return url.href;
-  };
+  var safeEndpoint = (value) => value ? requireEndpoint(value) : "";
   var UIAuthEmail = class extends HTMLElement {
     static observedAttributes = ["label", "placeholder", "name", "required", "disabled"];
     connectedCallback() {
@@ -10086,12 +10081,15 @@ var Omorphia = (() => {
     validate() {
       if (!this.input) return;
       const value = this.value;
+      const valid = this.input.validity.valid;
+      emit(this, "ui-input", { value, valid });
       this.suggestion.hidden = true;
       if (!value) {
         text2(this.status, "");
+        this.status.dataset.state = "";
         return;
       }
-      if (!this.input.validity.valid) {
+      if (!valid) {
         text2(this.status, "Enter a valid email address.");
         this.status.dataset.state = "error";
         return;
@@ -10109,7 +10107,6 @@ var Omorphia = (() => {
         text2(this.status, "Email format looks valid.");
         this.status.dataset.state = "success";
       }
-      emit(this, "ui-input", { value });
     }
     attributeChangedCallback(name, oldValue, value) {
       if (!this.input || oldValue === value) return;
@@ -10136,7 +10133,7 @@ var Omorphia = (() => {
       if (this.input) return;
       this._inputId = uid("ui-auth-username");
       this.labelNode = h("label", { class: "ui-auth-label", for: this._inputId, text: this.getAttribute("label") || "Username" });
-      this.input = h("input", { id: this._inputId, class: "ui-auth-control", type: "text", name: this.getAttribute("name") || "username", placeholder: this.getAttribute("placeholder") || "Choose a username", autocomplete: "username", minlength: this.getAttribute("minlength") || "3", maxlength: this.getAttribute("maxlength") || "24", pattern: "[A-Za-z0-9_-]+", "aria-label": this.getAttribute("label") || "Username" });
+      this.input = h("input", { id: this._inputId, class: "ui-auth-control", type: "text", name: this.getAttribute("name") || "username", placeholder: this.getAttribute("placeholder") || "Choose a username", autocomplete: "username", minlength: this.getAttribute("minlength") || "3", maxlength: this.getAttribute("maxlength") || "24", pattern: "[A-Za-z0-9_\\-]+", "aria-label": this.getAttribute("label") || "Username" });
       this.status = h("div", { class: "ui-auth-status", "aria-live": "polite" });
       this.rules = h("div", { class: "ui-auth-hint", text: "3\u201324 characters \xB7 letters, numbers, underscores or hyphens" });
       this.append(this.labelNode, this.input, this.status, this.rules);
@@ -10211,12 +10208,14 @@ var Omorphia = (() => {
       this.controller = null;
       const value = this.value;
       this.input.setCustomValidity("");
+      const valid = !value || this.isValidUsername(value);
+      emit(this, "ui-input", { value, valid });
       if (!value) {
         text2(this.status, "");
         this.status.dataset.state = "";
         return;
       }
-      if (!this.isValidUsername(value)) {
+      if (!valid) {
         const message = `Use ${this.minLength}\u2013${this.maxLength} characters with letters, numbers, underscores or hyphens.`;
         this.input.setCustomValidity(message);
         text2(this.status, message);
@@ -10231,7 +10230,6 @@ var Omorphia = (() => {
         this.status.dataset.state = "loading";
         this.timer = setTimeout(() => this.checkAvailability(), 350);
       }
-      emit(this, "ui-input", { value });
     }
     async checkAvailability() {
       clearTimeout(this.timer);
@@ -10274,7 +10272,7 @@ var Omorphia = (() => {
     }
   };
   var UIAuthVerification = class extends HTMLElement {
-    static observedAttributes = ["challenge-id", "verify-url", "resend-url", "method", "length", "label", "disabled"];
+    static observedAttributes = ["challenge-id", "verify-url", "resend-url", "method", "resend-method", "length", "label", "disabled"];
     connectedCallback() {
       if (this.code) {
         this.sync();
@@ -10350,7 +10348,8 @@ var Omorphia = (() => {
         if (controller.signal.aborted || !this.isConnected || this._verifyController !== controller) return;
         text2(this.status, "Code verified.");
         this.status.dataset.state = "success";
-        emit(this, "ui-auth-success", { result, code });
+        emit(this, "ui-auth-success", { challengeId }, false, { bubbles: false, composed: false });
+        return result;
       } catch (error) {
         if (controller.signal.aborted || error?.name === "AbortError" || !this.isConnected || this._verifyController !== controller) return;
         text2(this.status, error.message || "That code could not be verified.");
@@ -10377,7 +10376,7 @@ var Omorphia = (() => {
       this.sync();
       text2(this.status, "Sending a new code\u2026");
       try {
-        await resendSecondFactor({ challengeId, method: this.getAttribute("method") || "email" }, { url, signal: controller.signal });
+        await resendSecondFactor({ challengeId, method: this.getAttribute("resend-method") || "email" }, { url, signal: controller.signal });
         if (controller.signal.aborted || !this.isConnected || this._resendController !== controller) return;
         text2(this.status, "A new code has been sent.");
         this.status.dataset.state = "success";

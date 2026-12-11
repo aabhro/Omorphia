@@ -7,14 +7,14 @@
       "brotli": 16218
     },
     "javascript": {
-      "bytes": 327144,
-      "gzip": 86235,
-      "brotli": 71419
+      "bytes": 327028,
+      "gzip": 86233,
+      "brotli": 71463
     },
     "module": {
-      "bytes": 326551,
-      "gzip": 85952,
-      "brotli": 71189
+      "bytes": 326435,
+      "gzip": 85949,
+      "brotli": 71287
     }
   }
 }
