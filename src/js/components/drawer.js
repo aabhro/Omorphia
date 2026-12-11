@@ -1,4 +1,4 @@
-import { define, h, uid, emit, bool } from '../core/index.js';
+import { define, h, uid, emit, bool, getFocusable } from '../core/index.js';
 
 const drawers = new Set();
 let previousOverflow = '';
@@ -56,7 +56,7 @@ export class UIDrawer extends HTMLElement {
     this.setAttribute('open', '');
     requestAnimationFrame(() => {
       if (!this.open) return;
-      const target = this.panel.querySelector('[autofocus],ui-button:not([disabled]),ui-input:not([disabled]),ui-textarea:not([disabled]),ui-select:not([disabled]),ui-date-picker:not([disabled]),ui-time-picker:not([disabled]),ui-checkbox:not([disabled]),ui-radio:not([disabled]),ui-switch:not([disabled]),ui-range:not([disabled]),ui-accordion-item:not([disabled]),[href],[tabindex]:not([tabindex="-1"])');
+      const target = this.panel.querySelector('[autofocus]') || getFocusable(this.panel)[0];
       (target || this.panel).focus?.({ preventScroll: true });
     });
     emit(this, 'ui-open');
@@ -81,12 +81,12 @@ export class UIDrawer extends HTMLElement {
   onKey(event) {
     if (event.key === 'Escape' && !bool(this, 'persistent')) { event.preventDefault(); this.close('escape'); return; }
     if (event.key !== 'Tab' || !this.open) return;
-    const focusable = [...this.panel.querySelectorAll('ui-button:not([disabled]),ui-input:not([disabled]),ui-textarea:not([disabled]),ui-select:not([disabled]),ui-date-picker:not([disabled]),ui-time-picker:not([disabled]),ui-checkbox:not([disabled]),ui-radio:not([disabled]),ui-switch:not([disabled]),ui-range:not([disabled]),ui-accordion-item:not([disabled]),[href],[tabindex]:not([tabindex="-1"])')]
-      .filter((node) => !node.hidden && node.getAttribute('aria-hidden') !== 'true');
+    const focusable = getFocusable(this.panel);
+    const active = this.ownerDocument.activeElement;
     if (!focusable.length) { event.preventDefault(); this.panel.focus(); return; }
     const first = focusable[0], last = focusable[focusable.length - 1];
-    if (event.shiftKey && (document.activeElement === first || !this.panel.contains(document.activeElement))) { event.preventDefault(); last.focus(); }
-    else if (!event.shiftKey && (document.activeElement === last || !this.panel.contains(document.activeElement))) { event.preventDefault(); first.focus(); }
+    if (event.shiftKey && (active === first || !this.panel.contains(active))) { event.preventDefault(); last.focus(); }
+    else if (!event.shiftKey && (active === last || !this.panel.contains(active))) { event.preventDefault(); first.focus(); }
   }
   disconnectedCallback() {
     clearTimeout(this._closeTimer);

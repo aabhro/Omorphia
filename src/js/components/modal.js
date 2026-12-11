@@ -4,7 +4,7 @@ import { icon } from '../icons.js';
 /** <ui-modal heading="Title" size="sm|md|lg" persistent> body… <div slot="footer">buttons</div></ui-modal>
  *  Methods: show(), close(returnValue), toggle(). Events: ui-open, ui-before-close (cancelable), ui-close. */
 export class UIModal extends HTMLElement {
-  static observedAttributes = ['open', 'heading', 'size'];
+  static observedAttributes = ['open', 'heading', 'size', 'persistent'];
   connectedCallback() {
     if (!this.dialog) {
       const footerKids = [...this.children].filter((c) => c.getAttribute('slot') === 'footer');
@@ -15,7 +15,7 @@ export class UIModal extends HTMLElement {
       this.body = h('div', { class: 'ui-modal-body' }, bodyKids);
       this.footer = h('div', { class: 'ui-modal-footer' }, footerKids);
       this.dialog = h('dialog', { class: 'ui-modal-panel', 'aria-labelledby': tid }, h('div', { class: 'ui-modal-header' }, this.titleEl, this.closeBtn), this.body, this.footer);
-      this.dialog.addEventListener('cancel', (e) => { e.preventDefault(); this.close('escape'); });
+      this.dialog.addEventListener('cancel', (e) => { e.preventDefault(); if (!bool(this, 'persistent')) this.close('escape'); });
       this.dialog.addEventListener('pointerdown', (e) => { if (e.target !== this.dialog || bool(this, 'persistent')) return; const r = this.dialog.getBoundingClientRect(); if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) this.close('backdrop'); });
       this.dialog.addEventListener('close', () => this._finish());
       this.replaceChildren(this.dialog);
@@ -41,7 +41,10 @@ export class UIModal extends HTMLElement {
   }
   close(returnValue = '') {
     if (!this.dialog?.open) { this.removeAttribute('open'); return; }
-    if (emit(this, 'ui-before-close', { reason: returnValue }, true).defaultPrevented) return;
+    if (emit(this, 'ui-before-close', { reason: returnValue }, true).defaultPrevented) {
+      if (!this.hasAttribute('open')) this.setAttribute('open', '');
+      return;
+    }
     this.dialog.returnValue = returnValue;
     typeof this.dialog.close === 'function' ? this.dialog.close(returnValue) : (this.dialog.removeAttribute('open'), this._finish());
   }
@@ -53,13 +56,14 @@ define('ui-modal', UIModal);
 /** confirm({ title, message, confirmLabel, cancelLabel, destructive }) → Promise<boolean> */
 export function confirm({ title = 'Are you sure?', message = '', confirmLabel = 'Confirm', cancelLabel = 'Cancel', destructive = false } = {}) {
   return new Promise((resolve) => {
-    const ok = h('ui-button', { variant: destructive ? 'destructive' : 'primary', slot: 'footer-ok', text: confirmLabel });
+    const ok = h('ui-button', { variant: destructive ? 'destructive' : 'primary', text: confirmLabel });
     const no = h('ui-button', { variant: 'subtle', text: cancelLabel });
-    const footer = h('div', { slot: 'footer', style: 'display:contents' }, no, ok);
+    const footer = h('div', { slot: 'footer', class: 'ui-confirm-footer' }, no, ok);
     const m = h('ui-modal', { heading: title, size: 'sm' }, message, footer);
     let result = false;
     ok.addEventListener('click', () => { result = true; m.close('confirm'); }); no.addEventListener('click', () => m.close('cancel'));
     m.addEventListener('ui-close', () => { m.remove(); resolve(result); });
-    document.body.append(m); requestAnimationFrame(() => m.show());
+    document.body.append(m);
+    m.show();
   });
 }
