@@ -12,7 +12,7 @@ Object.defineProperty(w, 'crypto', { value: webcrypto, configurable: true });
 w.TextEncoder = TextEncoder;
 w.eval(readFileSync('dist/omorphia.min.js', 'utf8'));
 const O = w.Omorphia;
-for (const name of ['UIAuthEmail','UIAuthUsername','UIAuthVerification','UIAuthOtpInput','passkey','requestMagicLink','consumeMagicLink','createTotpSecret','totpUri','generateTotp','verifyTotp','generateRecoveryCodes','hashRecoveryCode','prepareRecoveryCodes','assessPasswordStrength','SessionManager','DeviceManager','LoginHistory','LoginFlow','SignupFlow','requestPasswordReset','confirmPasswordReset','sendVerificationEmail','verifyEmail','startAccountRecovery','completeAccountRecovery','verifySecondFactor','resendSecondFactor','disableSecondFactor']) assert.ok(O[name], name);
+for (const name of ['UIAuthEmail','UIAuthUsername','UIAuthVerification','UIAuthOtpInput','passkey','requestMagicLink','consumeMagicLink','createTotpSecret','totpUri','generateTotp','verifyTotp','generateRecoveryCodes','hashRecoveryCode','prepareRecoveryCodes','recoveryCodeEntropy','assessPasswordStrength','SessionManager','DeviceManager','LoginHistory','LoginFlow','SignupFlow','requestPasswordReset','confirmPasswordReset','sendVerificationEmail','verifyEmail','startAccountRecovery','completeAccountRecovery','verifySecondFactor','resendSecondFactor','disableSecondFactor']) assert.ok(O[name], name);
 for (const tag of ['ui-auth-email','ui-auth-username','ui-auth-verification']) assert.ok(w.customElements.get(tag), tag);
 assert.equal(O.UIAuthOtpInput, O.UIOtpInput, 'auth OTP export reuses the existing OTP implementation');
 
@@ -241,7 +241,10 @@ const aborted = await O.passkey.register({
     throw new w.DOMException('Request aborted', 'AbortError');
   }
 }).catch(error => error);
-assert.equal(observedSignal, abortController.signal, 'the injected fetch receives the caller AbortSignal');
+assert.ok(observedSignal && typeof observedSignal.addEventListener === 'function', 'the injected fetch receives an AbortSignal');
+assert.equal(observedSignal.aborted, false, 'the forwarded signal begins active');
+abortController.abort();
+assert.equal(observedSignal.aborted, true, 'caller cancellation is forwarded through the timeout controller');
 assert.equal(aborted?.name, 'AbortError', 'network cancellation is not converted into a success response');
 
 const originalFetch = w.fetch;

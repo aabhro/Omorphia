@@ -34,7 +34,7 @@ import { UIAuthOtpInput } from './authentication/inputs/otp-input.js';
 import { passkey } from './authentication/methods/passkey.js';
 import { requestMagicLink, consumeMagicLink } from './authentication/methods/magic-link.js';
 import { createTotpSecret, encodeBase32, decodeBase32, totpUri, generateTotp, verifyTotp } from './authentication/methods/totp.js';
-import { generateRecoveryCodes, hashRecoveryCode, prepareRecoveryCodes } from './authentication/methods/recovery-codes.js';
+import { generateRecoveryCodes, hashRecoveryCode, prepareRecoveryCodes, recoveryCodeEntropy, recoveryCodeEntropy } from './authentication/methods/recovery-codes.js';
 import { assessPasswordStrength, passwordStrength } from './authentication/security/password-strength.js';
 import { SessionManager } from './authentication/security/session-manager.js';
 import { DeviceManager } from './authentication/security/device-manager.js';
