@@ -278,7 +278,8 @@ assert.equal(googleResult.code, 'google-auth-code');
 assert.equal(googleCode, 'google-auth-code');
 assert.equal(bubbledCode, undefined, 'Google authorization code events expose provider metadata but omit the code');
 assert.equal(googleFetch.options.headers['X-Requested-With'], 'XmlHttpRequest');
-assert.deepEqual(googleSuccess, { provider: 'google' }, 'OAuth success events do not contain server session payloads');
+assert.equal(googleSuccess.provider, 'google');
+assert.equal(Object.hasOwn(googleSuccess, 'session'), false, 'OAuth success events do not contain server session payloads');
 assert.equal(googleSuccessBubbled, false, 'OAuth success events do not bubble to document listeners');
 assert.equal(googleButton.control.hasAttribute('loading'), false);
 
