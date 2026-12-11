@@ -2,51 +2,54 @@ name: Prepare Omorphia v2 release candidate
 
 on:
   workflow_dispatch:
+    inputs:
+      version:
+        description: Exact package.json version to verify and tag
+        required: true
+        type: string
 
 permissions:
-  contents: write
+  contents: read
 
 jobs:
   verify-and-tag:
     if: github.ref == 'refs/heads/main' && github.actor != 'github-actions[bot]'
     runs-on: ubuntu-24.04
+    permissions:
+      contents: write
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
           ref: main
           fetch-depth: 0
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: 24
           cache: npm
       - run: npm ci
       - name: Build and run the complete package suite
         run: npm test
-      - name: Install Playwright and TypeScript
+      - name: Install locked browser and type-check tools
         run: |
-          npm install --no-save --package-lock=false playwright@1.56.1 typescript@5.9.3
-          npx playwright install --with-deps chromium firefox webkit
+          npm ci --prefix .github/ci-tools
+          ln -s "$GITHUB_WORKSPACE/.github/ci-tools/node_modules/playwright" node_modules/playwright
+          ln -s "$GITHUB_WORKSPACE/.github/ci-tools/node_modules/playwright-core" node_modules/playwright-core
+          .github/ci-tools/node_modules/.bin/playwright install --with-deps chromium firefox webkit
       - name: Run browser, type, accessibility, performance, visual, and cross-browser checks
         run: |
           node tests/browser.mjs
-          npm run test:types
+          PATH="$GITHUB_WORKSPACE/.github/ci-tools/node_modules/.bin:$PATH" npm run test:types
           npm run test:a11y
           npm run test:performance
           npm run test:visual
           npm run test:cross-browser
-      - name: Commit generated CDN distribution
-        run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add dist
-          if ! git diff --cached --quiet; then
-            git commit -m "build(release): generate Omorphia v2.0.0-rc.1 distribution"
-            git push origin HEAD:refs/heads/main
-          fi
+      - name: Ensure reviewed distribution is current
+        run: git diff --exit-code -- dist
       - name: Create or verify immutable RC tag
         run: |
           VERSION="$(node -p "require('./package.json').version")"
-          test "$VERSION" = "2.0.0-rc.1"
+          EXPECTED_VERSION="${{ inputs.version }}"
+          test "$VERSION" = "$EXPECTED_VERSION"
           TAG="v$VERSION"
           CURRENT_SHA="$(git rev-parse HEAD)"
           if git ls-remote --exit-code --tags origin "refs/tags/$TAG" >/dev/null 2>&1; then
@@ -63,9 +66,10 @@ jobs:
           fi
       - name: Verify version-pinned jsDelivr assets and SRI
         env:
-          CDN_BASE: https://cdn.jsdelivr.net/gh/aabhro/Omorphia@v2.0.0-rc.1/dist
+          RELEASE_VERSION: ${{ inputs.version }}
         run: |
           set -euo pipefail
+          CDN_BASE="https://cdn.jsdelivr.net/gh/aabhro/Omorphia@v$RELEASE_VERSION/dist"
           temp_dir="$(mktemp -d)"
           echo "TMP_DIR=$temp_dir" >> "$GITHUB_ENV"
           export TMP_DIR="$temp_dir"
@@ -118,5 +122,5 @@ jobs:
           NODE
       - name: Summarize release candidate
         run: |
-          echo "## Omorphia v2.0.0-rc.1" >> "$GITHUB_STEP_SUMMARY"
+          echo "## Omorphia v${{ inputs.version }}" >> "$GITHUB_STEP_SUMMARY"
           echo "Generated distribution, SRI manifest, and immutable tag created after all release checks passed." >> "$GITHUB_STEP_SUMMARY"

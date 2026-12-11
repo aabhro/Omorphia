@@ -5,22 +5,23 @@ on:
   pull_request:
 
 permissions:
-  contents: write
+  contents: read
 
-# A build commits generated dist files. Serialize runs per PR so concurrent commits
-# cannot race while pushing that generated distribution back to the same branch.
+# Never cancel a run while committing generated distribution. Serialize updates.
 concurrency:
   group: omorphia-ci-${{ github.event.pull_request.number || github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 jobs:
   build-and-test:
     runs-on: ubuntu-24.04
+    permissions:
+      contents: write
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
-          ref: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.ref || github.ref }}
-      - uses: actions/setup-node@v4
+          ref: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && github.event.pull_request.head.ref || github.sha }}
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: 24
           cache: npm
@@ -28,7 +29,7 @@ jobs:
       - name: Generate the v2 distribution before package tests
         run: npm run build
       - name: Commit generated distribution on development branches
-        if: (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository) || github.ref == 'refs/heads/main'
+        if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
         run: |
           git add dist
           if ! git diff --cached --quiet; then
@@ -39,18 +40,20 @@ jobs:
           fi
       - run: npm test
       - run: node tests/browser.mjs
-      - name: Install Playwright for visual regression checks
+      - name: Install locked browser and type-check tools
         run: |
-          npm install --no-save --package-lock=false playwright@1.56.1 typescript@5.9.3
-          npx playwright install --with-deps chromium firefox webkit
-      - run: npm run test:types
+          npm ci --prefix .github/ci-tools
+          ln -s "$GITHUB_WORKSPACE/.github/ci-tools/node_modules/playwright" node_modules/playwright
+          ln -s "$GITHUB_WORKSPACE/.github/ci-tools/node_modules/playwright-core" node_modules/playwright-core
+          .github/ci-tools/node_modules/.bin/playwright install --with-deps chromium firefox webkit
+      - run: PATH="$GITHUB_WORKSPACE/.github/ci-tools/node_modules/.bin:$PATH" npm run test:types
       - run: npm run test:a11y
       - run: npm run test:performance
       - run: npm run test:visual
       - run: npm run test:cross-browser
       - name: Upload visual regression screenshots
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: omorphia-visual-regression
           path: test-results/visual/
