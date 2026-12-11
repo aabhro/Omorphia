@@ -9338,9 +9338,21 @@ var languageAliases = {
 };
 var noKeywords = /* @__PURE__ */ new Set();
 var literalWords = /* @__PURE__ */ new Set(["true", "false", "null", "undefined", "NaN", "Infinity", "None", "True", "False", "nil", "nullptr", "NULL"]);
-var operatorPattern = /^(?:>>>=|===|!==|=>|==|!=|<=|>=|&&|\|\||\?\?=|\?\?|\?\.|\+\+|--|\+=|-=|\*=|\/=|%=|<<=|>>=|<<|>>>|>>|::|->|\*\*|[+\-*\/%=<>!&|^~?:])/;
+var operatorPattern = /(?:>>>=|===|!==|=>|==|!=|<=|>=|&&|\|\||\?\?=|\?\?|\?\.|\+\+|--|\+=|-=|\*=|\/=|%=|<<=|>>=|<<|>>>|>>|::|->|\*\*|[+\-*\/%=<>!&|^~?:])/y;
+var tagNamePattern = /<\/?([A-Za-z][\w:-]*)/y;
+var attributePattern = /[^\s=/>]+/y;
+var numberPattern = /(?:0[xX][\da-fA-F]+n?|0[bB][01]+n?|0[oO][0-7]+n?|(?:\d+\.?\d*|\.\d+)(?:[eE][+-]?\d+)?n?)/y;
+var wordPattern = /[A-Za-z_$][\w$]*/y;
+var MAX_HIGHLIGHT_CHARS = 2e5;
+var MAX_HIGHLIGHT_LINES = 5e3;
+var MAX_HIGHLIGHT_LINE_LENGTH = 1e4;
+function skipWhitespace(line, index) {
+  while (index < line.length && /\s/.test(line[index])) index++;
+  return index;
+}
 function highlightHtmlTag(line, start, add) {
-  const name = line.slice(start).match(/^<\/?([A-Za-z][\w:-]*)/);
+  tagNamePattern.lastIndex = start;
+  const name = tagNamePattern.exec(line);
   if (!name) return start;
   let i = start + name[0].length;
   add("tag", name[0]);
@@ -9377,7 +9389,8 @@ function highlightHtmlTag(line, start, add) {
       i = Math.min(end, line.length);
       continue;
     }
-    const attribute = line.slice(i).match(/^[^\s=/>]+/);
+    attributePattern.lastIndex = i;
+    const attribute = attributePattern.exec(line);
     if (attribute) {
       add("property", attribute[0]);
       i += attribute[0].length;
@@ -9490,30 +9503,33 @@ function highlightCodeLine(line, language, state) {
         end++;
       }
       const value = line.slice(i, Math.min(end, line.length));
-      const rest = line.slice(Math.min(end, line.length)).trimStart();
-      add(lang === "json" && rest.startsWith(":") ? "property" : "string", value);
+      const restIndex = skipWhitespace(line, Math.min(end, line.length));
+      add(lang === "json" && line[restIndex] === ":" ? "property" : "string", value);
       i = Math.min(end, line.length);
       continue;
     }
-    const number = line.slice(i).match(/^(?:0[xX][\da-fA-F]+n?|0[bB][01]+n?|0[oO][0-7]+n?|(?:\d+\.?\d*|\.\d+)(?:[eE][+-]?\d+)?n?)/);
+    numberPattern.lastIndex = i;
+    const number = numberPattern.exec(line);
     if (number && (i === 0 || !/[\w$]/.test(line[i - 1]))) {
       add("number", number[0]);
       i += number[0].length;
       continue;
     }
-    const word = line.slice(i).match(/^[A-Za-z_$][\w$]*/);
+    wordPattern.lastIndex = i;
+    const word = wordPattern.exec(line);
     if (word) {
-      const value = word[0], rest = line.slice(i + value.length).trimStart();
+      const value = word[0], restIndex = skipWhitespace(line, i + value.length);
       let kind = "";
       if (keywords.has(value)) kind = "keyword";
       else if (literalWords.has(value)) kind = "literal";
-      else if (lang === "css" && rest.startsWith(":")) kind = "property";
-      else if (rest.startsWith("(")) kind = "function";
+      else if (lang === "css" && line[restIndex] === ":") kind = "property";
+      else if (line[restIndex] === "(") kind = "function";
       add(kind, value);
       i += value.length;
       continue;
     }
-    const operator = line.slice(i).match(operatorPattern);
+    operatorPattern.lastIndex = i;
+    const operator = operatorPattern.exec(line);
     if (operator) {
       add("operator", operator[0]);
       i += operator[0].length;
@@ -9526,8 +9542,13 @@ function highlightCodeLine(line, language, state) {
   return output.join("");
 }
 function highlightCode(value, language, lineNumbers) {
+  const source = String(value);
+  const lines = source.split("\n");
+  if (source.length > MAX_HIGHLIGHT_CHARS || lines.length > MAX_HIGHLIGHT_LINES || lines.some((line) => line.length > MAX_HIGHLIGHT_LINE_LENGTH)) {
+    return escapeCodeHTML(source);
+  }
   const state = { blockComment: false, htmlComment: false, multilineString: "" };
-  return String(value).split("\n").map((line, index) => {
+  return lines.map((line, index) => {
     const highlighted = highlightCodeLine(line, language, state);
     return lineNumbers ? '<span class="ui-code-block__line"><span class="ui-code-block__number" aria-hidden="true">' + (index + 1) + '</span><span class="ui-code-block__text">' + highlighted + "</span></span>" : highlighted;
   }).join("\n");
