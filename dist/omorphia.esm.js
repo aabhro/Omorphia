@@ -6051,10 +6051,7 @@ var UIOtpInput = class extends HTMLElement {
       input.value = this._value[index] || "";
     });
     this.sync();
-    if (notify) {
-      emit(this, "ui-input", { value: this.value });
-      emit(this, "ui-change", { value: this.value });
-    }
+    if (notify) emit(this, "ui-input", { value: this._lastHtml });
   }
   onKey(event, index) {
     if (event.key === "ArrowLeft" && index > 0) {
@@ -6087,7 +6084,8 @@ var UIOtpInput = class extends HTMLElement {
     });
     this.group.setAttribute("aria-disabled", String(this.disabled));
     this.hiddenValue.name = this.disabled ? "" : valueAttr(this, "name");
-    this.hiddenValue.value = this.value;
+    this._lastHtml = sanitizeHtml(this.editor.innerHTML, this.ownerDocument);
+    this.hiddenValue.value = this._lastHtml;
     const valid = this.checkValidity();
     this.group.setAttribute("aria-invalid", String(!valid));
     syncValidityProxy(this.validityProxy, { disabled: this.disabled, required: bool(this, "required"), value: this.value.length === this.length, valid, message: "Enter the complete verification code." });
@@ -6113,7 +6111,11 @@ var UIOtpInput = class extends HTMLElement {
   }
 };
 define("ui-otp-input", UIOtpInput);
-var allowedTags = /* @__PURE__ */ new Set(["P", "BR", "STRONG", "B", "EM", "I", "U", "H2", "H3", "UL", "OL", "LI", "BLOCKQUOTE", "A"]);
+var allowedTags = /* @__PURE__ */ new Set(["p", "br", "strong", "b", "em", "i", "u", "h2", "h3", "ul", "ol", "li", "blockquote", "a"]);
+var dangerousTags = /* @__PURE__ */ new Set(["script", "style", "iframe", "object", "embed", "svg", "math", "template", "noscript"]);
+var XHTML_NAMESPACE = "http://www.w3.org/1999/xhtml";
+var MAX_PASTE_CHARS = 1e5;
+var selectionObservers = /* @__PURE__ */ new WeakMap();
 function safeEditorHref(value) {
   const href = String(value ?? "").trim();
   try {
@@ -6124,8 +6126,9 @@ function safeEditorHref(value) {
   }
   return "";
 }
-function sanitizeHtml(value) {
-  const template = document.createElement("template");
+function sanitizeHtml(value, ownerDocument = globalThis.document) {
+  if (!ownerDocument?.createElement) return "";
+  const template = ownerDocument.createElement("template");
   template.innerHTML = String(value ?? "");
   const clean = (node) => {
     [...node.childNodes].forEach((child) => {
@@ -6134,71 +6137,140 @@ function sanitizeHtml(value) {
         return;
       }
       if (child.nodeType !== 1) return;
-      if (!allowedTags.has(child.tagName)) {
-        if (["SCRIPT", "STYLE", "IFRAME", "OBJECT", "EMBED", "SVG", "MATH", "TEMPLATE", "NOSCRIPT"].includes(child.tagName)) {
-          child.remove();
-          return;
-        }
+      const tag = String(child.localName || child.tagName).toLowerCase();
+      if (child.namespaceURI !== XHTML_NAMESPACE || dangerousTags.has(tag)) {
+        child.remove();
+        return;
+      }
+      if (!allowedTags.has(tag)) {
         clean(child);
         child.replaceWith(...child.childNodes);
         return;
       }
-      const href = child.tagName === "A" ? safeEditorHref(child.getAttribute("href")) : "";
+      const href = tag === "a" ? safeEditorHref(child.getAttribute("href")) : "";
       [...child.attributes].forEach((attribute) => child.removeAttribute(attribute.name));
-      if (child.tagName === "A") {
-        if (href) {
-          child.setAttribute("href", href);
-          child.setAttribute("target", "_blank");
-          child.setAttribute("rel", "noopener noreferrer");
-        }
+      if (tag === "a" && href) {
+        child.setAttribute("href", href);
+        child.setAttribute("target", "_blank");
+        child.setAttribute("rel", "noopener noreferrer");
       }
       clean(child);
-      if (child.tagName === "A" && !href) child.replaceWith(...child.childNodes);
+      if (tag === "a" && !href) child.replaceWith(...child.childNodes);
     });
   };
   clean(template.content);
   return template.innerHTML;
 }
+function observeRichEditor(editor) {
+  const doc = editor.ownerDocument;
+  let observer = selectionObservers.get(doc);
+  if (!observer) {
+    observer = { editors: /* @__PURE__ */ new Set(), listener: null };
+    observer.listener = () => {
+      const anchor = doc.getSelection?.()?.anchorNode;
+      if (!anchor) return;
+      for (const instance of observer.editors) {
+        if (instance.editor?.contains(anchor)) instance.saveSelection();
+      }
+    };
+    doc.addEventListener("selectionchange", observer.listener);
+    selectionObservers.set(doc, observer);
+  }
+  observer.editors.add(editor);
+}
+function unobserveRichEditor(editor) {
+  const doc = editor.ownerDocument;
+  const observer = selectionObservers.get(doc);
+  if (!observer) return;
+  observer.editors.delete(editor);
+  if (!observer.editors.size) {
+    doc.removeEventListener("selectionchange", observer.listener);
+    selectionObservers.delete(doc);
+  }
+}
 var UIRichTextEditor = class extends HTMLElement {
   static observedAttributes = ["value", "placeholder", "name", "disabled", "readonly", "required", "label"];
   connectedCallback() {
     if (this.editor) {
-      if (!this._onSelectionChange) {
-        this._onSelectionChange = () => this.saveSelection();
-        this.ownerDocument.addEventListener("selectionchange", this._onSelectionChange);
-      }
+      observeRichEditor(this);
       this.attachFormReset();
       this.sync(false);
       return;
     }
     const initial = this._value ?? valueAttr(this, "value", this.innerHTML);
-    this._defaultValue = sanitizeHtml(initial);
+    this._defaultValue = sanitizeHtml(initial, this.ownerDocument);
     this._savedRange = null;
     this.toolbar = h("div", { class: "ui-rich-toolbar", role: "toolbar", "aria-label": "Text formatting" });
-    [["bold", "Bold", "B"], ["italic", "Italic", "I"], ["underline", "Underline", "U"], ["insertUnorderedList", "Bulleted list", "\u2022"], ["insertOrderedList", "Numbered list", "1."], ["formatBlock", "Heading", "H"], ["createLink", "Link", "\u2197"]].forEach(([command, label, glyph]) => {
-      const button = h("button", { type: "button", class: "ui-rich-tool", title: label, "aria-label": label }, h("span", { text: glyph }));
+    [["bold", "Bold", "B"], ["italic", "Italic", "I"], ["underline", "Underline", "U"], ["insertUnorderedList", "Bulleted list", "\u2022"], ["insertOrderedList", "Numbered list", "1."], ["formatBlock", "Heading", "H"], ["createLink", "Link", "\u2197"]].forEach(([command, label, glyph], index) => {
+      const button = h("button", {
+        type: "button",
+        class: "ui-rich-tool",
+        title: label,
+        "aria-label": label,
+        tabindex: index === 0 ? "0" : "-1",
+        ...["bold", "italic", "underline"].includes(command) ? { "aria-pressed": "false" } : {}
+      }, h("span", { text: glyph }));
       button.addEventListener("mousedown", (event) => {
         if (event.button === 0) event.preventDefault();
         this.saveSelection();
       });
       button.addEventListener("click", () => {
         if (command === "formatBlock") this.exec(command, "h3");
-        else if (command === "createLink") {
-          const prompt = this.ownerDocument.defaultView?.prompt;
-          const url = prompt?.("Link URL");
-          if (url) this.setLink(url);
-        } else this.exec(command);
+        else if (command === "createLink") this.openLinkEditor();
+        else this.exec(command);
+        this.updateToolbarState();
       });
       this.toolbar.append(button);
     });
+    this.linkEditor = h("div", { class: "ui-rich-link-editor", hidden: true });
+    this.linkInput = h("input", { type: "url", class: "ui-rich-link-input", placeholder: "https://example.com", "aria-label": "Link URL" });
+    this.linkApply = h("button", { type: "button", class: "ui-rich-link-action", text: "Apply link" });
+    this.linkCancel = h("button", { type: "button", class: "ui-rich-link-action", text: "Cancel" });
+    this.linkEditor.append(this.linkInput, this.linkApply, this.linkCancel);
+    this.linkApply.addEventListener("click", () => {
+      if (this.setLink(this.linkInput.value)) {
+        this.linkEditor.hidden = true;
+        this.linkInput.value = "";
+        this.editor.focus();
+      }
+    });
+    this.linkCancel.addEventListener("click", () => {
+      this.linkEditor.hidden = true;
+      this.linkInput.value = "";
+      this.editor.focus();
+    });
+    this.linkInput.addEventListener("keydown", (event) => {
+      if (event.key === "Enter") {
+        event.preventDefault();
+        this.linkApply.click();
+      }
+      if (event.key === "Escape") {
+        event.preventDefault();
+        this.linkCancel.click();
+      }
+    });
+    this.toolbar.addEventListener("keydown", (event) => {
+      if (!["ArrowRight", "ArrowLeft", "Home", "End"].includes(event.key)) return;
+      const buttons = [...this.toolbar.querySelectorAll(".ui-rich-tool:not(:disabled)")];
+      const current = buttons.indexOf(this.ownerDocument.activeElement);
+      if (current < 0 || !buttons.length) return;
+      event.preventDefault();
+      const next = event.key === "Home" ? 0 : event.key === "End" ? buttons.length - 1 : (current + (event.key === "ArrowRight" ? 1 : -1) + buttons.length) % buttons.length;
+      buttons.forEach((item, index) => {
+        item.tabIndex = index === next ? 0 : -1;
+      });
+      buttons[next].focus();
+    });
     this.editor = h("div", { class: "ui-rich-content", contenteditable: "true", role: "textbox", "aria-multiline": "true", "aria-label": valueAttr(this, "label", "Rich text editor"), "data-placeholder": valueAttr(this, "placeholder", "Write something\u2026") });
-    this.editor.innerHTML = sanitizeHtml(initial);
+    this.editor.innerHTML = this._defaultValue;
+    this._lastHtml = this._defaultValue;
     this.hiddenValue = hiddenField(valueAttr(this, "name"), this.editor.innerHTML);
     this.validityProxy = createValidityProxy(this, valueAttr(this, "label", "Rich text editor"));
     this.editor.addEventListener("input", () => {
       this.saveSelection();
       this.sync(true);
     });
+    this.editor.addEventListener("blur", () => emit(this, "ui-change", { value: this.value }));
     this.editor.addEventListener("mouseup", () => this.saveSelection());
     this.editor.addEventListener("pointerup", () => this.saveSelection());
     this.editor.addEventListener("keyup", () => this.saveSelection());
@@ -6209,8 +6281,7 @@ var UIRichTextEditor = class extends HTMLElement {
         this.exec({ b: "bold", i: "italic", u: "underline" }[event.key.toLowerCase()]);
       }
     });
-    this._onSelectionChange = () => this.saveSelection();
-    this.ownerDocument.addEventListener("selectionchange", this._onSelectionChange);
+    observeRichEditor(this);
     this.replaceChildren(this.toolbar, this.editor, this.hiddenValue, this.validityProxy);
     this.sync(false);
     this.attachFormReset();
@@ -6222,15 +6293,17 @@ var UIRichTextEditor = class extends HTMLElement {
   formResetCallback() {
     this._value = this._defaultValue;
     this._savedRange = null;
-    if (this.editor) this.editor.innerHTML = this._defaultValue;
+    if (this.editor) {
+      this.editor.innerHTML = this._defaultValue;
+      this._lastHtml = this._defaultValue;
+    }
     this.sync(false);
     emit(this, "ui-reset", { value: this.value });
   }
   disconnectedCallback() {
     this._formResetCleanup?.();
     this._formResetCleanup = null;
-    if (this._onSelectionChange) this.ownerDocument.removeEventListener("selectionchange", this._onSelectionChange);
-    this._onSelectionChange = null;
+    unobserveRichEditor(this);
     this._savedRange = null;
   }
   attributeChangedCallback(name) {
@@ -6239,10 +6312,10 @@ var UIRichTextEditor = class extends HTMLElement {
     else this.sync(false);
   }
   get value() {
-    return this.editor ? sanitizeHtml(this.editor.innerHTML) : sanitizeHtml(this._value || valueAttr(this, "value"));
+    return this.editor ? this._lastHtml ?? sanitizeHtml(this.editor.innerHTML, this.ownerDocument) : sanitizeHtml(this._value || valueAttr(this, "value"), this.ownerDocument);
   }
   set value(value) {
-    this._value = sanitizeHtml(value);
+    this._value = sanitizeHtml(value, this.ownerDocument);
     this._savedRange = null;
     if (this.editor) {
       this.editor.innerHTML = this._value;
@@ -6284,8 +6357,12 @@ var UIRichTextEditor = class extends HTMLElement {
     const html = clipboard.getData("text/html");
     const plain = clipboard.getData("text/plain");
     event.preventDefault();
+    if ((html || plain).length > MAX_PASTE_CHARS) {
+      emit(this, "ui-paste-rejected", { reason: "size-limit", maxLength: MAX_PASTE_CHARS });
+      return;
+    }
     const template = this.ownerDocument.createElement("template");
-    const safe = sanitizeHtml(html);
+    const safe = sanitizeHtml(html, this.ownerDocument);
     if (safe) template.innerHTML = safe;
     else template.content.append(this.ownerDocument.createTextNode(plain));
     const selection = this.ownerDocument.getSelection?.();
@@ -6344,6 +6421,18 @@ var UIRichTextEditor = class extends HTMLElement {
   }
   focus(options) {
     this.editor?.focus(options);
+  }
+  openLinkEditor() {
+    this.saveSelection();
+    this.linkEditor.hidden = false;
+    this.linkInput.focus();
+  }
+  updateToolbarState() {
+    const doc = this.ownerDocument;
+    for (const command of ["bold", "italic", "underline"]) {
+      const button = this.toolbar.querySelector('[aria-label="' + { bold: "Bold", italic: "Italic", underline: "Underline" }[command] + '"]');
+      button?.setAttribute("aria-pressed", String(Boolean(doc.queryCommandState?.(command))));
+    }
   }
   sync(notify) {
     if (!this.editor) return;
