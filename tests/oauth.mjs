@@ -75,8 +75,12 @@ unconfigured.setAttribute('provider', 'missing-provider');
 unconfigured.textContent = 'Continue';
 unconfigured.addEventListener('ui-oauth-error', (event) => { buttonError = event.detail; });
 d.body.append(unconfigured);
+let bubbledOAuthError = false;
+d.addEventListener('ui-oauth-error', () => { bubbledOAuthError = true; }, { once: true });
 await unconfigured.start();
 assert.match(buttonError.error, /Missing clientId/);
+assert.equal(Object.hasOwn(buttonError, 'cause'), false, 'OAuth error events do not expose raw Error objects');
+assert.equal(bubbledOAuthError, false, 'OAuth error events are scoped to their originating component');
 assert.equal(unconfigured.control.hasAttribute('loading'), false);
 
 O.oauth.configure({

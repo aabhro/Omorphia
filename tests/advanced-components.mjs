@@ -17,6 +17,16 @@ await test('registers and exports all advanced elements',()=>{
  assert.equal(O.UIAuthPasskey, undefined, 'retired passkey control is not exported');
  for(const tag of ['ui-toolbar','ui-context-menu','ui-menubar','ui-navigation-menu','ui-shortcut','ui-calendar','ui-kanban','ui-breadcrumbs','ui-progress-ring','ui-stat-card','ui-copy-button','ui-color-picker','ui-file-upload','ui-combobox','ui-multi-select','ui-number-input','ui-otp-input','ui-rich-text-editor','ui-data-table','ui-tree-view','ui-split-panel','ui-stepper','ui-step','ui-timeline','ui-timeline-item','ui-rating','ui-skeleton','ui-empty-state','ui-tour'])assert.ok(w.customElements.get(tag),tag);
 });
+await test('command palette rejects unsafe navigation targets',()=>{
+ const root=mount('<ui-command-palette></ui-command-palette>');
+ const palette=root.querySelector('ui-command-palette');
+ let selected=0;
+ const before=w.location.href;
+ palette.run({label:'Unsafe destination',href:'javascript:alert(1)',onSelect(){selected++;}});
+ assert.equal(selected,1,'the selected command callback still runs');
+ assert.equal(w.location.href,before,'unsafe href values do not navigate the page');
+ root.remove();
+});
 await test('breadcrumbs render safe links and announce the current page',()=>{
  const crumbs=d.createElement('ui-breadcrumbs');crumbs.items=[{label:'Home',href:'/'},{label:'Projects',href:'/projects'},{label:'Current project',href:'javascript:alert(1)'}];d.body.append(crumbs);
  assert.equal(crumbs.querySelectorAll('a').length,2);assert.equal(crumbs.querySelector('[aria-current="page"]').textContent,'Current project');
