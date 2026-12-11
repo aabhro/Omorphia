@@ -1,3 +1,4 @@
+import { encodeBase64url, decodeBase64url } from '../core/encoding.js';
 import { emit } from '../core/dom.js';
 
 export const AUTH_EVENTS = Object.freeze({
@@ -113,14 +114,6 @@ export function secureRandom(length = 32) {
   return globalThis.crypto.getRandomValues(new Uint8Array(length));
 }
 
-export function base64url(bytes) {
-  let binary = '';
-  for (const byte of bytes) binary += String.fromCharCode(byte);
-  return globalThis.btoa(binary).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/g, '');
-}
+export function base64url(bytes) { return encodeBase64url(bytes, globalThis); }
 
-export function fromBase64url(value) {
-  const normalized = String(value).replace(/-/g, '+').replace(/_/g, '/');
-  const binary = globalThis.atob(normalized + '='.repeat((4 - normalized.length % 4) % 4));
-  return Uint8Array.from(binary, (character) => character.charCodeAt(0));
-}
+export function fromBase64url(value) { return decodeBase64url(value, globalThis); }

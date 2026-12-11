@@ -1,3 +1,4 @@
+import { encodeBase64url } from '../core/encoding.js';
 import { define, emit, h, bool } from '../core/index.js';
 
 const PROVIDERS = {
@@ -50,11 +51,7 @@ function getView(source) {
   return source?.ownerDocument?.defaultView || (typeof window !== 'undefined' ? window : null);
 }
 
-function base64Url(bytes, view) {
-  let binary = '';
-  bytes.forEach((byte) => { binary += String.fromCharCode(byte); });
-  return view.btoa(binary).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/g, '');
-}
+const base64Url = (bytes, view) => encodeBase64url(bytes, view);
 
 function randomToken(view, length = 32) {
   if (!view?.crypto?.getRandomValues) {
