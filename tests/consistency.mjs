@@ -191,7 +191,7 @@ assert.ok(packageJson.files.includes('dist/omorphia.min.js') && !packageJson.fil
 assert.ok(packageJson.engines?.node === '>=20', 'the supported Node.js runtime is declared');
 assert.ok(packageJson.sideEffects.includes('./dist/esm/components/**/*.js'), 'modular component entries that register custom elements are marked side-effectful');
 assert.ok(packageJson.sideEffects.includes('./dist/esm/icons.js'), 'the icon registry entry is marked side-effectful');
-assert.ok(!packageJson.sideEffects.some((path) => path.startsWith('src/')), 'unpublished source files are not included in the package side-effect list');
+assert.ok(packageJson.sideEffects.every((path) => !path.startsWith('src/') || path === './src/js/icons.js'), 'only the source icon registry is marked side-effectful for the local build; source modules are not published');
 assert.ok(packageJson.scripts.test.includes('tests/component-docs.mjs'), 'the full test suite runs the component documentation inventory check');
 const releaseWorkflow = read('.github/workflows/release-candidate.yml');
 assert.ok(releaseWorkflow.includes('  workflow_dispatch:'), 'release-candidate verification is started deliberately');

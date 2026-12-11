@@ -97,6 +97,7 @@
     "./dist/esm/icons.js",
     "./dist/esm/components/**/*.js",
     "./dist/esm/authentication/controls.js",
-    "./dist/esm/authentication/inputs/**/*.js"
+    "./dist/esm/authentication/inputs/**/*.js",
+    "./src/js/icons.js"
   ]
 }
