@@ -1,5 +1,5 @@
 import { encodeBase64url } from '../core/encoding.js';
-import { define, emit, h, bool } from '../core/index.js';
+import { define, emit, h, bool, debugWarn } from '../core/index.js';
 
 const PROVIDERS = {
   google: { name: 'Google', logo: 'google', mode: 'google', scope: 'openid email profile', uxMode: 'popup' },
@@ -129,7 +129,8 @@ function validateExchangeOrigin(config, endpoint, view) {
 function saveRequest(view, state, request) {
   try {
     view.sessionStorage.setItem(STORAGE_PREFIX + state, JSON.stringify(request));
-  } catch {
+  } catch (error) {
+    debugWarn('OAuth state could not be stored in sessionStorage.', error);
     throw new Error('OAuth state could not be stored in sessionStorage. Check browser privacy settings and storage access.');
   }
 }
@@ -239,9 +240,11 @@ function loadGoogleIdentity(view) {
 }
 
 function emitOAuthError(source, provider, error) {
+  debugWarn('OAuth operation failed for ' + provider + '.', error);
   if (source) emit(source, 'ui-oauth-error', {
-    provider, error: error?.message || String(error), cause: error
-  });
+    provider,
+    error: error?.message || String(error)
+  }, false, { bubbles: false, composed: false });
 }
 
 function refreshOAuthButtons(provider) {
@@ -422,7 +425,8 @@ export const oauth = {
     cleanUrl();
     if (duplicateParameter) {
       if (state) {
-        try { view.sessionStorage.removeItem(STORAGE_PREFIX + state); } catch {}
+        try { view.sessionStorage.removeItem(STORAGE_PREFIX + state); }
+        catch (error) { debugWarn('Could not clear an OAuth state record after a duplicate callback.', error); }
       }
       return { provider: null, error: 'duplicate_parameter', errorDescription: 'The OAuth callback contained duplicate security parameters.' };
     }
@@ -436,7 +440,8 @@ export const oauth = {
       const raw = view.sessionStorage.getItem(storageKey);
       view.sessionStorage.removeItem(storageKey);
       if (raw) record = JSON.parse(raw);
-    } catch {
+    } catch (error) {
+      debugWarn('Could not read and consume an OAuth state record.', error);
       return { provider: null, error: 'state_storage_unavailable', state };
     }
     const now = Date.now();
@@ -460,7 +465,8 @@ export const oauth = {
         const expectedIssuer = record.issuer ? validateHttpsUrl(record.issuer, 'issuer') : null;
         validRecord = redirectUri.origin === view.location.origin &&
           (!expectedIssuer || (!expectedIssuer.search && !expectedIssuer.hash && !expectedIssuer.username && !expectedIssuer.password));
-      } catch {
+      } catch (error) {
+        debugWarn('An OAuth state record failed validation.', error);
         validRecord = false;
       }
     }

@@ -1,4 +1,4 @@
-import { define, h, uid, emit, floatEl, showFloat, hideFloat, closeFloatChildren, place, whileOpen, inheritTheme, morphSurface } from '../core/index.js';
+import { define, h, uid, emit, floatEl, showFloat, hideFloat, closeFloatChildren, place, whileOpen, inheritTheme, morphSurface, debugWarn } from '../core/index.js';
 
 /** <ui-popover placement="bottom-start"><ui-button slot="trigger">Open</ui-button> …content… </ui-popover>
  *  Methods: show(), hide(), toggle(). Property: open. Events: ui-open, ui-close. */
@@ -44,7 +44,10 @@ export class UIPopover extends HTMLElement {
     const animation = morphSurface(this.trigger, this.panel, false);
     if (animation) {
       this._morphAnimation = animation;
-      animation.finished.catch(() => {}).then(() => {
+      // Cancellation is expected when a popover reopens mid-transition.
+      animation.finished.catch((error) => {
+        if (error?.name !== 'AbortError') debugWarn('Popover close animation failed.', error);
+      }).then(() => {
         if (this._morphToken !== token || this.open) return;
         hideFloat(this.panel);
         this.panel.removeAttribute('data-closing');

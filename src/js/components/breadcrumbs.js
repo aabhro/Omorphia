@@ -1,4 +1,4 @@
-import { define, h, safeHref } from '../core/index.js';
+import { define, h, safeHref, debugWarn } from '../core/index.js';
 
 export class UIBreadcrumbs extends HTMLElement {
   static observedAttributes = ['label', 'separator'];
@@ -20,7 +20,8 @@ export class UIBreadcrumbs extends HTMLElement {
     try {
       const value = JSON.parse(this.getAttribute('items') || '[]');
       return Array.isArray(value) ? value : [];
-    } catch {
+    } catch (error) {
+      debugWarn('Could not parse breadcrumb items JSON.', error);
       return [];
     }
   }

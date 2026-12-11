@@ -421,7 +421,8 @@ export class UIFileUpload extends HTMLElement {
         this._files.forEach((file) => transfer.items.add(file));
         this.input.files = transfer.files;
       } else if (current.length) this.input.value = '';
-    } catch {
+    } catch (error) {
+      debugWarn('Could not synchronize selected files with the native file input.', error);
       if (current.length) this.input.value = '';
     }
   }
