@@ -276,7 +276,7 @@ d.body.append(googleButton);
 const googleResult = await googleButton.start();
 assert.equal(googleResult.code, 'google-auth-code');
 assert.equal(googleCode, 'google-auth-code');
-assert.equal(bubbledCode, null, 'Google authorization codes are not emitted as DOM event details');
+assert.equal(bubbledCode, undefined, 'Google authorization code events expose provider metadata but omit the code');
 assert.equal(googleFetch.options.headers['X-Requested-With'], 'XmlHttpRequest');
 assert.deepEqual(googleSuccess, { provider: 'google' }, 'OAuth success events do not contain server session payloads');
 assert.equal(googleSuccessBubbled, false, 'OAuth success events do not bubble to document listeners');
