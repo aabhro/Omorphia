@@ -136,9 +136,9 @@
     $('#copy').addEventListener('click', async () => {
       try {
         await navigator.clipboard.writeText(component.html);
-        Omorphia.toast({ title: 'Markup copied', variant: 'success', duration: 1800 });
+        window.Omorphia.toast({ title: 'Markup copied', variant: 'success', duration: 1800 });
       } catch {
-        Omorphia.toast({ title: 'Copy unavailable', description: 'Select the markup and copy it manually.', variant: 'warning' });
+        window.Omorphia.toast({ title: 'Copy unavailable', description: 'Select the markup and copy it manually.', variant: 'warning' });
       }
     });
 
@@ -322,7 +322,7 @@
   if (initial) show(initial);
   else showHome();
 
-  Omorphia.commands.register([
+  window.Omorphia.commands.register([
     { id: 'home', label: 'Go to Omorphia home', group: 'Navigation', icon: 'house', onSelect: showHome },
     ...flat.map((item) => ({
       id: item.id,
