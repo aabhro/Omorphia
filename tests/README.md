@@ -20,7 +20,7 @@ These remain available when working on the relevant area, but are not run on eve
 - `npm run test:performance` — bundle-size and runtime regression guard.
 - `npm run test:visual` — Playwright screenshots and responsive layout checks.
 - `npm run test:cross-browser` — Chromium, Firefox, and WebKit behavior.
-- `npm run test:a11y` — accessibility contracts using the built bundle.
+Accessibility checks remain part of default CI through `npm run test:a11y`.
 
 Visual and cross-browser checks require Playwright and the corresponding browser engines. Type checks require TypeScript.
 
