@@ -129,7 +129,7 @@ for (const retired of ['showcase/showcase.js', 'showcase/showcase.css', 'showcas
   assert.equal(existsSync(retired), false, retired + ' is retired and no longer part of the active component browser');
 }
 assert.doesNotMatch(showcasePage, /showcase\/(?:showcase\.(?:js|css)|main-reference-3d\.js)/, 'the live showcase has no legacy asset references');
-const smokeTests = read('tests/smoke.mjs');
+const smokeTests = read('tests/unit/smoke.mjs');
 assert.ok(smokeTests.includes('showcase/component-browser.css'), 'smoke tests use the renamed browser stylesheet');
 assert.ok(!smokeTests.includes('showcase/browser.'), 'smoke tests have no stale browser paths');
 
@@ -183,7 +183,7 @@ assert.ok(workflow.includes("github.ref == 'refs/heads/main'"), 'main-branch CI 
 assert.equal((workflow.match(/npm run build/g) || []).length, 1, 'CI builds once before syncing the committed distribution; npm test then verifies reproducibility');
 assert.ok(!workflow.includes('name: Create the matching version tag'), 'main CI must not create release tags before the RC verification workflow');
 assert.ok(packageJson.files.includes('docs'), 'consumer-facing component documentation is included in the npm package');
-assert.ok(packageJson.scripts.test.includes('tests/quality/component-docs.mjs'), 'the full test suite runs the component documentation inventory check');
+assert.ok(packageJson.scripts['test:checks'].includes('tests/quality/component-docs.mjs'), 'the fast CI check suite runs the component documentation inventory check');
 const releaseWorkflow = read('.github/workflows/release-candidate.yml');
 assert.ok(releaseWorkflow.includes('  workflow_dispatch:'), 'release-candidate verification is started deliberately');
 assert.ok(releaseWorkflow.includes("github.ref == 'refs/heads/main'"), 'the release workflow targets the current default branch');

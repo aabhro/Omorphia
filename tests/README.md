@@ -1,17 +1,27 @@
 # Test suite
 
-Run the main suite with `npm test`. It builds the distribution once and then runs unit, integration, and repository-quality checks.
+Run `npm test` locally. It builds the distribution and runs the complete fast unit, integration, and repository-quality suite. CI runs the same checks after its single build so generated output is not rebuilt twice.
 
 ## Groups
 
-| Directory | Coverage | Command |
+| Directory | Coverage | Default CI |
 | --- | --- | --- |
-| `unit/` | Core utilities, component behavior, OAuth, and authentication | Included in `npm test` |
-| `integration/` | Showcase behavior and actual package exports/tarball contents | Included in `npm test` |
-| `quality/` | Legacy API guards, source/catalog consistency, and component docs | Included in `npm test` |
-| `browser/` | Accessibility, performance, visual regression, and cross-browser behavior | `npm run test:a11y`, `test:performance`, `test:visual`, `test:cross-browser` |
-| `types/` | TypeScript consumer fixture | `npm run test:types` |
+| `unit/` | Core utilities, component behavior, OAuth, and authentication | Yes |
+| `integration/` | Showcase behavior and actual package exports/tarball contents | Yes |
+| `quality/` | Legacy API compatibility, source/catalog consistency, and component documentation | Yes |
+| `browser.mjs` | Real-browser interaction smoke checks | Yes |
+| `browser/` | Accessibility, performance, visual regression, and cross-browser behavior | Accessibility only |
+| `types/` | TypeScript consumer fixture | Yes |
 
-The root `browser.mjs` is the CI browser-interaction runner; `browser.html` is its fixture. These stay at the test root because the runner and fixture are served from the repository root.
+## Optional specialist checks
 
-Do not add a second test for an assertion already covered by another group unless it exercises a distinct public behavior or environment. Keep test names descriptive and avoid date/version suffixes.
+These remain available when working on the relevant area, but are not run on every push:
+
+- `npm run test:performance` — bundle-size and runtime regression guard.
+- `npm run test:visual` — Playwright screenshots and responsive layout checks.
+- `npm run test:cross-browser` — Chromium, Firefox, and WebKit behavior.
+- `npm run test:a11y` — accessibility contracts using the built bundle.
+
+Visual and cross-browser checks require Playwright and the corresponding browser engines. Type checks require TypeScript.
+
+The root `browser.mjs` is the CI browser-interaction runner; `browser.html` is its fixture. Keep these entry points stable because the runner serves the fixture from the repository root.
