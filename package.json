@@ -6,12 +6,12 @@
   "scripts": {
     "icons": "node scripts/gen-icons.mjs",
     "build": "node scripts/gen-icons.mjs && node scripts/build.mjs",
-    "test": "npm run build && node tests/utilities.mjs && node tests/smoke.mjs && node tests/advanced-components.mjs && node tests/v2-components.mjs && node tests/legacy-api-audit.mjs && node tests/oauth.mjs && node tests/authentication.mjs && node tests/showcase.mjs && node tests/types.mjs && node tests/consistency.mjs && node tests/component-docs.mjs && node tests/package.mjs",
-    "test:visual": "node tests/visual-regression.mjs",
-    "test:types": "tsc --noEmit --strict --lib DOM,ES2022 --moduleResolution bundler --module esnext tests/types.fixture.ts",
-    "test:a11y": "node tests/accessibility.mjs",
-    "test:performance": "node tests/performance.mjs",
-    "test:cross-browser": "node tests/cross-browser.mjs"
+    "test": "npm run build && node tests/unit/utilities.mjs && node tests/unit/smoke.mjs && node tests/unit/advanced-components.mjs && node tests/unit/v2-components.mjs && node tests/unit/oauth.mjs && node tests/unit/authentication.mjs && node tests/integration/showcase.mjs && node tests/integration/package.mjs && node tests/quality/legacy-api-audit.mjs && node tests/quality/consistency.mjs && node tests/quality/component-docs.mjs",
+    "test:visual": "node tests/browser/visual-regression.mjs",
+    "test:types": "tsc --noEmit --strict --lib DOM,ES2022 --moduleResolution bundler --module esnext tests/types/fixture.ts",
+    "test:a11y": "node tests/browser/accessibility.mjs",
+    "test:performance": "node tests/browser/performance.mjs",
+    "test:cross-browser": "node tests/browser/cross-browser.mjs"
   },
   "keywords": [
     "ui",

@@ -1,4 +1,4 @@
-import { theme, toast, confirm, commands, icon, shortcutLabel, UIDatePicker, UITimePicker, createLifecycleScope, getFocusable, focusFirst, restoreFocus, UIToolbar, UIContextMenu, UIMenubar, UINavigationMenu, UIShortcut, UICalendar, UIKanban, parseShortcut, formatShortcut, bindShortcut } from '../types';
+import { theme, toast, confirm, commands, icon, shortcutLabel, UIDatePicker, UITimePicker, createLifecycleScope, getFocusable, focusFirst, restoreFocus, UIToolbar, UIContextMenu, UIMenubar, UINavigationMenu, UIShortcut, UICalendar, UIKanban, parseShortcut, formatShortcut, bindShortcut } from '../../types';
 
 const date: UIDatePicker = document.createElement('ui-date-picker');
 date.value = '2026-11-25';
@@ -19,7 +19,7 @@ import {
   UIColorPicker, UIFileUpload, UICombobox, UIMultiSelect, UINumberInput,
   UIOtpInput, UIRichTextEditor, UIProgressRing, UIStatCard, UIDataTable, UITreeView, UISplitPanel,
   UIStepper, UITimeline, UIRating, UISkeleton, UIEmptyState, UITour
-} from '../types';
+} from '../../types';
 
 const color: UIColorPicker = document.createElement('ui-color-picker');
 color.value = '#b58bbf'; color.setColor('rgba(20, 40, 60, .5)', true);
@@ -64,7 +64,7 @@ void color; void upload; void combo; void multi; void number; void otp; void edi
 void treeSelected; void tourAdvanced; void tourReversed; void editorDisabled;
 void ring; void stat; void table; void tree; void split; void stepper; void timeline; void rating; void skeleton; void empty; void tour; void files;
 
-import { oauth, UIOAuthButton, OAuthProviderConfig, OAuthCallback } from '../types';
+import { oauth, UIOAuthButton, OAuthProviderConfig, OAuthCallback } from '../../types';
 const oauthButton: UIOAuthButton = document.createElement('ui-oauth-button');
 oauthButton.setAttribute('provider', 'discord');
 oauthButton.disabled = false;
@@ -98,7 +98,7 @@ import {
   SignupFlow, requestPasswordReset, confirmPasswordReset, sendVerificationEmail,
   verifyEmail, startAccountRecovery, completeAccountRecovery, verifySecondFactor,
   resendSecondFactor, disableSecondFactor
-} from '../types';
+} from '../../types';
 const authEmail: UIAuthEmail = document.createElement('ui-auth-email'); authEmail.value = 'a@example.test';
 const authUsername: UIAuthUsername = document.createElement('ui-auth-username'); authUsername.value = 'user';
 const authOtp: UIAuthOtpInput = document.createElement('ui-otp-input'); authOtp.value = '123456';
@@ -148,10 +148,10 @@ formatShortcut('mod+shift+k');
 bindShortcut(window, 'mod+shift+k', () => {});
 void toolbar; void contextMenu; void menubar; void navigation; void shortcut; void calendar; void kanban; void parsedShortcut;
 
-import { bindShortcut as bindModuleShortcut } from '../types/core/keyboard';
-import { UIToolbar as ModularToolbar, UINavigationMenu as ModularNavigation } from '../types/components/navigation';
-import { UIButton as ModularButton } from '../types/components/button';
-import { UICalendar as ModularCalendar, UIKanban as ModularKanban } from '../types/components/data-widgets';
+import { bindShortcut as bindModuleShortcut } from '../../types/core/keyboard';
+import { UIToolbar as ModularToolbar, UINavigationMenu as ModularNavigation } from '../../types/components/navigation';
+import { UIButton as ModularButton } from '../../types/components/button';
+import { UICalendar as ModularCalendar, UIKanban as ModularKanban } from '../../types/components/data-widgets';
 const modularToolbar: ModularToolbar = document.createElement('ui-toolbar');
 const modularButtonClass: typeof ModularButton = ModularButton;
 const modularNav: ModularNavigation = document.createElement('ui-navigation-menu');
@@ -170,8 +170,8 @@ void packageButton;
 import {
   UIDateRangePicker, UITagInput, UIFilterBuilder,
   UICodeBlock, UIDiffViewer, UIDurationInput, UIActivityFeed
-} from '../types';
-import type { FilterField, FilterRule, ActivityItem } from '../types';
+} from '../../types';
+import type { FilterField, FilterRule, ActivityItem } from '../../types';
 const range: UIDateRangePicker = document.createElement('ui-date-range-picker');
 range.value = { start: '2026-12-01', end: '2026-12-31' };
 range.setRange('2026-12-02', '2026-12-20'); range.checkValidity();
